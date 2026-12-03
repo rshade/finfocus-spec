@@ -512,6 +512,22 @@ plugin.SetRecommendationsConfig(plugintesting.RecommendationsConfig{
 })
 ```
 
+### Supported Resource Helpers
+
+`ValidateSupportedResources(resources, providers)` is the shared rule behind `pluginsdk.PluginInfo.Validate`,
+both `pluginsdk` plugin-info paths, and the `RPCCorrectness_SupportedResourcesMatchSupports` check. Every
+failure wraps `ErrInvalidSupportedResources` and names the cloud and the entry; a valid list of up to 64
+entries per cloud does not allocate. `MatchResourceTypePattern(pattern, resourceType)` is the matcher for
+entries: `*` matches any run including `/` and `:`, `?` matches one code point, and it does not allocate.
+`MockPlugin.AdvertisedResourceTypes` makes the mock advertise a list; nil, the default, advertises none.
+
+```go
+plugin := plugintesting.NewMockPlugin()
+plugin.SupportedProviders = []string{"custom"}
+plugin.SupportedResources = map[string][]string{"custom": {"custom:widget:Thing"}}
+plugin.AdvertisedResourceTypes = map[string][]string{"custom": {"custom:widget:*"}}
+```
+
 ### Recommendation Scorer Testing
 
 Helpers for plugins that implement `RecommendationScorerService.ScoreRecommendations` (see
@@ -907,6 +923,12 @@ The conformance suite provides multi-level validation across four test categorie
   `PRICING_SPEC`, `ESTIMATE_COST`, `BATCH_COST`, `HISTORICAL_CARBON`), or projected and actual cost when the
   plugin declares none (Standard). Each answer must be a valid response, and a failure names the capability.
   Answer values are never judged, so a plugin that ignores the field passes.
+- `RPCCorrectness_SupportedResourcesMatchSupports` - Reads `supported_resources` from the harness's one
+  `GetPluginInfo` call (Standard). It fails on a malformed list (`ErrInvalidSupportedResources`), on a
+  Supports error, and when the list has a key for the sample resource's cloud, Supports (any capability)
+  accepts the sample, and no entry matches its type (`ErrSupportedResourcesHideType`). It passes when plugin
+  info is unimplemented, there is no list or no key for that cloud, or Supports declines the sample. A listed
+  type that Supports always declines cannot be found by one probe and is not checked.
 - `RPCCorrectness_GetRecommendations_Pagination` - Pagination token handling
 - `RPCCorrectness_GetRecommendations_Filtering` - Filter criteria validation
 - `RPCCorrectness_GetRecommendations_ActionDetails` - Action type details

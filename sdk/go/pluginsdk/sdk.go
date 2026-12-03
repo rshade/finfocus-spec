@@ -619,6 +619,12 @@ func (s *Server) handleProviderPluginInfo(
 	if settingsErr := s.rejectBadSettings(out.GetSettings()); settingsErr != nil {
 		return nil, settingsErr
 	}
+	if resourcesErr := s.rejectBadSupportedResources(
+		out.GetSupportedResources(),
+		out.GetProviders(),
+	); resourcesErr != nil {
+		return nil, resourcesErr
+	}
 	return out, nil
 }
 
@@ -656,15 +662,19 @@ func (s *Server) handleConfiguredPluginInfo() (*pbc.GetPluginInfoResponse, error
 		}
 		settings = clonePluginSettings(s.pluginInfo.Settings)
 	}
+	if err := s.rejectBadSupportedResources(s.pluginInfo.SupportedResources, s.pluginInfo.Providers); err != nil {
+		return nil, err
+	}
 
 	return &pbc.GetPluginInfoResponse{
-		Name:         s.pluginInfo.Name,
-		Version:      s.pluginInfo.Version,
-		SpecVersion:  s.pluginInfo.SpecVersion,
-		Providers:    providers,
-		Metadata:     metadata,
-		Capabilities: capabilities,
-		Settings:     settings,
+		Name:               s.pluginInfo.Name,
+		Version:            s.pluginInfo.Version,
+		SpecVersion:        s.pluginInfo.SpecVersion,
+		Providers:          providers,
+		Metadata:           metadata,
+		Capabilities:       capabilities,
+		Settings:           settings,
+		SupportedResources: cloneSupportedResources(s.pluginInfo.SupportedResources),
 	}, nil
 }
 

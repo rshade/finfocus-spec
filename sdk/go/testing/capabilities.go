@@ -17,11 +17,13 @@ import (
 // capability list or an Unimplemented discovery RPC retains the legacy suite contract.
 // infoProvided is false when the plugin answered Unimplemented.
 type capabilityProfile struct {
-	once         sync.Once
-	values       []pbc.PluginCapability
-	infoName     string
-	infoProvided bool
-	err          error
+	once               sync.Once
+	values             []pbc.PluginCapability
+	infoName           string
+	infoProvided       bool
+	providers          []string
+	supportedResources map[string]*pbc.ProviderResources
+	err                error
 }
 
 func (h *TestHarness) discoverCapabilities() {
@@ -38,6 +40,8 @@ func (h *TestHarness) discoverCapabilities() {
 		}
 		h.capabilities.values = slices.Clone(info.GetCapabilities())
 		h.capabilities.infoName = info.GetName()
+		h.capabilities.providers = slices.Clone(info.GetProviders())
+		h.capabilities.supportedResources = info.GetSupportedResources()
 		h.capabilities.infoProvided = true
 	})
 }

@@ -587,6 +587,48 @@ info := pluginsdk.NewPluginInfo("jev", "v1.0.0",
 )
 ```
 
+### Supported Resources
+
+`WithSupportedResourceTypes(provider, patterns...)` appends resource-type patterns for one cloud;
+`WithSupportedResources(map)` sets the whole map. Both copy what they are given. The host reads
+`GetPluginInfoResponse.supported_resources` as a pre-filter hint: it skips the plugin for a
+resource only when the map has a key for the resource's cloud and no entry matches, and calls
+`Supports` otherwise. `Supports` stays final. Entries match the descriptor's `resource_type` as
+sent; `*` matches any run including `/` and `:`, `?` matches one character. `PluginInfo.Validate`
+rejects a malformed list with `ErrInvalidSupportedResources` (unknown or unlisted cloud, a cloud
+with no entries or more than `MaxSupportedResourceTypes`, an empty, long, duplicate, or
+out-of-charset entry, or any billing mode or region), and `Serve` returns that error before it
+listens. A `PluginInfoProvider` that returns a malformed list fails the RPC with `codes.Internal`
+and the message `plugin reported invalid supported resources`. The list is never copied into
+`Metadata`.
+
+```go
+info := pluginsdk.NewPluginInfo("widget-pricer", "v1.0.0",
+    pluginsdk.WithProviders("custom"),
+    pluginsdk.WithSupportedResourceTypes("custom", "custom:widget:*", "widget"),
+)
+```
+
+A host decides whether to ask a plugin with `AdvertisesResourceType`, which does not allocate:
+
+```go
+func pluginPrices(
+    ctx context.Context,
+    client pbc.CostSourceServiceClient,
+    info *pbc.GetPluginInfoResponse,
+    resource *pbc.ResourceDescriptor,
+) (bool, error) {
+    if !pluginsdk.AdvertisesResourceType(info, resource.GetProvider(), resource.GetResourceType()) {
+        return false, nil // The plugin lists this cloud and no entry matches: skip it.
+    }
+    resp, err := client.Supports(ctx, &pbc.SupportsRequest{Resource: resource})
+    if err != nil {
+        return false, err
+    }
+    return resp.GetSupported(), nil // Supports decides.
+}
+```
+
 ### Dynamic Metadata (Advanced)
 
 If your plugin needs to determine metadata at runtime (e.g., list of providers depends on

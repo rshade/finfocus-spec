@@ -704,7 +704,8 @@ func testInvalidTimeRangeHandling(harness *TestHarness) TestResult {
 
 // RPCCorrectnessTests returns the RPC correctness conformance tests.
 func RPCCorrectnessTests() []ConformanceSuiteTest {
-	return append(coreRPCCorrectnessTests(), recommendationsSpotTest(), supportsCapabilityTest())
+	return append(coreRPCCorrectnessTests(), recommendationsSpotTest(), supportsCapabilityTest(),
+		supportedResourcesMatchSupportsTest())
 }
 
 // recommendationsSpotTest returns the Standard check for the spot pricing fields on recommendations.

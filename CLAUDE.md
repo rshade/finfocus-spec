@@ -1363,7 +1363,45 @@ parallel subtests complete.
 - `"Capability discovery failed"` is now the constant `detailsCapabilityDiscoveryFailed` (`capabilities.go`).
   A third copy tripped goconst.
 
+### Supported Resources Pattern (607-plugin-info-supported-resources)
+
+- `GetPluginInfoResponse.supported_resources` is field 8, `map<string, ProviderResources>` reused from
+  `registry.proto` (costsource.proto imports it; same package and go_package, so no alias). A host skips a
+  plugin only when the map has a key for the resource's cloud and no entry matches; Supports stays final.
+  Empty map or missing key means no hint. Registry and manifest `supported_resources` rules are unchanged.
+- Grammar: `*` matches any run including `/` and `:`, `?` one code point, case-sensitive, anchored, no
+  classes or escapes: a strict subset of core's router glob (`filepath.Match` after swapping out `/`).
+  `MatchResourceTypePattern` is iterative with one backtrack point and compares a literal by its encoded
+  bytes, so invalid UTF-8 never matches a different byte. The TS port iterates `Array.from` code points.
+- `sdk/go/testing/testdata/resource_type_patterns.json` is the one Go/TS case table (33 cases; three
+  above U+FFFF, so a TS matcher counting UTF-16 units fails). The vitest test reads it through
+  `new URL('../../../../go/testing/testdata/...', import.meta.url)`; add new grammar cases there,
+  never to one SDK only.
+- `ValidateSupportedResources(resources, providers)` (`testing/supported_resources.go`) checks unknown keys
+  (lowest reported), then the providers subset, then each present key in `ValidProviders` order. Error
+  texts are pinned in `TestValidateSupportedResources`; an invalid-character error quotes the entry
+  (`%q`), a too-long one does not. Duplicates reuse `findDuplicate` with the top-level `identityString`
+  (0 allocs up to 64 entries). The problem is returned as a small enum and formatted only on failure,
+  which keeps the valid path allocation-free.
+- `pluginsdk`: aliases `ErrInvalidSupportedResources` and `MaxSupportedResourceTypes`; `PluginInfo.Validate`
+  runs the rule only when the map is non-empty. `rejectBadSupportedResources` (next to
+  `rejectBadSettings`) runs on both plugin-info paths, logs `plugin supported resources are invalid`, and
+  returns `Internal` / `plugin reported invalid supported resources`. `WithSupportedResources` keeps nil
+  values so Validate reports them; `cloneSupportedResources` returns nil for an empty map.
+- `RPCCorrectness_SupportedResourcesMatchSupports` (Standard, `supported_resources_conformance.go`) reads
+  `providers` and the map from `capabilityProfile`, so no extra GetPluginInfo call. It asks Supports
+  through `supportsAnswer` (606's `askSupportsFor` now wraps it). Its tests need a GetPluginInfo stub for
+  the "no key for the sample cloud" case, because the mock reports its `SupportedProviders` as providers
+  and a key outside them fails validation first.
+- `tsconfig.base.json` targets `lib: ES2018`: `Object.hasOwn` (ES2022) passes vitest but fails the build.
+
 ## Active Technologies
+
+- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
+  google.golang.org/grpc, connectrpc.com/connect, buf v1.32.1; no new dependencies
+  (607-plugin-info-supported-resources)
+- N/A (one map<string, ProviderResources> field on GetPluginInfoResponse)
+  (607-plugin-info-supported-resources)
 
 - Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
   google.golang.org/grpc, connectrpc.com/connect, zerolog, buf v1.32.1; no new dependencies
@@ -1587,6 +1625,13 @@ A comprehensive migration guide is available in [MIGRATION.md](./MIGRATION.md) f
 See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable documentation.
 
 ## Recent Changes
+
+- 607-plugin-info-supported-resources: Added GetPluginInfoResponse.supported_resources (field 8,
+  map<string, ProviderResources> from registry.proto), a pre-filter hint whose resource_types entries
+  are matched against ResourceDescriptor.resource_type with "*" and "?" globs; Supports stays final.
+  Added ValidateSupportedResources, MatchResourceTypePattern, pluginsdk.AdvertisesResourceType,
+  WithSupportedResources, WithSupportedResourceTypes, MockPlugin.AdvertisedResourceTypes, the TS
+  helpers, and the Standard check RPCCorrectness_SupportedResourcesMatchSupports (issue 685)
 
 - 606-supports-request-capability: Added SupportsRequest.capability (field 2, PluginCapability;
   UNSPECIFIED means any capability), pluginsdk.RequestedCapability, Client.SupportsFor, the capability
