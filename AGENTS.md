@@ -31,6 +31,10 @@
 ## Active Technologies
 
 - Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
+  google.golang.org/grpc, zerolog, buf v1.32.1; no new dependencies (608-actual-cost-provenance)
+- N/A (one CostProvenance enum field on ActualCostResult) (608-actual-cost-provenance)
+
+- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
   google.golang.org/grpc, connectrpc.com/connect, buf v1.32.1; no new dependencies
   (607-plugin-info-supported-resources)
 - N/A (one map<string, ProviderResources> field on GetPluginInfoResponse)
@@ -92,6 +96,12 @@
 - JSON Schema (Draft 2020-12) for PricingSpec and BudgetSpec validation (001-get-budgets-rpc)
 
 ## Recent Changes
+
+- 608-actual-cost-provenance: Added the CostProvenance enum (UNSPECIFIED, BILLED, ESTIMATED) and
+  ActualCostResult.provenance (field 10) so hosts can prefer a billed result over an estimate;
+  ValidateCostProvenance in both actual-cost validators, pluginsdk.WithActualCostResultProvenance and
+  ActualCostProvenance, MockPlugin.ActualCostProvenance, the Standard conformance check
+  RPCCorrectness_GetActualCostProvenance, and the TS actualCostProvenance reader (issue 686)
 
 - 607-plugin-info-supported-resources: Added GetPluginInfoResponse.supported_resources (field 8,
   map<string, ProviderResources> from registry.proto), a pre-filter hint whose resource_types entries

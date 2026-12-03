@@ -528,6 +528,21 @@ plugin.SupportedResources = map[string][]string{"custom": {"custom:widget:Thing"
 plugin.AdvertisedResourceTypes = map[string][]string{"custom": {"custom:widget:*"}}
 ```
 
+### Cost Provenance Helpers
+
+`ValidateCostProvenance(p)` is the rule behind both actual-cost response validators and the
+`RPCCorrectness_GetActualCostProvenance` check: it accepts `COST_PROVENANCE_UNSPECIFIED`, `BILLED`, and
+`ESTIMATED`, and otherwise returns an error wrapping `ErrInvalidCostProvenance` that names the number.
+`ValidateActualCostResponse` applies it to every result (`result[1]: provenance: invalid cost provenance 7`).
+`IsValidCostProvenance` is the predicate; both are allocation free.
+`MockPlugin.ActualCostProvenance` marks every generated actual-cost result, on the paged and batch paths;
+zero, the default, leaves results unmarked.
+
+```go
+plugin := plugintesting.NewMockPlugin()
+plugin.ActualCostProvenance = pbc.CostProvenance_COST_PROVENANCE_ESTIMATED
+```
+
 ### Recommendation Scorer Testing
 
 Helpers for plugins that implement `RecommendationScorerService.ScoreRecommendations` (see
@@ -911,6 +926,10 @@ The conformance suite provides multi-level validation across four test categorie
 - `RPCCorrectness_GetActualCostWithResource` - GetActualCost accepts a request carrying `resource`, a
   descriptor with tags and nested `attributes` (Standard; a plugin that ignores the field or has no data
   passes, a plugin that rejects it fails)
+- `RPCCorrectness_GetActualCostProvenance` - Every actual-cost result it reads (page size 10, up to 100
+  pages) carries a defined `provenance` (Standard; unmarked, billed, estimated, and mixed results pass, as
+  do no data and a plugin that declares no capabilities and answers `Unimplemented`; an undefined value
+  fails with `ErrInvalidCostProvenance`, naming the page, result, and value)
 - `RPCCorrectness_GetProjectedCostWithAttributes` - GetProjectedCost accepts a descriptor carrying nested
   `attributes` (Basic; a plugin that ignores the field passes)
 - `RPCCorrectness_GetRecommendationsSpot` - Every recommendation it reads (up to 100 pages) pairs a non-zero

@@ -2221,6 +2221,39 @@ The `FallbackHint` enum signals to the core system whether it should query other
 **Important**: For actual errors (API failures, network timeouts), return a gRPC error instead
 of using a fallback hint. Hints are for "no data" scenarios, not system failures.
 
+### Actual Cost Provenance
+
+`ActualCostResult.provenance` says who produced a result's cost: `COST_PROVENANCE_BILLED` for a number
+read from the provider's billing data (an open billing period included), `COST_PROVENANCE_ESTIMATED` for
+one the plugin computed, such as list price times runtime. Unset means `COST_PROVENANCE_UNSPECIFIED`, the
+value every result from an older plugin carries. Each result has its own value, so a response may mix them.
+
+Plugins set it per result with `WithActualCostResultProvenance`. The option does not validate;
+`ValidateActualCostResponse` rejects a value outside the enum with an error that wraps
+`ErrInvalidCostProvenance` and names the result, for example `results[1].provenance: invalid cost
+provenance 7`. `IsValidCostProvenance` is the predicate.
+
+```go
+result := &pbc.ActualCostResult{Timestamp: ts, Cost: cost, Source: "my-plugin"}
+pluginsdk.ApplyActualCostResultOptions(result,
+    pluginsdk.WithActualCostResultProvenance(pbc.CostProvenance_COST_PROVENANCE_BILLED),
+)
+```
+
+Hosts rank results for one resource as billed, then unspecified, then estimated, with plugin priority
+breaking ties within a rank. An estimated result lets the host keep asking later plugins whatever the
+fallback hint says. `ActualCostProvenance(result)` reads the value for ranking: a nil result and any
+value this SDK does not define return `COST_PROVENANCE_UNSPECIFIED`, and each distinct unknown value is
+logged once per process (up to 64 values). Never parse `source` for provenance.
+
+```go
+rank := map[pbc.CostProvenance]int{
+    pbc.CostProvenance_COST_PROVENANCE_BILLED:      0,
+    pbc.CostProvenance_COST_PROVENANCE_UNSPECIFIED: 1,
+    pbc.CostProvenance_COST_PROVENANCE_ESTIMATED:   2,
+}[pluginsdk.ActualCostProvenance(result)]
+```
+
 ### Validation Helpers
 
 Validate responses before returning:
@@ -2243,7 +2276,8 @@ if err := pluginsdk.ValidateRecommendation(rec); err != nil {
 
 Available validation functions:
 
-- `ValidateActualCostResponse(resp)` - Validates results are non-nil with non-negative costs
+- `ValidateActualCostResponse(resp)` - Validates results are non-nil with non-negative costs and a
+  defined `provenance`
 - `ValidateRecommendation(rec)` - Validates recommendation has all required fields
 - `ValidateResourceRecommendationInfo(res)` - Validates resource info fields
 - `ValidateRecommendationImpact(impact)` - Validates impact with ISO 4217 currency

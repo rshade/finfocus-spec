@@ -216,6 +216,30 @@ async function pluginPrices(client: CostSourceClient, resource: ResourceDescript
 }
 ```
 
+### Actual Cost Provenance
+
+Each `ActualCostResult` can say who produced its cost: `CostProvenance.BILLED` (read from the provider's
+billing data) or `CostProvenance.ESTIMATED` (computed by the plugin). Rank results for one resource as
+billed, then unspecified, then estimated, with plugin priority breaking ties; an estimate lets the host
+keep asking later plugins. `actualCostProvenance(result)` gives the Go SDK's answer: `undefined` and
+values this client does not know read as `UNSPECIFIED`, with one `console.warn` per unknown value (up to
+64). `isValidCostProvenance(p)` is the predicate.
+
+```typescript
+import { actualCostProvenance, CostProvenance, type ActualCostResult } from "@rshade/finfocus-client";
+
+function provenanceRank(result: ActualCostResult): number {
+  switch (actualCostProvenance(result)) {
+    case CostProvenance.BILLED:
+      return 0;
+    case CostProvenance.ESTIMATED:
+      return 2;
+    default:
+      return 1;
+  }
+}
+```
+
 ### UsageSourceClient
 
 Calls plugins that serve `UsageSourceService`, which reports per-workload and per-node CPU and

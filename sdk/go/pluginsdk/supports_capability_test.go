@@ -149,10 +149,14 @@ func TestRequestedCapability(t *testing.T) {
 // global logger to a buffer for the rest of the test.
 func captureUnknownCapabilityLog(t *testing.T) *bytes.Buffer {
 	t.Helper()
-	reset := func() {
-		unknownCapabilitiesSeen.Clear()
-		unknownCapabilitiesTracked.Store(0)
-	}
+	return captureWarnerLog(t, &unknownCapabilityWarner)
+}
+
+// captureWarnerLog resets w and routes the global logger into a buffer, undoing both
+// when the test ends, so warn-once tests pass under -count=2.
+func captureWarnerLog(t *testing.T, w *unknownValueWarner) *bytes.Buffer {
+	t.Helper()
+	reset := w.reset
 	reset()
 	var buf bytes.Buffer
 	previous := log.Logger
@@ -194,19 +198,19 @@ func TestRequestedCapabilityBoundsTrackedValues(t *testing.T) {
 	buf := captureUnknownCapabilityLog(t)
 
 	first := int32(maxValidCapability) + 1
-	for i := range int32(maxUnknownCapabilitiesTracked + 10) {
+	for i := range int32(maxUnknownValuesTracked + 10) {
 		req := &pbc.SupportsRequest{Capability: pbc.PluginCapability(first + i)}
 		assert.Equal(t, pbc.PluginCapability_PLUGIN_CAPABILITY_UNSPECIFIED, RequestedCapability(req))
 	}
 	RequestedCapability(&pbc.SupportsRequest{Capability: pbc.PluginCapability(first)})
 
 	tracked := 0
-	unknownCapabilitiesSeen.Range(func(_, _ any) bool {
+	unknownCapabilityWarner.seen.Range(func(_, _ any) bool {
 		tracked++
 		return true
 	})
-	assert.Equal(t, maxUnknownCapabilitiesTracked, tracked)
-	assert.Len(t, logLinesContaining(buf, "Unknown Supports capability, treating"), maxUnknownCapabilitiesTracked)
+	assert.Equal(t, maxUnknownValuesTracked, tracked)
+	assert.Len(t, logLinesContaining(buf, "Unknown Supports capability, treating"), maxUnknownValuesTracked)
 	assert.Len(t, logLinesContaining(buf, "Too many unknown Supports capabilities"), 1, buf.String())
 }
 

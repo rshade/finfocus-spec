@@ -110,7 +110,7 @@ const (
 // Use separate MockPlugin instances for concurrent tests.
 //
 // Fields that must be set before Start() include: ShouldError* flags, *Delay durations,
-// FallbackHint, ExpiresAtDuration, ProjectedCostExpiresAtDuration, ProjectedCostBreakdown,
+// FallbackHint, ExpiresAtDuration, ActualCostProvenance, ProjectedCostExpiresAtDuration, ProjectedCostBreakdown,
 // ProjectedCostPriceOptions, RegionPrices, OnDemandEquivalentMonthlyCost, EstimateCostExpiresAtDuration,
 // EstimateCostPriceOptions, MockBudgets,
 // DryRun* fields, PricingCategory/SpotRiskScore fields, and RecommendationsConfig.
@@ -191,6 +191,11 @@ type MockPlugin struct {
 	// Negative values produce past timestamps (immediately-stale semantics),
 	// which is useful for testing cache expiration logic.
 	ExpiresAtDuration time.Duration
+
+	// ActualCostProvenance marks every generated ActualCostResult, on the paged
+	// GetActualCost path and the batch path, with this value. Zero (the default)
+	// leaves results unmarked, so they report COST_PROVENANCE_UNSPECIFIED.
+	ActualCostProvenance pbc.CostProvenance
 
 	// ProjectedCostExpiresAtDuration configures the expires_at hint for projected
 	// cost responses. Same semantics as ExpiresAtDuration: zero means unset,
@@ -1147,6 +1152,7 @@ func (m *MockPlugin) GetActualCost(
 			UsageAmount: usageAmount,
 			UsageUnit:   usageUnitHour,
 			Source:      m.PluginName,
+			Provenance:  m.ActualCostProvenance,
 		}
 
 		// Set expires_at caching hint if configured

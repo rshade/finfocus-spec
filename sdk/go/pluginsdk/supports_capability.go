@@ -15,28 +15,18 @@
 package pluginsdk
 
 import (
-	"sync"
-	"sync/atomic"
-
-	"github.com/rs/zerolog/log"
-
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
 
-// maxUnknownCapabilitiesTracked caps the dedup set below, so a caller sending many
-// distinct unknown values cannot grow plugin memory without limit.
-const maxUnknownCapabilitiesTracked = 64
-
-// unknownCapabilitiesSeen records unknown capability values already logged, so a
-// host that asks on every routing decision produces one warning per value.
-// unknownCapabilitiesTracked counts its entries; once it reaches
-// maxUnknownCapabilitiesTracked, new values are no longer recorded or logged.
+// unknownCapabilityWarner logs each unknown capability value once, so a host that
+// asks on every routing decision produces one warning per value.
 //
 //nolint:gochecknoglobals // Process-wide dedup state for the unknown-capability warning.
-var (
-	unknownCapabilitiesSeen    sync.Map
-	unknownCapabilitiesTracked atomic.Int32
-)
+var unknownCapabilityWarner = unknownValueWarner{
+	field:      "capability",
+	unknownMsg: "Unknown Supports capability, treating as UNSPECIFIED",
+	limitMsg:   "Too many unknown Supports capabilities, no longer logging new values",
+}
 
 // RequestedCapability returns the capability a Supports request asks about.
 // Known values are returned unchanged. PLUGIN_CAPABILITY_UNSPECIFIED and a nil
@@ -59,24 +49,6 @@ func RequestedCapability(req *pbc.SupportsRequest) pbc.PluginCapability {
 	if capability == pbc.PluginCapability_PLUGIN_CAPABILITY_UNSPECIFIED || IsValidCapability(capability) {
 		return capability
 	}
-	warnUnknownCapability(int32(capability))
+	unknownCapabilityWarner.warn(int32(capability))
 	return pbc.PluginCapability_PLUGIN_CAPABILITY_UNSPECIFIED
-}
-
-// warnUnknownCapability logs an unknown value the first time it is seen, until
-// maxUnknownCapabilitiesTracked values are recorded. Concurrent first sightings can
-// overshoot the cap by at most the number of racing goroutines.
-func warnUnknownCapability(raw int32) {
-	if unknownCapabilitiesTracked.Load() >= maxUnknownCapabilitiesTracked {
-		return
-	}
-	if _, seen := unknownCapabilitiesSeen.LoadOrStore(raw, struct{}{}); seen {
-		return
-	}
-	log.Warn().Int32("capability", raw).Msg("Unknown Supports capability, treating as UNSPECIFIED")
-	if unknownCapabilitiesTracked.Add(1) == maxUnknownCapabilitiesTracked {
-		log.Warn().
-			Int("limit", maxUnknownCapabilitiesTracked).
-			Msg("Too many unknown Supports capabilities, no longer logging new values")
-	}
 }
