@@ -56,14 +56,11 @@ func ValidateSupportedResources(resources map[string]*pbc.ProviderResources, pro
 	if len(resources) == 0 {
 		return nil
 	}
-	known := 0
-	for _, provider := range ValidProviders {
-		if _, ok := resources[provider]; ok {
-			known++
+	for provider := range resources {
+		if !isValidProvider(provider) {
+			return supportedResourcesErrorf("supported_resources[%q]: unknown provider",
+				lowestUnknownProvider(resources))
 		}
-	}
-	if known != len(resources) {
-		return supportedResourcesErrorf("supported_resources[%q]: unknown provider", lowestUnknownProvider(resources))
 	}
 	restricted := len(providers) > 0 && !slices.Contains(providers, "*")
 	for _, provider := range ValidProviders {

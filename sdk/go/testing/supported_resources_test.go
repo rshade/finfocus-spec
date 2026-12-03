@@ -18,6 +18,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -198,4 +199,18 @@ func BenchmarkValidateSupportedResources(b *testing.B) {
 	for b.Loop() {
 		_ = plugintesting.ValidateSupportedResources(valid, providers)
 	}
+}
+
+func TestValidateSupportedResourcesIgnoresDuplicateValidProviders(t *testing.T) {
+	saved := plugintesting.ValidProviders
+	t.Cleanup(func() { plugintesting.ValidProviders = saved }) //nolint:reassign // restore the exported list
+	//nolint:reassign // a duplicate entry must not break the unknown-key check
+	plugintesting.ValidProviders = append(slices.Clone(saved), "custom")
+
+	resources := map[string]*pbc.ProviderResources{"custom": {ResourceTypes: []string{"custom:db"}}}
+	require.NoError(t, plugintesting.ValidateSupportedResources(resources, nil))
+
+	resources["azure-native"] = &pbc.ProviderResources{ResourceTypes: []string{"x"}}
+	require.EqualError(t, plugintesting.ValidateSupportedResources(resources, nil),
+		`supported_resources["azure-native"]: unknown provider`)
 }

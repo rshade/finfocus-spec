@@ -20,6 +20,7 @@ import (
 	"net"
 	"testing"
 
+	"connectrpc.com/connect"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -251,6 +252,29 @@ func TestSupportedResources_RejectProvider(t *testing.T) {
 	resp, err := NewServer(good).GetPluginInfo(context.Background(), &pbc.GetPluginInfoRequest{})
 	require.NoError(t, err)
 	assert.Equal(t, []string{"custom:db"}, resp.GetSupportedResources()["custom"].GetResourceTypes())
+}
+
+func TestSupportedResources_RejectOverConnect(t *testing.T) {
+	providerPath := &settingsProvider{mockPlugin: mockPlugin{name: "p"}, resp: &pbc.GetPluginInfoResponse{
+		Name: "p", Version: "v1.0.0", SpecVersion: SpecVersion, Providers: []string{"custom"},
+		SupportedResources: duplicateCustomList(),
+	}}
+	configured := NewPluginInfo("p", "v1.0.0", WithProviders("custom"), WithSupportedResources(duplicateCustomList()))
+	servers := map[string]*Server{
+		"provider":   NewServer(providerPath),
+		"configured": NewServerWithOptions(&mockPlugin{name: "p"}, nil, nil, configured),
+	}
+	for name, server := range servers {
+		t.Run(name, func(t *testing.T) {
+			resp, err := NewConnectHandler(server).GetPluginInfo(
+				context.Background(), connect.NewRequest(&pbc.GetPluginInfoRequest{}))
+			require.Nil(t, resp)
+			assert.Equal(t, connect.CodeInternal, connect.CodeOf(err))
+			var connectErr *connect.Error
+			require.ErrorAs(t, err, &connectErr)
+			assert.Equal(t, "plugin reported invalid supported resources", connectErr.Message())
+		})
+	}
 }
 
 func TestSupportedResources_RejectConfiguredWithoutServe(t *testing.T) {
