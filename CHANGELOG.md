@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.13](https://github.com/rshade/finfocus-spec/compare/v0.7.12...v0.7.13) (2026-12-03)
+
+
+### Added
+
+* **pluginsdk:** add WithExpectedName plugin name checks to conformance ([4ca6124](https://github.com/rshade/finfocus-spec/commit/4ca61243a4e47d8bb716af525342da1176e8c08d))
+* **proto:** add supported_resources to GetPluginInfo ([e40f03d](https://github.com/rshade/finfocus-spec/commit/e40f03d58fcb7ba8ad281604f4858f4e8044acdd)), closes [#685](https://github.com/rshade/finfocus-spec/issues/685)
+* **proto:** mark actual-cost results as billed or estimated ([#689](https://github.com/rshade/finfocus-spec/issues/689)) ([a5c867b](https://github.com/rshade/finfocus-spec/commit/a5c867b796f189e5543b9561ae82dc1304268934))
+
+
+### Changed
+
+* **testing:** check supported_resources keys one at a time ([0ef75d5](https://github.com/rshade/finfocus-spec/commit/0ef75d5ae0b507a6dbd2ea388de3e6439870e768))
+
 ## [0.7.12](https://github.com/rshade/finfocus-spec/compare/v0.7.11...v0.7.12) (2026-11-09)
 
 
