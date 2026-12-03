@@ -260,6 +260,7 @@ func NewActualCostResponse(opts ...ActualCostResponseOption) *pbc.GetActualCostR
 //   - All results have non-negative costs
 //   - All results have non-empty source identifiers
 //   - No nil results in the results slice
+//   - Every provenance is a defined CostProvenance value (wraps ErrInvalidCostProvenance)
 //
 // Validation stops at the first error encountered. To find all validation errors
 // in a response, you would need to implement your own multi-error collection.
@@ -298,6 +299,12 @@ func ValidateActualCostResponse(resp *pbc.GetActualCostResponse) error {
 		if result.GetSource() == "" {
 			return fmt.Errorf("results[%d].source cannot be empty", i)
 		}
+		// Only an invalid value calls out, and that path returns, so the loop spills
+		// nothing for this check. Placed before expires_at so it is not a merge point
+		// after the CheckValid call.
+		if p := result.GetProvenance(); !IsValidCostProvenance(p) {
+			return invalidResultProvenance(i, p)
+		}
 		if ts := result.GetExpiresAt(); ts != nil {
 			if err := ts.CheckValid(); err != nil {
 				return fmt.Errorf("results[%d].expires_at is invalid: %w", i, err)
@@ -306,6 +313,13 @@ func ValidateActualCostResponse(resp *pbc.GetActualCostResponse) error {
 	}
 
 	return nil
+}
+
+// invalidResultProvenance builds the error for an undefined provenance outside
+// ValidateActualCostResponse, whose valid path must stay as cheap as it was before
+// provenance existed.
+func invalidResultProvenance(i int, p pbc.CostProvenance) error {
+	return fmt.Errorf("results[%d].provenance: %w", i, plugintesting.ValidateCostProvenance(p))
 }
 
 // =============================================================================

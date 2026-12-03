@@ -360,6 +360,7 @@ message ActualCostResult {
   double usage_amount = 3;        // optional
   string usage_unit = 4;          // e.g., "hour", "GB"
   string source = 5;              // your plugin name
+  CostProvenance provenance = 10; // BILLED, ESTIMATED, or unset (UNSPECIFIED)
 }
 ```
 
@@ -404,6 +405,40 @@ func (s *Server) GetActualCost(ctx context.Context, req *pbc.GetActualCostReques
     // Query cost source using identifier...
 }
 ```
+
+**Marking Billed or Estimated Results**:
+
+`ActualCostResult.provenance` says who produced each result's cost, so a host can prefer a bill over an
+estimate without knowing plugin names:
+
+| Value | Set it when |
+| --- | --- |
+| `COST_PROVENANCE_BILLED` | The cost was read from the provider's billing data, even for a billing period that is still open |
+| `COST_PROVENANCE_ESTIMATED` | Your plugin computed the cost, for example list price times usage or runtime |
+| `COST_PROVENANCE_UNSPECIFIED` | Unset. Every result from a plugin built before this field reads this way |
+
+- The value describes the source of the number, not whether the period is final. Finality is the FOCUS
+  billing period status, and cost basis (billed, effective, amortized) stays in the FOCUS record
+- Each result carries its own value, so one response may mix them, for example billed days followed by
+  an estimate for today
+- Hosts rank results for one resource as `BILLED`, then `UNSPECIFIED`, then `ESTIMATED`, and use plugin
+  priority only to break ties within a rank. An `ESTIMATED` result lets the host keep asking later
+  plugins whatever `fallback_hint` says. Hosts never parse `source` for provenance
+- `pluginsdk.ValidateActualCostResponse` rejects a value outside the enum, and the Standard conformance
+  check `RPCCorrectness_GetActualCostProvenance` does the same on every page. Whether a `BILLED` number
+  really came from a bill cannot be checked; it is your plugin's contract
+
+```go
+result := &pbc.ActualCostResult{Timestamp: ts, Cost: cost, Source: "my-plugin"}
+pluginsdk.ApplyActualCostResultOptions(result,
+    pluginsdk.WithActualCostResultProvenance(pbc.CostProvenance_COST_PROVENANCE_ESTIMATED),
+)
+```
+
+**Migration**: a plugin that fills gaps by multiplying a list price by usage or runtime should set
+`ESTIMATED` on those results. This alone lets a host prefer an older billing plugin that sets nothing.
+A plugin that reads the provider's billing data should set `BILLED`. Plugins that set nothing keep
+working unchanged.
 
 #### GetProjectedCost RPC
 

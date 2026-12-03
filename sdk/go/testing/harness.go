@@ -288,7 +288,17 @@ func ValidateActualCostResult(result *pbc.ActualCostResult) error {
 		return errors.New("source is required")
 	}
 
+	if p := result.GetProvenance(); !IsValidCostProvenance(p) {
+		return invalidResultProvenance(p)
+	}
+
 	return nil
+}
+
+// invalidResultProvenance keeps the error wrap out of ValidateActualCostResult: an
+// inline fmt.Errorf there grew its frame from 80 to 96 bytes and slowed the valid path.
+func invalidResultProvenance(p pbc.CostProvenance) error {
+	return fmt.Errorf("provenance: %w", ValidateCostProvenance(p))
 }
 
 // ValidateProjectedCostResponse validates a GetProjectedCost RPC response.

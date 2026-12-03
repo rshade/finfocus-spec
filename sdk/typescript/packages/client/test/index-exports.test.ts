@@ -73,6 +73,13 @@ describe('cost parse public exports', () => {
   });
 });
 
+describe('cost provenance public exports', () => {
+  it('exports the reader and the predicate', () => {
+    expect(typeof publicSDK.actualCostProvenance).toBe('function');
+    expect(typeof publicSDK.isValidCostProvenance).toBe('function');
+  });
+});
+
 describe('supported resources public exports', () => {
   it('exports the matcher and the decision helper', () => {
     expect(typeof publicSDK.matchResourceTypePattern).toBe('function');

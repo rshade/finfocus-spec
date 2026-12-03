@@ -705,7 +705,22 @@ func testInvalidTimeRangeHandling(harness *TestHarness) TestResult {
 // RPCCorrectnessTests returns the RPC correctness conformance tests.
 func RPCCorrectnessTests() []ConformanceSuiteTest {
 	return append(coreRPCCorrectnessTests(), recommendationsSpotTest(), supportsCapabilityTest(),
-		supportedResourcesMatchSupportsTest())
+		supportedResourcesMatchSupportsTest(), actualCostProvenanceTest())
+}
+
+// actualCostProvenanceTest returns the Standard check that every actual-cost result's
+// provenance is a defined value.
+func actualCostProvenanceTest() ConformanceSuiteTest {
+	return ConformanceSuiteTest{
+		Name:        "RPCCorrectness_GetActualCostProvenance",
+		Description: "Validates every actual-cost result's provenance is a defined value, on every page",
+		Category:    CategoryRPCCorrectness,
+		MinLevel:    ConformanceLevelStandard,
+		TestFunc: withCapability(
+			pbc.PluginCapability_PLUGIN_CAPABILITY_ACTUAL_COSTS,
+			createGetActualCostProvenanceRPCTest(),
+		),
+	}
 }
 
 // recommendationsSpotTest returns the Standard check for the spot pricing fields on recommendations.

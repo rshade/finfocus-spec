@@ -603,6 +603,8 @@ func (c *PluginChain) GetActualCost(
     ctx context.Context,
     req *pbc.GetActualCostRequest,
 ) (*pbc.GetActualCostResponse, error) {
+    var best *pbc.GetActualCostResponse  // best-ranked answer so far; earlier plugins win ties
+    var empty *pbc.GetActualCostResponse // first definitive answer with no results
     for i, plugin := range c.plugins {
         resp, err := plugin.GetActualCost(ctx, req)
         if err != nil {
@@ -611,25 +613,88 @@ func (c *PluginChain) GetActualCost(
             continue
         }
 
-        switch resp.GetFallbackHint() {
-        case pbc.FallbackHint_FALLBACK_HINT_NONE:
-            // Plugin has authoritative data
-            return resp, nil
-
-        case pbc.FallbackHint_FALLBACK_HINT_RECOMMENDED:
-            // Plugin suggests trying others, but we can use this if nothing better
-            if len(resp.GetResults()) > 0 {
-                // Save as fallback and continue
-                continue
-            }
-
-        case pbc.FallbackHint_FALLBACK_HINT_REQUIRED:
+        hint := resp.GetFallbackHint()
+        if hint == pbc.FallbackHint_FALLBACK_HINT_REQUIRED {
             // Plugin explicitly cannot handle - must try next
             continue
         }
+        if len(resp.GetResults()) == 0 {
+            // Nothing to rank, and no reason to stop: a later plugin may have data,
+            // and an empty answer must not replace an estimate already saved.
+            if hint == pbc.FallbackHint_FALLBACK_HINT_NONE && empty == nil {
+                empty = resp
+            }
+            continue
+        }
+        if best == nil || responseRank(resp) < responseRank(best) {
+            best = resp
+        }
+        // NONE means the plugin is the definitive source, so stop asking, unless it
+        // marked results as estimates (see Ranking Results by Cost Provenance below).
+        if hint != pbc.FallbackHint_FALLBACK_HINT_RECOMMENDED && !hasEstimate(resp) {
+            break
+        }
     }
 
+    if best != nil {
+        return best, nil
+    }
+    if empty != nil {
+        return empty, nil // a definitive source reported no charges
+    }
     return nil, status.Error(codes.NotFound, "no plugin could provide cost data")
+}
+```
+
+### Ranking Results by Cost Provenance
+
+Each `ActualCostResult` can say who produced its cost: `COST_PROVENANCE_BILLED` (read from the
+provider's billing data) or `COST_PROVENANCE_ESTIMATED` (computed by the plugin, for example list price
+times runtime). Results from plugins built before the field report `COST_PROVENANCE_UNSPECIFIED`.
+
+When several plugins answer for one resource, rank `BILLED` first, then `UNSPECIFIED`, then
+`ESTIMATED`, and use plugin priority only within a rank. An `ESTIMATED` result keeps the host asking
+later plugins even when `fallback_hint` is `NONE`; keep the estimate to fill gaps no bill covers.
+Read the value with `pluginsdk.ActualCostProvenance`, which turns values this SDK does not know into
+`UNSPECIFIED`, and never parse `source`.
+
+The chain above ranks whole responses, which is the simplest form. A host that merges per result
+(for example by timestamp) can keep the billed days of a mixed response and fill only the estimated
+days from another plugin.
+
+```go
+// provenanceRank orders results for one resource: lower ranks win, and plugin
+// priority breaks ties within a rank.
+func provenanceRank(result *pbc.ActualCostResult) int {
+    switch pluginsdk.ActualCostProvenance(result) {
+    case pbc.CostProvenance_COST_PROVENANCE_BILLED:
+        return 0
+    case pbc.CostProvenance_COST_PROVENANCE_ESTIMATED:
+        return 2
+    default:
+        return 1
+    }
+}
+
+// responseRank ranks a whole response by its lowest-ranked result, so a response
+// holding any estimate loses to one with only billed or unspecified results.
+func responseRank(resp *pbc.GetActualCostResponse) int {
+    rank := 0
+    for _, result := range resp.GetResults() {
+        rank = max(rank, provenanceRank(result))
+    }
+    return rank
+}
+
+// hasEstimate reports whether a response holds an estimate, which lets the host
+// keep asking later plugins for the same resource.
+func hasEstimate(resp *pbc.GetActualCostResponse) bool {
+    for _, result := range resp.GetResults() {
+        if pluginsdk.ActualCostProvenance(result) == pbc.CostProvenance_COST_PROVENANCE_ESTIMATED {
+            return true
+        }
+    }
+    return false
 }
 ```
 

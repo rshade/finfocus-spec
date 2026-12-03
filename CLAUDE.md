@@ -1395,7 +1395,38 @@ parallel subtests complete.
   and a key outside them fails validation first.
 - `tsconfig.base.json` targets `lib: ES2018`: `Object.hasOwn` (ES2022) passes vitest but fails the build.
 
+### Actual Cost Provenance Pattern (608-actual-cost-provenance)
+
+- `CostProvenance` (UNSPECIFIED 0, BILLED 1, ESTIMATED 2) sits next to `FallbackHint`; `ActualCostResult.provenance`
+  is field 10. The values say who produced the number (billing data or the plugin's own math), not finality
+  (FOCUS billing period status) or cost basis (FOCUS record). No AMORTIZED value.
+- Host guidance lives in the proto comment: rank BILLED, then UNSPECIFIED, then ESTIMATED, priority breaks ties
+  within a rank, and an ESTIMATED result keeps the host asking whatever `fallback_hint` says. UNSPECIFIED sits in
+  the middle so a marked list-price fallback stops hiding an older, unmarked billing plugin.
+- The rule is `plugintesting.ValidateCostProvenance` (`sdk/go/testing/cost_provenance.go`). The harness's
+  `ValidateActualCostResult` applies it, so every actual-cost conformance check enforces it; `pluginsdk`
+  aliases the sentinel. Both validators keep a call-free valid path: `!IsValidCostProvenance(p)` inlines to
+  one unsigned compare, and only an undefined value calls `invalidResultProvenance`, whose path returns. A
+  `!= 0` guard that called a helper and continued spilled the loop index per result, and an inline wrap grew
+  the harness frame 80 to 96 bytes. The `pluginsdk` check sits before `expires_at`, or it becomes a merge
+  point after the `CheckValid` call that reloads registers. The remaining cost is about 0.1-0.15 ns per
+  result (research R6). `sdk/go/testing`'s `BenchmarkValidateActualCostResponse` measures the `pluginsdk`
+  validator, not the harness one.
+- `pluginsdk.ActualCostProvenance` maps unknown values to UNSPECIFIED and warns once per value. 606's
+  `RequestedCapability` and this reader share `unknownValueWarner` (`unknown_value_warner.go`, cap
+  `maxUnknownValuesTracked` 64, one package-level instance per enum). Tests capture its log with
+  `captureWarnerLog(t, &warner)`, which resets it so they pass under `-count=2`.
+- `RPCCorrectness_GetActualCostProvenance` (Standard, `cost_provenance_conformance.go`) pages with size 10 up to
+  100 pages. NotFound and Unavailable pass; a first-page Unimplemented passes only when no capabilities are
+  declared (the 604 rule). `TestActualCostChecksSendResource` pins the number of actual-cost checks (now 5).
+- Both batch paths copy `resp.GetResults()`, so the field passes through; `MockPlugin.ActualCostProvenance`
+  is set in the `GetActualCost` loop and reaches batch through `batchActualCost`.
+
 ## Active Technologies
+
+- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
+  google.golang.org/grpc, zerolog, buf v1.32.1; no new dependencies (608-actual-cost-provenance)
+- N/A (one CostProvenance enum field on ActualCostResult) (608-actual-cost-provenance)
 
 - Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
   google.golang.org/grpc, connectrpc.com/connect, buf v1.32.1; no new dependencies
@@ -1625,6 +1656,12 @@ A comprehensive migration guide is available in [MIGRATION.md](./MIGRATION.md) f
 See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable documentation.
 
 ## Recent Changes
+
+- 608-actual-cost-provenance: Added the CostProvenance enum (UNSPECIFIED, BILLED, ESTIMATED) and
+  ActualCostResult.provenance (field 10) so hosts can prefer a billed result over an estimate;
+  ValidateCostProvenance in both actual-cost validators, pluginsdk.WithActualCostResultProvenance and
+  ActualCostProvenance, MockPlugin.ActualCostProvenance, the Standard conformance check
+  RPCCorrectness_GetActualCostProvenance, and the TS actualCostProvenance reader (issue 686)
 
 - 607-plugin-info-supported-resources: Added GetPluginInfoResponse.supported_resources (field 8,
   map<string, ProviderResources> from registry.proto), a pre-filter hint whose resource_types entries
