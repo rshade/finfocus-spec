@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.11](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.10...finfocus-client-v0.7.11) (2026-12-03)
+
+
+### Features
+
+* **proto:** add supported_resources to GetPluginInfo ([e40f03d](https://github.com/rshade/finfocus-spec/commit/e40f03d58fcb7ba8ad281604f4858f4e8044acdd)), closes [#685](https://github.com/rshade/finfocus-spec/issues/685)
+* **proto:** mark actual-cost results as billed or estimated ([#689](https://github.com/rshade/finfocus-spec/issues/689)) ([a5c867b](https://github.com/rshade/finfocus-spec/commit/a5c867b796f189e5543b9561ae82dc1304268934))
+
 ## [0.7.10](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.9...finfocus-client-v0.7.10) (2026-11-09)
 
 
