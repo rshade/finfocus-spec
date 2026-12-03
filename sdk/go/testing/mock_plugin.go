@@ -131,6 +131,12 @@ type MockPlugin struct {
 	SupportedProviders []string
 	SupportedResources map[string][]string // provider -> resource types
 
+	// AdvertisedResourceTypes is the GetPluginInfo supported_resources list, as
+	// provider -> resource-type patterns. Nil means the mock advertises no list.
+	// It is returned as configured, not validated, and is independent of
+	// SupportedResources so tests can advertise a list that disagrees with Supports.
+	AdvertisedResourceTypes map[string][]string
+
 	// UnsupportedCapabilities lists capabilities Supports answers "not supported" for,
 	// once the provider and resource type are supported. Nil ignores the capability.
 	UnsupportedCapabilities []pbc.PluginCapability
@@ -472,6 +478,12 @@ func (m *MockPlugin) GetPluginInfo(
 			if setting != nil {
 				resp.Settings[i] = proto.CloneOf(setting)
 			}
+		}
+	}
+	if m.AdvertisedResourceTypes != nil {
+		resp.SupportedResources = make(map[string]*pbc.ProviderResources, len(m.AdvertisedResourceTypes))
+		for provider, types := range m.AdvertisedResourceTypes {
+			resp.SupportedResources[provider] = &pbc.ProviderResources{ResourceTypes: slices.Clone(types)}
 		}
 	}
 	return resp, nil

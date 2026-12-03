@@ -1,0 +1,264 @@
+// Copyright 2026 The FinFocus Authors
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+package pluginsdk //nolint:testpackage // Uses the unexported mockPlugin and Server wiring.
+
+import (
+	"bytes"
+	"context"
+	"net"
+	"testing"
+
+	"github.com/rs/zerolog"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
+
+	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
+	plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
+)
+
+func TestSupportedResources_Configured(t *testing.T) {
+	info := NewPluginInfo("p", "v1.0.0",
+		WithProviders("custom"),
+		WithSupportedResourceTypes("custom", "custom:storage:*"),
+		WithSupportedResourceTypes("custom", "custom:compute:Instance"),
+	)
+	resp := mustPluginInfo(t, &mockPlugin{name: "p"}, info)
+	require.Len(t, resp.GetSupportedResources(), 1)
+	assert.Equal(t, []string{"custom:storage:*", "custom:compute:Instance"},
+		resp.GetSupportedResources()["custom"].GetResourceTypes())
+}
+
+func TestSupportedResources_OptionsCopy(t *testing.T) {
+	patterns := []string{"custom:storage:*"}
+	info := NewPluginInfo("p", "v1.0.0", WithProviders("custom"),
+		WithSupportedResourceTypes("custom", patterns...))
+	patterns[0] = "custom:changed"
+	assert.Equal(t, []string{"custom:storage:*"}, info.SupportedResources["custom"].GetResourceTypes())
+
+	value := &pbc.ProviderResources{ResourceTypes: []string{"custom:db"}}
+	declared := map[string]*pbc.ProviderResources{"custom": value, "gcp": nil}
+	info = NewPluginInfo("p", "v1.0.0", WithProviders("custom", "gcp"), WithSupportedResources(declared))
+	value.ResourceTypes[0] = "custom:changed"
+	value.ResourceTypes = append(value.ResourceTypes, "custom:extra")
+	declared["aws"] = &pbc.ProviderResources{ResourceTypes: []string{"aws:ec2"}}
+	delete(declared, "gcp")
+
+	require.Len(t, info.SupportedResources, 2)
+	assert.Equal(t, []string{"custom:db"}, info.SupportedResources["custom"].GetResourceTypes())
+	gcp, ok := info.SupportedResources["gcp"]
+	assert.True(t, ok, "a nil value stays a present key so Validate reports it")
+	assert.Nil(t, gcp)
+
+	served := NewPluginInfo("p", "v1.0.0", WithProviders("custom"),
+		WithSupportedResources(map[string]*pbc.ProviderResources{"custom": {ResourceTypes: []string{"custom:db"}}}))
+	resp := mustPluginInfo(t, &mockPlugin{name: "p"}, served)
+	served.SupportedResources["custom"].ResourceTypes[0] = "custom:changed"
+	assert.Equal(t, []string{"custom:db"}, resp.GetSupportedResources()["custom"].GetResourceTypes())
+}
+
+func advertisingInfo() *pbc.GetPluginInfoResponse {
+	return &pbc.GetPluginInfoResponse{
+		SupportedResources: map[string]*pbc.ProviderResources{
+			"custom": {ResourceTypes: []string{"custom:storage:*", "custom:compute:Instance"}},
+		},
+	}
+}
+
+func TestAdvertisesResourceType(t *testing.T) {
+	cases := []struct {
+		name         string
+		info         *pbc.GetPluginInfoResponse
+		resourceType string
+		want         bool
+	}{
+		{"nil info", nil, "custom:network:Gateway", true},
+		{"empty map", &pbc.GetPluginInfoResponse{}, "custom:network:Gateway", true},
+		{"no key for the cloud", &pbc.GetPluginInfoResponse{SupportedResources: map[string]*pbc.ProviderResources{
+			"gcp": {ResourceTypes: []string{"gcp:x"}},
+		}}, "custom:network:Gateway", true},
+		{"pattern matches", advertisingInfo(), "custom:storage:Bucket", true},
+		{"exact entry matches", advertisingInfo(), "custom:compute:Instance", true},
+		{"nothing matches", advertisingInfo(), "custom:network:Gateway", false},
+		{"nil value for the cloud", &pbc.GetPluginInfoResponse{SupportedResources: map[string]*pbc.ProviderResources{
+			"custom": nil,
+		}}, "custom:network:Gateway", false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.want, AdvertisesResourceType(tc.info, "custom", tc.resourceType))
+		})
+	}
+}
+
+func TestMatchResourceTypePatternDelegates(t *testing.T) {
+	for _, tc := range [][2]string{{"custom:*", "custom:a/b"}, {"custom:db?", "custom:db"}, {"*", ""}} {
+		assert.Equal(t, plugintesting.MatchResourceTypePattern(tc[0], tc[1]), MatchResourceTypePattern(tc[0], tc[1]))
+	}
+}
+
+func TestAdvertisesResourceTypeAllocs(t *testing.T) {
+	info := advertisingInfo()
+	for _, resourceType := range []string{"custom:storage:Bucket", "custom:network:Gateway"} {
+		allocs := testing.AllocsPerRun(100, func() { AdvertisesResourceType(info, "custom", resourceType) })
+		assert.Zero(t, allocs, resourceType)
+	}
+	allocs := testing.AllocsPerRun(100, func() { AdvertisesResourceType(info, "gcp", "gcp:x") })
+	assert.Zero(t, allocs, "no hint")
+}
+
+func BenchmarkAdvertisesResourceType(b *testing.B) {
+	info := advertisingInfo()
+	b.ReportAllocs()
+	for b.Loop() {
+		AdvertisesResourceType(info, "custom", "custom:network:Gateway")
+	}
+}
+
+func TestSupportedResources_Empty(t *testing.T) {
+	info := NewPluginInfo("p", "v1.0.0", WithProviders("custom"), WithMetadata("build", "1"))
+	resp := mustPluginInfo(t, &mockPlugin{name: "p"}, info)
+	assert.Empty(t, resp.GetSupportedResources())
+
+	want := &pbc.GetPluginInfoResponse{
+		Name:         "p",
+		Version:      "v1.0.0",
+		SpecVersion:  SpecVersion,
+		Providers:    []string{"custom"},
+		Metadata:     resp.GetMetadata(),
+		Capabilities: resp.GetCapabilities(),
+	}
+	assert.True(t, proto.Equal(want, resp), "got %v", resp)
+	assert.Equal(t, "1", resp.GetMetadata()["build"])
+	assert.True(t, AdvertisesResourceType(resp, "custom", "custom:anything"))
+
+	provider := &settingsProvider{mockPlugin: mockPlugin{name: "p"}, resp: &pbc.GetPluginInfoResponse{
+		Name: "p", Version: "v1.0.0", SpecVersion: SpecVersion,
+	}}
+	providerResp, err := NewServer(provider).GetPluginInfo(context.Background(), &pbc.GetPluginInfoRequest{})
+	require.NoError(t, err)
+	assert.Empty(t, providerResp.GetSupportedResources())
+	assert.True(t, AdvertisesResourceType(providerResp, "custom", "custom:anything"))
+}
+
+func TestSupportedResources_NotInMetadata(t *testing.T) {
+	list := map[string]*pbc.ProviderResources{"custom": {ResourceTypes: []string{"custom:storage:*"}}}
+	configured := mustPluginInfo(t, &mockPlugin{name: "p"},
+		NewPluginInfo("p", "v1.0.0", WithProviders("custom"), WithSupportedResources(list)))
+
+	provider := &settingsProvider{mockPlugin: mockPlugin{name: "p"}, resp: &pbc.GetPluginInfoResponse{
+		Name: "p", Version: "v1.0.0", SpecVersion: SpecVersion, Providers: []string{"custom"},
+		SupportedResources: list,
+	}}
+	fromProvider, err := NewServer(provider).GetPluginInfo(context.Background(), &pbc.GetPluginInfoRequest{})
+	require.NoError(t, err)
+
+	for _, resp := range []*pbc.GetPluginInfoResponse{configured, fromProvider} {
+		require.Len(t, resp.GetSupportedResources(), 1)
+		for key, value := range resp.GetMetadata() {
+			for _, needle := range []string{"custom:storage", "supported_resources", "resource_types"} {
+				assert.NotContains(t, key, needle)
+				assert.NotContains(t, value, needle)
+			}
+		}
+	}
+}
+
+func TestPluginInfoValidateNoListAllocs(t *testing.T) {
+	info := NewPluginInfo("p", "v1.0.0", WithProviders("custom"))
+	allocs := testing.AllocsPerRun(100, func() { _ = info.Validate() })
+	assert.Zero(t, allocs)
+}
+
+func duplicateCustomList() map[string]*pbc.ProviderResources {
+	return map[string]*pbc.ProviderResources{"custom": {ResourceTypes: []string{"custom:db", "custom:db"}}}
+}
+
+func TestSupportedResources_RejectStatic(t *testing.T) {
+	info := NewPluginInfo("p", "v1.0.0", WithProviders("custom"), WithSupportedResources(duplicateCustomList()))
+	err := info.Validate()
+	require.ErrorIs(t, err, ErrInvalidSupportedResources)
+	assert.Contains(t, err.Error(), `plugin "p"`)
+	assert.Contains(t, err.Error(), `supported_resources["custom"].resource_types[1]: duplicate of resource_types[0]`)
+
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = ln.Close() })
+
+	err = Serve(context.Background(), ServeConfig{
+		Plugin:     &mockPlugin{name: "p"},
+		Listener:   ln,
+		PluginInfo: info,
+	})
+	require.ErrorIs(t, err, ErrInvalidSupportedResources)
+}
+
+func requireInvalidSupportedResources(t *testing.T, resp *pbc.GetPluginInfoResponse, err error, logs string) {
+	t.Helper()
+	require.Nil(t, resp)
+	st, ok := status.FromError(err)
+	require.True(t, ok)
+	assert.Equal(t, codes.Internal, st.Code())
+	assert.Equal(t, "plugin reported invalid supported resources", st.Message())
+	assert.Contains(t, logs, "plugin supported resources are invalid")
+}
+
+func TestSupportedResources_RejectProvider(t *testing.T) {
+	cases := map[string]*pbc.GetPluginInfoResponse{
+		"key not in providers": {
+			Name: "p", Version: "v1.0.0", SpecVersion: SpecVersion, Providers: []string{"aws"},
+			SupportedResources: map[string]*pbc.ProviderResources{"custom": {ResourceTypes: []string{"custom:db"}}},
+		},
+		"duplicate entry": {
+			Name: "p", Version: "v1.0.0", SpecVersion: SpecVersion, Providers: []string{"custom"},
+			SupportedResources: duplicateCustomList(),
+		},
+	}
+	rules := map[string]string{
+		"key not in providers": "provider not in providers",
+		"duplicate entry":      "duplicate of resource_types[0]",
+	}
+	for name, bad := range cases {
+		t.Run(name, func(t *testing.T) {
+			var buf bytes.Buffer
+			logger := zerolog.New(&buf)
+			provider := &settingsProvider{mockPlugin: mockPlugin{name: "p"}, resp: bad}
+			resp, err := NewServerWithOptions(provider, nil, &logger, nil).GetPluginInfo(
+				context.Background(), &pbc.GetPluginInfoRequest{})
+			requireInvalidSupportedResources(t, resp, err, buf.String())
+			assert.Contains(t, buf.String(), rules[name])
+		})
+	}
+
+	good := &settingsProvider{mockPlugin: mockPlugin{name: "p"}, resp: &pbc.GetPluginInfoResponse{
+		Name: "p", Version: "v1.0.0", SpecVersion: SpecVersion, Providers: []string{"custom"},
+		SupportedResources: map[string]*pbc.ProviderResources{"custom": {ResourceTypes: []string{"custom:db"}}},
+	}}
+	resp, err := NewServer(good).GetPluginInfo(context.Background(), &pbc.GetPluginInfoRequest{})
+	require.NoError(t, err)
+	assert.Equal(t, []string{"custom:db"}, resp.GetSupportedResources()["custom"].GetResourceTypes())
+}
+
+func TestSupportedResources_RejectConfiguredWithoutServe(t *testing.T) {
+	var buf bytes.Buffer
+	logger := zerolog.New(&buf)
+	info := NewPluginInfo("p", "v1.0.0", WithProviders("custom"), WithSupportedResources(duplicateCustomList()))
+	resp, err := NewServerWithOptions(&mockPlugin{name: "p"}, nil, &logger, info).GetPluginInfo(
+		context.Background(), &pbc.GetPluginInfoRequest{})
+	requireInvalidSupportedResources(t, resp, err, buf.String())
+	assert.Contains(t, buf.String(), "duplicate of resource_types[0]")
+}

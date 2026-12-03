@@ -48,6 +48,11 @@ type PluginInfo struct {
 	// Empty means the plugin advertises no settings. Entries are not copied
 	// into Metadata. Secret values do not belong in Metadata.
 	Settings []*pbc.PluginSetting
+
+	// SupportedResources lists, per cloud, the resource types this plugin prices,
+	// as exact names or patterns. It is a pre-filter hint for hosts; Supports stays
+	// final. Empty means no hint. It is never copied into Metadata.
+	SupportedResources map[string]*pbc.ProviderResources
 }
 
 // PluginInfoOption is a functional option for configuring PluginInfo.
@@ -211,6 +216,12 @@ func (info *PluginInfo) Validate() error {
 
 	if len(info.Settings) > 0 {
 		if err := plugintesting.ValidatePluginSettings(info.Settings); err != nil {
+			return fmt.Errorf("plugin info validation failed for plugin %q: %w", info.Name, err)
+		}
+	}
+
+	if len(info.SupportedResources) > 0 {
+		if err := plugintesting.ValidateSupportedResources(info.SupportedResources, info.Providers); err != nil {
 			return fmt.Errorf("plugin info validation failed for plugin %q: %w", info.Name, err)
 		}
 	}

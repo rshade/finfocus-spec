@@ -189,6 +189,33 @@ if (!projected.supported) {
 }
 ```
 
+### Supported Resources
+
+A plugin may list, per cloud, the resource types it prices in `GetPluginInfoResponse.supportedResources`.
+`advertisesResourceType(info, provider, resourceType)` gives the Go SDK's answer: `false` only when the
+plugin lists types for that cloud and none matches, so the host can skip the plugin; otherwise call
+`supports`, whose answer is final. `matchResourceTypePattern(pattern, resourceType)` is the matcher:
+`*` matches any run including `/` and `:`, `?` matches one character.
+
+```typescript
+import {
+  advertisesResourceType,
+  CostSourceClient,
+  create,
+  SupportsRequestSchema,
+  type ResourceDescriptor,
+} from "@rshade/finfocus-client";
+
+async function pluginPrices(client: CostSourceClient, resource: ResourceDescriptor): Promise<boolean> {
+  const info = await client.getPluginInfo();
+  if (!advertisesResourceType(info, resource.provider, resource.resourceType)) {
+    return false; // The plugin lists this cloud and no entry matches: skip it.
+  }
+  const answer = await client.supports(create(SupportsRequestSchema, { resource }));
+  return answer.supported; // Supports decides.
+}
+```
+
 ### UsageSourceClient
 
 Calls plugins that serve `UsageSourceService`, which reports per-workload and per-node CPU and

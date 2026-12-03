@@ -60,6 +60,7 @@ export { BillingPeriodBuilder, InvoiceDetailBuilder } from "./builders/invoice-d
 
 // Utilities
 export { actualCostIterator, recommendationsIterator } from "./utils/pagination.js";
+export { advertisesResourceType, matchResourceTypePattern } from "./utils/supported-resources.js";
 export {
   DEFAULT_MAX_BATCH_SIZE,
   MAX_BATCH_SIZE,

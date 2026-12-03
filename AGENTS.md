@@ -31,6 +31,12 @@
 ## Active Technologies
 
 - Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
+  google.golang.org/grpc, connectrpc.com/connect, buf v1.32.1; no new dependencies
+  (607-plugin-info-supported-resources)
+- N/A (one map<string, ProviderResources> field on GetPluginInfoResponse)
+  (607-plugin-info-supported-resources)
+
+- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
   google.golang.org/grpc, connectrpc.com/connect, zerolog, buf v1.32.1; no new dependencies
   (606-supports-request-capability)
 - N/A (one PluginCapability field on SupportsRequest) (606-supports-request-capability)
@@ -86,6 +92,13 @@
 - JSON Schema (Draft 2020-12) for PricingSpec and BudgetSpec validation (001-get-budgets-rpc)
 
 ## Recent Changes
+
+- 607-plugin-info-supported-resources: Added GetPluginInfoResponse.supported_resources (field 8,
+  map<string, ProviderResources> from registry.proto), a pre-filter hint whose resource_types entries
+  are matched against ResourceDescriptor.resource_type with "*" and "?" globs; Supports stays final.
+  Added ValidateSupportedResources, MatchResourceTypePattern, pluginsdk.AdvertisesResourceType,
+  WithSupportedResources, WithSupportedResourceTypes, MockPlugin.AdvertisedResourceTypes, the TS
+  helpers, and the Standard check RPCCorrectness_SupportedResourcesMatchSupports (issue 685)
 
 - 606-supports-request-capability: Added SupportsRequest.capability (field 2, PluginCapability;
   UNSPECIFIED means any capability), pluginsdk.RequestedCapability, Client.SupportsFor, the capability

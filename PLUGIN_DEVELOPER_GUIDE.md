@@ -144,6 +144,31 @@ info := pluginsdk.NewPluginInfo("typesafe", "v1.2.0",
 )
 ```
 
+**Supported resources**. List, per cloud, the resource types the plugin prices with
+`pluginsdk.WithSupportedResourceTypes` or `pluginsdk.WithSupportedResources`, or return
+`supported_resources` from `PluginInfoProvider`. Keys are clouds as a resource descriptor names
+them (`aws`, `azure`, `gcp`, `kubernetes`, `custom`) and must also appear in `providers` unless
+`providers` is empty or `*`. An entry is compared with the descriptor's `resource_type` exactly as
+the host sends it, so list every form your `Supports` accepts. `*` matches any run of characters,
+including `/` and `:`; `?` matches one character; matching is case-sensitive and covers the whole
+type. `billing_modes` and `regions` must be empty here.
+
+The list is a hint. A host skips the plugin for a resource only when the list has a key for the
+resource's cloud and no entry matches; otherwise it calls `Supports`, whose answer is final. Leave
+a cloud out to give no hint for it. Do not list a type that `Supports` declines in every region and
+for every SKU, and do not leave out a type it accepts: the host would skip the plugin and the cost
+would go missing. The Standard check `RPCCorrectness_SupportedResourcesMatchSupports` catches the
+second mistake for the sample resource. A malformed list fails `Serve` before listen, a provider
+that returns one gets `codes.Internal` and the message `plugin reported invalid supported
+resources`, and the list never appears in the legacy metadata map.
+
+```go
+info := pluginsdk.NewPluginInfo("widget-pricer", "v1.0.0",
+    pluginsdk.WithProviders("custom"),
+    pluginsdk.WithSupportedResourceTypes("custom", "custom:widget:*", "widget"),
+)
+```
+
 #### 2. Granular Capability Discovery (`Supports`)
 
 Even if a plugin supports a feature globally (e.g., Recommendations), it may only support

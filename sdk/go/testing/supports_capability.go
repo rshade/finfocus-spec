@@ -93,14 +93,25 @@ func supportsCapabilityQueries(declared []pbc.PluginCapability) []pbc.PluginCapa
 }
 
 func askSupportsFor(harness *TestHarness, resource *pbc.ResourceDescriptor, capability pbc.PluginCapability) error {
+	_, err := supportsAnswer(harness, resource, capability)
+	return err
+}
+
+// supportsAnswer asks Supports about resource for capability and returns its
+// answer once the response is valid.
+func supportsAnswer(
+	harness *TestHarness,
+	resource *pbc.ResourceDescriptor,
+	capability pbc.PluginCapability,
+) (bool, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultTestTimeoutSeconds*time.Second)
 	defer cancel()
 	resp, err := harness.Client().Supports(ctx, &pbc.SupportsRequest{Resource: resource, Capability: capability})
 	if err != nil {
-		return fmt.Errorf("%s: %w", capability, err)
+		return false, fmt.Errorf("%s: %w", capability, err)
 	}
 	if valErr := ValidateSupportsResponse(resp); valErr != nil {
-		return fmt.Errorf("%s: %w", capability, valErr)
+		return false, fmt.Errorf("%s: %w", capability, valErr)
 	}
-	return nil
+	return resp.GetSupported(), nil
 }

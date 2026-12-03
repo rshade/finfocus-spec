@@ -72,3 +72,10 @@ describe('cost parse public exports', () => {
     expectTypeOf<ParseWarning>().toEqualTypeOf<parserMessages.ParseWarning>();
   });
 });
+
+describe('supported resources public exports', () => {
+  it('exports the matcher and the decision helper', () => {
+    expect(typeof publicSDK.matchResourceTypePattern).toBe('function');
+    expect(typeof publicSDK.advertisesResourceType).toBe('function');
+  });
+});
