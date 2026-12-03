@@ -603,7 +603,8 @@ func (c *PluginChain) GetActualCost(
     ctx context.Context,
     req *pbc.GetActualCostRequest,
 ) (*pbc.GetActualCostResponse, error) {
-    var best *pbc.GetActualCostResponse // best-ranked answer so far; earlier plugins win ties
+    var best *pbc.GetActualCostResponse  // best-ranked answer so far; earlier plugins win ties
+    var empty *pbc.GetActualCostResponse // first definitive answer with no results
     for i, plugin := range c.plugins {
         resp, err := plugin.GetActualCost(ctx, req)
         if err != nil {
@@ -617,8 +618,12 @@ func (c *PluginChain) GetActualCost(
             // Plugin explicitly cannot handle - must try next
             continue
         }
-        if hint == pbc.FallbackHint_FALLBACK_HINT_RECOMMENDED && len(resp.GetResults()) == 0 {
-            // Plugin suggests trying others and has nothing to offer
+        if len(resp.GetResults()) == 0 {
+            // Nothing to rank, and no reason to stop: a later plugin may have data,
+            // and an empty answer must not replace an estimate already saved.
+            if hint == pbc.FallbackHint_FALLBACK_HINT_NONE && empty == nil {
+                empty = resp
+            }
             continue
         }
         if best == nil || responseRank(resp) < responseRank(best) {
@@ -633,6 +638,9 @@ func (c *PluginChain) GetActualCost(
 
     if best != nil {
         return best, nil
+    }
+    if empty != nil {
+        return empty, nil // a definitive source reported no charges
     }
     return nil, status.Error(codes.NotFound, "no plugin could provide cost data")
 }
