@@ -33,6 +33,16 @@ centered around the FinOps Foundation's FOCUS standard.
 
 ### Completed Research
 
+- [x] **Where Support-Lifecycle Data Lives**
+  ([#691](https://github.com/rshade/finfocus-spec/issues/691)) (spike) -
+  Verdict: on the cost responses. A typed support-lifecycle record (phase, per-phase monthly cost,
+  product, version, source) and a license-model enum go on `GetProjectedCostResponse` and
+  `EstimateCostResponse`, filled by pricing plugins
+  ([#692](https://github.com/rshade/finfocus-spec/issues/692),
+  [#693](https://github.com/rshade/finfocus-spec/issues/693)). Phase dates are held by comment until
+  two date sources exist. A price-free lifecycle-source service waits for a confirmed catalog
+  source. The license entitlements RPC waits for a second license-position source. Record:
+  `.specify/assessments/support-lifecycle-placement/`. Dec 2026.
 - [x] **Standardized Cost Allocation Lineage Metadata**
   ([#191](https://github.com/rshade/finfocus-spec/issues/191)) -
   Added `LineageNode` chain to `ActualCostResult` and `ResourceDescriptor` with
