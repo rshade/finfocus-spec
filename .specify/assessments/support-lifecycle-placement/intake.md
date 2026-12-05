@@ -68,15 +68,16 @@ guidance rather than the idea):
 > updated to match.
 
 The trimmed checklist asks the assessor to confirm the question is still open, re-check the cited
-inputs, keep any resulting field within the no-one-off rule (constitution II), and weigh option 2
+inputs, keep any resulting field within the issues' own no-one-off rule and constitution II's cross-provider
+examples, and weigh option 2
 against "Follow Established Patterns" (X) and SDK synchronization (XIII).
 
 ## Restated
 
 Decide where the spec should carry the support phase of a priced resource (standard, extended,
 end of life), the dates the phase changes, and the cost after the change. Decide also how a cost
-response says which license model was priced. The output is a placement decision that issues #692
-and #693 implement.
+response says which license model was priced. The output is a placement decision that issues #692, #693,
+and #694 implement.
 
 ## Origin & Context
 
@@ -87,16 +88,17 @@ and #693 implement.
   `cost_breakdown.extended_support` (aws-public PR 520, merged 2026-12-04). aws-public prices RDS
   by license model (PR 521). azure-public prices Azure Hybrid Benefit and the AKS Long Term
   Support plan. None of them can say when the phase changes or which license model they chose.
-- **Gates**: #692 (support lifecycle on cost responses) and #693 (license model and license
-  entitlements). Downstream: core #2387-#2393, aws-public #512 and #513, azure-public #120, and
-  flexera #44 to #46.
+- **Gates**: #692 (support lifecycle on cost responses), #693 (license model and license
+  entitlements), and #694 (scorer inputs). Downstream: core #2387-#2393, aws-public #512 and #513, azure-public #120, and
+  flexera #44 to #46, and finfocus-action #179.
 
 ## First-Glance Unknowns
 
 - [NEEDS CLARIFICATION: Can Flexera Technopedia supply support dates for managed-service versions?
   The input spike rshade/finfocus-plugin-flexera#42 is open with no verdict.]
-- [NEEDS CLARIFICATION: Does more than one plugin or provider need typed phase dates today, as
-  constitution II and the no-one-off rule require?]
+- [NEEDS CLARIFICATION: Which providers and plugins would fill typed phase dates? Constitution II
+  asks for cross-provider examples, and the issues' own "Before implementation" text adds a
+  no-one-off rule.]
 - [NEEDS CLARIFICATION: Is a separate lifecycle-source service an established pattern, or a new
   one that X and XIII make expensive?]
 - [NEEDS CLARIFICATION: Can existing fields (`cost_breakdown`, `PriceOption`, `expires_at`) express

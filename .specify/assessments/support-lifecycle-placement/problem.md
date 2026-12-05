@@ -40,45 +40,44 @@ the ITAM epic that depends on this has nowhere to read it from.
 - Phase dates can come from whoever actually has a support calendar, without forcing a pricing
   plugin to break its own data boundary.
 - The decision keeps the spec within its constitution: it stores values and never calculates them
-  (III), it does not add one-off fields (II), it follows established patterns (X), and its SDK
+  (III), it gives every new field a cross-provider example (II), it follows established patterns (X), and its SDK
   cost is proportionate (XIII).
 
 ## Non-Goals
 
-- Choosing or building a date source: Flexera, endoflife.date, or embedded calendars.
+- Choosing or building a date source or a vulnerability source: Flexera, endoflife.date, or
+  embedded calendars. The spec defines the contracts, and plugin owners decide what to build.
 - Implementing any proto, SDK, plugin, or core change. That is #692, #693, #694, and their
   downstream issues.
 - License compliance or a license ledger. finfocus reads positions and never computes them
   (finfocus#2384 non-goals).
-- Patching or upgrading resources, and vulnerability management.
+- Patching or upgrading resources, and vulnerability management beyond reporting counts.
 - Deciding whether aws-public or azure-public widen their data boundaries. That is each plugin
   owner's call.
 
 ## Success Metrics
 
-- A verdict is recorded on #691 and in `ROADMAP.md`, and #692 and #693 are updated to match
+- A verdict is recorded on #691 and in `ROADMAP.md`, and #692, #693, and #694 are updated to match
   (qualitative, binary; baseline: none recorded).
-- Every field the verdict admits has at least two providers or plugins that would fill it today
-  (baseline: phase prices in 2, aws-public and azure-public; license model in 2, the same; phase
-  dates in 0; license entitlements in 1, Flexera, unconfirmed).
-- The verdict names the condition that would change it, so a later answer from flexera#42 or a new
-  lifecycle source does not reopen the whole question (qualitative).
+- Every field and RPC the verdict admits has a cross-provider example (constitution II): AWS,
+  Azure, GCP, and Kubernetes, or a stated reason a provider has none (qualitative).
+- One design spec covers #692, #693, and #694, so they ship as one minor version (binary).
 - #692 can start without waiting on flexera#42 (binary; baseline: blocked).
 
 ## Cost of Inaction
 
 Phase and license data keeps leaking into free text (`billing_detail`'s "extended support not
 priced: …") and into amounts with no label (`cost_breakdown.extended_support`,
-`cost_breakdown.license`). Core issues #2387 to #2391 and #2393, finfocus-action#179, aws-public#512
+`cost_breakdown.license`). Core issues #2387 to #2393, finfocus-action#179, aws-public#512
 and #513, azure-public#120, and flexera#44 to #46 stay blocked. Plugins come under pressure to
 invent `metadata` keys, which the epic forbids. Each plugin may then solve it differently, and a
 later typed field would need a migration.
 
 ## Open Questions
 
-- [NEEDS CLARIFICATION: flexera#42. Can Technopedia supply support dates by product and version?]
-- [NEEDS CLARIFICATION: will the aws-public and azure-public owners accept a small embedded support
-  calendar inside their data boundaries?]
-- [NEEDS CLARIFICATION: is an endoflife.date-backed lifecycle-source plugin wanted, as a second
-  date source?]
-- [NEEDS CLARIFICATION: does any source besides Flexera report license position (flexera#43)?]
+- [NEEDS CLARIFICATION: flexera#42. Can Technopedia supply support dates by product and version?
+  This decides what a source plugin can fill, not the contract.]
+- [NEEDS CLARIFICATION: will aws-public compute support dates itself, or leave them to a source?
+  The spec accepts either.]
+- [NEEDS CLARIFICATION: which source reports license position beyond Flexera (flexera#43), and
+  which reports vulnerability counts (flexera#46)?]

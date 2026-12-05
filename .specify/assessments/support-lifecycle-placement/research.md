@@ -22,9 +22,9 @@
 - Neither plugin can say which phase or license model it priced, when the phase changes, or what
   the next phase costs. PR 520 writes "extended support not priced: …" into `billing_detail`,
   which is free text. — [source: aws-public PR 520 body] (confidence: high, cited)
-- Seven core issues (#2387 to #2393), one action issue (finfocus-action#179), and five plugin issues
-  (aws-public#512 and #513, azure-public#120, flexera#44 and #46) are gated on #692 or #694, which
-  this spike gates. — [source: epic rshade/finfocus#2384] (confidence: high, cited). This is
+- The downstream issues in the epic are gated on #692, #693, or #694, which this spike gates: core
+  #2387 to #2393, finfocus-action#179, aws-public#512 and #513, azure-public#120, and flexera#44 to
+  #46. — [source: epic rshade/finfocus#2384] (confidence: high, cited). This is
   planned demand from the owner's roadmap, not observed demand from outside users. No user
   request, support ticket, or usage metric was found. — (confidence: medium, cited absence)
 
@@ -37,12 +37,15 @@
   allocator, supplemental datasets, scorer, and parse. A sixth, lifecycle source, follows an
   established pattern (constitution X) rather than inventing one. — [source: `proto/finfocus/v1/*.proto`,
   finfocus `origin/main`] (confidence: high, cited)
-- **Cost of a new service, in this repo.** The usage source PR (#508, `d314c2a`) changed 112 files
-  (+11,629 lines): proto, Go provider interface and adapters, gRPC and Connect registration,
-  capability, mock, conformance, TypeScript client, and docs. A response-field PR (on-demand
-  equivalent, #647, `5fe5c9b`) changed 26 files (+1,448). A service is about eight times the work,
-  which is the cost constitution XIII imposes. — [source: `git show --stat`] (confidence: high,
-  cited)
+- **What a new optional service touches, in this repo.** The usage source PR (#508, `d314c2a`)
+  added a service across the proto, the Go provider interface and adapters, gRPC and Connect
+  registration, a capability value, validators, a test harness, the TypeScript client, and docs (spec 051
+  added no mock source and left the conformance suites unextended; the later source services did add
+  both). A response-field
+  PR (on-demand equivalent, #647, `5fe5c9b`) touched far fewer places. No cost ratio is claimed:
+  the file counts include tooling and generated code, so they do not measure effort. Constitution
+  XIII requires the Go and TypeScript SDKs to move together in either case. — [source: `git show
+  --stat`] (confidence: high, cited)
 - **Advisory side-lists on cost responses.** `price_options` (16) and `region_prices` (17) are
   advisory lists that are never summed into `cost_per_month`. `on_demand_equivalent_monthly_cost`
   (18) is an `optional double` where presence separates unknown from zero. A per-phase cost list
@@ -61,8 +64,8 @@
 - **FOCUS has no license or support-phase column.** `focus.proto` has none. `SkuPriceDetails` (58)
   is a free-text provider bag on actual-cost rows only, not on projected or estimate responses. —
   [source: `focus.proto:284-296`] (confidence: high, cited)
-- **#694 already assumes the cost-response placement.** It says hosts fill `ResourceRiskContext`
-  "from cost responses (#692)", and it reuses `SupportPhase`. — [source: issue #694] (confidence:
+- **#694 already assumed the cost-response placement.** Its original text (before this decision)
+  said hosts fill `ResourceRiskContext` "from cost responses (#692)" and reused `SupportPhase`. — [source: issue #694] (confidence:
   high, cited)
 
 ## Market & Context
@@ -86,12 +89,13 @@
   at 8 (`:1549`). Tags 19 and 9 are free. The issue's line numbers have moved:
   `EstimateCostResponse` now starts at line 1473, not 1444, and `LifecycleEvent` is at line 2115,
   not 2086. — [source: `grep` on `origin/main`] (confidence: high, cited)
-- **The capability list is longer than #692 assumed.** `PluginCapability` now runs to
-  `HISTORICAL_CARBON = 20`, and `COST_PARSE = 19` also exists, so a lifecycle-source capability
-  would be 21. — [source: `enums.proto`] (confidence: high, cited)
-- **Names already taken.** `LifecycleEvent` (`costsource.proto:2115`) and
-  `FocusContractCommitmentLifecycleStatus` (`focus.proto:59`) use "Lifecycle", so a bare
-  `Lifecycle` name would collide. `SupportLifecycle` and `SupportPhase` are free. — [source: `grep`]
+- **Capability values.** `PluginCapability` now runs to `HISTORICAL_CARBON = 20`, and
+  `COST_PARSE = 19` exists, so the next free value is 21. Confirm it again when the spec is
+  written. — [source: `enums.proto`] (confidence: high, cited)
+- **Naming context.** `LifecycleEvent` (`costsource.proto:2115`) and
+  `FocusContractCommitmentLifecycleStatus` (`focus.proto:59`) already use the word "Lifecycle". A bare
+  `Lifecycle` message would not be a protobuf collision, but it would read as one of those, so the
+  name carries "Support". `SupportLifecycle` and `SupportPhase` are free. — [source: `grep`]
   (confidence: high, cited)
 - **Plugin boundaries on dates.**
   - aws-public's "Data Source of Truth" (`CONTEXT.md:38-48`) lists only the AWS Price List and
@@ -112,20 +116,25 @@
 
 ## Evidence Against the Idea
 
-- **No external date source is confirmed.** flexera#42 is open with no verdict (checked
+- **No external date source is confirmed yet.** flexera#42 is open with no verdict (checked
   2026-12-04). No lifecycle-source plugin is filed: the epic's "Not filed" section says a lifecycle
-  source plugin "is an option inside #691, not an issue yet". A lifecycle-source service today
-  would have zero implementers. — [source: flexera#42, finfocus#2384] (confidence: high, cited)
-- **No pricing plugin has dates yet.** Both pricing plugins price phases from tags. Until an owner
-  accepts an embedded calendar, phase dates on cost responses would be empty in practice.
+  source plugin "is an option inside #691, not an issue yet". A lifecycle-source service
+  would start with zero implementers, which says nothing about whether the contract is right: the
+  spec precedes the plugins in the epic's order. — [source: flexera#42, finfocus#2384] (confidence: high, cited)
+- **No pricing plugin has dates yet.** Both pricing plugins price phases from tags. The spec
+  does not care who supplies a date: a pricing plugin may compute one, and a source may supply one.
   — [source: aws-public#512, azure-public#120] (confidence: high, cited)
-- **License entitlements have one source.** Only Flexera (flexera#43, open, no verdict) is named as
-  a source of license position. #693's own "Split if needed" clause applies. — [source: #693,
+- **License entitlements have one named source.** Only Flexera (flexera#43, open, no verdict) is
+  named as a source of license position. #693's original text (before this decision) carried a "Split if
+  needed" clause for exactly this. — [source: #693,
   flexera#43] (confidence: high, cited)
 - **All of the demand is the owner's roadmap.** No outside user has asked for this.
   — (confidence: medium, cited absence)
 
 ## Gaps & Open Questions
+
+These gaps concern the plugins and sources. They do not gate the spec, which comes before the
+plugins in the epic's order.
 
 - [NEEDS CLARIFICATION: flexera#42's verdict. Can Technopedia look up support dates for a product
   and version without inventory evidence? Until it has one, Flexera cannot count as a date source.]

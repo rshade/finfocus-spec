@@ -2,129 +2,89 @@
 
 - **Slug**: support-lifecycle-placement
 - **Created**: 2026-12-04
-- **Recommended option**: Option C (staged): a typed record on the cost responses now, with dates
-  held back, and a lifecycle-source service only when a second date source exists
+- **Recommended option**: Option C (both): a typed record on the cost responses, plus price-free
+  source services, designed together in one spec
+
+The repository owner chose each part below area by area on 2026-12-04. The spec precedes the
+plugins in the epic's order, so nothing is held back because no plugin fills it yet.
 
 ## Options
 
 ### Option A: Fields on the cost responses only (the issue's option 1)
 
-- **Sketch**: Projected and estimate responses carry a typed support-lifecycle record: the
-  current phase, each phase's monthly cost, each phase's start and end dates, the product and
-  version, and where the data came from. Pricing plugins fill all of it. Hosts read it next to
-  `cost_per_month`, the same way they read `price_options` and `region_prices`.
-- **Appetite**: medium. It is one proto message and two response fields with Go and TS validators,
-  mock, and conformance, the size of #647 (26 files).
-- **Trade-offs**: It wins on following the advisory side-list pattern (X), costing far less SDK
-  work than a service (XIII), and matching #694's assumption that hosts read the phase from cost
-  responses. It sacrifices the dates: no pricing plugin has a support calendar, and each would need
-  its owner to widen a data boundary (aws-public "Data Source of Truth", azure-public Hard No 4).
-  Shipped as-is, the date fields would be empty in practice and would fail the no-one-off rule.
-- **Rabbit holes**:
-  - Validating `current_phase` against "now" needs dates.
-  - Plugins might start to infer the phase from price-list presence, which aws-public#510
-    explicitly forbids.
+- **Sketch**: Projected and estimate responses carry a typed support-lifecycle record. Pricing
+  plugins fill all of it, including dates.
+- **Appetite**: medium.
+- **Trade-offs**: It follows the advisory side-list pattern (X) and costs the least SDK work
+  (XIII). Every pricing plugin must then carry or compute its own calendar, and a catalog source
+  such as Flexera or endoflife.date has nowhere to plug in.
+- **Rabbit holes**: Plugins might infer the phase from price-list presence, which aws-public#510
+  forbids.
 
 ### Option B: A lifecycle-source service only (the issue's option 2)
 
-- **Sketch**: A new price-free service, modeled on `UsageSourceService`, returns support phases and
-  dates by product and version from a catalog. Core joins those dates with the phase prices that
-  pricing plugins report. Pricing plugins never carry dates.
-- **Appetite**: large. A service is about 8 times the SDK work of a response field (#508: 112
-  files and 11.6k lines), plus a capability, mock, conformance, TS client, and a core join.
-- **Trade-offs**: It wins on keeping calendars out of pricing plugins entirely, and it is an
-  established pattern (the sixth optional service after usage, allocator, supplemental, scorer, and
-  parse). It sacrifices a lot:
-  - It has zero implementers today. flexera#42 has no verdict, and no endoflife.date plugin is
-    filed.
-  - It still needs somewhere on the cost response for phase prices, so it does not remove option
-    A's record. It only adds to it.
-- **Rabbit holes**:
-  - Product names must match between pricing plugins and catalogs (endoflife.date names versus AWS
-    engine names).
-  - A plugin's tagged phase can conflict with a catalog date.
-  - The join could drag provider-specific product mapping into core, which finfocus `CONTEXT.md:33`
-    forbids.
+- **Sketch**: A price-free service returns phases and dates by product and version. Pricing plugins
+  never carry dates.
+- **Appetite**: large.
+- **Trade-offs**: It keeps calendars out of pricing plugins. But a pricing plugin that can compute
+  its own dates (the owner expects aws-public might) could not report them, and prices still need
+  a place on the cost response.
+- **Rabbit holes**: Product names differ between pricing plugins and catalogs.
 
-### Option C: Staged. The record now without dates, and the service only on a trigger (recommended)
+### Option C: Both (the issue's option 3) (recommended, chosen)
 
-- **Sketch**:
-  - **Ship now**, on both cost responses, a typed record of what plugins price today: the current
-    support phase, the monthly cost of each phase the plugin can price, the product and version,
-    and the source.
-  - **Hold the phase start and end dates by comment**, the way 585 held field 10 and 557 held 17
-    and 7. They ship when two date sources exist. That can be two pricing plugins with embedded
-    calendars (aws-public#512, azure-public#120), or one plugin plus one lifecycle source.
-  - **Add a lifecycle-source service (option B) only when** a catalog source is confirmed. That
-    means flexera#42 returns "go", or an endoflife.date-backed plugin is filed. The service then
-    fills the same record's dates through a core join, keyed on the product and version the pricing
-    plugin reported.
-  - **Flag the license model** with a typed enum on the same two cost responses.
-- **Appetite**: medium for the first stage (Option A's size, minus the date rules). The service is
-  a separate, later large appetite, and it is not committed.
-- **Trade-offs**:
-  - **Wins**: every field that ships has two fillers (phase and phase prices from aws-public and
-    azure-public; license model from aws-public and azure-public). #692 can start without waiting
-    on flexera#42. #2387 ("how much will it jump") and #694 are unblocked.
-  - **Sacrifices**: #2389 (lifetime cost to end of support) and #2390 (commitment outlasts
-    support) need dates and stay blocked. The date-dependent validator check in #692 waits with the
-    dates.
-- **Rabbit holes**:
-  - **Joinable identity is a hard requirement.** `product` and `version` must be a form a catalog
-    can look up, filled by the pricing plugin, which owns provider knowledge. Core passes them to a
-    later source unchanged and never maps engine names itself. If the first stage leaves them
-    free-form, the later join forces provider logic into core.
-  - **Phase conflict.** When a declared tag and a catalog date disagree, someone has to win. This
-    is decided when the dates ship, not now. Record it as the dates trigger's first question.
-  - **Price of the other license model.** #693 proposes two new optional doubles for "what the
-    other model would cost". That is an alternative retail price, which is what `PriceOption` is
-    for. Reuse it before adding fields. Watch that `PriceOption.model` already means the pricing
-    model (Consumption, Reservation), so a license dimension may need its own field there instead
-    of overloading `model`.
+- **Sketch**: A pricing plugin fills the record on the cost response, dates included when it has
+  them. Core asks a lifecycle source for what the plugin left empty. The same record shape is the
+  source's answer.
+- **Appetite**: large. It is one design spec shipped as one minor version.
+- **Trade-offs**: One shape everywhere, and a source can plug in later. It costs a new service, a
+  capability, adapters, a mock, conformance, a TypeScript client, and docs, which constitution XIII
+  requires in the same change.
+- **Rabbit holes**: Matching product names across plugins and catalogs. The design below answers
+  this with plugin-supplied hints and a source-side mapping.
 
 ### Option D: `metadata` keys only (the issue's option 4)
 
-- **Sketch**: Plugins report phase, dates, and license model as untyped `metadata` strings.
+- **Sketch**: Plugins report phase, dates, and license model as untyped strings.
 - **Appetite**: small.
-- **Trade-offs**: It wins by needing no spec change. It loses on type safety, and it is forbidden
-  as a stand-in for a planned field (finfocus#2384 "No workarounds for missing spec fields",
-  aws-public#510 "Use only the pinned finfocus-spec version"). Rejected.
-- **Rabbit holes**: Two plugins invent different keys, and a later typed field needs a migration.
+- **Trade-offs**: No spec change, but untyped, and the epic forbids it as a stand-in for planned
+  fields (finfocus#2384, aws-public#510). Rejected.
+- **Rabbit holes**: Two plugins invent different keys.
 
 ## Recommendation
 
-**Option C.** It is the only option where every admitted field has two fillers today, which is
-the success metric in `problem.md` and constitution II. It follows the advisory side-list pattern
-for the record (X) and keeps the service, the established pattern for price-free sources, for when
-it has implementers. That avoids about 8 times the SDK work (XIII) for a contract nobody serves
-yet. It unblocks #692 without waiting on flexera#42. It names the exact trigger for each deferred
-piece, so a later answer from flexera#42 changes one stage rather than reopening the decision. It
-stays inside constitution III, because plugins supply the phase, the prices, and later the dates,
-and hosts compare them with the clock.
+**Option C.** Everything below goes into one design spec for #692, #693, and #694.
 
-**License model:** a typed enum on both cost responses, which aws-public and azure-public both
-fill. **License entitlements:** parked. Only Flexera (flexera#43, no verdict) is a candidate
-source, so #693's own "Split if needed" clause applies.
+| Area | Design |
+| --- | --- |
+| Support lifecycle | `SupportLifecycle` on `GetProjectedCostResponse` and `EstimateCostResponse`: `product`, `version`, `current_phase`, and repeated windows with optional start and end timestamps and an optional `monthly_cost`. Advisory, never summed into `cost_per_month`. No `source` field. |
+| Phase and dates | `SupportPhase`: STANDARD, EXTENDED, END_OF_LIFE. `current_phase` is what the plugin reports as of when it computed the response. Dates are optional timestamps. The spec does not care who supplies them. |
+| Validation | Structure only: windows in start order, no overlap, end after start, finite non-negative costs, known phases, no lifecycle on a dry-run response. No clock-dependent check. |
+| SDK helper | Go helper, with TypeScript parity, for the phase at a time, the next transition, and time to end of life. It takes `now` and returns unknown rather than zero. An opt-in consistency check warns. |
+| Lifecycle source | A price-free service. The request carries the `ResourceDescriptor` plus optional `product` and `version` hints. The response reuses `SupportLifecycle` with `monthly_cost` unset. Coverage is advertised through `supported_resources` (607). An unknown product is a normal answer. |
+| Conflict rule | The pricing plugin wins on phase and cost. The source fills missing dates. A disagreement is a warning, never an error or an override. |
+| License model | `LicenseModel` enum (UNSPECIFIED, INCLUDED, BRING_YOUR_OWN, NONE) on both cost responses, plus optional `license_product` and `license_edition` hints. |
+| Other-license price | Two optional doubles, one per model, on both cost responses. Advisory. `PriceOption` is not reused, because its `model` already means the pricing model. |
+| License recommendation | Typed `target_license_model` on `Recommendation`, an SDK helper, a mock, an example, and a structural validator check. Core computes any saving. |
+| License entitlements | `GetLicenseEntitlements` on `SupplementalDatasetService`: publisher, product, edition, a metric enum, owned, consumed, available, optional `as_of`, and request filters. No arithmetic check. No `source`. |
+| Vulnerability source | A price-free service. Batched descriptor requests with the same hints. Optional `int32` counts by CVSS v3 band (critical, high, medium, low) and an optional `as_of`. Counts only. |
+| Scorer input | `SupportLifecycle` at field 9 and a vulnerability summary at field 10 on `ResourceRecommendationInfo`. `ResourceRiskContext` from #694 is dropped. |
 
 ## Out of Scope (for the recommended option)
 
-- Phase start and end dates in the first stage (held by comment until two date sources exist).
-- The lifecycle-source service (until flexera#42 is "go" or an endoflife.date plugin is filed).
-- The license entitlements RPC (until a second source of license position exists).
-- New optional doubles for the other license model's price (reuse `PriceOption` first, in #693).
-- Choosing, building, or embedding any date source, and widening any plugin's data boundary.
-- Field numbers: use the next free tags at implementation time. As of 2026-12-04 those are 19 on
-  `GetProjectedCostResponse` and 9 on `EstimateCostResponse`, but other proto work may land first.
+- Choosing, building, or embedding any date or vulnerability source.
+- Widening any plugin's data boundary.
+- License compliance and ledgers: finfocus reads positions and never computes them.
+- CVE identifiers or lists.
+- Field numbers and capability values, confirmed against `origin/main` when the spec is written.
 - Everything in `problem.md` Non-Goals.
 
 ## Assumptions to Validate
 
-- aws-public and azure-public will each fill the phase, the phase prices, and the license model on
-  the cost response once the field exists (aws-public#512, azure-public#120, aws-public#511,
-  azure-public#119 point that way).
-- A pricing plugin can name `product` and `version` in a catalog-lookup form without an external
-  call (for example engine `PostgreSQL` and major version `13`).
-- Holding dates by comment, rather than with `reserved`, leaves room to add them later without a
-  `buf breaking` exception (the 557 and 585 precedent).
-- #694 can read the support phase from the cost response without dates in the first stage. Its
-  `standard_support_end` field would then follow the same dates trigger.
+- A pricing plugin can name `product` and `version` as hints from the descriptor it already
+  receives, without an external call.
+- A source plugin can map a descriptor plus hints to its own catalog, and answering "unknown" for
+  what it does not cover is acceptable to core.
+- `supported_resources` (607) is enough for core to skip a source that does not cover a resource.
+- Core can compute savings and show an organization's license position from the two prices and the
+  entitlements, and that work belongs to the core repository.
