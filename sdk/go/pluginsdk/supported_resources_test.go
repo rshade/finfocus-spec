@@ -286,3 +286,95 @@ func TestSupportedResources_RejectConfiguredWithoutServe(t *testing.T) {
 	requireInvalidSupportedResources(t, resp, err, buf.String())
 	assert.Contains(t, buf.String(), "duplicate of resource_types[0]")
 }
+
+func TestAdvertisesSourceCoverage(t *testing.T) {
+	lifecycle := &pbc.GetPluginInfoResponse{SupportedLifecycle: map[string]*pbc.ProviderResources{
+		"custom": {ResourceTypes: []string{"custom:db"}},
+	}}
+	vulnerabilities := &pbc.GetPluginInfoResponse{SupportedVulnerabilities: map[string]*pbc.ProviderResources{
+		"custom": {ResourceTypes: []string{"custom:*"}},
+	}}
+	tests := []struct {
+		name       string
+		info       *pbc.GetPluginInfoResponse
+		advertises func(*pbc.GetPluginInfoResponse, string, string) bool
+		provider   string
+		resource   string
+		want       bool
+	}{
+		{"lifecycle nil info", nil, AdvertisesLifecycle, "custom", "custom:db", true},
+		{"lifecycle no map", &pbc.GetPluginInfoResponse{}, AdvertisesLifecycle, "custom", "custom:cache", true},
+		{"lifecycle key absent", lifecycle, AdvertisesLifecycle, "aws", "aws:ec2", true},
+		{"lifecycle matching entry", lifecycle, AdvertisesLifecycle, "custom", "custom:db", true},
+		{"lifecycle no matching entry", lifecycle, AdvertisesLifecycle, "custom", "custom:cache", false},
+		{"vulnerabilities nil info", nil, AdvertisesVulnerabilities, "custom", "custom:db", true},
+		{"vulnerabilities pattern match", vulnerabilities, AdvertisesVulnerabilities, "custom", "custom:cache", true},
+		{"vulnerabilities key absent", vulnerabilities, AdvertisesVulnerabilities, "aws", "aws:ec2", true},
+		{"vulnerabilities no matching entry", &pbc.GetPluginInfoResponse{
+			SupportedVulnerabilities: map[string]*pbc.ProviderResources{
+				"custom": {ResourceTypes: []string{"custom:db"}},
+			},
+		}, AdvertisesVulnerabilities, "custom", "custom:cache", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			assert.Equal(t, tt.want, tt.advertises(tt.info, tt.provider, tt.resource))
+		})
+	}
+}
+
+func TestSourceCoverage_RejectStatic(t *testing.T) {
+	badEntry := map[string]*pbc.ProviderResources{"custom": {ResourceTypes: []string{"custom:db", "custom:db"}}}
+	tests := []struct {
+		name string
+		info *PluginInfo
+		want error
+	}{
+		{"lifecycle", NewPluginInfo("p", "v1.0.0", WithSupportedLifecycle(badEntry)),
+			ErrInvalidSupportedLifecycle},
+		{"vulnerabilities", NewPluginInfo("p", "v1.0.0", WithSupportedVulnerabilities(badEntry)),
+			ErrInvalidSupportedVulnerabilities},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			require.ErrorIs(t, tt.info.Validate(), tt.want)
+
+			ln, err := net.Listen("tcp", "127.0.0.1:0")
+			require.NoError(t, err)
+			t.Cleanup(func() { _ = ln.Close() })
+
+			err = Serve(context.Background(), ServeConfig{
+				Plugin:     &mockPlugin{name: "p"},
+				Listener:   ln,
+				PluginInfo: tt.info,
+			})
+			require.ErrorIs(t, err, tt.want)
+		})
+	}
+}
+
+func TestSourceCoverage_RPCRejectionHidesEntries(t *testing.T) {
+	logger := zerolog.Nop()
+	server := &Server{logger: logger}
+	bad := map[string]*pbc.ProviderResources{"custom": {ResourceTypes: []string{""}}}
+
+	tests := []struct {
+		name    string
+		reject  func(map[string]*pbc.ProviderResources) error
+		message string
+	}{
+		{"lifecycle", server.rejectBadSupportedLifecycle, "plugin reported invalid supported lifecycle"},
+		{"vulnerabilities", server.rejectBadSupportedVulnerabilities,
+			"plugin reported invalid supported vulnerabilities"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.reject(bad)
+			require.Error(t, err)
+			assert.Equal(t, codes.Internal, status.Code(err))
+			assert.Equal(t, tt.message, status.Convert(err).Message())
+			assert.NotContains(t, status.Convert(err).Message(), "custom")
+			assert.NoError(t, tt.reject(nil))
+		})
+	}
+}

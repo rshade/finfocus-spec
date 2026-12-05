@@ -54,6 +54,18 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - `GetContractCommitments`: window matching, pagination, and snapshot semantics
   - Record rules, provider examples, and error codes
 
+- **[Support Lifecycle](support-lifecycle.md)** - Phase windows on cost responses and the lifecycle source
+  - Fields, validation, windows and dates, and readers
+  - `SupportLifecycleSourceService` batches, coverage, and merging a source answer
+
+- **[License Model](license-model.md)** - License model, prices, and entitlements on cost responses
+  - Included and bring-your-own prices, the saving, and license recommendations
+  - `LicenseEntitlementSourceService` paging, filters, and validation
+
+- **[Vulnerability Source](vulnerability-source.md)** - `VulnerabilitySourceService.GetVulnerabilities`
+  - CVSS v3 band counts, where unset means unknown and zero means none known
+  - Batches, coverage, and the scorer input
+
 - **[Plugin Migration Guide](PLUGIN_MIGRATION_GUIDE.md)** - Breaking change migrations
   - Version upgrade paths
   - Backwards compatibility

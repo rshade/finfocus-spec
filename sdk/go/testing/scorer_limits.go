@@ -107,8 +107,8 @@ func ParseScorerLimits(metadata map[string]string) (*ScorerLimits, error) {
 	return &ScorerLimits{MaxBatchSize: int32(limit), SupportedSignals: signals}, nil
 }
 
-// IsBatchTooLarge reports whether err is the error a scorer returns for a batch
-// above its max_batch_size: a gRPC status of InvalidArgument carrying an
+// IsBatchTooLarge reports whether err is the error a scorer, lifecycle source,
+// or vulnerability source returns for a batch above its limit: a gRPC status of InvalidArgument carrying an
 // ErrorInfo detail with reason BATCH_TOO_LARGE. Other InvalidArgument errors
 // (empty request, duplicate ids, unsupported signals) return false.
 func IsBatchTooLarge(err error) bool {
@@ -118,7 +118,7 @@ func IsBatchTooLarge(err error) bool {
 	}
 	for _, detail := range st.Details() {
 		if info, isInfo := detail.(*errdetails.ErrorInfo); isInfo &&
-			info.GetReason() == BatchTooLargeReason && info.GetDomain() == ScorerErrorDomain {
+			info.GetReason() == BatchTooLargeReason && isBatchErrorDomain(info.GetDomain()) {
 			return true
 		}
 	}
@@ -127,13 +127,15 @@ func IsBatchTooLarge(err error) bool {
 
 type batchTooLargeError struct {
 	invalidArgumentError
+
+	domain string
 }
 
 // GRPCStatus reports InvalidArgument with a BATCH_TOO_LARGE ErrorInfo detail.
 func (e *batchTooLargeError) GRPCStatus() *status.Status {
 	st, err := status.New(codes.InvalidArgument, e.msg).WithDetails(&errdetails.ErrorInfo{
 		Reason: BatchTooLargeReason,
-		Domain: ScorerErrorDomain,
+		Domain: e.domain,
 	})
 	if err != nil {
 		return status.New(codes.InvalidArgument, e.msg)
@@ -142,8 +144,11 @@ func (e *batchTooLargeError) GRPCStatus() *status.Status {
 }
 
 func newBatchTooLarge(got int, limit int32) error {
-	return &batchTooLargeError{invalidArgumentError{
-		msg:     fmt.Sprintf("%s: %d recommendations exceed max_batch_size %d", ErrInvalidScoreRequest, got, limit),
-		wrapped: ErrInvalidScoreRequest,
-	}}
+	return &batchTooLargeError{
+		invalidArgumentError: invalidArgumentError{
+			msg:     fmt.Sprintf("%s: %d recommendations exceed max_batch_size %d", ErrInvalidScoreRequest, got, limit),
+			wrapped: ErrInvalidScoreRequest,
+		},
+		domain: ScorerErrorDomain,
+	}
 }

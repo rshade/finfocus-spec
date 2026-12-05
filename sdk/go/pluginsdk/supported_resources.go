@@ -70,7 +70,43 @@ func MatchResourceTypePattern(pattern, resourceType string) bool {
 // is false only when the plugin lists types for provider and none matches. Supports
 // stays final either way. It does not validate the list and does not allocate.
 func AdvertisesResourceType(info *pbc.GetPluginInfoResponse, provider, resourceType string) bool {
-	resources := info.GetSupportedResources()
+	return advertisesCoverage(info.GetSupportedResources(), provider, resourceType)
+}
+
+// WithSupportedLifecycle sets the resource types the plugin's lifecycle source covers,
+// advertised as GetPluginInfoResponse.supported_lifecycle. The map is copied the way
+// WithSupportedResources copies it. The providers subset rule does not apply: a
+// source may cover keys the plugin does not price.
+func WithSupportedLifecycle(resources map[string]*pbc.ProviderResources) PluginInfoOption {
+	return func(info *PluginInfo) {
+		info.SupportedLifecycle = cloneSupportedResources(resources)
+	}
+}
+
+// WithSupportedVulnerabilities sets the resource types the plugin's vulnerability
+// source covers, advertised as GetPluginInfoResponse.supported_vulnerabilities. It
+// follows WithSupportedLifecycle.
+func WithSupportedVulnerabilities(resources map[string]*pbc.ProviderResources) PluginInfoOption {
+	return func(info *PluginInfo) {
+		info.SupportedVulnerabilities = cloneSupportedResources(resources)
+	}
+}
+
+// AdvertisesLifecycle reports whether a host should ask a lifecycle source about a
+// resource. The rule is AdvertisesResourceType's applied to supported_lifecycle: a
+// source is skipped only when it lists types for provider and none matches. A source
+// with no map or no key for provider is consulted, and its per-item answer is final.
+func AdvertisesLifecycle(info *pbc.GetPluginInfoResponse, provider, resourceType string) bool {
+	return advertisesCoverage(info.GetSupportedLifecycle(), provider, resourceType)
+}
+
+// AdvertisesVulnerabilities reports whether a host should ask a vulnerability source
+// about a resource. It follows AdvertisesLifecycle for supported_vulnerabilities.
+func AdvertisesVulnerabilities(info *pbc.GetPluginInfoResponse, provider, resourceType string) bool {
+	return advertisesCoverage(info.GetSupportedVulnerabilities(), provider, resourceType)
+}
+
+func advertisesCoverage(resources map[string]*pbc.ProviderResources, provider, resourceType string) bool {
 	if len(resources) == 0 {
 		return true
 	}
@@ -111,10 +147,32 @@ func (s *Server) rejectBadSupportedResources(
 	if len(resources) == 0 {
 		return nil
 	}
-	err := plugintesting.ValidateSupportedResources(resources, providers)
+	return s.rejectInvalidCoverage("resources", plugintesting.ValidateSupportedResources(resources, providers))
+}
+
+// rejectBadSupportedLifecycle applies the same logging and client error as
+// rejectBadSupportedResources to supported_lifecycle, without the providers rule.
+func (s *Server) rejectBadSupportedLifecycle(resources map[string]*pbc.ProviderResources) error {
+	if len(resources) == 0 {
+		return nil
+	}
+	return s.rejectInvalidCoverage("lifecycle", plugintesting.ValidateSupportedLifecycle(resources))
+}
+
+// rejectBadSupportedVulnerabilities applies the same rule to supported_vulnerabilities.
+func (s *Server) rejectBadSupportedVulnerabilities(resources map[string]*pbc.ProviderResources) error {
+	if len(resources) == 0 {
+		return nil
+	}
+	return s.rejectInvalidCoverage("vulnerabilities", plugintesting.ValidateSupportedVulnerabilities(resources))
+}
+
+// rejectInvalidCoverage logs a failed coverage map validation and returns the Internal
+// status a host sees. The status names the map but never quotes its entries.
+func (s *Server) rejectInvalidCoverage(noun string, err error) error {
 	if err == nil {
 		return nil
 	}
-	s.logger.Error().Err(err).Msg("plugin supported resources are invalid")
-	return status.Error(codes.Internal, "plugin reported invalid supported resources")
+	s.logger.Error().Err(err).Msgf("plugin supported %s are invalid", noun)
+	return status.Errorf(codes.Internal, "plugin reported invalid supported %s", noun)
 }

@@ -54,6 +54,14 @@ export const SCORER_MAX_BATCH_SIZE_KEY = "scorer_max_batch_size";
 export const SCORER_SUPPORTED_SIGNALS_KEY = "scorer_supported_signals";
 export const BATCH_TOO_LARGE_REASON = "BATCH_TOO_LARGE";
 export const SCORER_ERROR_DOMAIN = "finfocus.v1.RecommendationScorerService";
+export const LIFECYCLE_SOURCE_ERROR_DOMAIN = "finfocus.v1.SupportLifecycleSourceService";
+export const VULNERABILITY_SOURCE_ERROR_DOMAIN = "finfocus.v1.VulnerabilitySourceService";
+
+const BATCH_ERROR_DOMAINS: readonly string[] = [
+  SCORER_ERROR_DOMAIN,
+  LIFECYCLE_SOURCE_ERROR_DOMAIN,
+  VULNERABILITY_SOURCE_ERROR_DOMAIN,
+];
 
 export interface ScorerLimits {
   maxBatchSize: number;
@@ -158,8 +166,8 @@ function readStrings(bytes: Uint8Array, fields: number[]): Map<number, string> |
 }
 
 /**
- * Reports whether err is the error a scorer returns for a batch above its
- * max_batch_size: Code.InvalidArgument with a google.rpc.ErrorInfo detail whose
+ * Reports whether err is the error a scorer, lifecycle source, or vulnerability
+ * source returns for a batch above its limit: Code.InvalidArgument with a google.rpc.ErrorInfo detail whose
  * reason is BATCH_TOO_LARGE. Other InvalidArgument errors (empty request,
  * duplicate ids, unsupported signals) return false.
  */
@@ -173,6 +181,6 @@ export function isBatchTooLarge(err: unknown): boolean {
       return false;
     }
     const info = readStrings(detail.value, [1, 2]);
-    return info?.get(1) === BATCH_TOO_LARGE_REASON && info.get(2) === SCORER_ERROR_DOMAIN;
+    return info?.get(1) === BATCH_TOO_LARGE_REASON && BATCH_ERROR_DOMAINS.includes(info.get(2) ?? "");
   });
 }

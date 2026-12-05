@@ -340,6 +340,14 @@ func ValidateProjectedCostResponse(response *pbc.GetProjectedCostResponse) error
 		}
 	}
 
+	if err := ValidateProjectedLicense(response); err != nil {
+		return err
+	}
+
+	if response.GetSupportLifecycle() != nil {
+		return ValidateSupportLifecycleForResponse(response.GetSupportLifecycle(), response.GetDryRunResult() != nil)
+	}
+
 	return nil
 }
 
@@ -418,7 +426,17 @@ func ValidateEstimateCostResponse(response *pbc.EstimateCostResponse) error {
 	}
 
 	if rows := response.GetRegionPrices(); len(rows) > 0 {
-		return ValidateRegionPrices(rows)
+		if err := ValidateRegionPrices(rows); err != nil {
+			return err
+		}
+	}
+
+	if err := ValidateEstimateLicense(response); err != nil {
+		return err
+	}
+
+	if response.GetSupportLifecycle() != nil {
+		return ValidateSupportLifecycleForResponse(response.GetSupportLifecycle(), false)
 	}
 
 	return nil

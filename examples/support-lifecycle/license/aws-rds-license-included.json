@@ -1,0 +1,13 @@
+{
+  "costPerMonth": 1200.0,
+  "unitPrice": 1.644,
+  "currency": "USD",
+  "billingDetail": "Amazon RDS for SQL Server, license included, db.m5.xlarge (illustrative)",
+  "pricingCategory": "FOCUS_PRICING_CATEGORY_STANDARD",
+  "licenseModel": "LICENSE_MODEL_INCLUDED",
+  "licenseIncludedMonthlyCost": 1200.0,
+  "bringYourOwnMonthlyCost": 350.0,
+  "licensePublisher": "microsoft",
+  "licenseProduct": "sql-server",
+  "licenseEdition": "standard"
+}

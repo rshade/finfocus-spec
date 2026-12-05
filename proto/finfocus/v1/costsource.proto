@@ -658,6 +658,27 @@ message GetProjectedCostResponse {
   // Use pluginsdk.ValidateGetProjectedCostResponse() for validation and
   // CheckOnDemandEquivalentConsistency() for advisory warnings.
   optional double on_demand_equivalent_monthly_cost = 18;
+
+  // support_lifecycle reports the vendor support phase and what each phase
+  // costs. Advisory: never summed into, or compared with, cost_per_month.
+  // MUST be unset on a dry-run response. Use
+  // pluginsdk.ValidateGetProjectedCostResponse() for validation.
+  SupportLifecycle support_lifecycle = 19;
+  // license_model is the license model this cost was priced under.
+  LicenseModel license_model = 20;
+  // license_included_monthly_cost is the whole-resource monthly cost under the
+  // license-included model, on the same currency and monthly basis as
+  // cost_per_month. Unset means the plugin did not price it. Zero is a real
+  // price. Advisory and never summed.
+  optional double license_included_monthly_cost = 21;
+  // bring_your_own_monthly_cost is the same for bring-your-own-license.
+  optional double bring_your_own_monthly_cost = 22;
+  // license_product, license_edition, and license_publisher are optional hints
+  // (at most 128 bytes each, the provider's strings verbatim) that a host
+  // passes as license entitlement filters. Sources match them case-insensitively.
+  string license_product = 23;
+  string license_edition = 24;
+  string license_publisher = 25;
 }
 
 // PriceOption is one alternative retail price for the resource on the parent
@@ -1466,8 +1487,9 @@ message EstimateCostRequest {
 // Future versions may add an optional cost breakdown (e.g., compute vs storage).
 // It MUST follow the rules of GetProjectedCostResponse.cost_breakdown
 // (key format, non-negative values, sum tolerance) for consistency, and it
-// MUST use field 9 or later: field 6 is price_options, field 7 is
-// region_prices, and field 8 is on_demand_equivalent_monthly_cost.
+// MUST use field 16 or later: field 6 is price_options, field 7 is
+// region_prices, field 8 is on_demand_equivalent_monthly_cost, and fields 9 to
+// 15 are the support lifecycle and license fields.
 // A cost breakdown splits cost_monthly into components; price_options lists
 // other prices. They are different fields.
 message EstimateCostResponse {
@@ -1547,6 +1569,17 @@ message EstimateCostResponse {
   // Use pluginsdk.ValidateEstimateCostResponse() for validation and
   // CheckOnDemandEquivalentConsistency() for advisory warnings.
   optional double on_demand_equivalent_monthly_cost = 8;
+
+  // support_lifecycle, license_model, the two license prices, and the three
+  // license hints mean what they mean on GetProjectedCostResponse (fields 19 to
+  // 25 there). Advisory; never summed.
+  SupportLifecycle support_lifecycle = 9;
+  LicenseModel license_model = 10;
+  optional double license_included_monthly_cost = 11;
+  optional double bring_your_own_monthly_cost = 12;
+  string license_product = 13;
+  string license_edition = 14;
+  string license_publisher = 15;
 }
 
 // =============================================================================
@@ -1867,11 +1900,73 @@ message Recommendation {
   //
   // Validation: Use pluginsdk.ValidateRecommendation() to verify all constraints.
   double spot_interruption_risk_score = 21;
+
+  // target_license_model is the license model this recommendation moves the
+  // resource to. UNSPECIFIED is valid on every action. A set value is valid
+  // only on MODIFY or MIGRATE. Savings stay in impact; a host computes any
+  // license saving from the two license prices on the cost response.
+  LicenseModel target_license_model = 22;
 }
 
 // =============================================================================
 // GetRecommendations RPC - Resource Information
 // =============================================================================
+
+// SupportPhaseWindow is one support phase of a SupportLifecycle.
+message SupportPhaseWindow {
+  // phase MUST be a known value other than UNSPECIFIED.
+  SupportPhase phase = 1;
+  // start is inclusive. Unset means unknown.
+  google.protobuf.Timestamp start = 2;
+  // end is exclusive. Unset on the last window means open-ended; unset on an
+  // earlier window runs to the next window's start when that is set, and is
+  // otherwise unknown. When both are set, end MUST be after start.
+  google.protobuf.Timestamp end = 3;
+  // monthly_cost is the whole-resource monthly cost in this phase, in the
+  // parent response's currency and monthly basis. Finite and non-negative.
+  // A lifecycle source MUST leave it unset.
+  optional double monthly_cost = 4;
+}
+
+// SupportLifecycle is the vendor support lifecycle of a product version.
+// It is advisory and never summed into a cost.
+message SupportLifecycle {
+  // product is a catalog-lookup slug of a-z, 0-9, '.', '_', and '-', at most
+  // 128 bytes (for example "postgresql").
+  string product = 1;
+  // version is the provider's version string verbatim, at most 128 bytes.
+  string version = 2;
+  // current_phase is the phase as of when the plugin computed the response.
+  // A lifecycle source leaves it unspecified.
+  SupportPhase current_phase = 3;
+  // phases are listed in chronological order, at most 16. Dates, where
+  // present, MUST agree with the list order. A window may have no dates.
+  repeated SupportPhaseWindow phases = 4;
+  // as_of is when the phase data was last checked. Well-formed only.
+  google.protobuf.Timestamp as_of = 5;
+}
+
+// VulnerabilitySummary counts known vulnerabilities by CVSS v3 severity band:
+// critical 9.0-10.0, high 7.0-8.9, medium 4.0-6.9, low 0.1-3.9. Counts only.
+// An unset count is unknown, never zero.
+message VulnerabilitySummary {
+  optional int32 critical = 1;
+  optional int32 high = 2;
+  optional int32 medium = 3;
+  optional int32 low = 4;
+  // as_of is when the source read the data.
+  google.protobuf.Timestamp as_of = 5;
+}
+
+// ProductLookup is one item of a lifecycle or vulnerability source batch.
+message ProductLookup {
+  // resource is the resource the lookup is for.
+  ResourceDescriptor resource = 1;
+  // product and version are optional hints from the pricing plugin. A source
+  // maps them to its own catalog.
+  string product = 2;
+  string version = 3;
+}
 
 // ResourceRecommendationInfo describes the resource targeted by a recommendation.
 // Named differently from existing ResourceDescriptor to avoid confusion.
@@ -1892,6 +1987,10 @@ message ResourceRecommendationInfo {
   map<string, string> tags = 7;
   // utilization contains current resource utilization metrics
   ResourceUtilization utilization = 8;
+  // support_lifecycle is host-supplied support context for scorers.
+  SupportLifecycle support_lifecycle = 9;
+  // vulnerabilities is host-supplied vulnerability counts for scorers.
+  VulnerabilitySummary vulnerabilities = 10;
 }
 
 // ResourceUtilization contains current utilization metrics for a resource.
@@ -2241,6 +2340,15 @@ message GetPluginInfoResponse {
   // Do not list a type that Supports declines in every region and for every SKU.
   // The list is not copied into metadata.
   map<string, ProviderResources> supported_resources = 8;
+
+  // supported_lifecycle lists, per cloud, the resource types a plugin that
+  // implements SupportLifecycleSourceService covers. Same entry rules as
+  // supported_resources, except keys need not be in providers. A host may skip
+  // the source only when this map has a key for the resource's provider and no
+  // entry matches. An empty map, or a missing key, means no hint.
+  map<string, ProviderResources> supported_lifecycle = 9;
+  // supported_vulnerabilities is the same for VulnerabilitySourceService.
+  map<string, ProviderResources> supported_vulnerabilities = 10;
 }
 
 // =============================================================================

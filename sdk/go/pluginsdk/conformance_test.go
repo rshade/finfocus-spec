@@ -837,12 +837,15 @@ func TestIsValidCapability(t *testing.T) {
 		{"CONTRACT_COMMITMENTS", pbc.PluginCapability_PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS, true},
 		{"INVOICE_DATA", pbc.PluginCapability_PLUGIN_CAPABILITY_INVOICE_DATA, true},
 		{"RECOMMENDATION_SCORING", pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_SCORING, true},
+		{"LIFECYCLE_SOURCE", pbc.PluginCapability_PLUGIN_CAPABILITY_LIFECYCLE_SOURCE, true},
+		{"LICENSE_ENTITLEMENTS", pbc.PluginCapability_PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS, true},
+		{"VULNERABILITY_SOURCE", pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE, true},
 
 		// Invalid capabilities
 		{"UNSPECIFIED (0)", pbc.PluginCapability_PLUGIN_CAPABILITY_UNSPECIFIED, false},
 		{"negative value (-1)", pbc.PluginCapability(-1), false},
 		{"out of range (999)", pbc.PluginCapability(999), false},
-		{"just above max (21)", pbc.PluginCapability(21), false},
+		{"just above max (24)", pbc.PluginCapability(24), false},
 		{"very large value", pbc.PluginCapability(1000000), false},
 	}
 

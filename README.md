@@ -53,7 +53,10 @@ finfocus-spec/
 │  ├─ costsource.proto            # Complete CostSource service specification
 │  ├─ usage.proto                 # UsageSource service (workload CPU/memory usage)
 │  ├─ allocation.proto            # Allocator service (split priced nodes across workloads)
-│  └─ supplemental.proto          # Supplemental dataset service (FOCUS contract commitments)
+│  ├─ supplemental.proto          # Supplemental dataset service (FOCUS contract commitments)
+│  ├─ support_lifecycle.proto     # Support lifecycle on cost responses and the lifecycle source
+│  ├─ license_entitlement.proto   # License model, prices, and entitlement source
+│  └─ vulnerability.proto         # Vulnerability source (CVSS v3 band counts)
 ├─ schemas/                       # JSON schema validation
 │  └─ pricing_spec.schema.json    # Comprehensive pricing schema (44+ billing modes)
 ├─ sdk/go/                        # Production Go SDK
@@ -85,6 +88,12 @@ finfocus-spec/
 - **[Allocator Service](proto/finfocus/v1/allocation.proto)**: AllocatorService with 1 RPC method (Allocate)
 - **[Supplemental Dataset Service](proto/finfocus/v1/supplemental.proto)**: SupplementalDatasetService
   with 1 RPC method (GetContractCommitments)
+- **[Support Lifecycle](docs/support-lifecycle.md)**: `support_lifecycle` on projected and estimate responses,
+  and SupportLifecycleSourceService (GetSupportLifecycles)
+- **[License Model](docs/license-model.md)**: license model and prices on cost responses, license
+  recommendations, and LicenseEntitlementSourceService (GetLicenseEntitlements)
+- **[Vulnerability Source](docs/vulnerability-source.md)**: VulnerabilitySourceService (GetVulnerabilities)
+  with CVSS v3 band counts
 - **[JSON Schema](schemas/pricing_spec.schema.json)**: Comprehensive validation supporting all major cloud providers
 - **[Go SDK](sdk/go/)**: Production-ready SDK with automatic protobuf generation
 - **[Plugin SDK](sdk/go/pluginsdk/)**: Serve(), environment handling, logging, metrics, FOCUS builder
@@ -781,6 +790,23 @@ service SupplementalDatasetService {
 A Go plugin implements `pluginsdk.ContractCommitmentProvider`; `PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS`
 is inferred. See [docs/supplemental-datasets.md](docs/supplemental-datasets.md) for window
 matching, pagination, and errors.
+
+### Support Lifecycle, License, and Vulnerability Sources
+
+Three price-free source services follow the supplemental pattern. A plugin implements the provider
+interface, `Serve` registers the service in gRPC and Connect modes, and the capability is inferred:
+
+- `SupportLifecycleSourceService` (`SupportLifecycleSourceProvider`, `PLUGIN_CAPABILITY_LIFECYCLE_SOURCE`)
+  answers support dates per product. See [docs/support-lifecycle.md](docs/support-lifecycle.md).
+- `LicenseEntitlementSourceService` (`LicenseEntitlementProvider`, `PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS`)
+  pages license entitlements. See [docs/license-model.md](docs/license-model.md).
+- `VulnerabilitySourceService` (`VulnerabilitySourceProvider`, `PLUGIN_CAPABILITY_VULNERABILITY_SOURCE`)
+  answers CVSS v3 band counts, where an unset count is unknown and zero is none known. See
+  [docs/vulnerability-source.md](docs/vulnerability-source.md).
+
+Cost responses carry an optional lifecycle and an optional license model with its prices. Both are advisory
+and are never summed into the primary cost. Scorers receive the lifecycle and vulnerability summary on each
+recommendation's resource info. See [docs/recommendation-scoring.md](docs/recommendation-scoring.md).
 
 ### JSON Schema Validation
 

@@ -1,0 +1,16 @@
+{
+  "costPerMonth": 0.0,
+  "currency": "USD",
+  "billingDetail": "Self-managed Kubernetes control plane, no vendor charge (illustrative)",
+  "pricingCategory": "FOCUS_PRICING_CATEGORY_STANDARD",
+  "supportLifecycle": {
+    "product": "kubernetes",
+    "version": "1.30",
+    "currentPhase": "SUPPORT_PHASE_STANDARD",
+    "asOf": "2025-03-01T00:00:00Z",
+    "phases": [
+      {"phase": "SUPPORT_PHASE_STANDARD", "start": "2024-04-17T00:00:00Z", "end": "2025-06-28T00:00:00Z"},
+      {"phase": "SUPPORT_PHASE_END_OF_LIFE", "start": "2025-06-28T00:00:00Z"}
+    ]
+  }
+}

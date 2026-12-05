@@ -214,3 +214,51 @@ func TestValidateSupportedResourcesIgnoresDuplicateValidProviders(t *testing.T) 
 	require.EqualError(t, plugintesting.ValidateSupportedResources(resources, nil),
 		`supported_resources["azure-native"]: unknown provider`)
 }
+
+func TestValidateSourceCoverageMaps(t *testing.T) {
+	long := "c" + strings.Repeat("x", plugintesting.MaxResourceTypeLength)
+	coverage := []struct {
+		name     string
+		validate func(map[string]*pbc.ProviderResources) error
+		field    string
+		sentinel error
+	}{
+		{"lifecycle", plugintesting.ValidateSupportedLifecycle, "supported_lifecycle",
+			plugintesting.ErrInvalidSupportedLifecycle},
+		{"vulnerabilities", plugintesting.ValidateSupportedVulnerabilities, "supported_vulnerabilities",
+			plugintesting.ErrInvalidSupportedVulnerabilities},
+	}
+	for _, c := range coverage {
+		t.Run(c.name, func(t *testing.T) {
+			rejects := []struct {
+				name      string
+				resources supportedResources
+				want      string
+			}{
+				{"unknown provider", supportedResources{"azure-native": {ResourceTypes: []string{"x"}}},
+					c.field + `["azure-native"]: unknown provider`},
+				{"no entries", supportedResources{"custom": {}},
+					c.field + `["custom"]: no resource_types`},
+				{"empty pattern", customTypes(""), c.field + `["custom"].resource_types[0]: empty`},
+				{"too long pattern", customTypes(long),
+					c.field + `["custom"].resource_types[0]: longer than 256 bytes`},
+				{"regions", supportedResources{"custom": {ResourceTypes: []string{"x"}, Regions: []string{"r1"}}},
+					c.field + `["custom"].regions: must be empty`},
+			}
+			for _, tc := range rejects {
+				t.Run("rejects "+tc.name, func(t *testing.T) {
+					err := c.validate(tc.resources)
+					require.ErrorIs(t, err, c.sentinel)
+					assert.Equal(t, tc.want, err.Error())
+				})
+			}
+
+			t.Run("accepts a key outside providers", func(t *testing.T) {
+				assert.NoError(t, c.validate(customTypes("custom:db")))
+			})
+			t.Run("accepts nil", func(t *testing.T) {
+				assert.NoError(t, c.validate(nil))
+			})
+		})
+	}
+}

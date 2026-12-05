@@ -24,6 +24,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -161,6 +162,7 @@ func scorerScenarios() []scorerScenario {
 		{"omitted_fields_accepted", scorerCheckOmittedFieldsAccepted},
 		{"omitted_fields_rejected", scorerCheckOmittedFieldsRejected},
 		{"unscorable_item", scorerCheckUnscorableItem},
+		{"lifecycle_and_vulnerabilities", scorerCheckLifecycleAndVulnerabilities},
 	}
 }
 
@@ -432,6 +434,20 @@ func scorerCheckOmittedFieldsRejected(ctx context.Context, client pbc.Recommenda
 		if err = wantInvalidArgument(err, "omitted_fields with "+name); err != nil {
 			return err
 		}
+	}
+	return nil
+}
+
+// scorerCheckLifecycleAndVulnerabilities sends a recommendation whose resource info carries
+// a support lifecycle and a vulnerability summary. The scorer must answer it like any other.
+func scorerCheckLifecycleAndVulnerabilities(ctx context.Context, client pbc.RecommendationScorerServiceClient) error {
+	recs := scorerFixture(1)
+	recs[0].Resource.SupportLifecycle = &pbc.SupportLifecycle{
+		Product: "conformance-engine", CurrentPhase: pbc.SupportPhase_SUPPORT_PHASE_EXTENDED,
+	}
+	recs[0].Resource.Vulnerabilities = &pbc.VulnerabilitySummary{Critical: proto.Int32(0)}
+	if _, err := scoreValid(ctx, client, &pbc.ScoreRecommendationsRequest{Recommendations: recs}); err != nil {
+		return fmt.Errorf("a recommendation carrying a lifecycle and vulnerabilities: %w", err)
 	}
 	return nil
 }

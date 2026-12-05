@@ -565,16 +565,17 @@ Helpers for plugins that implement `RecommendationScorerService.ScoreRecommendat
   `MockPlugin` capabilities do not change. `WithScorerModels(...)` reports `models` and its first entry as
   `model`; `WithScorerProviderRequestIDs(...)` reports `provider_request_ids` and sets the deprecated
   `provider_request_id` to the first id.
-- `RunScorerConformance(t, impl)` serves `impl` over a `ScorerHarness` and runs sixteen structural
+- `RunScorerConformance(t, impl)` serves `impl` over a `ScorerHarness` and runs seventeen structural
   scenarios: `single_recommendation`, `mixed_batch`, `reversed_order`, `signal_subset`,
   `unsupported_signal`, `unspecified_signal`, `identifier_modes`, `empty_request`, `duplicate_ids`,
   `oversize_batch`, `session_echo`, `session_across_batches`, `session_isolation`,
-  `omitted_fields_accepted`, `omitted_fields_rejected`, and `unscorable_item` (a recommendation with no
+  `omitted_fields_accepted`, `omitted_fields_rejected`, `unscorable_item` (a recommendation with no
   resource, sent alone when `max_batch_size` is 1; scores, a per-item error, or a whole-call
   `InvalidArgument` all pass, but a `BATCH_TOO_LARGE` rejection fails and any per-item error must
-  follow the rules). It checks no score values. `oversize_batch`
-  requires the `BATCH_TOO_LARGE` `ErrorInfo` detail (`IsBatchTooLarge`).
-  A seventeenth scenario, `advertised_limits`, runs when `impl` serves `GetPluginInfo` (its served
+  follow the rules), and `lifecycle_and_vulnerabilities` (a recommendation whose resource info
+  carries a support lifecycle and a vulnerability summary must be answered). It checks no score
+  values. `oversize_batch` requires the `BATCH_TOO_LARGE` `ErrorInfo` detail (`IsBatchTooLarge`). An
+  eighteenth scenario, `advertised_limits`, runs when `impl` serves `GetPluginInfo` (its served
   metadata is read; a scorer advertising neither key passes) or implements
   `AdvertisedScorerMetadataSource`. It compares the `scorer_max_batch_size` and
   `scorer_supported_signals` metadata with the response.
@@ -584,6 +585,29 @@ func TestMyScorer(t *testing.T) {
     plugintesting.RunScorerConformance(t, &MyScorer{})
 }
 ```
+
+### Support Lifecycle, License, and Vulnerability Source Testing
+
+Each source has a reference mock and a conformance runner. The runners serve the source over an in-memory
+bufconn harness and check its answers, not its data, so a source that knows no products passes.
+
+| Source | Mock | Runner |
+| ------ | ---- | ------ |
+| Support lifecycle | `MockSupportLifecycleSource` | `RunSupportLifecycleSourceConformance` |
+| License entitlements | `MockLicenseEntitlementSource` | `RunLicenseEntitlementConformance` |
+| Vulnerabilities | `MockVulnerabilitySource` | `RunVulnerabilitySourceConformance` |
+
+The lifecycle and vulnerability runners cover batch alignment, unknown products as normal answers, the empty
+batch, and the batch cap with the `BATCH_TOO_LARGE` reason. The vulnerability mock answers products in
+`Summaries` with their counts. The lifecycle and vulnerability mocks advertise a coverage map through
+`SupportedLifecycle()` and `SupportedVulnerabilities()`.
+
+The validators are `ValidateSupportLifecycle`, `ValidateSourceSupportLifecycle`, `ValidateVulnerabilitySummary`, and the
+request and response validators of each source. A valid response allocates nothing.
+
+The scorer runner includes a `lifecycle_and_vulnerabilities` scenario that sends a recommendation whose resource
+info carries a lifecycle and a vulnerability summary. The request validator checks only the envelope, so a
+malformed lifecycle or summary on a resource is reported per item and does not fail the batch.
 
 ### Allocator Testing
 

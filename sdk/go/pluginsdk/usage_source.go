@@ -90,4 +90,22 @@ func warnInferredOnlyCapabilities(logger *zerolog.Logger, plugin Plugin, info *P
 			Msg("parser relies on inferred capabilities, which include pricing capabilities; " +
 				"parser-only plugins should set PluginInfo.Capabilities explicitly")
 	}
+	if _, ok := plugin.(SupportLifecycleSourceProvider); ok {
+		logger.Warn().
+			Str("capability", pbc.PluginCapability_PLUGIN_CAPABILITY_LIFECYCLE_SOURCE.String()).
+			Msg("lifecycle source relies on inferred capabilities, which include pricing capabilities; " +
+				"source-only plugins should set PluginInfo.Capabilities explicitly")
+	}
+	if _, ok := plugin.(LicenseEntitlementProvider); ok {
+		logger.Warn().
+			Str("capability", pbc.PluginCapability_PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS.String()).
+			Msg("license entitlement source relies on inferred capabilities, which include pricing capabilities; " +
+				"source-only plugins should set PluginInfo.Capabilities explicitly")
+	}
+	if _, ok := plugin.(VulnerabilitySourceProvider); ok {
+		logger.Warn().
+			Str("capability", pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE.String()).
+			Msg("vulnerability source relies on inferred capabilities, which include pricing capabilities; " +
+				"source-only plugins should set PluginInfo.Capabilities explicitly")
+	}
 }

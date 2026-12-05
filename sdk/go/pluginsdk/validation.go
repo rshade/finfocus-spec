@@ -610,7 +610,18 @@ func ValidateEstimateCostResponse(resp *pbc.EstimateCostResponse) error {
 	}
 
 	if len(resp.GetRegionPrices()) > 0 {
-		return validateEstimateRegionPrices(resp)
+		if err := validateEstimateRegionPrices(resp); err != nil {
+			return err
+		}
+	}
+
+	//nolint:protogetter // Direct reads keep the no-record path to a few compares (research R7 of spec 609).
+	if resp.GetSupportLifecycle() != nil ||
+		resp.LicenseModel != pbc.LicenseModel_LICENSE_MODEL_UNSPECIFIED ||
+		resp.LicenseIncludedMonthlyCost != nil ||
+		resp.BringYourOwnMonthlyCost != nil ||
+		len(resp.LicensePublisher)|len(resp.LicenseProduct)|len(resp.LicenseEdition) != 0 {
+		return validateEstimateITAM(resp)
 	}
 
 	return nil
@@ -646,6 +657,8 @@ func ValidateEstimateCostResponse(resp *pbc.EstimateCostResponse) error {
 // Error paths allocate for the error message.
 //
 // Returns nil if the response is valid, or an error describing the first validation failure.
+//
+//nolint:gocognit // One guard per optional record keeps the no-record path inline (research R7 of spec 609).
 func ValidateGetProjectedCostResponse(resp *pbc.GetProjectedCostResponse) error {
 	if resp == nil {
 		return ErrGetProjectedCostResponseNil
@@ -708,7 +721,18 @@ func ValidateGetProjectedCostResponse(resp *pbc.GetProjectedCostResponse) error 
 	}
 
 	if len(resp.GetRegionPrices()) > 0 {
-		return validateProjectedRegionPrices(resp)
+		if err := validateProjectedRegionPrices(resp); err != nil {
+			return err
+		}
+	}
+
+	//nolint:protogetter // Direct reads keep the no-record path to a few compares (research R7 of spec 609).
+	if resp.GetSupportLifecycle() != nil ||
+		resp.LicenseModel != pbc.LicenseModel_LICENSE_MODEL_UNSPECIFIED ||
+		resp.LicenseIncludedMonthlyCost != nil ||
+		resp.BringYourOwnMonthlyCost != nil ||
+		len(resp.LicensePublisher)|len(resp.LicenseProduct)|len(resp.LicenseEdition) != 0 {
+		return validateProjectedITAM(resp)
 	}
 
 	return nil
@@ -876,6 +900,37 @@ func validateProjectedRegionPrices(resp *pbc.GetProjectedCostResponse) error {
 
 func validateEstimateRegionPrices(resp *pbc.EstimateCostResponse) error {
 	if err := plugintesting.ValidateRegionPrices(resp.GetRegionPrices()); err != nil {
+		return fmt.Errorf("EstimateCostResponse: %w", err)
+	}
+	return nil
+}
+
+// validateProjectedITAM and validateEstimateITAM hold the fmt.Errorf wraps for the support
+// lifecycle and license fields. They run only behind the call-site guard, so the common path
+// keeps the validators small.
+func validateProjectedITAM(resp *pbc.GetProjectedCostResponse) error {
+	if err := plugintesting.ValidateProjectedLicense(resp); err != nil {
+		return fmt.Errorf("GetProjectedCostResponse: %w", err)
+	}
+	if resp.GetSupportLifecycle() == nil {
+		return nil
+	}
+	if err := plugintesting.ValidateSupportLifecycleForResponse(
+		resp.GetSupportLifecycle(), resp.GetDryRunResult() != nil,
+	); err != nil {
+		return fmt.Errorf("GetProjectedCostResponse: %w", err)
+	}
+	return nil
+}
+
+func validateEstimateITAM(resp *pbc.EstimateCostResponse) error {
+	if err := plugintesting.ValidateEstimateLicense(resp); err != nil {
+		return fmt.Errorf("EstimateCostResponse: %w", err)
+	}
+	if resp.GetSupportLifecycle() == nil {
+		return nil
+	}
+	if err := plugintesting.ValidateSupportLifecycleForResponse(resp.GetSupportLifecycle(), false); err != nil {
 		return fmt.Errorf("EstimateCostResponse: %w", err)
 	}
 	return nil

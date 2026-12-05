@@ -1,0 +1,8 @@
+{
+  "costPerMonth": 73.0,
+  "unitPrice": 0.1,
+  "currency": "USD",
+  "billingDetail": "Upstream Kubernetes control plane, open source, no license fee (illustrative)",
+  "pricingCategory": "FOCUS_PRICING_CATEGORY_STANDARD",
+  "licenseModel": "LICENSE_MODEL_NONE"
+}

@@ -12,6 +12,9 @@ export * from "./generated/finfocus/v1/registry_pb.js";
 export * from "./generated/finfocus/v1/usage_pb.js";
 export * from "./generated/finfocus/v1/allocation_pb.js";
 export * from "./generated/finfocus/v1/supplemental_pb.js";
+export * from "./generated/finfocus/v1/support_lifecycle_pb.js";
+export * from "./generated/finfocus/v1/license_entitlement_pb.js";
+export * from "./generated/finfocus/v1/vulnerability_pb.js";
 export * from "./generated/finfocus/v1/scoring_pb.js";
 export * from "./generated/finfocus/v1/parse_pb.js";
 
@@ -24,6 +27,9 @@ export { RegistryClient, ObservabilityClient, ClientConfig } from "./clients/aux
 export { UsageSourceClient } from "./clients/usage-source.js";
 export { AllocatorClient } from "./clients/allocator.js";
 export { SupplementalDatasetClient } from "./clients/supplemental-dataset.js";
+export { SupportLifecycleSourceClient } from "./clients/support-lifecycle-source.js";
+export { LicenseEntitlementSourceClient } from "./clients/license-entitlement-source.js";
+export { VulnerabilitySourceClient } from "./clients/vulnerability-source.js";
 export {
   RecommendationScorerClient,
   parseScorerLimits,
@@ -32,6 +38,8 @@ export {
   SCORER_SUPPORTED_SIGNALS_KEY,
   BATCH_TOO_LARGE_REASON,
   SCORER_ERROR_DOMAIN,
+  LIFECYCLE_SOURCE_ERROR_DOMAIN,
+  VULNERABILITY_SOURCE_ERROR_DOMAIN,
 } from "./clients/recommendation-scorer.js";
 export type { ScorerLimits } from "./clients/recommendation-scorer.js";
 
@@ -57,11 +65,19 @@ export {
   type ContractAppliedElement,
 } from "./builders/contract-commitment.js";
 export { BillingPeriodBuilder, InvoiceDetailBuilder } from "./builders/invoice-datasets.js";
+export { SupportLifecycleBuilder } from "./builders/support-lifecycle.js";
 
 // Utilities
 export { actualCostIterator, recommendationsIterator } from "./utils/pagination.js";
 export { advertisesResourceType, matchResourceTypePattern } from "./utils/supported-resources.js";
 export { actualCostProvenance, isValidCostProvenance } from "./utils/cost-provenance.js";
+export {
+  nextSupportTransition,
+  supportPhaseAt,
+  supportPhaseMismatch,
+  timeToEndOfLife,
+} from "./utils/support-lifecycle.js";
+export type { SupportPhaseMismatchResult, SupportTransition } from "./utils/support-lifecycle.js";
 export {
   DEFAULT_MAX_BATCH_SIZE,
   MAX_BATCH_SIZE,

@@ -4,6 +4,8 @@ import (
 	"context"
 	"testing"
 
+	"github.com/stretchr/testify/require"
+
 	"github.com/rshade/finfocus-spec/sdk/go/pluginsdk"
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -701,6 +703,52 @@ func TestGetPluginInfo_NotAnAllocator(t *testing.T) {
 			if _, ok := resp.GetMetadata()["supports_allocation"]; ok {
 				t.Error("unexpected supports_allocation metadata")
 			}
+		})
+	}
+}
+
+func TestPluginInfoValidateSourceCoverage(t *testing.T) {
+	tests := []struct {
+		name    string
+		option  pluginsdk.PluginInfoOption
+		wantErr string
+	}{
+		{
+			name: "lifecycle key outside providers is accepted",
+			option: pluginsdk.WithSupportedLifecycle(map[string]*pbc.ProviderResources{
+				"gcp": {ResourceTypes: []string{"compute:instance"}},
+			}),
+		},
+		{
+			name: "lifecycle bad entry is rejected",
+			option: pluginsdk.WithSupportedLifecycle(map[string]*pbc.ProviderResources{
+				"aws": {ResourceTypes: []string{""}},
+			}),
+			wantErr: `supported_lifecycle["aws"].resource_types[0]: empty`,
+		},
+		{
+			name: "vulnerabilities unknown provider is rejected",
+			option: pluginsdk.WithSupportedVulnerabilities(map[string]*pbc.ProviderResources{
+				"azure-native": {ResourceTypes: []string{"x"}},
+			}),
+			wantErr: `supported_vulnerabilities["azure-native"]: unknown provider`,
+		},
+		{
+			name: "vulnerabilities valid entry is accepted",
+			option: pluginsdk.WithSupportedVulnerabilities(map[string]*pbc.ProviderResources{
+				"aws": {ResourceTypes: []string{"aws:ec2/*"}},
+			}),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			info := pluginsdk.NewPluginInfo("coverage-plugin", "v1.0.0", pluginsdk.WithProviders("aws"), tt.option)
+			err := info.Validate()
+			if tt.wantErr == "" {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorContains(t, err, tt.wantErr)
 		})
 	}
 }

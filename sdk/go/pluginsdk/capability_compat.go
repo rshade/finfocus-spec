@@ -42,6 +42,9 @@ var legacyCapabilityNames = map[pbc.PluginCapability]string{
 	pbc.PluginCapability_PLUGIN_CAPABILITY_INVOICE_DATA:            "supports_invoice_data",
 	pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_SCORING:  "supports_recommendation_scoring",
 	pbc.PluginCapability_PLUGIN_CAPABILITY_COST_PARSE:              "supports_cost_parse",
+	pbc.PluginCapability_PLUGIN_CAPABILITY_LIFECYCLE_SOURCE:        "supports_lifecycle_source",
+	pbc.PluginCapability_PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS:    "supports_license_entitlements",
+	pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE:    "supports_vulnerability_source",
 }
 
 // CapabilityToLegacyName converts a PluginCapability enum to its legacy string name.

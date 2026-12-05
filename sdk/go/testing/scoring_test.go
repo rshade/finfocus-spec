@@ -552,3 +552,30 @@ func TestValidateScoreRecommendationsResponseRejectsUnsupportedTypeFlag(t *testi
 	require.ErrorIs(t, err, plugintesting.ErrInvalidScoreResponse)
 	assert.Contains(t, err.Error(), "results[1].error.resource_type_unsupported")
 }
+
+func TestValidateScoreRecommendationsRequestIgnoresMalformedSourceFields(t *testing.T) {
+	malformedLifecycle := &pbc.SupportLifecycle{
+		Product: "engine",
+		Phases:  []*pbc.SupportPhaseWindow{{Phase: pbc.SupportPhase_SUPPORT_PHASE_UNSPECIFIED}},
+	}
+	negativeSummary := &pbc.VulnerabilitySummary{Critical: proto.Int32(-1)}
+	require.Error(t, plugintesting.ValidateSupportLifecycle(malformedLifecycle))
+	require.Error(t, plugintesting.ValidateVulnerabilitySummary(negativeSummary))
+
+	req := scoreRequest("a")
+	req.Recommendations[0].Resource = &pbc.ResourceRecommendationInfo{
+		SupportLifecycle: malformedLifecycle,
+		Vulnerabilities:  negativeSummary,
+	}
+	require.NoError(t, plugintesting.ValidateScoreRecommendationsRequest(req, 0),
+		"the request validator is envelope-only: one unusable entry is reported per item")
+}
+
+func TestValidateScoreRecommendationsRequestWithoutSourceFields(t *testing.T) {
+	require.NoError(t, plugintesting.ValidateScoreRecommendationsRequest(scoreRequest("a", "b"), 0))
+}
+
+func TestValidateScoreRecommendationsRequestAcceptsSourceFieldPaths(t *testing.T) {
+	req := omittedRequest("resource.support_lifecycle", "resource.vulnerabilities")
+	require.NoError(t, plugintesting.ValidateScoreRecommendationsRequest(req, 0))
+}

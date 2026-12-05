@@ -1,0 +1,18 @@
+{
+  "costPerMonth": 73.0,
+  "unitPrice": 0.1,
+  "currency": "USD",
+  "billingDetail": "Google Kubernetes Engine cluster management fee (illustrative)",
+  "pricingCategory": "FOCUS_PRICING_CATEGORY_STANDARD",
+  "supportLifecycle": {
+    "product": "gke",
+    "version": "1.30",
+    "currentPhase": "SUPPORT_PHASE_STANDARD",
+    "asOf": "2025-03-01T00:00:00Z",
+    "phases": [
+      {"phase": "SUPPORT_PHASE_STANDARD", "start": "2024-06-01T00:00:00Z", "end": "2025-06-01T00:00:00Z", "monthlyCost": 73.0},
+      {"phase": "SUPPORT_PHASE_EXTENDED", "start": "2025-06-01T00:00:00Z", "end": "2026-06-01T00:00:00Z", "monthlyCost": 365.0},
+      {"phase": "SUPPORT_PHASE_END_OF_LIFE", "start": "2026-06-01T00:00:00Z"}
+    ]
+  }
+}

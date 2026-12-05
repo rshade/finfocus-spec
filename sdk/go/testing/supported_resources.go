@@ -31,16 +31,30 @@ const MaxSupportedResourceTypes = 1024
 // ErrInvalidSupportedResources is wrapped by every ValidateSupportedResources failure.
 var ErrInvalidSupportedResources = errors.New("invalid supported resources")
 
-type supportedResourcesError struct {
-	msg string
+// ErrInvalidSupportedLifecycle is wrapped by every ValidateSupportedLifecycle failure.
+var ErrInvalidSupportedLifecycle = errors.New("invalid supported lifecycle")
+
+// ErrInvalidSupportedVulnerabilities is wrapped by every ValidateSupportedVulnerabilities failure.
+var ErrInvalidSupportedVulnerabilities = errors.New("invalid supported vulnerabilities")
+
+// coverageField names one plugin-info coverage map. Its name prefixes every error
+// it reports, and its sentinel is what those errors wrap.
+type coverageField struct {
+	name     string
+	sentinel error
 }
 
-func (e *supportedResourcesError) Error() string { return e.msg }
+type coverageError struct {
+	msg      string
+	sentinel error
+}
 
-func (e *supportedResourcesError) Unwrap() error { return ErrInvalidSupportedResources }
+func (e *coverageError) Error() string { return e.msg }
 
-func supportedResourcesErrorf(format string, args ...any) error {
-	return &supportedResourcesError{msg: fmt.Sprintf(format, args...)}
+func (e *coverageError) Unwrap() error { return e.sentinel }
+
+func (c coverageField) errorf(format string, args ...any) error {
+	return &coverageError{msg: c.name + fmt.Sprintf(format, args...), sentinel: c.sentinel}
 }
 
 // ValidateSupportedResources checks a GetPluginInfoResponse.supported_resources
@@ -53,19 +67,43 @@ func supportedResourcesErrorf(format string, args ...any) error {
 // failure is returned. Every failure wraps ErrInvalidSupportedResources and names
 // the cloud and, where there is one, the entry.
 func ValidateSupportedResources(resources map[string]*pbc.ProviderResources, providers []string) error {
+	return validateCoverage(
+		coverageField{"supported_resources", ErrInvalidSupportedResources}, resources, providers,
+	)
+}
+
+// ValidateSupportedLifecycle checks a GetPluginInfoResponse.supported_lifecycle map.
+// It applies the ValidateSupportedResources entry rules without the providers
+// subset rule: a source may cover keys outside the plugin's providers. Failures wrap
+// ErrInvalidSupportedLifecycle.
+func ValidateSupportedLifecycle(resources map[string]*pbc.ProviderResources) error {
+	return validateCoverage(
+		coverageField{"supported_lifecycle", ErrInvalidSupportedLifecycle}, resources, nil,
+	)
+}
+
+// ValidateSupportedVulnerabilities checks a GetPluginInfoResponse.supported_vulnerabilities
+// map with the same rules as ValidateSupportedLifecycle. Failures wrap
+// ErrInvalidSupportedVulnerabilities.
+func ValidateSupportedVulnerabilities(resources map[string]*pbc.ProviderResources) error {
+	return validateCoverage(
+		coverageField{"supported_vulnerabilities", ErrInvalidSupportedVulnerabilities}, resources, nil,
+	)
+}
+
+func validateCoverage(c coverageField, resources map[string]*pbc.ProviderResources, providers []string) error {
 	if len(resources) == 0 {
 		return nil
 	}
 	for provider := range resources {
 		if !isValidProvider(provider) {
-			return supportedResourcesErrorf("supported_resources[%q]: unknown provider",
-				lowestUnknownProvider(resources))
+			return c.errorf("[%q]: unknown provider", lowestUnknownProvider(resources))
 		}
 	}
 	restricted := len(providers) > 0 && !slices.Contains(providers, "*")
 	for _, provider := range ValidProviders {
 		if _, ok := resources[provider]; ok && restricted && !slices.Contains(providers, provider) {
-			return supportedResourcesErrorf("supported_resources[%q]: provider not in providers", provider)
+			return c.errorf("[%q]: provider not in providers", provider)
 		}
 	}
 	for _, provider := range ValidProviders {
@@ -73,7 +111,7 @@ func ValidateSupportedResources(resources map[string]*pbc.ProviderResources, pro
 		if !ok {
 			continue
 		}
-		if err := validateProviderResources(provider, entry); err != nil {
+		if err := validateProviderResources(c, provider, entry); err != nil {
 			return err
 		}
 	}
@@ -93,27 +131,27 @@ func lowestUnknownProvider(resources map[string]*pbc.ProviderResources) string {
 	return lowest
 }
 
-func validateProviderResources(provider string, entry *pbc.ProviderResources) error {
+func validateProviderResources(c coverageField, provider string, entry *pbc.ProviderResources) error {
 	types := entry.GetResourceTypes()
 	switch {
 	case len(types) == 0:
-		return supportedResourcesErrorf("supported_resources[%q]: no resource_types", provider)
+		return c.errorf("[%q]: no resource_types", provider)
 	case len(types) > MaxSupportedResourceTypes:
-		return supportedResourcesErrorf("supported_resources[%q]: more than %d resource_types",
+		return c.errorf("[%q]: more than %d resource_types",
 			provider, MaxSupportedResourceTypes)
 	case len(entry.GetBillingModes()) > 0:
-		return supportedResourcesErrorf("supported_resources[%q].billing_modes: must be empty", provider)
+		return c.errorf("[%q].billing_modes: must be empty", provider)
 	case len(entry.GetRegions()) > 0:
-		return supportedResourcesErrorf("supported_resources[%q].regions: must be empty", provider)
+		return c.errorf("[%q].regions: must be empty", provider)
 	}
 	for i, pattern := range types {
 		if problem := resourceTypePatternProblem(pattern); problem != patternOK {
-			return supportedResourcesErrorf("supported_resources[%q].resource_types[%d]: %s",
+			return c.errorf("[%q].resource_types[%d]: %s",
 				provider, i, problem.describe(pattern))
 		}
 	}
 	if i, first, dup := findDuplicate(types, identityString); dup {
-		return supportedResourcesErrorf("supported_resources[%q].resource_types[%d]: duplicate of resource_types[%d]",
+		return c.errorf("[%q].resource_types[%d]: duplicate of resource_types[%d]",
 			provider, i, first)
 	}
 	return nil

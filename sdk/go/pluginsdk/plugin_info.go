@@ -53,6 +53,15 @@ type PluginInfo struct {
 	// as exact names or patterns. It is a pre-filter hint for hosts; Supports stays
 	// final. Empty means no hint. It is never copied into Metadata.
 	SupportedResources map[string]*pbc.ProviderResources
+
+	// SupportedLifecycle lists, per cloud, the resource types this plugin's lifecycle
+	// source covers. A host skips the source only when a key matches the provider and
+	// no entry matches the resource type. Empty means no hint; it is never copied into Metadata.
+	SupportedLifecycle map[string]*pbc.ProviderResources
+
+	// SupportedVulnerabilities lists, per cloud, the resource types this plugin's
+	// vulnerability source covers, with the same rules as SupportedLifecycle.
+	SupportedVulnerabilities map[string]*pbc.ProviderResources
 }
 
 // PluginInfoOption is a functional option for configuring PluginInfo.
@@ -220,12 +229,31 @@ func (info *PluginInfo) Validate() error {
 		}
 	}
 
-	if len(info.SupportedResources) > 0 {
-		if err := plugintesting.ValidateSupportedResources(info.SupportedResources, info.Providers); err != nil {
-			return fmt.Errorf("plugin info validation failed for plugin %q: %w", info.Name, err)
-		}
+	if err := validateCoverageMaps(info); err != nil {
+		return fmt.Errorf("plugin info validation failed for plugin %q: %w", info.Name, err)
 	}
 
+	return nil
+}
+
+// validateCoverageMaps checks each non-empty coverage map: supported_resources against
+// the providers, and the source maps without that rule.
+func validateCoverageMaps(info *PluginInfo) error {
+	if len(info.SupportedResources) > 0 {
+		if err := plugintesting.ValidateSupportedResources(info.SupportedResources, info.Providers); err != nil {
+			return err
+		}
+	}
+	if len(info.SupportedLifecycle) > 0 {
+		if err := plugintesting.ValidateSupportedLifecycle(info.SupportedLifecycle); err != nil {
+			return err
+		}
+	}
+	if len(info.SupportedVulnerabilities) > 0 {
+		if err := plugintesting.ValidateSupportedVulnerabilities(info.SupportedVulnerabilities); err != nil {
+			return err
+		}
+	}
 	return nil
 }
 
@@ -242,8 +270,10 @@ const (
 	// interfaces: RecommendationsProvider, BudgetsProvider, DismissProvider,
 	// DryRunHandler, BatchCostHandler, ResolveResourceTypesProvider,
 	// UsageSourceProvider, AllocatorProvider, ContractCommitmentProvider,
-	// InvoiceDatasetProvider, RecommendationScorerProvider, CostParseProvider.
-	optionalCapabilities = 12
+	// InvoiceDatasetProvider, RecommendationScorerProvider, CostParseProvider,
+	// SupportLifecycleSourceProvider, LicenseEntitlementProvider,
+	// VulnerabilitySourceProvider.
+	optionalCapabilities = 15
 
 	// maxCapabilities is the total maximum number of capabilities a plugin
 	// can have. Used for pre-allocation to minimize allocations during
@@ -253,7 +283,7 @@ const (
 	// MaxConfiguredCapabilities is the maximum number of capabilities allowed
 	// in PluginInfo.Capabilities. This limit prevents DoS attacks where malicious
 	// plugins configure excessive capabilities to exhaust memory. The limit is
-	// generous (64) compared to currently defined capabilities (20) to allow for
+	// generous (64) compared to currently defined capabilities (23) to allow for
 	// future growth while still providing protection.
 	MaxConfiguredCapabilities = 64
 
@@ -263,7 +293,7 @@ const (
 
 	// maxValidCapability is the maximum valid PluginCapability enum value.
 	// This should be updated when new capabilities are added to the proto definition.
-	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_HISTORICAL_CARBON // 20
+	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE // 23
 )
 
 // IsValidCapability reports whether a PluginCapability value is within the
@@ -290,7 +320,7 @@ func inferCapabilities(plugin Plugin) []pbc.PluginCapability {
 		return nil
 	}
 
-	// Pre-allocate for common case (4 base + 12 optional = maxCapabilities)
+	// Pre-allocate for common case (4 base + 15 optional = maxCapabilities)
 	// This reduces allocations from ~2-3 (slice growth) to 1 (initial make)
 	capabilities := make([]pbc.PluginCapability, 0, maxCapabilities)
 
@@ -339,6 +369,15 @@ func inferCapabilities(plugin Plugin) []pbc.PluginCapability {
 
 	if _, ok := plugin.(CostParseProvider); ok {
 		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_COST_PARSE)
+	}
+	if _, ok := plugin.(SupportLifecycleSourceProvider); ok {
+		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_LIFECYCLE_SOURCE)
+	}
+	if _, ok := plugin.(LicenseEntitlementProvider); ok {
+		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS)
+	}
+	if _, ok := plugin.(VulnerabilitySourceProvider); ok {
+		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE)
 	}
 	return capabilities
 }

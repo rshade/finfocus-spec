@@ -222,6 +222,22 @@ type MockPlugin struct {
 	// carry rows.
 	RegionPrices []*pbc.RegionPrice
 
+	// SupportLifecycle configures support_lifecycle on GetProjectedCost and EstimateCost
+	// responses. The record is deep-copied onto each response and never changes the
+	// response's cost. Nil means no record. Dry-run responses never carry it.
+	SupportLifecycle *pbc.SupportLifecycle
+
+	// LicenseModel, LicenseIncludedMonthlyCost, BringYourOwnMonthlyCost, LicensePublisher,
+	// LicenseProduct, and LicenseEdition configure the license fields on GetProjectedCost and
+	// EstimateCost responses. Prices are copied per response. Zero values leave the fields unset,
+	// and a nil price leaves that price absent.
+	LicenseModel               pbc.LicenseModel
+	LicenseIncludedMonthlyCost *float64
+	BringYourOwnMonthlyCost    *float64
+	LicensePublisher           string
+	LicenseProduct             string
+	LicenseEdition             string
+
 	// OnDemandEquivalentMonthlyCost is included on DYNAMIC projected and estimate
 	// responses. Nil leaves the field absent. Configure before serving requests.
 	OnDemandEquivalentMonthlyCost *float64
@@ -1402,6 +1418,8 @@ func (m *MockPlugin) GetProjectedCost(
 
 	resp.PriceOptions = clonePriceOptions(m.ProjectedCostPriceOptions)
 	resp.RegionPrices = cloneRegionPrices(m.RegionPrices)
+	resp.SupportLifecycle = cloneSupportLifecycle(m.SupportLifecycle)
+	m.applyLicenseFields(resp)
 
 	return resp, nil
 }
@@ -2392,6 +2410,26 @@ func decodeMockPageToken(token string) (int, error) {
 	return offset, nil
 }
 
+// applyLicenseFields copies the configured license fields onto a projected cost response.
+func (m *MockPlugin) applyLicenseFields(resp *pbc.GetProjectedCostResponse) {
+	resp.LicenseModel = m.LicenseModel
+	resp.LicenseIncludedMonthlyCost = cloneLicensePrice(m.LicenseIncludedMonthlyCost)
+	resp.BringYourOwnMonthlyCost = cloneLicensePrice(m.BringYourOwnMonthlyCost)
+	resp.LicensePublisher = m.LicensePublisher
+	resp.LicenseProduct = m.LicenseProduct
+	resp.LicenseEdition = m.LicenseEdition
+}
+
+// applyEstimateLicenseFields copies the configured license fields onto an estimate cost response.
+func (m *MockPlugin) applyEstimateLicenseFields(resp *pbc.EstimateCostResponse) {
+	resp.LicenseModel = m.LicenseModel
+	resp.LicenseIncludedMonthlyCost = cloneLicensePrice(m.LicenseIncludedMonthlyCost)
+	resp.BringYourOwnMonthlyCost = cloneLicensePrice(m.BringYourOwnMonthlyCost)
+	resp.LicensePublisher = m.LicensePublisher
+	resp.LicenseProduct = m.LicenseProduct
+	resp.LicenseEdition = m.LicenseEdition
+}
+
 // onDemandEquivalentFor returns a copy of the configured on-demand equivalent
 // for DYNAMIC responses and nil otherwise.
 func (m *MockPlugin) onDemandEquivalentFor(category pbc.FocusPricingCategory) *float64 {
@@ -2501,6 +2539,8 @@ func (m *MockPlugin) EstimateCost(
 
 	resp.PriceOptions = clonePriceOptions(m.EstimateCostPriceOptions)
 	resp.RegionPrices = cloneRegionPrices(m.RegionPrices)
+	resp.SupportLifecycle = cloneSupportLifecycle(m.SupportLifecycle)
+	m.applyEstimateLicenseFields(resp)
 
 	return resp, nil
 }

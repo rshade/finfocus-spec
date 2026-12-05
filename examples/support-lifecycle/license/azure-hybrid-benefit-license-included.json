@@ -1,0 +1,13 @@
+{
+  "costPerMonth": 2100.0,
+  "unitPrice": 2.877,
+  "currency": "USD",
+  "billingDetail": "Azure Windows Server VM, pay-as-you-go license, D8s v5 (illustrative)",
+  "pricingCategory": "FOCUS_PRICING_CATEGORY_STANDARD",
+  "licenseModel": "LICENSE_MODEL_INCLUDED",
+  "licenseIncludedMonthlyCost": 2100.0,
+  "bringYourOwnMonthlyCost": 620.0,
+  "licensePublisher": "microsoft",
+  "licenseProduct": "windows-server",
+  "licenseEdition": "datacenter"
+}
