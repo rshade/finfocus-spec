@@ -42,8 +42,8 @@ func (h *headerRecorder) RoundTrip(req *http.Request) (*http.Response, error) {
 	return http.DefaultTransport.RoundTrip(req)
 }
 
-// TestClient_KeepsCallerCallInfoHeaders shows that credential headers are added to a CallInfo the caller
-// already attached, next to the caller's own request headers, instead of replacing that CallInfo.
+// TestClient_KeepsCallerCallInfoHeaders shows that a CallInfo the caller attached keeps its own request
+// headers on the call, that stale credential headers are dropped, and that the caller's CallInfo is left unchanged.
 func TestClient_KeepsCallerCallInfoHeaders(t *testing.T) {
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	require.NoError(t, err)
@@ -76,6 +76,7 @@ func TestClient_KeepsCallerCallInfoHeaders(t *testing.T) {
 	require.NoError(t, err)
 	callCtx, info := connect.NewClientContext(pluginsdk.WithCredentials(ctx, creds))
 	info.RequestHeader().Set("X-Caller-Header", "kept")
+	info.RequestHeader().Set("X-Finfocus-Credential-Stale", "old")
 
 	_, err = client.Supports(callCtx, &pbc.ResourceDescriptor{ResourceType: "custom/thing"})
 	require.NoError(t, err)
@@ -84,4 +85,8 @@ func TestClient_KeepsCallerCallInfoHeaders(t *testing.T) {
 	defer recorder.mu.Unlock()
 	assert.Equal(t, "kept", recorder.header.Get("X-Caller-Header"))
 	assert.Equal(t, "secret", recorder.header.Get("X-Finfocus-Credential-Api_key"))
+	assert.Empty(t, recorder.header.Get("X-Finfocus-Credential-Stale"),
+		"a credential header the caller left is not forwarded")
+	assert.Empty(t, info.RequestHeader().Get("X-Finfocus-Credential-Api_key"),
+		"the caller's CallInfo is not changed")
 }
