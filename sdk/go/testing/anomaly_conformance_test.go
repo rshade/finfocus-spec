@@ -20,10 +20,12 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/rshade/finfocus-spec/sdk/go/pluginsdk"
 	plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/protobuf/proto"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -456,3 +458,44 @@ func TestAnomalyConformance_ExclusionFiltering(t *testing.T) {
 
 // Note: minimalPlugin is defined in dry_run_conformance_test.go and reused here
 // for backward compatibility testing.
+
+// TestAnomalyConformance_TypedAction verifies that the mock reports a resource-scoped, a dimension-scoped,
+// and an ongoing anomaly, each with the typed AnomalyAction arm. The mock's existing overspend savings are
+// negative, which ValidateRecommendationImpact rejects, so the full validator runs on a copy with the
+// savings zeroed; the anomaly rule runs on the original.
+func TestAnomalyConformance_TypedAction(t *testing.T) {
+	plugin := plugintesting.NewMockPlugin()
+	harness := plugintesting.NewTestHarness(plugin)
+	harness.Start(t)
+	defer harness.Stop()
+
+	resp, err := harness.Client().GetRecommendations(context.Background(), &pbc.GetRecommendationsRequest{
+		Filter: &pbc.RecommendationFilter{
+			Category: pbc.RecommendationCategory_RECOMMENDATION_CATEGORY_ANOMALY,
+		},
+	})
+	require.NoError(t, err)
+	require.NotEmpty(t, resp.GetRecommendations())
+
+	var resourceScoped, dimensionScoped, ongoing int
+	for _, rec := range resp.GetRecommendations() {
+		require.NotNil(t, rec.GetAnomaly(), "anomaly %s should carry the typed arm", rec.GetId())
+		require.NoError(t, plugintesting.ValidateRecommendationAnomaly(
+			rec.GetCategory(), rec.GetAnomaly(), rec.GetResource() != nil), "anomaly %s", rec.GetId())
+		clone := proto.CloneOf(rec)
+		clone.Impact.EstimatedSavings = 0
+		require.NoError(t, pluginsdk.ValidateRecommendation(clone), "anomaly %s", rec.GetId())
+		if rec.GetResource() != nil {
+			resourceScoped++
+		}
+		if len(rec.GetAnomaly().GetDimensions()) > 0 && rec.GetResource() == nil {
+			dimensionScoped++
+		}
+		if rec.GetAnomaly().GetWindowEnd() == nil {
+			ongoing++
+		}
+	}
+	assert.Positive(t, resourceScoped, "expected a resource-scoped anomaly")
+	assert.Positive(t, dimensionScoped, "expected a dimension-scoped anomaly with no resource")
+	assert.Positive(t, ongoing, "expected an ongoing anomaly with no window_end")
+}

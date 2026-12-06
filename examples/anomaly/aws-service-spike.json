@@ -1,0 +1,31 @@
+{
+  "id": "anomaly-aws-ec2-spike",
+  "category": "RECOMMENDATION_CATEGORY_ANOMALY",
+  "action_type": "RECOMMENDATION_ACTION_TYPE_INVESTIGATE",
+  "anomaly": {
+    "window_start": "2026-11-20T00:00:00Z",
+    "window_end": "2026-11-23T00:00:00Z",
+    "detected_at": "2026-11-22T06:30:00Z",
+    "expected_cost": 1200.0,
+    "observed_cost": 4300.5,
+    "deviation": 3.4,
+    "deviation_unit": "stddev",
+    "detection_method": "ml_model",
+    "anomaly_type": "cost spike",
+    "metric": "UnblendedCost",
+    "dimensions": {
+      "linked_account": "111122223333",
+      "region": "us-east-1",
+      "service": "Amazon Elastic Compute Cloud - Compute"
+    }
+  },
+  "impact": {
+    "estimated_savings": 0,
+    "currency": "USD",
+    "current_cost": 4300.5,
+    "projected_cost": 1200.0
+  },
+  "priority": "RECOMMENDATION_PRIORITY_HIGH",
+  "description": "Compute spend ran well above the expected range for the account and region.",
+  "source": "cost-anomaly-detection"
+}

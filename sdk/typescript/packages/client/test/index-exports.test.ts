@@ -91,6 +91,7 @@ describe('support lifecycle public exports', () => {
   it('exports the lifecycle readers and builder', () => {
     for (const name of [
       'supportPhaseAt', 'nextSupportTransition', 'timeToEndOfLife', 'supportPhaseMismatch', 'SupportLifecycleBuilder',
+      'AnomalyActionBuilder',
     ] as const) {
       expect(publicSDK[name]).toBeDefined();
     }

@@ -92,6 +92,8 @@ finfocus-spec/
   and SupportLifecycleSourceService (GetSupportLifecycles)
 - **[License Model](docs/license-model.md)**: license model and prices on cost responses, license
   recommendations, and LicenseEntitlementSourceService (GetLicenseEntitlements)
+- **[Anomaly Details](docs/anomaly-action.md)**: the `anomaly` arm of `Recommendation.action_detail`, with window,
+  costs, deviation, and dimension scope
 - **[Vulnerability Source](docs/vulnerability-source.md)**: VulnerabilitySourceService (GetVulnerabilities)
   with CVSS v3 band counts
 - **[JSON Schema](schemas/pricing_spec.schema.json)**: Comprehensive validation supporting all major cloud providers

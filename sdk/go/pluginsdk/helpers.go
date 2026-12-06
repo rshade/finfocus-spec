@@ -589,9 +589,10 @@ func ValidateRecommendation(rec *pbc.Recommendation) error {
 		return errors.New("recommendation.action_type must be specified")
 	}
 	if rec.GetResource() == nil {
-		return errors.New("recommendation.resource is required")
-	}
-	if err := ValidateResourceRecommendationInfo(rec.GetResource()); err != nil {
+		if err := errRecommendationResourceRequired(rec); err != nil {
+			return err
+		}
+	} else if err := ValidateResourceRecommendationInfo(rec.GetResource()); err != nil {
 		return fmt.Errorf("recommendation.resource: %w", err)
 	}
 	if rec.GetImpact() == nil {
@@ -606,7 +607,8 @@ func ValidateRecommendation(rec *pbc.Recommendation) error {
 		}
 	}
 	//nolint:protogetter // hot path: direct reads measured 3-4% faster than getters (specs/604 plan.md)
-	if rec.PricingCategory != pbc.FocusPricingCategory_FOCUS_PRICING_CATEGORY_UNSPECIFIED ||
+	if rec.ActionDetail != nil ||
+		rec.PricingCategory != pbc.FocusPricingCategory_FOCUS_PRICING_CATEGORY_UNSPECIFIED ||
 		rec.SpotInterruptionRiskScore != 0 ||
 		rec.TargetLicenseModel != pbc.LicenseModel_LICENSE_MODEL_UNSPECIFIED {
 		if err := validateRecommendationFocusFields(rec); err != nil {
@@ -619,8 +621,17 @@ func ValidateRecommendation(rec *pbc.Recommendation) error {
 	return nil
 }
 
-// validateRecommendationFocusFields applies the spot and license target rules to a recommendation. It
-// is kept out of ValidateRecommendation so recommendations without these fields never pay for the wrap.
+// errRecommendationResourceRequired reports a recommendation with no resource. A recommendation that
+// carries the anomaly arm may omit it: the arm rule then requires a dimensions entry as the scope.
+func errRecommendationResourceRequired(rec *pbc.Recommendation) error {
+	if rec.GetAnomaly() != nil {
+		return nil
+	}
+	return errors.New("recommendation.resource is required")
+}
+
+// validateRecommendationFocusFields applies the spot, license target, and anomaly rules to a recommendation.
+// It is kept out of ValidateRecommendation so recommendations without these fields never pay for the wrap.
 func validateRecommendationFocusFields(rec *pbc.Recommendation) error {
 	if err := plugintesting.ValidateRecommendationSpot(
 		rec.GetPricingCategory(), rec.GetSpotInterruptionRiskScore(),
@@ -632,7 +643,7 @@ func validateRecommendationFocusFields(rec *pbc.Recommendation) error {
 	); err != nil {
 		return fmt.Errorf("recommendation %q: %w", rec.GetId(), err)
 	}
-	return nil
+	return validateRecommendationAnomaly(rec)
 }
 
 // TODO(#381): Wire validateMetadataMap into Budget validation when ValidateBudget moves to pluginsdk.

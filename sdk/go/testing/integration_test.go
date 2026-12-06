@@ -2544,7 +2544,7 @@ func validateRecommendationFields(t *testing.T, recs []*pbc.Recommendation) {
 		if rec.GetPriority() == pbc.RecommendationPriority_RECOMMENDATION_PRIORITY_UNSPECIFIED {
 			t.Errorf("Recommendation %d has unspecified priority", i)
 		}
-		if rec.GetResource() == nil {
+		if rec.GetResource() == nil && len(rec.GetAnomaly().GetDimensions()) == 0 {
 			t.Errorf("Recommendation %d missing resource", i)
 		}
 		if rec.GetImpact() == nil {
