@@ -259,6 +259,39 @@ type CostParseProvider interface {
 	Parse(context.Context, *pbc.ParseRequest) (*pbc.ParseResponse, error)
 }
 
+// SupportLifecycleSourceProvider is an optional interface for plugins that serve
+// SupportLifecycleSourceService, a price-free source of support dates. When
+// ServeConfig.Plugin implements it, Serve registers the service in gRPC and
+// Connect modes, reports it in the Connect health checker, and infers
+// PLUGIN_CAPABILITY_LIFECYCLE_SOURCE. Source-only plugins should set
+// PluginInfo.Capabilities explicitly. Implementations typically call
+// ValidateGetSupportLifecyclesRequest first, and hosts check every response
+// with ValidateGetSupportLifecyclesResponse.
+type SupportLifecycleSourceProvider interface {
+	GetSupportLifecycles(
+		ctx context.Context, req *pbc.GetSupportLifecyclesRequest,
+	) (*pbc.GetSupportLifecyclesResponse, error)
+}
+
+// VulnerabilitySourceProvider is an optional interface for plugins that serve
+// VulnerabilitySourceService, a price-free source of vulnerability counts. It
+// registers, reports health, and infers PLUGIN_CAPABILITY_VULNERABILITY_SOURCE
+// the same way SupportLifecycleSourceProvider does.
+type VulnerabilitySourceProvider interface {
+	GetVulnerabilities(
+		ctx context.Context, req *pbc.GetVulnerabilitiesRequest,
+	) (*pbc.GetVulnerabilitiesResponse, error)
+}
+
+// LicenseEntitlementProvider is an optional interface for plugins that serve
+// LicenseEntitlementSourceService. It registers, reports health, and infers
+// PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS the same way SupportLifecycleSourceProvider does.
+type LicenseEntitlementProvider interface {
+	GetLicenseEntitlements(
+		ctx context.Context, req *pbc.GetLicenseEntitlementsRequest,
+	) (*pbc.GetLicenseEntitlementsResponse, error)
+}
+
 // RecommendationScorerProvider is an optional interface for plugins that serve
 // RecommendationScorerService, rating recommendations that other plugins
 // produced. When ServeConfig.Plugin implements it, Serve registers the service
@@ -625,6 +658,12 @@ func (s *Server) handleProviderPluginInfo(
 	); resourcesErr != nil {
 		return nil, resourcesErr
 	}
+	if lifecycleErr := s.rejectBadSupportedLifecycle(out.GetSupportedLifecycle()); lifecycleErr != nil {
+		return nil, lifecycleErr
+	}
+	if vulnErr := s.rejectBadSupportedVulnerabilities(out.GetSupportedVulnerabilities()); vulnErr != nil {
+		return nil, vulnErr
+	}
 	return out, nil
 }
 
@@ -665,16 +704,24 @@ func (s *Server) handleConfiguredPluginInfo() (*pbc.GetPluginInfoResponse, error
 	if err := s.rejectBadSupportedResources(s.pluginInfo.SupportedResources, s.pluginInfo.Providers); err != nil {
 		return nil, err
 	}
+	if err := s.rejectBadSupportedLifecycle(s.pluginInfo.SupportedLifecycle); err != nil {
+		return nil, err
+	}
+	if err := s.rejectBadSupportedVulnerabilities(s.pluginInfo.SupportedVulnerabilities); err != nil {
+		return nil, err
+	}
 
 	return &pbc.GetPluginInfoResponse{
-		Name:               s.pluginInfo.Name,
-		Version:            s.pluginInfo.Version,
-		SpecVersion:        s.pluginInfo.SpecVersion,
-		Providers:          providers,
-		Metadata:           metadata,
-		Capabilities:       capabilities,
-		Settings:           settings,
-		SupportedResources: cloneSupportedResources(s.pluginInfo.SupportedResources),
+		Name:                     s.pluginInfo.Name,
+		Version:                  s.pluginInfo.Version,
+		SpecVersion:              s.pluginInfo.SpecVersion,
+		Providers:                providers,
+		Metadata:                 metadata,
+		Capabilities:             capabilities,
+		Settings:                 settings,
+		SupportedResources:       cloneSupportedResources(s.pluginInfo.SupportedResources),
+		SupportedLifecycle:       cloneSupportedResources(s.pluginInfo.SupportedLifecycle),
+		SupportedVulnerabilities: cloneSupportedResources(s.pluginInfo.SupportedVulnerabilities),
 	}, nil
 }
 
@@ -1522,6 +1569,9 @@ type optionalServices struct {
 	scorer      RecommendationScorerProvider
 	parser      CostParseProvider
 	parseLimits *ParseLimits
+	lifecycle   SupportLifecycleSourceProvider
+	licenses    LicenseEntitlementProvider
+	vulns       VulnerabilitySourceProvider
 }
 
 func newOptionalServices(plugin Plugin) optionalServices {
@@ -1532,6 +1582,9 @@ func newOptionalServices(plugin Plugin) optionalServices {
 	services.invoices, _ = plugin.(InvoiceDatasetProvider)
 	services.scorer, _ = plugin.(RecommendationScorerProvider)
 	services.parser, _ = plugin.(CostParseProvider)
+	services.lifecycle, _ = plugin.(SupportLifecycleSourceProvider)
+	services.licenses, _ = plugin.(LicenseEntitlementProvider)
+	services.vulns, _ = plugin.(VulnerabilitySourceProvider)
 	return services
 }
 
@@ -1566,6 +1619,18 @@ func (s optionalServices) registerConnect(mux *http.ServeMux, opts []connect.Han
 		mux.Handle(pbcconnect.NewRecommendationScorerServiceHandler(
 			&recommendationScorerConnectHandler{provider: s.scorer}, opts...))
 	}
+	if s.lifecycle != nil {
+		mux.Handle(pbcconnect.NewSupportLifecycleSourceServiceHandler(
+			&supportLifecycleConnectHandler{provider: s.lifecycle}, opts...))
+	}
+	if s.licenses != nil {
+		mux.Handle(pbcconnect.NewLicenseEntitlementSourceServiceHandler(
+			&licenseEntitlementConnectHandler{provider: s.licenses}, opts...))
+	}
+	if s.vulns != nil {
+		mux.Handle(pbcconnect.NewVulnerabilitySourceServiceHandler(
+			&vulnerabilitySourceConnectHandler{provider: s.vulns}, opts...))
+	}
 }
 
 // healthServiceNames lists CostSourceService and each optional service that is
@@ -1586,6 +1651,15 @@ func (s optionalServices) healthServiceNames() []string {
 	}
 	if s.scorer != nil {
 		names = append(names, pbcconnect.RecommendationScorerServiceName)
+	}
+	if s.lifecycle != nil {
+		names = append(names, pbcconnect.SupportLifecycleSourceServiceName)
+	}
+	if s.licenses != nil {
+		names = append(names, pbcconnect.LicenseEntitlementSourceServiceName)
+	}
+	if s.vulns != nil {
+		names = append(names, pbcconnect.VulnerabilitySourceServiceName)
 	}
 	return names
 }
@@ -1634,6 +1708,18 @@ func serveGRPC(
 	if services.scorer != nil {
 		pbc.RegisterRecommendationScorerServiceServer(grpcServer,
 			&recommendationScorerGRPCServer{provider: services.scorer})
+	}
+	if services.lifecycle != nil {
+		pbc.RegisterSupportLifecycleSourceServiceServer(grpcServer,
+			&supportLifecycleGRPCServer{provider: services.lifecycle})
+	}
+	if services.licenses != nil {
+		pbc.RegisterLicenseEntitlementSourceServiceServer(grpcServer,
+			&licenseEntitlementGRPCServer{provider: services.licenses})
+	}
+	if services.vulns != nil {
+		pbc.RegisterVulnerabilitySourceServiceServer(grpcServer,
+			&vulnerabilitySourceGRPCServer{provider: services.vulns})
 	}
 	reflection.Register(grpcServer)
 

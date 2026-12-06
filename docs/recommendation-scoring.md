@@ -49,6 +49,15 @@ These rules are normative.
 
 An empty request is invalid, unlike `BatchCost`, because there is nothing to score.
 
+### Resource source context
+
+`ResourceRecommendationInfo` carries two optional host-supplied records for scorers: `support_lifecycle`
+(field 9), the merged lifecycle of the resource, and `vulnerabilities` (field 10), the vulnerability summary
+from a vulnerability source. A scorer treats an unset record as unknown. The request validator checks only the
+envelope, so a malformed record does not fail the batch; the scorer reports an unusable entry per item.
+A host that wants to withhold either record names `resource.support_lifecycle` or `resource.vulnerabilities`
+in `omitted_fields`. See [Vulnerability Source](vulnerability-source.md) for the count rules.
+
 ### Omitted fields
 
 A host that applies an operator allowlist clears fields before it calls the scorer. A cleared field
@@ -190,7 +199,7 @@ that can change the result:
 
 | Key part | Source | Why |
 | -------- | ------ | --- |
-| Content hash | A deterministic hash of the `Recommendation`, excluding `id`, before the host applies `identifier_mode` | Any change to the record, including utilization or impact, is a new key. Hosts can assign ids per run. Pseudonymous tokens hold only within one request or session, so a hash of the transformed record does not reliably match across requests. |
+| Content hash | A deterministic hash of the `Recommendation`, excluding `id` and the `as_of` times of `resource.support_lifecycle` and `resource.vulnerabilities`, before the host applies `identifier_mode` | Any change to the record, including utilization or impact, is a new key. Hosts can assign ids per run. Pseudonymous tokens hold only within one request or session, so a hash of the transformed record does not reliably match across requests. |
 | `identifier_mode` | The request | The scorer saw different input in each mode. |
 | `omitted_fields` | The request | The scorer saw less input, and a field it must not read as thin evidence. |
 | `signals` | The request, or the scorer's `supported_signals` when the request lists none | A narrower request is not a full answer. |
@@ -198,6 +207,10 @@ that can change the result:
 | `version` | `GetPluginInfoResponse` | Rules can change while `model` stays the same, and rule-based scorers leave `model` empty. |
 
 When the request or `ScorerInfo` gains a field that changes scores, that field joins the key.
+
+The `as_of` times of `resource.support_lifecycle` and `resource.vulnerabilities` are not key parts. A refresh
+that reports the same phase dates and counts at a later time keeps the cached score valid. Every other field
+of those two records stays in the content hash, so a changed phase or count is a new key.
 
 A cached score is valid only while every part of its key is unchanged. Even then it is a prior
 observation, not the same thing as a fresh result. Scores vary slightly between identical calls, and
@@ -284,7 +297,7 @@ lists it in the Connect health checker, and infers the capability. A scorer-only
 | `pluginsdk.ValidateScoreRecommendationsRequest(req, maxBatchSize)` | Scorers call it first. Failures carry `codes.InvalidArgument`. |
 | `pluginsdk.ValidateScoreRecommendationsResponse(req, resp)` | Hosts call it on every response. It checks alignment, ids, ranges, `ResourceError` codes and the unsupported-type flag, signal support, duplicate groups, and the `ScorerInfo` lists (no empty entries; `model` equals `models[0]`). |
 | `plugintesting.MockRecommendationScorer` | Reference scorer with fixed rules. No model or network. |
-| `plugintesting.RunScorerConformance(t, impl)` | Serves `impl` over bufconn and runs sixteen structural scenarios, plus `advertised_limits` when the scorer advertises. |
+| `plugintesting.RunScorerConformance(t, impl)` | Serves `impl` over bufconn and runs seventeen structural scenarios, plus `advertised_limits` when the scorer advertises. |
 
 ## Threshold Guidance (Non-Normative)
 

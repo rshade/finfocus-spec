@@ -17,6 +17,7 @@ package testing_test
 import (
 	"context"
 	"fmt"
+	"os"
 	"slices"
 	"sort"
 	"sync/atomic"
@@ -28,6 +29,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 	plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
@@ -51,6 +53,7 @@ var scorerScenarioNames = []string{
 	"omitted_fields_accepted",
 	"omitted_fields_rejected",
 	"unscorable_item",
+	"lifecycle_and_vulnerabilities",
 }
 
 // scoreFunc adapts a function to plugintesting.ScoreServer.
@@ -346,4 +349,32 @@ func TestScorerConformance_UnscorableItemRespectsBatchLimit(t *testing.T) {
 	err := runScorerScenarios(t, tooLarge)["unscorable_item"]
 	require.Error(t, err, "BATCH_TOO_LARGE alone must not pass")
 	assert.Contains(t, err.Error(), plugintesting.BatchTooLargeReason)
+}
+
+const scoreCacheKeyDoc = "../../../docs/recommendation-scoring.md"
+
+// scorerSourceFixture is a request whose resource info carries a lifecycle and a
+// vulnerability summary, both stamped with the same as_of time.
+func scorerSourceFixture(asOf string) *pbc.ScoreRecommendationsRequest {
+	at := timestamppb.New(sourceTime(asOf))
+	req := scoreRequest("a")
+	req.Recommendations[0].Resource = &pbc.ResourceRecommendationInfo{
+		SupportLifecycle: &pbc.SupportLifecycle{
+			Product: "engine", CurrentPhase: pbc.SupportPhase_SUPPORT_PHASE_EXTENDED, AsOf: at,
+		},
+		Vulnerabilities: &pbc.VulnerabilitySummary{Critical: proto.Int32(0), AsOf: at},
+	}
+	return req
+}
+
+func TestScoreCacheKeyIgnoresSourceAsOf(t *testing.T) {
+	earlier := scorerSourceFixture("2026-11-01T00:00:00Z")
+	later := scorerSourceFixture("2026-12-01T00:00:00Z")
+	require.NoError(t, plugintesting.ValidateScoreRecommendationsRequest(earlier, 0))
+	require.NoError(t, plugintesting.ValidateScoreRecommendationsRequest(later, 0))
+
+	doc, err := os.ReadFile(scoreCacheKeyDoc)
+	require.NoError(t, err)
+	assert.Contains(t, string(doc), "the `as_of` times of `resource.support_lifecycle` and `resource.vulnerabilities`",
+		"the documented cache key must exclude both as-of times")
 }

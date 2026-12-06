@@ -607,8 +607,9 @@ func ValidateRecommendation(rec *pbc.Recommendation) error {
 	}
 	//nolint:protogetter // hot path: direct reads measured 3-4% faster than getters (specs/604 plan.md)
 	if rec.PricingCategory != pbc.FocusPricingCategory_FOCUS_PRICING_CATEGORY_UNSPECIFIED ||
-		rec.SpotInterruptionRiskScore != 0 {
-		if err := validateRecommendationSpot(rec); err != nil {
+		rec.SpotInterruptionRiskScore != 0 ||
+		rec.TargetLicenseModel != pbc.LicenseModel_LICENSE_MODEL_UNSPECIFIED {
+		if err := validateRecommendationFocusFields(rec); err != nil {
 			return err
 		}
 	}
@@ -618,11 +619,16 @@ func ValidateRecommendation(rec *pbc.Recommendation) error {
 	return nil
 }
 
-// validateRecommendationSpot applies the spot pricing rules to a recommendation. It is kept out of
-// ValidateRecommendation so recommendations without the fields never pay for the error wrap.
-func validateRecommendationSpot(rec *pbc.Recommendation) error {
+// validateRecommendationFocusFields applies the spot and license target rules to a recommendation. It
+// is kept out of ValidateRecommendation so recommendations without these fields never pay for the wrap.
+func validateRecommendationFocusFields(rec *pbc.Recommendation) error {
 	if err := plugintesting.ValidateRecommendationSpot(
 		rec.GetPricingCategory(), rec.GetSpotInterruptionRiskScore(),
+	); err != nil {
+		return fmt.Errorf("recommendation %q: %w", rec.GetId(), err)
+	}
+	if err := plugintesting.ValidateRecommendationLicense(
+		rec.GetActionType(), rec.GetTargetLicenseModel(),
 	); err != nil {
 		return fmt.Errorf("recommendation %q: %w", rec.GetId(), err)
 	}

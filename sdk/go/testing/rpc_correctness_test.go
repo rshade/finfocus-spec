@@ -417,6 +417,9 @@ func TestRPCCorrectness_GetRecommendationsSpot(t *testing.T) {
 	invalid := plugintesting.NewSpotRecommendation("rec-bad", 0.5)
 	invalid.PricingCategory = pbc.FocusPricingCategory_FOCUS_PRICING_CATEGORY_STANDARD
 	declared := []pbc.PluginCapability{pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATIONS}
+	badLicense := plugintesting.NewLicenseRecommendation(
+		"rec-lic", pbc.LicenseModel_LICENSE_MODEL_BRING_YOUR_OWN, 10, "USD")
+	badLicense.ActionType = pbc.RecommendationActionType_RECOMMENDATION_ACTION_TYPE_INVESTIGATE
 
 	cases := []struct {
 		name        string
@@ -453,6 +456,15 @@ func TestRPCCorrectness_GetRecommendationsSpot(t *testing.T) {
 				capabilities:    declared,
 			},
 			wantInError: "spot_interruption_risk_score",
+		},
+		{
+			name: "license target on a non-license action fails and names the rule",
+			plugin: &spotRecommendationsPlugin{
+				MockPlugin:      plugintesting.NewMockPlugin(),
+				recommendations: []*pbc.Recommendation{badLicense},
+				capabilities:    declared,
+			},
+			wantInError: "license",
 		},
 		{
 			name: "invalid pair on a later page fails",

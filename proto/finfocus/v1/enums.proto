@@ -204,6 +204,47 @@ enum PluginCapability {
   // Plugin implements historical inventory reporting via GetCarbonEmissions.
   // Independent of projected CARBON impact metrics.
   PLUGIN_CAPABILITY_HISTORICAL_CARBON = 20;
+  // Plugin implements SupportLifecycleSourceService.GetSupportLifecycles: a
+  // price-free source of support dates for a product and version.
+  PLUGIN_CAPABILITY_LIFECYCLE_SOURCE = 21;
+  // Plugin implements LicenseEntitlementSourceService.GetLicenseEntitlements.
+  PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS = 22;
+  // Plugin implements VulnerabilitySourceService.GetVulnerabilities: a
+  // price-free source of vulnerability counts for a product and version.
+  PLUGIN_CAPABILITY_VULNERABILITY_SOURCE = 23;
+}
+
+// SupportPhase is the vendor support phase of a product version.
+enum SupportPhase {
+  // Unknown or not reported. Never inferred from a price.
+  SUPPORT_PHASE_UNSPECIFIED = 0;
+  // Included, standard support.
+  SUPPORT_PHASE_STANDARD = 1;
+  // Paid or extended support after standard support ends.
+  SUPPORT_PHASE_EXTENDED = 2;
+  // No vendor support.
+  SUPPORT_PHASE_END_OF_LIFE = 3;
+}
+
+// LicenseModel is the license model a cost was priced under.
+enum LicenseModel {
+  LICENSE_MODEL_UNSPECIFIED = 0;
+  // The license is included in the price.
+  LICENSE_MODEL_INCLUDED = 1;
+  // The customer brings an existing license.
+  LICENSE_MODEL_BRING_YOUR_OWN = 2;
+  // The resource needs no license.
+  LICENSE_MODEL_NONE = 3;
+}
+
+// LicenseMetric is the unit a license entitlement is counted in.
+enum LicenseMetric {
+  LICENSE_METRIC_UNSPECIFIED = 0;
+  LICENSE_METRIC_CORE = 1;
+  LICENSE_METRIC_PROCESSOR = 2;
+  LICENSE_METRIC_USER = 3;
+  LICENSE_METRIC_DEVICE = 4;
+  LICENSE_METRIC_OTHER = 5;
 }
 
 // UsageProfile represents the intended workload context for cost estimation.

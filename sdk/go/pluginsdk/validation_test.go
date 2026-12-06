@@ -6,6 +6,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
@@ -871,5 +873,132 @@ func BenchmarkValidateActualCostRequest_WithResource(b *testing.B) {
 	b.ReportAllocs()
 	for range b.N {
 		_ = pluginsdk.ValidateActualCostRequest(req)
+	}
+}
+
+func supportLifecycleForValidation() *pbc.SupportLifecycle {
+	return &pbc.SupportLifecycle{
+		Product:      "postgresql",
+		CurrentPhase: pbc.SupportPhase_SUPPORT_PHASE_STANDARD,
+		Phases: []*pbc.SupportPhaseWindow{
+			{
+				Phase: pbc.SupportPhase_SUPPORT_PHASE_STANDARD,
+				Start: timestamppb.New(time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)),
+				End:   timestamppb.New(time.Date(2027, 7, 1, 0, 0, 0, 0, time.UTC)),
+			},
+			{
+				Phase: pbc.SupportPhase_SUPPORT_PHASE_EXTENDED,
+				Start: timestamppb.New(time.Date(2027, 7, 1, 0, 0, 0, 0, time.UTC)),
+			},
+		},
+	}
+}
+
+func TestValidateCostResponsesSupportLifecycle(t *testing.T) {
+	overlapping := supportLifecycleForValidation()
+	overlapping.Phases[0].End = timestamppb.New(time.Date(2027, 8, 1, 0, 0, 0, 0, time.UTC))
+	dryRun := &pbc.DryRunResponse{}
+
+	tests := []struct {
+		name     string
+		validate func() error
+		wantErr  error
+		wantText string
+	}{
+		{
+			name: "projected response with a lifecycle is valid",
+			validate: func() error {
+				return pluginsdk.ValidateGetProjectedCostResponse(&pbc.GetProjectedCostResponse{
+					CostPerMonth: 100, SupportLifecycle: supportLifecycleForValidation(),
+				})
+			},
+		},
+		{
+			name: "projected dry-run response with a lifecycle is rejected",
+			validate: func() error {
+				return pluginsdk.ValidateGetProjectedCostResponse(&pbc.GetProjectedCostResponse{
+					DryRunResult: dryRun, SupportLifecycle: supportLifecycleForValidation(),
+				})
+			},
+			wantErr: pluginsdk.ErrSupportLifecycleWithDryRun,
+		},
+		{
+			name: "projected response with an overlapping window names the end",
+			validate: func() error {
+				return pluginsdk.ValidateGetProjectedCostResponse(&pbc.GetProjectedCostResponse{
+					CostPerMonth: 100, SupportLifecycle: overlapping,
+				})
+			},
+			wantErr:  pluginsdk.ErrInvalidSupportLifecycle,
+			wantText: "support_lifecycle.phases[0].end",
+		},
+		{
+			name: "estimate response with a lifecycle is valid",
+			validate: func() error {
+				return pluginsdk.ValidateEstimateCostResponse(&pbc.EstimateCostResponse{
+					CostMonthly: 100, SupportLifecycle: supportLifecycleForValidation(),
+				})
+			},
+		},
+		{
+			name: "estimate response with an overlapping window names the end",
+			validate: func() error {
+				return pluginsdk.ValidateEstimateCostResponse(&pbc.EstimateCostResponse{
+					CostMonthly: 100, SupportLifecycle: overlapping,
+				})
+			},
+			wantErr:  pluginsdk.ErrInvalidSupportLifecycle,
+			wantText: "support_lifecycle.phases[0].end",
+		},
+		{
+			name: "projected response without a lifecycle is valid",
+			validate: func() error {
+				return pluginsdk.ValidateGetProjectedCostResponse(&pbc.GetProjectedCostResponse{CostPerMonth: 100})
+			},
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			err := tt.validate()
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+			assert.Contains(t, err.Error(), tt.wantText)
+		})
+	}
+}
+
+func TestOldPayloadsWithoutSupportFieldsStillValidate(t *testing.T) {
+	projected := &pbc.GetProjectedCostResponse{CostPerMonth: 42, Currency: "USD", UnitPrice: 0.5}
+	estimate := &pbc.EstimateCostResponse{CostMonthly: 42, Currency: "USD"}
+
+	projectedBytes, err := proto.Marshal(projected)
+	require.NoError(t, err)
+	var decodedProjected pbc.GetProjectedCostResponse
+	require.NoError(t, proto.Unmarshal(projectedBytes, &decodedProjected))
+	require.NoError(t, pluginsdk.ValidateGetProjectedCostResponse(&decodedProjected))
+	assert.Nil(t, decodedProjected.GetSupportLifecycle())
+
+	estimateBytes, err := proto.Marshal(estimate)
+	require.NoError(t, err)
+	var decodedEstimate pbc.EstimateCostResponse
+	require.NoError(t, proto.Unmarshal(estimateBytes, &decodedEstimate))
+	require.NoError(t, pluginsdk.ValidateEstimateCostResponse(&decodedEstimate))
+	assert.Nil(t, decodedEstimate.GetSupportLifecycle())
+}
+
+func BenchmarkValidateGetProjectedCostResponse_WithSupportLifecycle(b *testing.B) {
+	resp := &pbc.GetProjectedCostResponse{
+		UnitPrice:        0.05,
+		Currency:         "USD",
+		CostPerMonth:     36.50,
+		SupportLifecycle: supportLifecycleForValidation(),
+	}
+	b.ReportAllocs()
+	for range b.N {
+		_ = pluginsdk.ValidateGetProjectedCostResponse(resp)
 	}
 }

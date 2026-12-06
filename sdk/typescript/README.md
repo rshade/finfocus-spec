@@ -15,6 +15,8 @@ error handling.
 - **Usage Sources** - `UsageSourceClient` for workload CPU/memory usage (`UsageSourceService.GetStats`)
 - **Allocators** - `AllocatorClient` for splitting priced nodes across workloads (`AllocatorService.Allocate`)
 - **Supplemental Datasets** - `SupplementalDatasetClient` for FOCUS contract commitments
+- **Source Services** - `SupportLifecycleSourceClient`, `LicenseEntitlementSourceClient`, and
+  `VulnerabilitySourceClient` for price-free lifecycle, entitlement, and vulnerability sources
   (`SupplementalDatasetService.GetContractCommitments`)
 
 ## Packages
@@ -409,6 +411,18 @@ for await (const commitment of client.contractCommitments(request)) {
 page size becomes 50, and a negative page size is sent unchanged. The iterator throws after 10
 consecutive empty pages that still carry a token, and when a non-empty page token repeats. Errors
 arrive as `ConnectError` with the plugin's code.
+
+### Support Lifecycle, License, and Vulnerability Source Clients
+
+`SupportLifecycleSourceClient` calls `getSupportLifecycles`, `LicenseEntitlementSourceClient` calls
+`getLicenseEntitlements` and offers a `licenseEntitlements` iterator, and `VulnerabilitySourceClient` calls
+`getVulnerabilities`. Each takes the same `baseUrl` or transport config as the other clients. A source answers
+one result per item, in order: a result holds the record, a per-item error, or neither, which means unknown.
+
+Lifecycle helpers in `utils/support-lifecycle` (`supportPhaseAt`, `nextSupportTransition`, `timeToEndOfLife`,
+and `supportPhaseMismatch`) return `undefined` for unknown and take a `Date`. `SupportLifecycleBuilder` builds a
+lifecycle and clones its input. In a vulnerability summary, an unset count is unknown and a set zero is none
+known, so read presence rather than a default.
 
 ### Pagination
 

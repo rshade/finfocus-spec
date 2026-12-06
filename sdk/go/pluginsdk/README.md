@@ -1373,6 +1373,32 @@ on the same registry. Unrecognized `source_format` values or entries missing
 `pulumi_token` fail loudly (a descriptive error, nothing registered) rather than
 silently loading partial data.
 
+## Support Lifecycle, License, and Vulnerability Sources
+
+Lifecycle, license, and vulnerability context reach hosts and scorers through one set of rules. The
+SDK validates each record in `sdk/go/testing` and `pluginsdk` delegates to it, so a plugin and its
+conformance suite enforce the same rule.
+
+| Surface | Names |
+| ------- | ----- |
+| Source providers | `SupportLifecycleSourceProvider`, `LicenseEntitlementProvider`, `VulnerabilitySourceProvider` |
+| Capabilities | `PLUGIN_CAPABILITY_LIFECYCLE_SOURCE` (21), `PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS` (22), `PLUGIN_CAPABILITY_VULNERABILITY_SOURCE` (23) |
+| Cost response options | `WithProjectedCostSupportLifecycle`, `WithEstimateSupportLifecycle`, `WithProjectedCostLicense`, `WithEstimateLicense` |
+| Lifecycle readers | `SupportPhaseAt`, `NextSupportTransition`, `TimeToEndOfLife`, `SupportPhaseMismatch`, `CheckSupportLifecycleConsistency` |
+| Recommendation license | `NewLicenseRecommendation` (the testing package also has `ValidateRecommendationLicense`) |
+| Entitlements | `PaginateLicenseEntitlements`, `ValidateLicenseEntitlement`, `CheckLicenseEntitlementArithmetic` |
+| Source validators | `ValidateProductLookup`, `ValidateGetSupportLifecyclesRequest`, `ValidateGetSupportLifecyclesResponse`, `ValidateSourceSupportLifecycle`, `ValidateGetLicenseEntitlementsRequest`, `ValidateGetLicenseEntitlementsResponse`, `ValidateGetVulnerabilitiesRequest`, `ValidateGetVulnerabilitiesResponse`, `ValidateVulnerabilitySummary` |
+| Coverage | `WithSupportedLifecycle`, `WithSupportedVulnerabilities`, `AdvertisesLifecycle`, `AdvertisesVulnerabilities` |
+
+Coverage maps follow the `supported_resources` rules. A host skips a source for a resource only when the map has a
+key for its provider and no entry matches its type. A missing map or key means the host asks the source.
+
+A source-only plugin should set `PluginInfo.Capabilities` explicitly. Inference also adds the four pricing
+capabilities, and `Serve` logs a warning otherwise.
+
+See [docs/support-lifecycle.md](../../../docs/support-lifecycle.md), [docs/license-model.md](../../../docs/license-model.md),
+and [docs/vulnerability-source.md](../../../docs/vulnerability-source.md) for the rules.
+
 ## Environment Variables
 
 Plugins can be configured using standard environment variables. The SDK provides backward compatibility

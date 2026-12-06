@@ -730,6 +730,14 @@ const (
 	// Plugin implements historical inventory reporting via GetCarbonEmissions.
 	// Independent of projected CARBON impact metrics.
 	PluginCapability_PLUGIN_CAPABILITY_HISTORICAL_CARBON PluginCapability = 20
+	// Plugin implements SupportLifecycleSourceService.GetSupportLifecycles: a
+	// price-free source of support dates for a product and version.
+	PluginCapability_PLUGIN_CAPABILITY_LIFECYCLE_SOURCE PluginCapability = 21
+	// Plugin implements LicenseEntitlementSourceService.GetLicenseEntitlements.
+	PluginCapability_PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS PluginCapability = 22
+	// Plugin implements VulnerabilitySourceService.GetVulnerabilities: a
+	// price-free source of vulnerability counts for a product and version.
+	PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE PluginCapability = 23
 )
 
 // Enum value maps for PluginCapability.
@@ -756,6 +764,9 @@ var (
 		18: "PLUGIN_CAPABILITY_RECOMMENDATION_SCORING",
 		19: "PLUGIN_CAPABILITY_COST_PARSE",
 		20: "PLUGIN_CAPABILITY_HISTORICAL_CARBON",
+		21: "PLUGIN_CAPABILITY_LIFECYCLE_SOURCE",
+		22: "PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS",
+		23: "PLUGIN_CAPABILITY_VULNERABILITY_SOURCE",
 	}
 	PluginCapability_value = map[string]int32{
 		"PLUGIN_CAPABILITY_UNSPECIFIED":             0,
@@ -779,6 +790,9 @@ var (
 		"PLUGIN_CAPABILITY_RECOMMENDATION_SCORING":  18,
 		"PLUGIN_CAPABILITY_COST_PARSE":              19,
 		"PLUGIN_CAPABILITY_HISTORICAL_CARBON":       20,
+		"PLUGIN_CAPABILITY_LIFECYCLE_SOURCE":        21,
+		"PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS":    22,
+		"PLUGIN_CAPABILITY_VULNERABILITY_SOURCE":    23,
 	}
 )
 
@@ -807,6 +821,178 @@ func (x PluginCapability) Number() protoreflect.EnumNumber {
 // Deprecated: Use PluginCapability.Descriptor instead.
 func (PluginCapability) EnumDescriptor() ([]byte, []int) {
 	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{11}
+}
+
+// SupportPhase is the vendor support phase of a product version.
+type SupportPhase int32
+
+const (
+	// Unknown or not reported. Never inferred from a price.
+	SupportPhase_SUPPORT_PHASE_UNSPECIFIED SupportPhase = 0
+	// Included, standard support.
+	SupportPhase_SUPPORT_PHASE_STANDARD SupportPhase = 1
+	// Paid or extended support after standard support ends.
+	SupportPhase_SUPPORT_PHASE_EXTENDED SupportPhase = 2
+	// No vendor support.
+	SupportPhase_SUPPORT_PHASE_END_OF_LIFE SupportPhase = 3
+)
+
+// Enum value maps for SupportPhase.
+var (
+	SupportPhase_name = map[int32]string{
+		0: "SUPPORT_PHASE_UNSPECIFIED",
+		1: "SUPPORT_PHASE_STANDARD",
+		2: "SUPPORT_PHASE_EXTENDED",
+		3: "SUPPORT_PHASE_END_OF_LIFE",
+	}
+	SupportPhase_value = map[string]int32{
+		"SUPPORT_PHASE_UNSPECIFIED": 0,
+		"SUPPORT_PHASE_STANDARD":    1,
+		"SUPPORT_PHASE_EXTENDED":    2,
+		"SUPPORT_PHASE_END_OF_LIFE": 3,
+	}
+)
+
+func (x SupportPhase) Enum() *SupportPhase {
+	p := new(SupportPhase)
+	*p = x
+	return p
+}
+
+func (x SupportPhase) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SupportPhase) Descriptor() protoreflect.EnumDescriptor {
+	return file_finfocus_v1_enums_proto_enumTypes[12].Descriptor()
+}
+
+func (SupportPhase) Type() protoreflect.EnumType {
+	return &file_finfocus_v1_enums_proto_enumTypes[12]
+}
+
+func (x SupportPhase) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SupportPhase.Descriptor instead.
+func (SupportPhase) EnumDescriptor() ([]byte, []int) {
+	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{12}
+}
+
+// LicenseModel is the license model a cost was priced under.
+type LicenseModel int32
+
+const (
+	LicenseModel_LICENSE_MODEL_UNSPECIFIED LicenseModel = 0
+	// The license is included in the price.
+	LicenseModel_LICENSE_MODEL_INCLUDED LicenseModel = 1
+	// The customer brings an existing license.
+	LicenseModel_LICENSE_MODEL_BRING_YOUR_OWN LicenseModel = 2
+	// The resource needs no license.
+	LicenseModel_LICENSE_MODEL_NONE LicenseModel = 3
+)
+
+// Enum value maps for LicenseModel.
+var (
+	LicenseModel_name = map[int32]string{
+		0: "LICENSE_MODEL_UNSPECIFIED",
+		1: "LICENSE_MODEL_INCLUDED",
+		2: "LICENSE_MODEL_BRING_YOUR_OWN",
+		3: "LICENSE_MODEL_NONE",
+	}
+	LicenseModel_value = map[string]int32{
+		"LICENSE_MODEL_UNSPECIFIED":    0,
+		"LICENSE_MODEL_INCLUDED":       1,
+		"LICENSE_MODEL_BRING_YOUR_OWN": 2,
+		"LICENSE_MODEL_NONE":           3,
+	}
+)
+
+func (x LicenseModel) Enum() *LicenseModel {
+	p := new(LicenseModel)
+	*p = x
+	return p
+}
+
+func (x LicenseModel) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LicenseModel) Descriptor() protoreflect.EnumDescriptor {
+	return file_finfocus_v1_enums_proto_enumTypes[13].Descriptor()
+}
+
+func (LicenseModel) Type() protoreflect.EnumType {
+	return &file_finfocus_v1_enums_proto_enumTypes[13]
+}
+
+func (x LicenseModel) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use LicenseModel.Descriptor instead.
+func (LicenseModel) EnumDescriptor() ([]byte, []int) {
+	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{13}
+}
+
+// LicenseMetric is the unit a license entitlement is counted in.
+type LicenseMetric int32
+
+const (
+	LicenseMetric_LICENSE_METRIC_UNSPECIFIED LicenseMetric = 0
+	LicenseMetric_LICENSE_METRIC_CORE        LicenseMetric = 1
+	LicenseMetric_LICENSE_METRIC_PROCESSOR   LicenseMetric = 2
+	LicenseMetric_LICENSE_METRIC_USER        LicenseMetric = 3
+	LicenseMetric_LICENSE_METRIC_DEVICE      LicenseMetric = 4
+	LicenseMetric_LICENSE_METRIC_OTHER       LicenseMetric = 5
+)
+
+// Enum value maps for LicenseMetric.
+var (
+	LicenseMetric_name = map[int32]string{
+		0: "LICENSE_METRIC_UNSPECIFIED",
+		1: "LICENSE_METRIC_CORE",
+		2: "LICENSE_METRIC_PROCESSOR",
+		3: "LICENSE_METRIC_USER",
+		4: "LICENSE_METRIC_DEVICE",
+		5: "LICENSE_METRIC_OTHER",
+	}
+	LicenseMetric_value = map[string]int32{
+		"LICENSE_METRIC_UNSPECIFIED": 0,
+		"LICENSE_METRIC_CORE":        1,
+		"LICENSE_METRIC_PROCESSOR":   2,
+		"LICENSE_METRIC_USER":        3,
+		"LICENSE_METRIC_DEVICE":      4,
+		"LICENSE_METRIC_OTHER":       5,
+	}
+)
+
+func (x LicenseMetric) Enum() *LicenseMetric {
+	p := new(LicenseMetric)
+	*p = x
+	return p
+}
+
+func (x LicenseMetric) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LicenseMetric) Descriptor() protoreflect.EnumDescriptor {
+	return file_finfocus_v1_enums_proto_enumTypes[14].Descriptor()
+}
+
+func (LicenseMetric) Type() protoreflect.EnumType {
+	return &file_finfocus_v1_enums_proto_enumTypes[14]
+}
+
+func (x LicenseMetric) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use LicenseMetric.Descriptor instead.
+func (LicenseMetric) EnumDescriptor() ([]byte, []int) {
+	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{14}
 }
 
 // UsageProfile represents the intended workload context for cost estimation.
@@ -881,11 +1067,11 @@ func (x UsageProfile) String() string {
 }
 
 func (UsageProfile) Descriptor() protoreflect.EnumDescriptor {
-	return file_finfocus_v1_enums_proto_enumTypes[12].Descriptor()
+	return file_finfocus_v1_enums_proto_enumTypes[15].Descriptor()
 }
 
 func (UsageProfile) Type() protoreflect.EnumType {
-	return &file_finfocus_v1_enums_proto_enumTypes[12]
+	return &file_finfocus_v1_enums_proto_enumTypes[15]
 }
 
 func (x UsageProfile) Number() protoreflect.EnumNumber {
@@ -894,7 +1080,7 @@ func (x UsageProfile) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use UsageProfile.Descriptor instead.
 func (UsageProfile) EnumDescriptor() ([]byte, []int) {
-	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{12}
+	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{15}
 }
 
 // SourceFormat identifies the Infrastructure-as-Code tool that produced
@@ -936,11 +1122,11 @@ func (x SourceFormat) String() string {
 }
 
 func (SourceFormat) Descriptor() protoreflect.EnumDescriptor {
-	return file_finfocus_v1_enums_proto_enumTypes[13].Descriptor()
+	return file_finfocus_v1_enums_proto_enumTypes[16].Descriptor()
 }
 
 func (SourceFormat) Type() protoreflect.EnumType {
-	return &file_finfocus_v1_enums_proto_enumTypes[13]
+	return &file_finfocus_v1_enums_proto_enumTypes[16]
 }
 
 func (x SourceFormat) Number() protoreflect.EnumNumber {
@@ -949,7 +1135,7 @@ func (x SourceFormat) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SourceFormat.Descriptor instead.
 func (SourceFormat) EnumDescriptor() ([]byte, []int) {
-	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{13}
+	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{16}
 }
 
 // LineageNodeType classifies a single level in a cost allocation lineage chain.
@@ -1035,11 +1221,11 @@ func (x LineageNodeType) String() string {
 }
 
 func (LineageNodeType) Descriptor() protoreflect.EnumDescriptor {
-	return file_finfocus_v1_enums_proto_enumTypes[14].Descriptor()
+	return file_finfocus_v1_enums_proto_enumTypes[17].Descriptor()
 }
 
 func (LineageNodeType) Type() protoreflect.EnumType {
-	return &file_finfocus_v1_enums_proto_enumTypes[14]
+	return &file_finfocus_v1_enums_proto_enumTypes[17]
 }
 
 func (x LineageNodeType) Number() protoreflect.EnumNumber {
@@ -1048,7 +1234,7 @@ func (x LineageNodeType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LineageNodeType.Descriptor instead.
 func (LineageNodeType) EnumDescriptor() ([]byte, []int) {
-	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{14}
+	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{17}
 }
 
 // CostQueryType specifies which cost operation to perform in a batch query.
@@ -1094,11 +1280,11 @@ func (x CostQueryType) String() string {
 }
 
 func (CostQueryType) Descriptor() protoreflect.EnumDescriptor {
-	return file_finfocus_v1_enums_proto_enumTypes[15].Descriptor()
+	return file_finfocus_v1_enums_proto_enumTypes[18].Descriptor()
 }
 
 func (CostQueryType) Type() protoreflect.EnumType {
-	return &file_finfocus_v1_enums_proto_enumTypes[15]
+	return &file_finfocus_v1_enums_proto_enumTypes[18]
 }
 
 func (x CostQueryType) Number() protoreflect.EnumNumber {
@@ -1107,7 +1293,7 @@ func (x CostQueryType) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CostQueryType.Descriptor instead.
 func (CostQueryType) EnumDescriptor() ([]byte, []int) {
-	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{15}
+	return file_finfocus_v1_enums_proto_rawDescGZIP(), []int{18}
 }
 
 var File_finfocus_v1_enums_proto protoreflect.FileDescriptor
@@ -1181,7 +1367,7 @@ const file_finfocus_v1_enums_proto_rawDesc = "" +
 	"'RECOMMENDATION_REASON_UNDER_PROVISIONED\x10\x02\x12\x1e\n" +
 	"\x1aRECOMMENDATION_REASON_IDLE\x10\x03\x12#\n" +
 	"\x1fRECOMMENDATION_REASON_REDUNDANT\x10\x04\x12-\n" +
-	")RECOMMENDATION_REASON_OBSOLETE_GENERATION\x10\x05*\x94\x06\n" +
+	")RECOMMENDATION_REASON_OBSOLETE_GENERATION\x10\x05*\x94\a\n" +
 	"\x10PluginCapability\x12!\n" +
 	"\x1dPLUGIN_CAPABILITY_UNSPECIFIED\x10\x00\x12%\n" +
 	"!PLUGIN_CAPABILITY_PROJECTED_COSTS\x10\x01\x12\"\n" +
@@ -1204,7 +1390,27 @@ const file_finfocus_v1_enums_proto_rawDesc = "" +
 	"\x1ePLUGIN_CAPABILITY_INVOICE_DATA\x10\x11\x12,\n" +
 	"(PLUGIN_CAPABILITY_RECOMMENDATION_SCORING\x10\x12\x12 \n" +
 	"\x1cPLUGIN_CAPABILITY_COST_PARSE\x10\x13\x12'\n" +
-	"#PLUGIN_CAPABILITY_HISTORICAL_CARBON\x10\x14*u\n" +
+	"#PLUGIN_CAPABILITY_HISTORICAL_CARBON\x10\x14\x12&\n" +
+	"\"PLUGIN_CAPABILITY_LIFECYCLE_SOURCE\x10\x15\x12*\n" +
+	"&PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS\x10\x16\x12*\n" +
+	"&PLUGIN_CAPABILITY_VULNERABILITY_SOURCE\x10\x17*\x84\x01\n" +
+	"\fSupportPhase\x12\x1d\n" +
+	"\x19SUPPORT_PHASE_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16SUPPORT_PHASE_STANDARD\x10\x01\x12\x1a\n" +
+	"\x16SUPPORT_PHASE_EXTENDED\x10\x02\x12\x1d\n" +
+	"\x19SUPPORT_PHASE_END_OF_LIFE\x10\x03*\x83\x01\n" +
+	"\fLicenseModel\x12\x1d\n" +
+	"\x19LICENSE_MODEL_UNSPECIFIED\x10\x00\x12\x1a\n" +
+	"\x16LICENSE_MODEL_INCLUDED\x10\x01\x12 \n" +
+	"\x1cLICENSE_MODEL_BRING_YOUR_OWN\x10\x02\x12\x16\n" +
+	"\x12LICENSE_MODEL_NONE\x10\x03*\xb4\x01\n" +
+	"\rLicenseMetric\x12\x1e\n" +
+	"\x1aLICENSE_METRIC_UNSPECIFIED\x10\x00\x12\x17\n" +
+	"\x13LICENSE_METRIC_CORE\x10\x01\x12\x1c\n" +
+	"\x18LICENSE_METRIC_PROCESSOR\x10\x02\x12\x17\n" +
+	"\x13LICENSE_METRIC_USER\x10\x03\x12\x19\n" +
+	"\x15LICENSE_METRIC_DEVICE\x10\x04\x12\x18\n" +
+	"\x14LICENSE_METRIC_OTHER\x10\x05*u\n" +
 	"\fUsageProfile\x12\x1d\n" +
 	"\x19USAGE_PROFILE_UNSPECIFIED\x10\x00\x12\x16\n" +
 	"\x12USAGE_PROFILE_PROD\x10\x01\x12\x15\n" +
@@ -1243,7 +1449,7 @@ func file_finfocus_v1_enums_proto_rawDescGZIP() []byte {
 	return file_finfocus_v1_enums_proto_rawDescData
 }
 
-var file_finfocus_v1_enums_proto_enumTypes = make([]protoimpl.EnumInfo, 16)
+var file_finfocus_v1_enums_proto_enumTypes = make([]protoimpl.EnumInfo, 19)
 var file_finfocus_v1_enums_proto_goTypes = []any{
 	(FocusServiceCategory)(0),            // 0: finfocus.v1.FocusServiceCategory
 	(FocusChargeCategory)(0),             // 1: finfocus.v1.FocusChargeCategory
@@ -1257,10 +1463,13 @@ var file_finfocus_v1_enums_proto_goTypes = []any{
 	(GrowthType)(0),                      // 9: finfocus.v1.GrowthType
 	(RecommendationReason)(0),            // 10: finfocus.v1.RecommendationReason
 	(PluginCapability)(0),                // 11: finfocus.v1.PluginCapability
-	(UsageProfile)(0),                    // 12: finfocus.v1.UsageProfile
-	(SourceFormat)(0),                    // 13: finfocus.v1.SourceFormat
-	(LineageNodeType)(0),                 // 14: finfocus.v1.LineageNodeType
-	(CostQueryType)(0),                   // 15: finfocus.v1.CostQueryType
+	(SupportPhase)(0),                    // 12: finfocus.v1.SupportPhase
+	(LicenseModel)(0),                    // 13: finfocus.v1.LicenseModel
+	(LicenseMetric)(0),                   // 14: finfocus.v1.LicenseMetric
+	(UsageProfile)(0),                    // 15: finfocus.v1.UsageProfile
+	(SourceFormat)(0),                    // 16: finfocus.v1.SourceFormat
+	(LineageNodeType)(0),                 // 17: finfocus.v1.LineageNodeType
+	(CostQueryType)(0),                   // 18: finfocus.v1.CostQueryType
 }
 var file_finfocus_v1_enums_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -1280,7 +1489,7 @@ func file_finfocus_v1_enums_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finfocus_v1_enums_proto_rawDesc), len(file_finfocus_v1_enums_proto_rawDesc)),
-			NumEnums:      16,
+			NumEnums:      19,
 			NumMessages:   0,
 			NumExtensions: 0,
 			NumServices:   0,

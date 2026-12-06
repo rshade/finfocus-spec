@@ -194,6 +194,17 @@ describe("scorer advertised limits", () => {
     expect(isBatchTooLarge(new ConnectError("down", Code.Unavailable))).toBe(false);
   });
 
+  it("recognizes the lifecycle and vulnerability source domains", () => {
+    for (const domain of ["finfocus.v1.SupportLifecycleSourceService", "finfocus.v1.VulnerabilitySourceService"]) {
+      const value = Uint8Array.from([...field(1, "BATCH_TOO_LARGE"), ...field(2, domain)]);
+      const err = new ConnectError("too many", Code.InvalidArgument, undefined, [{ type: "google.rpc.ErrorInfo", value }]);
+      expect(isBatchTooLarge(err)).toBe(true);
+    }
+    const other = Uint8Array.from([...field(1, "BATCH_TOO_LARGE"), ...field(2, "finfocus.v1.Other")]);
+    const err = new ConnectError("x", Code.InvalidArgument, undefined, [{ type: "google.rpc.ErrorInfo", value: other }]);
+    expect(isBatchTooLarge(err)).toBe(false);
+  });
+
   it("skips unknown fields of every wire type when reading ErrorInfo", () => {
     const oversize = new ConnectError("too many", Code.InvalidArgument, undefined, [
       { type: "google.rpc.ErrorInfo", value: oversizeInfo(unknownFields) },

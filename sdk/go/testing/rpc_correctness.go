@@ -533,6 +533,18 @@ const maxSpotCheckPages = 100
 // recommendations have no probe. A plugin that declares capabilities without recommendations is
 // skipped, and a plugin that declares no capabilities and answers Unimplemented passes. A plugin that
 // declares recommendations and answers Unimplemented fails: its declaration contradicts its answer.
+// checkRecommendationFocusFields applies the spot and license target rules to one recommendation. It
+// returns a description of the failing field, or an empty string when the fields are valid.
+func checkRecommendationFocusFields(rec *pbc.Recommendation) (string, error) {
+	if err := ValidateRecommendationSpot(rec.GetPricingCategory(), rec.GetSpotInterruptionRiskScore()); err != nil {
+		return "has an invalid spot pricing pair", err
+	}
+	if err := ValidateRecommendationLicense(rec.GetActionType(), rec.GetTargetLicenseModel()); err != nil {
+		return "has an invalid license target", err
+	}
+	return "", nil
+}
+
 func testGetRecommendationsSpot(harness *TestHarness) TestResult {
 	start := time.Now()
 	harness.discoverCapabilities()
@@ -567,12 +579,11 @@ func testGetRecommendationsSpot(harness *TestHarness) TestResult {
 			}
 		}
 		for _, rec := range resp.GetRecommendations() {
-			valErr := ValidateRecommendationSpot(rec.GetPricingCategory(), rec.GetSpotInterruptionRiskScore())
-			if valErr != nil {
+			if problem, valErr := checkRecommendationFocusFields(rec); valErr != nil {
 				return TestResult{
 					Method: MethodGetRecommendations, Category: CategoryRPCCorrectness, Duration: time.Since(start),
 					Error:   valErr,
-					Details: fmt.Sprintf("Recommendation %q has an invalid spot pricing pair", rec.GetId()),
+					Details: fmt.Sprintf("Recommendation %q %s", rec.GetId(), problem),
 				}
 			}
 			checked++
@@ -705,7 +716,7 @@ func testInvalidTimeRangeHandling(harness *TestHarness) TestResult {
 // RPCCorrectnessTests returns the RPC correctness conformance tests.
 func RPCCorrectnessTests() []ConformanceSuiteTest {
 	return append(coreRPCCorrectnessTests(), recommendationsSpotTest(), supportsCapabilityTest(),
-		supportedResourcesMatchSupportsTest(), actualCostProvenanceTest())
+		supportedResourcesMatchSupportsTest(), actualCostProvenanceTest(), supportLifecycleTest())
 }
 
 // actualCostProvenanceTest returns the Standard check that every actual-cost result's

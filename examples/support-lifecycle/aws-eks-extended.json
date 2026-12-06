@@ -1,0 +1,19 @@
+{
+  "costPerMonth": 438.0,
+  "unitPrice": 0.6,
+  "currency": "USD",
+  "billingDetail": "Amazon EKS cluster, extended support (illustrative)",
+  "pricingCategory": "FOCUS_PRICING_CATEGORY_STANDARD",
+  "supportLifecycle": {
+    "product": "eks",
+    "version": "1.30",
+    "currentPhase": "SUPPORT_PHASE_EXTENDED",
+    "asOf": "2026-03-01T00:00:00Z",
+    "phases": [
+      {"phase": "SUPPORT_PHASE_STANDARD", "start": "2024-06-01T00:00:00Z", "end": "2025-06-28T00:00:00Z", "monthlyCost": 73.0},
+      {"phase": "SUPPORT_PHASE_EXTENDED", "start": "2025-06-28T00:00:00Z", "end": "2026-06-28T00:00:00Z", "monthlyCost": 438.0},
+      {"phase": "SUPPORT_PHASE_EXTENDED", "start": "2026-06-28T00:00:00Z", "end": "2027-06-28T00:00:00Z", "monthlyCost": 876.0},
+      {"phase": "SUPPORT_PHASE_END_OF_LIFE", "start": "2027-06-28T00:00:00Z"}
+    ]
+  }
+}

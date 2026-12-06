@@ -13,23 +13,29 @@ This guide provides comprehensive instructions for developing FinFocus plugins u
 4. [Usage Source Plugins](#usage-source-plugins)
 5. [Allocator Plugins](#allocator-plugins)
 6. [Contract Commitments](#contract-commitments)
-7. [Packaging and Manifest Format](#packaging-and-manifest-format)
+7. [Support Lifecycle, License Model, and Source Services](#support-lifecycle-license-model-and-source-services)
+   - [Support lifecycle on cost responses](#support-lifecycle-on-cost-responses)
+   - [License model on cost responses](#license-model-on-cost-responses)
+   - [License recommendations](#license-recommendations)
+   - [The three source services](#the-three-source-services)
+   - [Coverage maps](#coverage-maps)
+8. [Packaging and Manifest Format](#packaging-and-manifest-format)
    - [Plugin Structure](#plugin-structure)
    - [Manifest Configuration](#manifest-configuration)
    - [Distribution](#distribution)
-8. [Example: Minimal Plugin Implementation](#example-minimal-plugin-implementation)
+9. [Example: Minimal Plugin Implementation](#example-minimal-plugin-implementation)
    - [Project Setup](#project-setup)
    - [Complete Code Example](#complete-code-example)
    - [Building and Running](#building-and-running)
-9. [Testing and Validation](#testing-and-validation)
-   - [Unit Testing](#unit-testing)
-   - [Integration Testing](#integration-testing)
-   - [Schema Validation](#schema-validation)
-10. [Best Practices and Common Patterns](#best-practices-and-common-patterns)
+10. [Testing and Validation](#testing-and-validation)
+    - [Unit Testing](#unit-testing)
+    - [Integration Testing](#integration-testing)
+    - [Schema Validation](#schema-validation)
+11. [Best Practices and Common Patterns](#best-practices-and-common-patterns)
     - [Error Handling](#error-handling)
     - [Performance Considerations](#performance-considerations)
     - [Security Guidelines](#security-guidelines)
-11. [Troubleshooting](#troubleshooting)
+12. [Troubleshooting](#troubleshooting)
     - [Common Issues](#common-issues)
     - [Debug Techniques](#debug-techniques)
     - [FAQ](#faq)
@@ -1487,6 +1493,95 @@ Connect and infers `PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS`. Build records with
 implementation with `plugintesting.RunContractCommitmentConformance`. See
 [docs/supplemental-datasets.md](docs/supplemental-datasets.md) and the
 [pluginsdk README](sdk/go/pluginsdk/README.md#serving-contract-commitments-supplementaldatasetservice).
+
+## Support Lifecycle, License Model, and Source Services
+
+These optional fields and services let a pricing plugin tell a host when a price will change, what a
+license arrangement costs, and which licenses and vulnerabilities apply to a resource. Every addition is
+optional, advisory, and never summed into the primary cost. A plugin that sets none of them keeps working
+unchanged. The full rules are in [docs/support-lifecycle.md](docs/support-lifecycle.md),
+[docs/license-model.md](docs/license-model.md), and [docs/vulnerability-source.md](docs/vulnerability-source.md).
+
+### Support lifecycle on cost responses
+
+Set `support_lifecycle` on `GetProjectedCostResponse` (field 19) or `EstimateCostResponse` (field 9). It
+lists up to 16 `SupportPhaseWindow` entries in chronological order. Each window has a phase (`STANDARD`,
+`EXTENDED`, or `END_OF_LIFE`), optional inclusive `start` and exclusive `end` dates, and an optional
+`monthly_cost` for the whole resource in that phase. An unset cost is unknown, and zero is a real price.
+
+Hosts read the lifecycle with `pluginsdk.SupportPhaseAt`, `NextSupportTransition`, `TimeToEndOfLife`, and
+`SupportPhaseMismatch`, or the matching TypeScript readers. Each takes the time as an argument and never reads
+the clock. Two windows may both be `EXTENDED`, for example the two AWS extended tiers, and list order tells
+them apart. Validation rejects a window with an unspecified phase, a negative or non-finite cost, dates that
+contradict list order, and a lifecycle on a dry-run response.
+
+### License model on cost responses
+
+Set `license_model` and the two prices on either cost response. `license_included_monthly_cost` and
+`bring_your_own_monthly_cost` are optional doubles: unset means not priced, and zero is a real price. Both
+prices are whole-resource monthly costs on the same basis as `cost_per_month`. A host can show what switching
+would cost by subtracting one price from the other, and it should label that saving as conditional on a
+license being available.
+
+Use `LICENSE_MODEL_NONE` for a resource that carries no license fee. Do not use `UNSPECIFIED` for that case,
+because `UNSPECIFIED` means the plugin did not say. Never infer the model from the presence of a price.
+
+### License recommendations
+
+A recommendation names the license it assumes in `target_license_model`. The target is valid only on a
+`MODIFY` or `MIGRATE` action. Emit one only when the plugin, or a source it trusts, knows the organization
+holds that license. Otherwise report the two prices and leave the recommendation out. Place the saving in
+`impact`, never in a license field.
+
+```go
+rec := pluginsdk.NewLicenseRecommendation(
+    "vm-42-byol", pbc.LicenseModel_LICENSE_MODEL_BRING_YOUR_OWN, 350, "USD",
+)
+// The helper fills a placeholder resource; set the one the recommendation concerns.
+rec.Resource = &pbc.ResourceRecommendationInfo{Id: "vm-42", Provider: "azure"}
+if err := pluginsdk.ValidateRecommendation(rec); err != nil {
+    return nil, err
+}
+```
+
+### The three source services
+
+A source is a separate gRPC service that answers for a batch of `ProductLookup` items. Each item is a
+resource descriptor with optional `product` and `version` hints taken from the cost response. Results align
+one to one with the items, in order. A result holds an answer, a per-item `ResourceError`, or neither. Neither
+means the source does not know the product, which is a normal answer. A batch holds 1 to 100 items.
+
+| Source | Interface | Capability | Answers |
+| --- | --- | --- | --- |
+| Lifecycle | `pluginsdk.SupportLifecycleSourceProvider` | `PLUGIN_CAPABILITY_LIFECYCLE_SOURCE` (21) | Dates and phases only. Costs are never set. |
+| Vulnerabilities | `pluginsdk.VulnerabilitySourceProvider` | `PLUGIN_CAPABILITY_VULNERABILITY_SOURCE` (23) | Counts per CVSS v3 band. Each count is optional, so unset is unknown and zero is none known. |
+| License entitlements | `pluginsdk.LicenseEntitlementProvider` | `PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS` (22) | Licenses the organization owns, with optional `consumed` and `available`. Paged. |
+
+`Serve` registers each service on gRPC and Connect when the plugin implements its provider, and infers the
+matching capability. Inference also adds the four pricing capabilities, so a source-only plugin should set
+`PluginInfo.Capabilities` explicitly, or `Serve` logs a warning. Hosts validate every answer before they use
+it, with `pluginsdk.ValidateGetSupportLifecyclesResponse`, `ValidateGetVulnerabilitiesResponse`, or
+`ValidateGetLicenseEntitlementsResponse`.
+
+Test a source with `plugintesting.RunSupportLifecycleSourceConformance`,
+`RunVulnerabilitySourceConformance`, or `RunLicenseEntitlementConformance`. Each runs over an in-memory
+connection, and the matching `Mock*Source` types are the reference implementations.
+
+### Coverage maps
+
+A source can advertise which resources it covers so hosts skip it for the rest. Set each map with its option
+and the plugin reports it in `GetPluginInfoResponse`:
+
+| Map | Field | Option |
+| --- | --- | --- |
+| `supported_resources` | 8 | `pluginsdk.WithSupportedResources` (pricing plugin) |
+| `supported_lifecycle` | 9 | `pluginsdk.WithSupportedLifecycle` (lifecycle source) |
+| `supported_vulnerabilities` | 10 | `pluginsdk.WithSupportedVulnerabilities` (vulnerability source) |
+
+The entry format is the same for all three. A host skips a source only when the map has a key for the
+resource's provider and no entry matches its resource type (`pluginsdk.AdvertisesLifecycle` and
+`AdvertisesVulnerabilities`). A missing map or a missing key means the host asks the source. The license
+entitlement service has no coverage map, because it is not resource-scoped.
 
 ## Packaging and Manifest Format
 

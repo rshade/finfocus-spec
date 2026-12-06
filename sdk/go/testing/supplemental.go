@@ -15,9 +15,12 @@
 package testing
 
 import (
+	"encoding/base64"
 	"errors"
 	"fmt"
 	"math"
+	"strconv"
+	"strings"
 	"time"
 
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -215,30 +218,82 @@ func effectiveDatasetPageSize(pageSize int32) int {
 func paginateRecords[T any](records []T, pageSize int32, pageToken string, sentinel error) (
 	[]T, string, int32, error,
 ) {
+	return paginateScopedRecords(records, pageSize, pageToken, "", sentinel)
+}
+
+// paginateScopedRecords pages like paginateRecords, but when scope is not empty
+// the tokens it issues also carry scope, and a token whose scope differs is
+// rejected. A caller passes a scope that names the filters and page size, so a
+// token cannot be replayed against a different request.
+func paginateScopedRecords[T any](records []T, pageSize int32, pageToken, scope string, sentinel error) (
+	[]T, string, int32, error,
+) {
 	if pageSize < 0 {
 		return nil, "", 0, newInvalidArgument(sentinel, "page_size must not be negative, got %d", pageSize)
 	}
 	offset := 0
 	if pageToken != "" {
-		decoded, err := decodeMockPageToken(pageToken)
+		decoded, err := decodePageOffset(pageToken, scope)
 		if err != nil {
 			return nil, "", 0, newInvalidArgument(sentinel, "page_token is malformed: %v", err)
 		}
 		offset = decoded
 	}
+	page, end, total := pageAt(records, pageSize, offset)
+	next := ""
+	if end < len(records) {
+		next = encodePageOffset(end, scope)
+	}
+	return page, next, total, nil
+}
+
+// pageAt returns the page that starts at offset, the index just past it, and
+// the total count. An offset at or past the end yields an empty page whose end
+// equals len(records).
+func pageAt[T any](records []T, pageSize int32, offset int) ([]T, int, int32) {
 	total := int32(math.MaxInt32)
 	if len(records) < math.MaxInt32 {
 		total = int32(len(records)) //nolint:gosec // bounded by the check above
 	}
 	if offset >= len(records) {
-		return nil, "", total, nil
+		return nil, len(records), total
 	}
 	end := min(offset+effectiveDatasetPageSize(pageSize), len(records))
-	next := ""
-	if end < len(records) {
-		next = encodeMockPageToken(end)
+	return records[offset:end:end], end, total
+}
+
+// pageScopeSeparator divides the offset from the scope in a scoped page token.
+// A scope built with %q never contains a raw NUL, so the first separator is the
+// boundary.
+const pageScopeSeparator = "\x00"
+
+func encodePageOffset(offset int, scope string) string {
+	if scope == "" {
+		return encodeMockPageToken(offset)
 	}
-	return records[offset:end:end], next, total, nil
+	return base64.StdEncoding.EncodeToString([]byte(strconv.Itoa(offset) + pageScopeSeparator + scope))
+}
+
+func decodePageOffset(token, scope string) (int, error) {
+	if scope == "" {
+		return decodeMockPageToken(token)
+	}
+	decoded, err := base64.StdEncoding.DecodeString(token)
+	if err != nil {
+		return 0, fmt.Errorf("invalid page token encoding: %w", err)
+	}
+	offsetText, tokenScope, found := strings.Cut(string(decoded), pageScopeSeparator)
+	if !found || tokenScope != scope {
+		return 0, errors.New("token was issued for other filters or page size")
+	}
+	offset, err := strconv.Atoi(offsetText)
+	if err != nil {
+		return 0, fmt.Errorf("invalid page token value: %w", err)
+	}
+	if offset < 0 {
+		return 0, errors.New("invalid page token: negative offset")
+	}
+	return offset, nil
 }
 
 func checkPageBound(sentinel error, noun string, n int, pageSize int32) error {

@@ -172,7 +172,10 @@
               "resolve_resource_types", "usage_stats", "allocation",
               "contract_commitments", "invoice_data", "recommendation_scoring",
             "cost_parse",
-            "historical_carbon"
+            "historical_carbon",
+            "lifecycle_source",
+            "license_entitlements",
+            "vulnerability_source"
             ]
           },
           "uniqueItems": true,

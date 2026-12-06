@@ -1,0 +1,70 @@
+// Copyright 2026 The FinFocus Authors
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package finfocus.v1;
+
+option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
+
+import "google/protobuf/timestamp.proto";
+import "finfocus/v1/enums.proto";
+
+// LicenseEntitlementSourceService reports the licenses an organization owns.
+// It is not resource-scoped and has no coverage field. Records page like the
+// supplemental datasets.
+//
+// Error semantics:
+//   - INVALID_ARGUMENT: a negative page_size, a malformed as_of, or a page_token
+//     not issued by this source for the same filters and page size.
+//   - PERMISSION_DENIED / UNAUTHENTICATED: credentials.
+service LicenseEntitlementSourceService {
+  rpc GetLicenseEntitlements(GetLicenseEntitlementsRequest) returns (GetLicenseEntitlementsResponse);
+}
+
+// LicenseEntitlement is one record. The unique key is publisher, product,
+// edition, metric, and agreement_id. Hosts sum records they want combined.
+message LicenseEntitlement {
+  string publisher = 1;
+  string product = 2;
+  string edition = 3;
+  LicenseMetric metric = 4;
+  // owned is finite and at least 0.
+  double owned = 5;
+  // consumed and available are finite and at least 0 when set. Unset is
+  // unknown. The arithmetic between them is not checked.
+  optional double consumed = 6;
+  optional double available = 7;
+  // agreement_id distinguishes agreements that share the rest of the key. At
+  // most 128 bytes.
+  string agreement_id = 8;
+}
+
+message GetLicenseEntitlementsRequest {
+  // Optional exact filters.
+  string publisher = 1;
+  string product = 2;
+  string edition = 3;
+  // as_of unset means now.
+  google.protobuf.Timestamp as_of = 4;
+  // page_size 0 means 50; above 1000 clamps; negative is INVALID_ARGUMENT.
+  int32 page_size = 5;
+  string page_token = 6;
+}
+
+message GetLicenseEntitlementsResponse {
+  repeated LicenseEntitlement entitlements = 1;
+  string next_page_token = 2;
+  // total_count is exact.
+  int32 total_count = 3;
+}

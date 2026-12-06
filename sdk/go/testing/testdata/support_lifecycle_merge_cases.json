@@ -1,0 +1,436 @@
+{
+  "cases": [
+    {
+      "name": "occurrence match fills missing dates and keeps the plugin cost",
+      "at": "2026-06-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "EXTENDED",
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "monthly_cost": 10
+          },
+          {
+            "phase": "EXTENDED",
+            "monthly_cost": 20
+          },
+          {
+            "phase": "EXTENDED",
+            "monthly_cost": 30
+          }
+        ]
+      },
+      "source": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "end": "2026-06-01T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2026-06-01T00:00:00Z",
+            "end": "2028-01-01T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2028-01-01T00:00:00Z",
+            "end": "2029-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "want": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "end": "2026-06-01T00:00:00Z",
+            "monthly_cost": 10
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2026-06-01T00:00:00Z",
+            "end": "2028-01-01T00:00:00Z",
+            "monthly_cost": 20
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2028-01-01T00:00:00Z",
+            "end": "2029-01-01T00:00:00Z",
+            "monthly_cost": 30
+          }
+        ],
+        "warns": false,
+        "past_support_end": false
+      }
+    },
+    {
+      "name": "a later implied phase raises the flag without changing the plugin phase",
+      "at": "2026-06-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "STANDARD",
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "monthly_cost": 10
+          },
+          {
+            "phase": "EXTENDED",
+            "monthly_cost": 20
+          }
+        ]
+      },
+      "source": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "end": "2026-01-01T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2026-01-01T00:00:00Z",
+            "end": "2028-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "want": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "end": "2026-01-01T00:00:00Z",
+            "monthly_cost": 10
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2026-01-01T00:00:00Z",
+            "end": "2028-01-01T00:00:00Z",
+            "monthly_cost": 20
+          }
+        ],
+        "warns": false,
+        "past_support_end": true
+      }
+    },
+    {
+      "name": "a source window with no plugin match is appended with its cost unset",
+      "at": "2026-07-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "STANDARD",
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "start": "2024-01-01T00:00:00Z",
+            "end": "2026-06-01T00:00:00Z",
+            "monthly_cost": 10
+          }
+        ]
+      },
+      "source": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "start": "2024-01-01T00:00:00Z",
+            "end": "2026-06-01T00:00:00Z"
+          },
+          {
+            "phase": "END_OF_LIFE",
+            "start": "2026-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "want": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "start": "2024-01-01T00:00:00Z",
+            "end": "2026-06-01T00:00:00Z",
+            "monthly_cost": 10
+          },
+          {
+            "phase": "END_OF_LIFE",
+            "start": "2026-06-01T00:00:00Z"
+          }
+        ],
+        "warns": false,
+        "past_support_end": true
+      }
+    },
+    {
+      "name": "a plugin with no windows takes the source windows with no cost",
+      "at": "2026-06-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "STANDARD"
+      },
+      "source": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "end": "2027-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "want": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "end": "2027-01-01T00:00:00Z"
+          }
+        ],
+        "warns": false,
+        "past_support_end": false
+      }
+    },
+    {
+      "name": "a merge that breaks the ordering rule is not applied",
+      "at": "2026-06-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "STANDARD",
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "monthly_cost": 10
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2025-01-01T00:00:00Z",
+            "monthly_cost": 20
+          }
+        ]
+      },
+      "source": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "end": "2026-06-01T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2024-01-01T00:00:00Z",
+            "end": "2027-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "want": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "monthly_cost": 10
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2025-01-01T00:00:00Z",
+            "monthly_cost": 20
+          }
+        ],
+        "warns": true,
+        "past_support_end": true
+      }
+    },
+    {
+      "name": "two plugin windows against one source window are ambiguous and merge no dates",
+      "at": "2026-06-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "EXTENDED",
+        "phases": [
+          {
+            "phase": "EXTENDED",
+            "monthly_cost": 20
+          },
+          {
+            "phase": "EXTENDED",
+            "monthly_cost": 30
+          }
+        ]
+      },
+      "source": {
+        "phases": [
+          {
+            "phase": "EXTENDED",
+            "start": "2026-01-01T00:00:00Z",
+            "end": "2027-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "want": {
+        "phases": [
+          {
+            "phase": "EXTENDED",
+            "monthly_cost": 20
+          },
+          {
+            "phase": "EXTENDED",
+            "monthly_cost": 30
+          }
+        ],
+        "warns": true,
+        "past_support_end": false
+      }
+    },
+    {
+      "name": "a price-only plugin window against two source windows is ambiguous",
+      "at": "2026-06-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "STANDARD",
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "monthly_cost": 10
+          }
+        ]
+      },
+      "source": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "start": "2024-01-01T00:00:00Z",
+            "end": "2026-06-01T00:00:00Z"
+          },
+          {
+            "phase": "STANDARD",
+            "start": "2026-06-01T00:00:00Z",
+            "end": "2027-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "want": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "monthly_cost": 10
+          }
+        ],
+        "warns": true,
+        "past_support_end": false
+      }
+    },
+    {
+      "name": "a window that ends at an earlier start is not applied",
+      "at": "2026-03-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "STANDARD",
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "start": "2026-01-10T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "end": "2026-01-10T00:00:00Z"
+          }
+        ]
+      },
+      "source": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "end": "2026-06-01T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2026-06-01T00:00:00Z"
+          }
+        ]
+      },
+      "want": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "start": "2026-01-10T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "end": "2026-01-10T00:00:00Z"
+          }
+        ],
+        "warns": true,
+        "past_support_end": false
+      }
+    },
+    {
+      "name": "an undated start that ends before an earlier end is not applied",
+      "at": "2026-03-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "STANDARD",
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "start": "2025-01-01T00:00:00Z",
+            "end": "2027-01-01T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "end": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "source": {
+        "phases": []
+      },
+      "want": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "start": "2025-01-01T00:00:00Z",
+            "end": "2027-01-01T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "end": "2026-01-01T00:00:00Z"
+          }
+        ],
+        "warns": true,
+        "past_support_end": false
+      }
+    },
+    {
+      "name": "a dateless window settles nothing and raises no flag",
+      "at": "2026-03-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "STANDARD",
+        "phases": [
+          {
+            "phase": "EXTENDED",
+            "monthly_cost": 20
+          }
+        ]
+      },
+      "source": {
+        "phases": []
+      },
+      "want": {
+        "phases": [
+          {
+            "phase": "EXTENDED",
+            "monthly_cost": 20
+          }
+        ],
+        "warns": false,
+        "past_support_end": false
+      }
+    },
+    {
+      "name": "a plugin with no windows does not take a source list that breaks ordering",
+      "at": "2026-03-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "STANDARD",
+        "phases": []
+      },
+      "source": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "start": "2025-01-01T00:00:00Z",
+            "end": "2027-01-01T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "want": {
+        "phases": [],
+        "warns": true,
+        "past_support_end": false
+      }
+    }
+  ]
+}

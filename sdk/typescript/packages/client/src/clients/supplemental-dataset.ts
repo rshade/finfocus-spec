@@ -29,12 +29,7 @@ import {
   GetInvoiceDetailsResponse,
 } from "../generated/finfocus/v1/supplemental_pb.js";
 import { ClientConfig } from "./auxiliary.js";
-
-/** Page size the iterator uses when the request leaves it unset (the Go SDK's DefaultPageSize). */
-const DEFAULT_PAGE_SIZE = 50;
-
-/** Consecutive empty pages that still carry a token before the iterator gives up. */
-const MAX_EMPTY_PAGES = 10;
+import { followPages } from "./pagination.js";
 
 /**
  * Client for plugins that serve SupplementalDatasetService (FOCUS
@@ -109,50 +104,5 @@ export class SupplementalDatasetClient {
   ): AsyncGenerator<InvoiceDetail, void, unknown> {
     const next = clone(GetInvoiceDetailsRequestSchema, request);
     yield* followPages(next, () => this.getInvoiceDetails(next), (page) => page.invoiceDetails);
-  }
-}
-
-interface PageRequest {
-  pageSize: number;
-  pageToken: string;
-}
-
-interface PageResponse {
-  nextPageToken: string;
-}
-
-async function* followPages<TReq extends PageRequest, TResp extends PageResponse, TItem>(
-  request: TReq,
-  fetchPage: () => Promise<TResp>,
-  items: (page: TResp) => readonly TItem[],
-): AsyncGenerator<TItem, void, unknown> {
-  if (request.pageSize == null || request.pageSize === 0) {
-    request.pageSize = DEFAULT_PAGE_SIZE;
-  }
-  const seenTokens = new Set<string>();
-  let emptyPages = 0;
-  for (;;) {
-    const response = await fetchPage();
-    const nextToken = response.nextPageToken ?? "";
-    if (nextToken !== "" && seenTokens.has(nextToken)) {
-      throw new Error("Pagination safety: repeated page token");
-    }
-    if (nextToken !== "") {
-      seenTokens.add(nextToken);
-    }
-    const page = items(response);
-    if (page.length === 0 && nextToken !== "") {
-      emptyPages++;
-      if (emptyPages >= MAX_EMPTY_PAGES) {
-        throw new Error(`Pagination safety: exceeded ${MAX_EMPTY_PAGES} consecutive empty pages`);
-      }
-    } else {
-      emptyPages = 0;
-    }
-    yield* page;
-    if (nextToken === "") {
-      return;
-    }
-    request.pageToken = nextToken;
   }
 }

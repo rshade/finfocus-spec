@@ -1,0 +1,78 @@
+{
+  "lifecycles": {
+    "dated": {
+      "product": "postgresql",
+      "phases": [
+        {"phase": "SUPPORT_PHASE_STANDARD", "start": "2027-01-01T00:00:00Z", "end": "2027-07-01T00:00:00Z", "monthlyCost": 100},
+        {"phase": "SUPPORT_PHASE_EXTENDED", "start": "2027-07-01T00:00:00Z", "end": "2028-01-01T00:00:00Z", "monthlyCost": 130},
+        {"phase": "SUPPORT_PHASE_END_OF_LIFE", "start": "2028-01-01T00:00:00Z"}
+      ]
+    },
+    "dateless": {
+      "phases": [
+        {"phase": "SUPPORT_PHASE_STANDARD", "monthlyCost": 80},
+        {"phase": "SUPPORT_PHASE_EXTENDED", "monthlyCost": 120}
+      ]
+    },
+    "openEnd": {
+      "phases": [
+        {"phase": "SUPPORT_PHASE_STANDARD", "start": "2027-01-01T00:00:00Z"},
+        {"phase": "SUPPORT_PHASE_EXTENDED", "start": "2027-07-01T00:00:00Z"}
+      ]
+    },
+    "unsetEnd": {
+      "phases": [
+        {"phase": "SUPPORT_PHASE_STANDARD", "start": "2027-01-01T00:00:00Z"},
+        {"phase": "SUPPORT_PHASE_EXTENDED"}
+      ]
+    },
+    "overlap": {
+      "phases": [
+        {"phase": "SUPPORT_PHASE_STANDARD", "start": "2027-01-01T00:00:00Z", "end": "2027-09-01T00:00:00Z"},
+        {"phase": "SUPPORT_PHASE_EXTENDED", "start": "2027-06-01T00:00:00Z", "end": "2028-01-01T00:00:00Z"}
+      ]
+    },
+    "eolWithoutStart": {
+      "phases": [
+        {"phase": "SUPPORT_PHASE_STANDARD", "start": "2027-01-01T00:00:00Z", "end": "2027-07-01T00:00:00Z"},
+        {"phase": "SUPPORT_PHASE_EXTENDED", "start": "2027-07-01T00:00:00Z", "end": "2028-01-01T00:00:00Z"},
+        {"phase": "SUPPORT_PHASE_END_OF_LIFE"}
+      ]
+    }
+  },
+  "phaseAt": [
+    {"name": "standard inside a dated window", "lifecycle": "dated", "at": "2027-03-01T00:00:00Z", "wantOk": true, "wantPhase": "SUPPORT_PHASE_STANDARD"},
+    {"name": "start is inclusive, end is exclusive", "lifecycle": "dated", "at": "2027-07-01T00:00:00Z", "wantOk": true, "wantPhase": "SUPPORT_PHASE_EXTENDED"},
+    {"name": "open-ended last window", "lifecycle": "dated", "at": "2028-06-01T00:00:00Z", "wantOk": true, "wantPhase": "SUPPORT_PHASE_END_OF_LIFE"},
+    {"name": "before the first window", "lifecycle": "dated", "at": "2026-12-01T00:00:00Z", "wantOk": false},
+    {"name": "dateless windows settle nothing", "lifecycle": "dateless", "at": "2027-03-01T00:00:00Z", "wantOk": false},
+    {"name": "open-ended last window with a start", "lifecycle": "openEnd", "at": "2027-08-01T00:00:00Z", "wantOk": true, "wantPhase": "SUPPORT_PHASE_EXTENDED"},
+    {"name": "earlier window with unset end and unset next start is unknown", "lifecycle": "unsetEnd", "at": "2027-03-01T00:00:00Z", "wantOk": false},
+    {"name": "two windows contain the time is unknown", "lifecycle": "overlap", "at": "2027-07-01T00:00:00Z", "wantOk": false},
+    {"name": "window with neither date settles nothing", "lifecycle": "eolWithoutStart", "at": "2028-06-01T00:00:00Z", "wantOk": false}
+  ],
+  "nextTransition": [
+    {"name": "next window with its cost", "lifecycle": "dated", "at": "2027-03-01T00:00:00Z", "wantOk": true, "wantPhase": "SUPPORT_PHASE_EXTENDED", "wantStart": "2027-07-01T00:00:00Z", "wantMonthlyCost": 130},
+    {"name": "next window without a cost", "lifecycle": "dated", "at": "2027-08-01T00:00:00Z", "wantOk": true, "wantPhase": "SUPPORT_PHASE_END_OF_LIFE", "wantStart": "2028-01-01T00:00:00Z"},
+    {"name": "first window starts after the time", "lifecycle": "dated", "at": "2026-12-01T00:00:00Z", "wantOk": true, "wantPhase": "SUPPORT_PHASE_STANDARD", "wantStart": "2027-01-01T00:00:00Z", "wantMonthlyCost": 100},
+    {"name": "no transition after the last window", "lifecycle": "dated", "at": "2028-06-01T00:00:00Z", "wantOk": false},
+    {"name": "dateless windows have no transition", "lifecycle": "dateless", "at": "2027-03-01T00:00:00Z", "wantOk": false},
+    {"name": "transition from an open-ended window", "lifecycle": "openEnd", "at": "2027-03-01T00:00:00Z", "wantOk": true, "wantPhase": "SUPPORT_PHASE_EXTENDED", "wantStart": "2027-07-01T00:00:00Z"},
+    {"name": "window without a start is not a transition", "lifecycle": "unsetEnd", "at": "2027-03-01T00:00:00Z", "wantOk": false}
+  ],
+  "timeToEndOfLife": [
+    {"name": "time remaining until end of life starts", "lifecycle": "dated", "at": "2027-03-01T00:00:00Z", "wantOk": true, "wantSeconds": 26438400},
+    {"name": "time remaining from before the first window", "lifecycle": "dated", "at": "2026-12-01T00:00:00Z", "wantOk": true, "wantSeconds": 34214400},
+    {"name": "end of life already started reads as zero", "lifecycle": "dated", "at": "2028-06-01T00:00:00Z", "wantOk": true, "wantSeconds": 0},
+    {"name": "no end of life window is unknown", "lifecycle": "openEnd", "at": "2027-03-01T00:00:00Z", "wantOk": false},
+    {"name": "dateless windows are unknown", "lifecycle": "dateless", "at": "2027-03-01T00:00:00Z", "wantOk": false},
+    {"name": "end of life without a start is unknown", "lifecycle": "eolWithoutStart", "at": "2027-03-01T00:00:00Z", "wantOk": false}
+  ],
+  "mismatch": [
+    {"name": "plugin reports a later phase than the dates imply", "lifecycle": "dated", "reported": "SUPPORT_PHASE_EXTENDED", "at": "2027-03-01T00:00:00Z", "wantImplied": "SUPPORT_PHASE_STANDARD", "wantMismatch": true},
+    {"name": "dates imply a later phase than reported (past support end)", "lifecycle": "dated", "reported": "SUPPORT_PHASE_STANDARD", "at": "2027-08-01T00:00:00Z", "wantImplied": "SUPPORT_PHASE_EXTENDED", "wantMismatch": true},
+    {"name": "reported and implied agree", "lifecycle": "dated", "reported": "SUPPORT_PHASE_STANDARD", "at": "2027-03-01T00:00:00Z", "wantImplied": "SUPPORT_PHASE_STANDARD", "wantMismatch": false},
+    {"name": "unspecified reported phase is not a mismatch", "lifecycle": "dated", "reported": "SUPPORT_PHASE_UNSPECIFIED", "at": "2027-03-01T00:00:00Z", "wantImplied": "SUPPORT_PHASE_STANDARD", "wantMismatch": false},
+    {"name": "unknown implied phase is not a mismatch", "lifecycle": "dateless", "reported": "SUPPORT_PHASE_EXTENDED", "at": "2027-03-01T00:00:00Z", "wantImplied": "SUPPORT_PHASE_UNSPECIFIED", "wantMismatch": false}
+  ]
+}

@@ -86,3 +86,37 @@ describe('supported resources public exports', () => {
     expect(typeof publicSDK.advertisesResourceType).toBe('function');
   });
 });
+
+describe('support lifecycle public exports', () => {
+  it('exports the lifecycle readers and builder', () => {
+    for (const name of [
+      'supportPhaseAt', 'nextSupportTransition', 'timeToEndOfLife', 'supportPhaseMismatch', 'SupportLifecycleBuilder',
+    ] as const) {
+      expect(publicSDK[name]).toBeDefined();
+    }
+  });
+});
+
+describe('license entitlement source exports', () => {
+  it('exports the license entitlement source client and its service descriptor', () => {
+    expect(publicSDK.LicenseEntitlementSourceClient).toBeDefined();
+    expect(publicSDK.LicenseEntitlementSourceService).toBeDefined();
+    expect(publicSDK.GetLicenseEntitlementsRequestSchema).toBeDefined();
+  });
+});
+
+describe('support lifecycle source exports', () => {
+  it('exports the lifecycle source client and its service descriptor', () => {
+    expect(publicSDK.SupportLifecycleSourceClient).toBeDefined();
+    expect(publicSDK.SupportLifecycleSourceService).toBeDefined();
+    expect(publicSDK.GetSupportLifecyclesRequestSchema).toBeDefined();
+  });
+});
+
+describe('vulnerability source exports', () => {
+  it('exports the vulnerability source client and its service descriptor', () => {
+    expect(publicSDK.VulnerabilitySourceClient).toBeDefined();
+    expect(publicSDK.VulnerabilitySourceService).toBeDefined();
+    expect(publicSDK.GetVulnerabilitiesRequestSchema).toBeDefined();
+  });
+});
