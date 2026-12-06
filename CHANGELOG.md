@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0](https://github.com/rshade/finfocus-spec/compare/v0.7.13...v0.8.0) (2026-12-06)
+
+
+### ⚠ BREAKING CHANGES
+
+* **pluginsdk:** pbcconnect clients take and return plain messages, and services are registered with Register*Handler on a connect.Server instead of New*Handler on a mux. ClientConfig.ConnectOptions is now []connecthttp.Option. Client.Inner() methods take and return *T. Consumers must import connectrpc.com/connect/v2 and rebuild.
+
+### Added
+
+* **pluginsdk:** migrate Connect layer to connect-go v2 ([#698](https://github.com/rshade/finfocus-spec/issues/698)) ([8504573](https://github.com/rshade/finfocus-spec/commit/8504573a593696f30e7db766f2224f8c1ba5a85b))
+* **proto:** add support lifecycle, license model, and source services ([#697](https://github.com/rshade/finfocus-spec/issues/697)) ([17b6683](https://github.com/rshade/finfocus-spec/commit/17b66836102b0c2f179c6c2b6187a1f36ec9659e))
+* **proto:** carry anomaly details on ANOMALY recommendations ([a4bd085](https://github.com/rshade/finfocus-spec/commit/a4bd085effcaf0c83b8c3af06f2c10fe3a74fdc8)), closes [#690](https://github.com/rshade/finfocus-spec/issues/690)
+
+
+### Fixed
+
+* **pluginsdk:** isolate credential headers from the caller's CallInfo ([#700](https://github.com/rshade/finfocus-spec/issues/700)) ([fe6ec37](https://github.com/rshade/finfocus-spec/commit/fe6ec375b49f816208f8134254e00c98db080ea1))
+
+
+### Documentation
+
+* record support lifecycle placement verdict ([#695](https://github.com/rshade/finfocus-spec/issues/695)) ([a34407d](https://github.com/rshade/finfocus-spec/commit/a34407df3b8c45e761bce3f44123b938babf9bd8)), closes [#691](https://github.com/rshade/finfocus-spec/issues/691)
+
 ## [0.7.13](https://github.com/rshade/finfocus-spec/compare/v0.7.12...v0.7.13) (2026-12-03)
 
 

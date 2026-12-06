@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.12](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.11...finfocus-client-v0.7.12) (2026-12-06)
+
+
+### Features
+
+* **proto:** add support lifecycle, license model, and source services ([#697](https://github.com/rshade/finfocus-spec/issues/697)) ([17b6683](https://github.com/rshade/finfocus-spec/commit/17b66836102b0c2f179c6c2b6187a1f36ec9659e))
+* **proto:** carry anomaly details on ANOMALY recommendations ([a4bd085](https://github.com/rshade/finfocus-spec/commit/a4bd085effcaf0c83b8c3af06f2c10fe3a74fdc8)), closes [#690](https://github.com/rshade/finfocus-spec/issues/690)
+
 ## [0.7.11](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.10...finfocus-client-v0.7.11) (2026-12-03)
 
 
