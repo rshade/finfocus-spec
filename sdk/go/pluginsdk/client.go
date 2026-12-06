@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 	"time"
 
 	connect "connectrpc.com/connect/v2"
@@ -166,20 +167,25 @@ type Client struct {
 }
 
 // clientCallContext returns a context whose client CallInfo carries the credential headers for one RPC.
-// When ctx holds a validated credential set, its entries are copied onto the request headers of the
-// caller's CallInfo, next to the headers the caller set, or onto a new CallInfo when ctx has none.
-// Without credentials the context is returned unchanged.
+// When ctx holds a validated credential set, it builds a new CallInfo for this call, copies the request
+// headers of the CallInfo the caller attached (without any credential headers), and applies the credentials
+// from ctx. The caller's CallInfo is never changed, so credentials cannot leak into another call that
+// reuses it. Without credentials the context is returned unchanged.
 func clientCallContext(ctx context.Context) context.Context {
 	creds, err := ExtractCredentials(ctx)
 	if err != nil || creds.Len() == 0 {
 		return ctx
 	}
-	info, ok := connect.CallInfoForClientContext(ctx)
-	if !ok {
-		ctx, info = connect.NewClientContext(ctx)
+	callCtx, info := connect.NewClientContext(ctx)
+	if caller, ok := connect.CallInfoForClientContext(ctx); ok {
+		for name, values := range caller.RequestHeader().All() {
+			if !strings.HasPrefix(strings.ToLower(name), strings.ToLower(credentialHTTPPrefix)) {
+				info.RequestHeader().SetValues(name, values)
+			}
+		}
 	}
-	applyCredentialHTTPHeaders(ctx, info.RequestHeader())
-	return ctx
+	applyCredentialHTTPHeaders(callCtx, info.RequestHeader())
+	return callCtx
 }
 
 // wrapRPCError wraps an RPC error with context about the operation.
