@@ -16,8 +16,9 @@ import (
 	"sync"
 	"time"
 
-	"connectrpc.com/connect"
-	"connectrpc.com/grpchealth"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
+	grpchealth "connectrpc.com/grpchealth/v2"
 	"github.com/rs/zerolog"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -1592,44 +1593,47 @@ func (s optionalServices) servesSupplemental() bool {
 	return s.commitments != nil || s.invoices != nil
 }
 
-// registerConnect mounts a Connect handler on mux for each optional service
-// that is non-nil.
-func (s optionalServices) registerConnect(mux *http.ServeMux, opts []connect.HandlerOption) {
+// registerConnect registers each optional service that is non-nil on server.
+func (s optionalServices) registerConnect(server *connect.Server) {
 	if s.parser != nil {
-		parserOpts := append([]connect.HandlerOption{}, opts...)
-		parserOpts = append(parserOpts, connect.WithCodec(&parseConnectCodec{}))
-		mux.Handle(
-			pbcconnect.NewCostParseServiceHandler(
-				&costParseConnectHandler{provider: s.parser, limits: s.parseLimits},
-				parserOpts...),
+		pbcconnect.RegisterCostParseServiceHandler(
+			server,
+			&costParseConnectHandler{provider: s.parser, limits: s.parseLimits},
 		)
 	}
-
 	if s.usage != nil {
-		mux.Handle(pbcconnect.NewUsageSourceServiceHandler(&usageSourceConnectHandler{provider: s.usage}, opts...))
+		pbcconnect.RegisterUsageSourceServiceHandler(server, &usageSourceConnectHandler{provider: s.usage})
 	}
 	if s.allocator != nil {
-		mux.Handle(pbcconnect.NewAllocatorServiceHandler(&allocatorConnectHandler{provider: s.allocator}, opts...))
+		pbcconnect.RegisterAllocatorServiceHandler(server, &allocatorConnectHandler{provider: s.allocator})
 	}
 	if s.servesSupplemental() {
-		mux.Handle(pbcconnect.NewSupplementalDatasetServiceHandler(
-			&supplementalConnectHandler{commitments: s.commitments, invoices: s.invoices}, opts...))
+		pbcconnect.RegisterSupplementalDatasetServiceHandler(server,
+			&supplementalConnectHandler{commitments: s.commitments, invoices: s.invoices})
 	}
 	if s.scorer != nil {
-		mux.Handle(pbcconnect.NewRecommendationScorerServiceHandler(
-			&recommendationScorerConnectHandler{provider: s.scorer}, opts...))
+		pbcconnect.RegisterRecommendationScorerServiceHandler(
+			server,
+			&recommendationScorerConnectHandler{provider: s.scorer},
+		)
 	}
 	if s.lifecycle != nil {
-		mux.Handle(pbcconnect.NewSupportLifecycleSourceServiceHandler(
-			&supportLifecycleConnectHandler{provider: s.lifecycle}, opts...))
+		pbcconnect.RegisterSupportLifecycleSourceServiceHandler(
+			server,
+			&supportLifecycleConnectHandler{provider: s.lifecycle},
+		)
 	}
 	if s.licenses != nil {
-		mux.Handle(pbcconnect.NewLicenseEntitlementSourceServiceHandler(
-			&licenseEntitlementConnectHandler{provider: s.licenses}, opts...))
+		pbcconnect.RegisterLicenseEntitlementSourceServiceHandler(
+			server,
+			&licenseEntitlementConnectHandler{provider: s.licenses},
+		)
 	}
 	if s.vulns != nil {
-		mux.Handle(pbcconnect.NewVulnerabilitySourceServiceHandler(
-			&vulnerabilitySourceConnectHandler{provider: s.vulns}, opts...))
+		pbcconnect.RegisterVulnerabilitySourceServiceHandler(
+			server,
+			&vulnerabilitySourceConnectHandler{provider: s.vulns},
+		)
 	}
 }
 
@@ -1765,19 +1769,10 @@ func serveGRPC(
 func serveConnect(
 	ctx context.Context, listener net.Listener, server *Server, services optionalServices, config ServeConfig,
 ) error {
-	// Create HTTP mux for routing
-	mux := http.NewServeMux()
-
-	// Build connect handler options (currently none; CORS is applied via middleware below)
-	var handlerOpts []connect.HandlerOption
-
-	// Create connect handler from our server.
 	// Credential headers are copied by middleware below, not by a Connect interceptor.
-	connectHandler := NewConnectHandler(server)
-	path, handler := pbcconnect.NewCostSourceServiceHandler(connectHandler, handlerOpts...)
-	mux.Handle(path, handler)
-
-	services.registerConnect(mux, handlerOpts)
+	connectServer := connect.NewServer()
+	pbcconnect.RegisterCostSourceServiceHandler(connectServer, NewConnectHandler(server))
+	services.registerConnect(connectServer)
 
 	// Detect HealthChecker from plugin
 	var customChecker HealthChecker
@@ -1788,9 +1783,10 @@ func serveConnect(
 	// Register gRPC health check service (grpc.health.v1.Health/Check)
 	// This provides standard gRPC health checking protocol support
 	// Report CostSourceService, and each optional service when served, as serving
-	healthChecker := grpchealth.NewStaticChecker(services.healthServiceNames()...)
-	healthPath, healthHandler := grpchealth.NewHandler(healthChecker, handlerOpts...)
-	mux.Handle(healthPath, healthHandler)
+	grpchealth.Register(connectServer, grpchealth.NewStaticChecker(services.healthServiceNames()...))
+
+	mux := http.NewServeMux()
+	connecthttp.Mount(mux, connectServer, parseProcedureOptions())
 
 	// Add simple HTTP health endpoint if enabled
 	if config.Web.EnableHealthEndpoint {

@@ -15,14 +15,20 @@
 package pluginsdk
 
 import (
+	"context"
 	"fmt"
+	"io"
 
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
+	"connectrpc.com/connect/v2/connectproto"
 	"google.golang.org/grpc/encoding"
 	"google.golang.org/grpc/mem"
 	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
+	"github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1/pbcconnect"
 )
 
 const (
@@ -71,26 +77,50 @@ type parseConnectCodec struct{}
 // Name selects the protobuf codec for this parsing handler.
 func (*parseConnectCodec) Name() string { return "proto" }
 
-// Marshal uses ordinary protobuf response encoding.
-func (*parseConnectCodec) Marshal(message any) ([]byte, error) {
+// MarshalWrite writes ordinary protobuf response encoding to dst.
+func (*parseConnectCodec) MarshalWrite(_ context.Context, dst io.Writer, message any) error {
 	m, ok := message.(proto.Message)
 	if !ok {
-		return nil, fmt.Errorf("cannot marshal %T as protobuf", message)
+		return fmt.Errorf("cannot marshal %T as protobuf", message)
 	}
-	return proto.Marshal(m)
+	data, err := proto.Marshal(m)
+	if err != nil {
+		return err
+	}
+	_, err = dst.Write(data)
+	return err
 }
 
-// Unmarshal rejects conflicting parsing inputs through typed validation.
-func (*parseConnectCodec) Unmarshal(data []byte, message any) error {
+// UnmarshalRead rejects conflicting parsing inputs through typed validation.
+func (*parseConnectCodec) UnmarshalRead(_ context.Context, src io.Reader, message any) error {
 	m, ok := message.(proto.Message)
 	if !ok {
 		return fmt.Errorf("cannot unmarshal %T as protobuf", message)
 	}
-	if err := proto.Unmarshal(data, m); err != nil {
+	data, err := io.ReadAll(src)
+	if err != nil {
+		return err
+	}
+	if err = proto.Unmarshal(data, m); err != nil {
 		return err
 	}
 	if req, isParse := message.(*pbc.ParseRequest); isParse && conflictingParseInput(data) {
 		req.Input = nil
 	}
 	return nil
+}
+
+// parseProcedureOptions swaps the parse codec in for the Parse procedure only, matching the
+// per-handler codec the Connect handler used before the v2 migration. Every other procedure keeps
+// the default protobuf and JSON codecs.
+func parseProcedureOptions() connecthttp.Option {
+	parseOpts := []connecthttp.Option{
+		connecthttp.WithCodecs(&parseConnectCodec{}, connectproto.NewJSONCodec()),
+	}
+	return connecthttp.WithConditionalOptions(func(spec connect.Spec) []connecthttp.Option {
+		if spec.Procedure == pbcconnect.CostParseServiceParseProcedure {
+			return parseOpts
+		}
+		return nil
+	})
 }

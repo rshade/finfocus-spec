@@ -11,7 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
@@ -211,13 +212,14 @@ func TestHistoricalCarbonRoundTrip(t *testing.T) {
 				var resp *pbc.GetCarbonEmissionsResponse
 				if web {
 					client := pbcconnect.NewCostSourceServiceClient(
-						http.DefaultClient,
-						"http://"+listener.Addr().String(),
+						connect.NewClient(
+							connecthttp.NewTransport(http.DefaultClient, "http://"+listener.Addr().String()),
+						),
 					)
-					result, callErr := client.GetCarbonEmissions(callCtx, connect.NewRequest(req))
+					result, callErr := client.GetCarbonEmissions(callCtx, req)
 					err = callErr
 					if result != nil {
-						resp = result.Msg
+						resp = result
 					}
 					if !enabled {
 						require.Equal(t, connect.CodeUnimplemented, connect.CodeOf(err))

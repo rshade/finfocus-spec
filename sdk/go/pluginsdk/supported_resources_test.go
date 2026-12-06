@@ -20,7 +20,7 @@ import (
 	"net"
 	"testing"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -267,7 +267,7 @@ func TestSupportedResources_RejectOverConnect(t *testing.T) {
 	for name, server := range servers {
 		t.Run(name, func(t *testing.T) {
 			resp, err := NewConnectHandler(server).GetPluginInfo(
-				context.Background(), connect.NewRequest(&pbc.GetPluginInfoRequest{}))
+				context.Background(), &pbc.GetPluginInfoRequest{})
 			require.Nil(t, resp)
 			assert.Equal(t, connect.CodeInternal, connect.CodeOf(err))
 			var connectErr *connect.Error

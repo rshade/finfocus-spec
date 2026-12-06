@@ -18,37 +18,37 @@
 package pbcconnect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// AllocatorServiceName is the fully-qualified name of the AllocatorService service.
 	AllocatorServiceName = "finfocus.v1.AllocatorService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// AllocatorServiceAllocateProcedure is the fully-qualified name of the AllocatorService's Allocate
-	// RPC.
+	// AllocatorServiceAllocateProcedure is the procedure name of the AllocatorService's Allocate RPC.
 	AllocatorServiceAllocateProcedure = "/finfocus.v1.AllocatorService/Allocate"
+)
+
+var (
+	allocatorServiceAllocateSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_allocation_proto.Services().ByName("AllocatorService").Methods().ByName("Allocate"),
+			Procedure:  AllocatorServiceAllocateProcedure,
+		}
+	})
 )
 
 // AllocatorServiceClient is a client for the finfocus.v1.AllocatorService service.
@@ -56,37 +56,13 @@ type AllocatorServiceClient interface {
 	// Allocate divides the successfully priced resources across the workloads
 	// in usage, reporting unclaimed capacity as idle rows and shared
 	// infrastructure as cluster rows.
-	Allocate(context.Context, *connect.Request[v1.AllocateRequest]) (*connect.Response[v1.AllocateResponse], error)
+	Allocate(context.Context, *v1.AllocateRequest) (*v1.AllocateResponse, error)
 }
 
-// NewAllocatorServiceClient constructs a client for the finfocus.v1.AllocatorService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewAllocatorServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) AllocatorServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	allocatorServiceMethods := v1.File_finfocus_v1_allocation_proto.Services().ByName("AllocatorService").Methods()
-	return &allocatorServiceClient{
-		allocate: connect.NewClient[v1.AllocateRequest, v1.AllocateResponse](
-			httpClient,
-			baseURL+AllocatorServiceAllocateProcedure,
-			connect.WithSchema(allocatorServiceMethods.ByName("Allocate")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// allocatorServiceClient implements AllocatorServiceClient.
-type allocatorServiceClient struct {
-	allocate *connect.Client[v1.AllocateRequest, v1.AllocateResponse]
-}
-
-// Allocate calls finfocus.v1.AllocatorService.Allocate.
-func (c *allocatorServiceClient) Allocate(ctx context.Context, req *connect.Request[v1.AllocateRequest]) (*connect.Response[v1.AllocateResponse], error) {
-	return c.allocate.CallUnary(ctx, req)
+// NewAllocatorServiceClient constructs a client for the finfocus.v1.AllocatorService service.
+// Multiple service clients may share a single connect.Client.
+func NewAllocatorServiceClient(client *connect.Client) AllocatorServiceClient {
+	return &allocatorServiceClient{client: client}
 }
 
 // AllocatorServiceHandler is an implementation of the finfocus.v1.AllocatorService service.
@@ -94,35 +70,47 @@ type AllocatorServiceHandler interface {
 	// Allocate divides the successfully priced resources across the workloads
 	// in usage, reporting unclaimed capacity as idle rows and shared
 	// infrastructure as cluster rows.
-	Allocate(context.Context, *connect.Request[v1.AllocateRequest]) (*connect.Response[v1.AllocateResponse], error)
+	Allocate(context.Context, *v1.AllocateRequest) (*v1.AllocateResponse, error)
 }
 
-// NewAllocatorServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewAllocatorServiceHandler(svc AllocatorServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	allocatorServiceMethods := v1.File_finfocus_v1_allocation_proto.Services().ByName("AllocatorService").Methods()
-	allocatorServiceAllocateHandler := connect.NewUnaryHandler(
-		AllocatorServiceAllocateProcedure,
-		svc.Allocate,
-		connect.WithSchema(allocatorServiceMethods.ByName("Allocate")),
-		connect.WithHandlerOptions(opts...),
+// RegisterAllocatorServiceHandler registers svc as the finfocus.v1.AllocatorService implementation
+// on server.
+func RegisterAllocatorServiceHandler(server *connect.Server, svc AllocatorServiceHandler) {
+	adapter := allocatorServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: allocatorServiceAllocateSpec(), Handler: adapter.allocate},
 	)
-	return "/finfocus.v1.AllocatorService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case AllocatorServiceAllocateProcedure:
-			allocatorServiceAllocateHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedAllocatorServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedAllocatorServiceHandler struct{}
 
-func (UnimplementedAllocatorServiceHandler) Allocate(context.Context, *connect.Request[v1.AllocateRequest]) (*connect.Response[v1.AllocateResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.AllocatorService.Allocate is not implemented"))
+func (UnimplementedAllocatorServiceHandler) Allocate(context.Context, *v1.AllocateRequest) (*v1.AllocateResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.AllocatorService.Allocate is not implemented")
+}
+
+type allocatorServiceClient struct {
+	client *connect.Client
+}
+
+func (c *allocatorServiceClient) Allocate(ctx context.Context, req *v1.AllocateRequest) (*v1.AllocateResponse, error) {
+	var res v1.AllocateResponse
+	if err := c.client.CallUnary(ctx, allocatorServiceAllocateSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type allocatorServiceHandler struct{ svc AllocatorServiceHandler }
+
+func (h allocatorServiceHandler) allocate(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.AllocateRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Allocate(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

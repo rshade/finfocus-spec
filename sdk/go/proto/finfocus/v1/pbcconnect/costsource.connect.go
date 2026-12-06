@@ -5,20 +5,11 @@
 package pbcconnect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// CostSourceServiceName is the fully-qualified name of the CostSourceService service.
@@ -27,84 +18,190 @@ const (
 	ObservabilityServiceName = "finfocus.v1.ObservabilityService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// CostSourceServiceGetCarbonEmissionsProcedure is the fully-qualified name of the
-	// CostSourceService's GetCarbonEmissions RPC.
+	// CostSourceServiceGetCarbonEmissionsProcedure is the procedure name of the CostSourceService's
+	// GetCarbonEmissions RPC.
 	CostSourceServiceGetCarbonEmissionsProcedure = "/finfocus.v1.CostSourceService/GetCarbonEmissions"
-	// CostSourceServiceNameProcedure is the fully-qualified name of the CostSourceService's Name RPC.
+	// CostSourceServiceNameProcedure is the procedure name of the CostSourceService's Name RPC.
 	CostSourceServiceNameProcedure = "/finfocus.v1.CostSourceService/Name"
-	// CostSourceServiceSupportsProcedure is the fully-qualified name of the CostSourceService's
-	// Supports RPC.
+	// CostSourceServiceSupportsProcedure is the procedure name of the CostSourceService's Supports RPC.
 	CostSourceServiceSupportsProcedure = "/finfocus.v1.CostSourceService/Supports"
-	// CostSourceServiceGetActualCostProcedure is the fully-qualified name of the CostSourceService's
+	// CostSourceServiceGetActualCostProcedure is the procedure name of the CostSourceService's
 	// GetActualCost RPC.
 	CostSourceServiceGetActualCostProcedure = "/finfocus.v1.CostSourceService/GetActualCost"
-	// CostSourceServiceGetProjectedCostProcedure is the fully-qualified name of the CostSourceService's
+	// CostSourceServiceGetProjectedCostProcedure is the procedure name of the CostSourceService's
 	// GetProjectedCost RPC.
 	CostSourceServiceGetProjectedCostProcedure = "/finfocus.v1.CostSourceService/GetProjectedCost"
-	// CostSourceServiceGetPricingSpecProcedure is the fully-qualified name of the CostSourceService's
+	// CostSourceServiceGetPricingSpecProcedure is the procedure name of the CostSourceService's
 	// GetPricingSpec RPC.
 	CostSourceServiceGetPricingSpecProcedure = "/finfocus.v1.CostSourceService/GetPricingSpec"
-	// CostSourceServiceEstimateCostProcedure is the fully-qualified name of the CostSourceService's
+	// CostSourceServiceEstimateCostProcedure is the procedure name of the CostSourceService's
 	// EstimateCost RPC.
 	CostSourceServiceEstimateCostProcedure = "/finfocus.v1.CostSourceService/EstimateCost"
-	// CostSourceServiceGetRecommendationsProcedure is the fully-qualified name of the
-	// CostSourceService's GetRecommendations RPC.
+	// CostSourceServiceGetRecommendationsProcedure is the procedure name of the CostSourceService's
+	// GetRecommendations RPC.
 	CostSourceServiceGetRecommendationsProcedure = "/finfocus.v1.CostSourceService/GetRecommendations"
-	// CostSourceServiceDismissRecommendationProcedure is the fully-qualified name of the
-	// CostSourceService's DismissRecommendation RPC.
+	// CostSourceServiceDismissRecommendationProcedure is the procedure name of the CostSourceService's
+	// DismissRecommendation RPC.
 	CostSourceServiceDismissRecommendationProcedure = "/finfocus.v1.CostSourceService/DismissRecommendation"
-	// CostSourceServiceGetRecommendationHistoryProcedure is the fully-qualified name of the
+	// CostSourceServiceGetRecommendationHistoryProcedure is the procedure name of the
 	// CostSourceService's GetRecommendationHistory RPC.
 	CostSourceServiceGetRecommendationHistoryProcedure = "/finfocus.v1.CostSourceService/GetRecommendationHistory"
-	// CostSourceServiceGetBudgetsProcedure is the fully-qualified name of the CostSourceService's
-	// GetBudgets RPC.
+	// CostSourceServiceGetBudgetsProcedure is the procedure name of the CostSourceService's GetBudgets
+	// RPC.
 	CostSourceServiceGetBudgetsProcedure = "/finfocus.v1.CostSourceService/GetBudgets"
-	// CostSourceServiceGetPluginInfoProcedure is the fully-qualified name of the CostSourceService's
+	// CostSourceServiceGetPluginInfoProcedure is the procedure name of the CostSourceService's
 	// GetPluginInfo RPC.
 	CostSourceServiceGetPluginInfoProcedure = "/finfocus.v1.CostSourceService/GetPluginInfo"
-	// CostSourceServiceDryRunProcedure is the fully-qualified name of the CostSourceService's DryRun
-	// RPC.
+	// CostSourceServiceDryRunProcedure is the procedure name of the CostSourceService's DryRun RPC.
 	CostSourceServiceDryRunProcedure = "/finfocus.v1.CostSourceService/DryRun"
-	// CostSourceServiceBatchCostProcedure is the fully-qualified name of the CostSourceService's
-	// BatchCost RPC.
+	// CostSourceServiceBatchCostProcedure is the procedure name of the CostSourceService's BatchCost
+	// RPC.
 	CostSourceServiceBatchCostProcedure = "/finfocus.v1.CostSourceService/BatchCost"
-	// CostSourceServiceResolveResourceTypesProcedure is the fully-qualified name of the
-	// CostSourceService's ResolveResourceTypes RPC.
+	// CostSourceServiceResolveResourceTypesProcedure is the procedure name of the CostSourceService's
+	// ResolveResourceTypes RPC.
 	CostSourceServiceResolveResourceTypesProcedure = "/finfocus.v1.CostSourceService/ResolveResourceTypes"
-	// ObservabilityServiceHealthCheckProcedure is the fully-qualified name of the
-	// ObservabilityService's HealthCheck RPC.
+	// ObservabilityServiceHealthCheckProcedure is the procedure name of the ObservabilityService's
+	// HealthCheck RPC.
 	ObservabilityServiceHealthCheckProcedure = "/finfocus.v1.ObservabilityService/HealthCheck"
-	// ObservabilityServiceGetMetricsProcedure is the fully-qualified name of the ObservabilityService's
+	// ObservabilityServiceGetMetricsProcedure is the procedure name of the ObservabilityService's
 	// GetMetrics RPC.
 	ObservabilityServiceGetMetricsProcedure = "/finfocus.v1.ObservabilityService/GetMetrics"
-	// ObservabilityServiceGetServiceLevelIndicatorsProcedure is the fully-qualified name of the
+	// ObservabilityServiceGetServiceLevelIndicatorsProcedure is the procedure name of the
 	// ObservabilityService's GetServiceLevelIndicators RPC.
 	ObservabilityServiceGetServiceLevelIndicatorsProcedure = "/finfocus.v1.ObservabilityService/GetServiceLevelIndicators"
+)
+
+var (
+	costSourceServiceGetCarbonEmissionsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetCarbonEmissions"),
+			Procedure:  CostSourceServiceGetCarbonEmissionsProcedure,
+		}
+	})
+	costSourceServiceNameSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("Name"),
+			Procedure:  CostSourceServiceNameProcedure,
+		}
+	})
+	costSourceServiceSupportsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("Supports"),
+			Procedure:  CostSourceServiceSupportsProcedure,
+		}
+	})
+	costSourceServiceGetActualCostSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetActualCost"),
+			Procedure:  CostSourceServiceGetActualCostProcedure,
+		}
+	})
+	costSourceServiceGetProjectedCostSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetProjectedCost"),
+			Procedure:  CostSourceServiceGetProjectedCostProcedure,
+		}
+	})
+	costSourceServiceGetPricingSpecSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetPricingSpec"),
+			Procedure:  CostSourceServiceGetPricingSpecProcedure,
+		}
+	})
+	costSourceServiceEstimateCostSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("EstimateCost"),
+			Procedure:  CostSourceServiceEstimateCostProcedure,
+		}
+	})
+	costSourceServiceGetRecommendationsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetRecommendations"),
+			Procedure:  CostSourceServiceGetRecommendationsProcedure,
+		}
+	})
+	costSourceServiceDismissRecommendationSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("DismissRecommendation"),
+			Procedure:  CostSourceServiceDismissRecommendationProcedure,
+		}
+	})
+	costSourceServiceGetRecommendationHistorySpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetRecommendationHistory"),
+			Procedure:  CostSourceServiceGetRecommendationHistoryProcedure,
+		}
+	})
+	costSourceServiceGetBudgetsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetBudgets"),
+			Procedure:  CostSourceServiceGetBudgetsProcedure,
+		}
+	})
+	costSourceServiceGetPluginInfoSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetPluginInfo"),
+			Procedure:  CostSourceServiceGetPluginInfoProcedure,
+		}
+	})
+	costSourceServiceDryRunSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("DryRun"),
+			Procedure:  CostSourceServiceDryRunProcedure,
+		}
+	})
+	costSourceServiceBatchCostSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("BatchCost"),
+			Procedure:  CostSourceServiceBatchCostProcedure,
+		}
+	})
+	costSourceServiceResolveResourceTypesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("ResolveResourceTypes"),
+			Procedure:  CostSourceServiceResolveResourceTypesProcedure,
+		}
+	})
 )
 
 // CostSourceServiceClient is a client for the finfocus.v1.CostSourceService service.
 type CostSourceServiceClient interface {
 	// GetCarbonEmissions returns optional historical monthly inventory data.
 	// Plugins without a historical provider return UNIMPLEMENTED.
-	GetCarbonEmissions(context.Context, *connect.Request[v1.GetCarbonEmissionsRequest]) (*connect.Response[v1.GetCarbonEmissionsResponse], error)
+	GetCarbonEmissions(context.Context, *v1.GetCarbonEmissionsRequest) (*v1.GetCarbonEmissionsResponse, error)
 	// Name returns the display name of the cost source plugin.
-	Name(context.Context, *connect.Request[v1.NameRequest]) (*connect.Response[v1.NameResponse], error)
+	Name(context.Context, *v1.NameRequest) (*v1.NameResponse, error)
 	// Supports checks if the cost source supports pricing for a given resource type.
-	Supports(context.Context, *connect.Request[v1.SupportsRequest]) (*connect.Response[v1.SupportsResponse], error)
+	Supports(context.Context, *v1.SupportsRequest) (*v1.SupportsResponse, error)
 	// GetActualCost retrieves historical cost data for a specific resource.
-	GetActualCost(context.Context, *connect.Request[v1.GetActualCostRequest]) (*connect.Response[v1.GetActualCostResponse], error)
+	GetActualCost(context.Context, *v1.GetActualCostRequest) (*v1.GetActualCostResponse, error)
 	// GetProjectedCost calculates projected cost information for a resource.
-	GetProjectedCost(context.Context, *connect.Request[v1.GetProjectedCostRequest]) (*connect.Response[v1.GetProjectedCostResponse], error)
+	GetProjectedCost(context.Context, *v1.GetProjectedCostRequest) (*v1.GetProjectedCostResponse, error)
 	// GetPricingSpec returns detailed pricing specification for a resource type.
-	GetPricingSpec(context.Context, *connect.Request[v1.GetPricingSpecRequest]) (*connect.Response[v1.GetPricingSpecResponse], error)
+	GetPricingSpec(context.Context, *v1.GetPricingSpecRequest) (*v1.GetPricingSpecResponse, error)
 	// EstimateCost returns an estimated monthly cost for a resource based on
 	// its type and configuration attributes. This enables proactive cost
 	// planning before resource deployment.
@@ -117,7 +214,7 @@ type CostSourceServiceClient interface {
 	//   - InvalidArgument: Invalid resource_type format or missing required attributes
 	//   - NotFound: Unsupported resource_type for this plugin
 	//   - Unavailable: Pricing source temporarily unavailable
-	EstimateCost(context.Context, *connect.Request[v1.EstimateCostRequest]) (*connect.Response[v1.EstimateCostResponse], error)
+	EstimateCost(context.Context, *v1.EstimateCostRequest) (*v1.EstimateCostResponse, error)
 	// GetRecommendations retrieves cost optimization recommendations.
 	// Returns recommendations from the underlying cost management service
 	// (AWS Cost Explorer, Kubecost, Azure Advisor, GCP Recommender, etc.).
@@ -128,7 +225,7 @@ type CostSourceServiceClient interface {
 	// Error cases:
 	//   - InvalidArgument: Invalid filter criteria or pagination token
 	//   - Unavailable: Backend recommendation service unavailable
-	GetRecommendations(context.Context, *connect.Request[v1.GetRecommendationsRequest]) (*connect.Response[v1.GetRecommendationsResponse], error)
+	GetRecommendations(context.Context, *v1.GetRecommendationsRequest) (*v1.GetRecommendationsResponse, error)
 	// DismissRecommendation marks a recommendation as dismissed/ignored.
 	// This is an optional RPC - plugins that support stateful recommendation
 	// management can implement this to persist dismissal state. Plugins that
@@ -145,7 +242,7 @@ type CostSourceServiceClient interface {
 	//   - InvalidArgument: Empty recommendation_id or invalid expiration
 	//   - NotFound: Recommendation ID does not exist
 	//   - Unimplemented: Plugin does not support recommendation dismissal
-	DismissRecommendation(context.Context, *connect.Request[v1.DismissRecommendationRequest]) (*connect.Response[v1.DismissRecommendationResponse], error)
+	DismissRecommendation(context.Context, *v1.DismissRecommendationRequest) (*v1.DismissRecommendationResponse, error)
 	// GetRecommendationHistory retrieves plugin-maintained lifecycle history for a
 	// recommendation. Hosts may merge these events with their local history.
 	// This optional RPC returns Unimplemented when server-side history is unavailable.
@@ -156,7 +253,7 @@ type CostSourceServiceClient interface {
 	//   - NotFound: Recommendation ID does not exist
 	//   - Unavailable: Backend history service unavailable
 	//   - Unimplemented: Plugin does not support recommendation history
-	GetRecommendationHistory(context.Context, *connect.Request[v1.GetRecommendationHistoryRequest]) (*connect.Response[v1.GetRecommendationHistoryResponse], error)
+	GetRecommendationHistory(context.Context, *v1.GetRecommendationHistoryRequest) (*v1.GetRecommendationHistoryResponse, error)
 	// GetBudgets returns budget information from the cost management service.
 	// This enables unified budget visibility across cloud providers (AWS, GCP, Azure, etc.).
 	//
@@ -171,7 +268,7 @@ type CostSourceServiceClient interface {
 	//   - InvalidArgument: Invalid filter criteria or malformed request
 	//   - Unavailable: Budget service temporarily unavailable
 	//   - Unimplemented: Plugin does not support budget functionality
-	GetBudgets(context.Context, *connect.Request[v1.GetBudgetsRequest]) (*connect.Response[v1.GetBudgetsResponse], error)
+	GetBudgets(context.Context, *v1.GetBudgetsRequest) (*v1.GetBudgetsResponse, error)
 	// GetPluginInfo returns metadata about the plugin for compatibility verification,
 	// diagnostics, and graceful degradation handling.
 	//
@@ -206,7 +303,7 @@ type CostSourceServiceClient interface {
 	//       SpecVersion: resp.GetSpecVersion(),
 	//   }
 	//
-	GetPluginInfo(context.Context, *connect.Request[v1.GetPluginInfoRequest]) (*connect.Response[v1.GetPluginInfoResponse], error)
+	GetPluginInfo(context.Context, *v1.GetPluginInfoRequest) (*v1.GetPluginInfoResponse, error)
 	// DryRun returns field mapping information for a resource type without
 	// performing actual cost data retrieval. Useful for debugging plugin
 	// configurations and comparing plugin capabilities.
@@ -239,7 +336,7 @@ type CostSourceServiceClient interface {
 	//       log.Printf("%s: %v", fm.GetFieldName(), fm.GetSupportStatus())
 	//   }
 	//
-	DryRun(context.Context, *connect.Request[v1.DryRunRequest]) (*connect.Response[v1.DryRunResponse], error)
+	DryRun(context.Context, *v1.DryRunRequest) (*v1.DryRunResponse, error)
 	// BatchCost queries cost data for multiple resources in a single request.
 	// Supports estimate, actual, and projected cost queries via the query_type
 	// field. Returns per-resource results with partial failure semantics -
@@ -252,7 +349,7 @@ type CostSourceServiceClient interface {
 	// may be served via SDK fallback behavior.
 	//
 	// Returns INVALID_ARGUMENT if the batch exceeds the plugin's maximum size.
-	BatchCost(context.Context, *connect.Request[v1.BatchCostRequest]) (*connect.Response[v1.BatchCostResponse], error)
+	BatchCost(context.Context, *v1.BatchCostRequest) (*v1.BatchCostResponse, error)
 	// ResolveResourceTypes translates IaC-format resource type strings
 	// (e.g., Terraform resource types) into Pulumi type tokens.
 	//
@@ -265,222 +362,30 @@ type CostSourceServiceClient interface {
 	// Error cases:
 	//   - InvalidArgument: Malformed request (should not normally occur)
 	//   - Internal: Unexpected error during type resolution
-	ResolveResourceTypes(context.Context, *connect.Request[v1.ResolveResourceTypesRequest]) (*connect.Response[v1.ResolveResourceTypesResponse], error)
+	ResolveResourceTypes(context.Context, *v1.ResolveResourceTypesRequest) (*v1.ResolveResourceTypesResponse, error)
 }
 
-// NewCostSourceServiceClient constructs a client for the finfocus.v1.CostSourceService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewCostSourceServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) CostSourceServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	costSourceServiceMethods := v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods()
-	return &costSourceServiceClient{
-		getCarbonEmissions: connect.NewClient[v1.GetCarbonEmissionsRequest, v1.GetCarbonEmissionsResponse](
-			httpClient,
-			baseURL+CostSourceServiceGetCarbonEmissionsProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("GetCarbonEmissions")),
-			connect.WithClientOptions(opts...),
-		),
-		name: connect.NewClient[v1.NameRequest, v1.NameResponse](
-			httpClient,
-			baseURL+CostSourceServiceNameProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("Name")),
-			connect.WithClientOptions(opts...),
-		),
-		supports: connect.NewClient[v1.SupportsRequest, v1.SupportsResponse](
-			httpClient,
-			baseURL+CostSourceServiceSupportsProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("Supports")),
-			connect.WithClientOptions(opts...),
-		),
-		getActualCost: connect.NewClient[v1.GetActualCostRequest, v1.GetActualCostResponse](
-			httpClient,
-			baseURL+CostSourceServiceGetActualCostProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("GetActualCost")),
-			connect.WithClientOptions(opts...),
-		),
-		getProjectedCost: connect.NewClient[v1.GetProjectedCostRequest, v1.GetProjectedCostResponse](
-			httpClient,
-			baseURL+CostSourceServiceGetProjectedCostProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("GetProjectedCost")),
-			connect.WithClientOptions(opts...),
-		),
-		getPricingSpec: connect.NewClient[v1.GetPricingSpecRequest, v1.GetPricingSpecResponse](
-			httpClient,
-			baseURL+CostSourceServiceGetPricingSpecProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("GetPricingSpec")),
-			connect.WithClientOptions(opts...),
-		),
-		estimateCost: connect.NewClient[v1.EstimateCostRequest, v1.EstimateCostResponse](
-			httpClient,
-			baseURL+CostSourceServiceEstimateCostProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("EstimateCost")),
-			connect.WithClientOptions(opts...),
-		),
-		getRecommendations: connect.NewClient[v1.GetRecommendationsRequest, v1.GetRecommendationsResponse](
-			httpClient,
-			baseURL+CostSourceServiceGetRecommendationsProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("GetRecommendations")),
-			connect.WithClientOptions(opts...),
-		),
-		dismissRecommendation: connect.NewClient[v1.DismissRecommendationRequest, v1.DismissRecommendationResponse](
-			httpClient,
-			baseURL+CostSourceServiceDismissRecommendationProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("DismissRecommendation")),
-			connect.WithClientOptions(opts...),
-		),
-		getRecommendationHistory: connect.NewClient[v1.GetRecommendationHistoryRequest, v1.GetRecommendationHistoryResponse](
-			httpClient,
-			baseURL+CostSourceServiceGetRecommendationHistoryProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("GetRecommendationHistory")),
-			connect.WithClientOptions(opts...),
-		),
-		getBudgets: connect.NewClient[v1.GetBudgetsRequest, v1.GetBudgetsResponse](
-			httpClient,
-			baseURL+CostSourceServiceGetBudgetsProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("GetBudgets")),
-			connect.WithClientOptions(opts...),
-		),
-		getPluginInfo: connect.NewClient[v1.GetPluginInfoRequest, v1.GetPluginInfoResponse](
-			httpClient,
-			baseURL+CostSourceServiceGetPluginInfoProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("GetPluginInfo")),
-			connect.WithClientOptions(opts...),
-		),
-		dryRun: connect.NewClient[v1.DryRunRequest, v1.DryRunResponse](
-			httpClient,
-			baseURL+CostSourceServiceDryRunProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("DryRun")),
-			connect.WithClientOptions(opts...),
-		),
-		batchCost: connect.NewClient[v1.BatchCostRequest, v1.BatchCostResponse](
-			httpClient,
-			baseURL+CostSourceServiceBatchCostProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("BatchCost")),
-			connect.WithClientOptions(opts...),
-		),
-		resolveResourceTypes: connect.NewClient[v1.ResolveResourceTypesRequest, v1.ResolveResourceTypesResponse](
-			httpClient,
-			baseURL+CostSourceServiceResolveResourceTypesProcedure,
-			connect.WithSchema(costSourceServiceMethods.ByName("ResolveResourceTypes")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// costSourceServiceClient implements CostSourceServiceClient.
-type costSourceServiceClient struct {
-	getCarbonEmissions       *connect.Client[v1.GetCarbonEmissionsRequest, v1.GetCarbonEmissionsResponse]
-	name                     *connect.Client[v1.NameRequest, v1.NameResponse]
-	supports                 *connect.Client[v1.SupportsRequest, v1.SupportsResponse]
-	getActualCost            *connect.Client[v1.GetActualCostRequest, v1.GetActualCostResponse]
-	getProjectedCost         *connect.Client[v1.GetProjectedCostRequest, v1.GetProjectedCostResponse]
-	getPricingSpec           *connect.Client[v1.GetPricingSpecRequest, v1.GetPricingSpecResponse]
-	estimateCost             *connect.Client[v1.EstimateCostRequest, v1.EstimateCostResponse]
-	getRecommendations       *connect.Client[v1.GetRecommendationsRequest, v1.GetRecommendationsResponse]
-	dismissRecommendation    *connect.Client[v1.DismissRecommendationRequest, v1.DismissRecommendationResponse]
-	getRecommendationHistory *connect.Client[v1.GetRecommendationHistoryRequest, v1.GetRecommendationHistoryResponse]
-	getBudgets               *connect.Client[v1.GetBudgetsRequest, v1.GetBudgetsResponse]
-	getPluginInfo            *connect.Client[v1.GetPluginInfoRequest, v1.GetPluginInfoResponse]
-	dryRun                   *connect.Client[v1.DryRunRequest, v1.DryRunResponse]
-	batchCost                *connect.Client[v1.BatchCostRequest, v1.BatchCostResponse]
-	resolveResourceTypes     *connect.Client[v1.ResolveResourceTypesRequest, v1.ResolveResourceTypesResponse]
-}
-
-// GetCarbonEmissions calls finfocus.v1.CostSourceService.GetCarbonEmissions.
-func (c *costSourceServiceClient) GetCarbonEmissions(ctx context.Context, req *connect.Request[v1.GetCarbonEmissionsRequest]) (*connect.Response[v1.GetCarbonEmissionsResponse], error) {
-	return c.getCarbonEmissions.CallUnary(ctx, req)
-}
-
-// Name calls finfocus.v1.CostSourceService.Name.
-func (c *costSourceServiceClient) Name(ctx context.Context, req *connect.Request[v1.NameRequest]) (*connect.Response[v1.NameResponse], error) {
-	return c.name.CallUnary(ctx, req)
-}
-
-// Supports calls finfocus.v1.CostSourceService.Supports.
-func (c *costSourceServiceClient) Supports(ctx context.Context, req *connect.Request[v1.SupportsRequest]) (*connect.Response[v1.SupportsResponse], error) {
-	return c.supports.CallUnary(ctx, req)
-}
-
-// GetActualCost calls finfocus.v1.CostSourceService.GetActualCost.
-func (c *costSourceServiceClient) GetActualCost(ctx context.Context, req *connect.Request[v1.GetActualCostRequest]) (*connect.Response[v1.GetActualCostResponse], error) {
-	return c.getActualCost.CallUnary(ctx, req)
-}
-
-// GetProjectedCost calls finfocus.v1.CostSourceService.GetProjectedCost.
-func (c *costSourceServiceClient) GetProjectedCost(ctx context.Context, req *connect.Request[v1.GetProjectedCostRequest]) (*connect.Response[v1.GetProjectedCostResponse], error) {
-	return c.getProjectedCost.CallUnary(ctx, req)
-}
-
-// GetPricingSpec calls finfocus.v1.CostSourceService.GetPricingSpec.
-func (c *costSourceServiceClient) GetPricingSpec(ctx context.Context, req *connect.Request[v1.GetPricingSpecRequest]) (*connect.Response[v1.GetPricingSpecResponse], error) {
-	return c.getPricingSpec.CallUnary(ctx, req)
-}
-
-// EstimateCost calls finfocus.v1.CostSourceService.EstimateCost.
-func (c *costSourceServiceClient) EstimateCost(ctx context.Context, req *connect.Request[v1.EstimateCostRequest]) (*connect.Response[v1.EstimateCostResponse], error) {
-	return c.estimateCost.CallUnary(ctx, req)
-}
-
-// GetRecommendations calls finfocus.v1.CostSourceService.GetRecommendations.
-func (c *costSourceServiceClient) GetRecommendations(ctx context.Context, req *connect.Request[v1.GetRecommendationsRequest]) (*connect.Response[v1.GetRecommendationsResponse], error) {
-	return c.getRecommendations.CallUnary(ctx, req)
-}
-
-// DismissRecommendation calls finfocus.v1.CostSourceService.DismissRecommendation.
-func (c *costSourceServiceClient) DismissRecommendation(ctx context.Context, req *connect.Request[v1.DismissRecommendationRequest]) (*connect.Response[v1.DismissRecommendationResponse], error) {
-	return c.dismissRecommendation.CallUnary(ctx, req)
-}
-
-// GetRecommendationHistory calls finfocus.v1.CostSourceService.GetRecommendationHistory.
-func (c *costSourceServiceClient) GetRecommendationHistory(ctx context.Context, req *connect.Request[v1.GetRecommendationHistoryRequest]) (*connect.Response[v1.GetRecommendationHistoryResponse], error) {
-	return c.getRecommendationHistory.CallUnary(ctx, req)
-}
-
-// GetBudgets calls finfocus.v1.CostSourceService.GetBudgets.
-func (c *costSourceServiceClient) GetBudgets(ctx context.Context, req *connect.Request[v1.GetBudgetsRequest]) (*connect.Response[v1.GetBudgetsResponse], error) {
-	return c.getBudgets.CallUnary(ctx, req)
-}
-
-// GetPluginInfo calls finfocus.v1.CostSourceService.GetPluginInfo.
-func (c *costSourceServiceClient) GetPluginInfo(ctx context.Context, req *connect.Request[v1.GetPluginInfoRequest]) (*connect.Response[v1.GetPluginInfoResponse], error) {
-	return c.getPluginInfo.CallUnary(ctx, req)
-}
-
-// DryRun calls finfocus.v1.CostSourceService.DryRun.
-func (c *costSourceServiceClient) DryRun(ctx context.Context, req *connect.Request[v1.DryRunRequest]) (*connect.Response[v1.DryRunResponse], error) {
-	return c.dryRun.CallUnary(ctx, req)
-}
-
-// BatchCost calls finfocus.v1.CostSourceService.BatchCost.
-func (c *costSourceServiceClient) BatchCost(ctx context.Context, req *connect.Request[v1.BatchCostRequest]) (*connect.Response[v1.BatchCostResponse], error) {
-	return c.batchCost.CallUnary(ctx, req)
-}
-
-// ResolveResourceTypes calls finfocus.v1.CostSourceService.ResolveResourceTypes.
-func (c *costSourceServiceClient) ResolveResourceTypes(ctx context.Context, req *connect.Request[v1.ResolveResourceTypesRequest]) (*connect.Response[v1.ResolveResourceTypesResponse], error) {
-	return c.resolveResourceTypes.CallUnary(ctx, req)
+// NewCostSourceServiceClient constructs a client for the finfocus.v1.CostSourceService service.
+// Multiple service clients may share a single connect.Client.
+func NewCostSourceServiceClient(client *connect.Client) CostSourceServiceClient {
+	return &costSourceServiceClient{client: client}
 }
 
 // CostSourceServiceHandler is an implementation of the finfocus.v1.CostSourceService service.
 type CostSourceServiceHandler interface {
 	// GetCarbonEmissions returns optional historical monthly inventory data.
 	// Plugins without a historical provider return UNIMPLEMENTED.
-	GetCarbonEmissions(context.Context, *connect.Request[v1.GetCarbonEmissionsRequest]) (*connect.Response[v1.GetCarbonEmissionsResponse], error)
+	GetCarbonEmissions(context.Context, *v1.GetCarbonEmissionsRequest) (*v1.GetCarbonEmissionsResponse, error)
 	// Name returns the display name of the cost source plugin.
-	Name(context.Context, *connect.Request[v1.NameRequest]) (*connect.Response[v1.NameResponse], error)
+	Name(context.Context, *v1.NameRequest) (*v1.NameResponse, error)
 	// Supports checks if the cost source supports pricing for a given resource type.
-	Supports(context.Context, *connect.Request[v1.SupportsRequest]) (*connect.Response[v1.SupportsResponse], error)
+	Supports(context.Context, *v1.SupportsRequest) (*v1.SupportsResponse, error)
 	// GetActualCost retrieves historical cost data for a specific resource.
-	GetActualCost(context.Context, *connect.Request[v1.GetActualCostRequest]) (*connect.Response[v1.GetActualCostResponse], error)
+	GetActualCost(context.Context, *v1.GetActualCostRequest) (*v1.GetActualCostResponse, error)
 	// GetProjectedCost calculates projected cost information for a resource.
-	GetProjectedCost(context.Context, *connect.Request[v1.GetProjectedCostRequest]) (*connect.Response[v1.GetProjectedCostResponse], error)
+	GetProjectedCost(context.Context, *v1.GetProjectedCostRequest) (*v1.GetProjectedCostResponse, error)
 	// GetPricingSpec returns detailed pricing specification for a resource type.
-	GetPricingSpec(context.Context, *connect.Request[v1.GetPricingSpecRequest]) (*connect.Response[v1.GetPricingSpecResponse], error)
+	GetPricingSpec(context.Context, *v1.GetPricingSpecRequest) (*v1.GetPricingSpecResponse, error)
 	// EstimateCost returns an estimated monthly cost for a resource based on
 	// its type and configuration attributes. This enables proactive cost
 	// planning before resource deployment.
@@ -493,7 +398,7 @@ type CostSourceServiceHandler interface {
 	//   - InvalidArgument: Invalid resource_type format or missing required attributes
 	//   - NotFound: Unsupported resource_type for this plugin
 	//   - Unavailable: Pricing source temporarily unavailable
-	EstimateCost(context.Context, *connect.Request[v1.EstimateCostRequest]) (*connect.Response[v1.EstimateCostResponse], error)
+	EstimateCost(context.Context, *v1.EstimateCostRequest) (*v1.EstimateCostResponse, error)
 	// GetRecommendations retrieves cost optimization recommendations.
 	// Returns recommendations from the underlying cost management service
 	// (AWS Cost Explorer, Kubecost, Azure Advisor, GCP Recommender, etc.).
@@ -504,7 +409,7 @@ type CostSourceServiceHandler interface {
 	// Error cases:
 	//   - InvalidArgument: Invalid filter criteria or pagination token
 	//   - Unavailable: Backend recommendation service unavailable
-	GetRecommendations(context.Context, *connect.Request[v1.GetRecommendationsRequest]) (*connect.Response[v1.GetRecommendationsResponse], error)
+	GetRecommendations(context.Context, *v1.GetRecommendationsRequest) (*v1.GetRecommendationsResponse, error)
 	// DismissRecommendation marks a recommendation as dismissed/ignored.
 	// This is an optional RPC - plugins that support stateful recommendation
 	// management can implement this to persist dismissal state. Plugins that
@@ -521,7 +426,7 @@ type CostSourceServiceHandler interface {
 	//   - InvalidArgument: Empty recommendation_id or invalid expiration
 	//   - NotFound: Recommendation ID does not exist
 	//   - Unimplemented: Plugin does not support recommendation dismissal
-	DismissRecommendation(context.Context, *connect.Request[v1.DismissRecommendationRequest]) (*connect.Response[v1.DismissRecommendationResponse], error)
+	DismissRecommendation(context.Context, *v1.DismissRecommendationRequest) (*v1.DismissRecommendationResponse, error)
 	// GetRecommendationHistory retrieves plugin-maintained lifecycle history for a
 	// recommendation. Hosts may merge these events with their local history.
 	// This optional RPC returns Unimplemented when server-side history is unavailable.
@@ -532,7 +437,7 @@ type CostSourceServiceHandler interface {
 	//   - NotFound: Recommendation ID does not exist
 	//   - Unavailable: Backend history service unavailable
 	//   - Unimplemented: Plugin does not support recommendation history
-	GetRecommendationHistory(context.Context, *connect.Request[v1.GetRecommendationHistoryRequest]) (*connect.Response[v1.GetRecommendationHistoryResponse], error)
+	GetRecommendationHistory(context.Context, *v1.GetRecommendationHistoryRequest) (*v1.GetRecommendationHistoryResponse, error)
 	// GetBudgets returns budget information from the cost management service.
 	// This enables unified budget visibility across cloud providers (AWS, GCP, Azure, etc.).
 	//
@@ -547,7 +452,7 @@ type CostSourceServiceHandler interface {
 	//   - InvalidArgument: Invalid filter criteria or malformed request
 	//   - Unavailable: Budget service temporarily unavailable
 	//   - Unimplemented: Plugin does not support budget functionality
-	GetBudgets(context.Context, *connect.Request[v1.GetBudgetsRequest]) (*connect.Response[v1.GetBudgetsResponse], error)
+	GetBudgets(context.Context, *v1.GetBudgetsRequest) (*v1.GetBudgetsResponse, error)
 	// GetPluginInfo returns metadata about the plugin for compatibility verification,
 	// diagnostics, and graceful degradation handling.
 	//
@@ -582,7 +487,7 @@ type CostSourceServiceHandler interface {
 	//       SpecVersion: resp.GetSpecVersion(),
 	//   }
 	//
-	GetPluginInfo(context.Context, *connect.Request[v1.GetPluginInfoRequest]) (*connect.Response[v1.GetPluginInfoResponse], error)
+	GetPluginInfo(context.Context, *v1.GetPluginInfoRequest) (*v1.GetPluginInfoResponse, error)
 	// DryRun returns field mapping information for a resource type without
 	// performing actual cost data retrieval. Useful for debugging plugin
 	// configurations and comparing plugin capabilities.
@@ -615,7 +520,7 @@ type CostSourceServiceHandler interface {
 	//       log.Printf("%s: %v", fm.GetFieldName(), fm.GetSupportStatus())
 	//   }
 	//
-	DryRun(context.Context, *connect.Request[v1.DryRunRequest]) (*connect.Response[v1.DryRunResponse], error)
+	DryRun(context.Context, *v1.DryRunRequest) (*v1.DryRunResponse, error)
 	// BatchCost queries cost data for multiple resources in a single request.
 	// Supports estimate, actual, and projected cost queries via the query_type
 	// field. Returns per-resource results with partial failure semantics -
@@ -628,7 +533,7 @@ type CostSourceServiceHandler interface {
 	// may be served via SDK fallback behavior.
 	//
 	// Returns INVALID_ARGUMENT if the batch exceeds the plugin's maximum size.
-	BatchCost(context.Context, *connect.Request[v1.BatchCostRequest]) (*connect.Response[v1.BatchCostResponse], error)
+	BatchCost(context.Context, *v1.BatchCostRequest) (*v1.BatchCostResponse, error)
 	// ResolveResourceTypes translates IaC-format resource type strings
 	// (e.g., Terraform resource types) into Pulumi type tokens.
 	//
@@ -641,331 +546,539 @@ type CostSourceServiceHandler interface {
 	// Error cases:
 	//   - InvalidArgument: Malformed request (should not normally occur)
 	//   - Internal: Unexpected error during type resolution
-	ResolveResourceTypes(context.Context, *connect.Request[v1.ResolveResourceTypesRequest]) (*connect.Response[v1.ResolveResourceTypesResponse], error)
+	ResolveResourceTypes(context.Context, *v1.ResolveResourceTypesRequest) (*v1.ResolveResourceTypesResponse, error)
 }
 
-// NewCostSourceServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewCostSourceServiceHandler(svc CostSourceServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	costSourceServiceMethods := v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods()
-	costSourceServiceGetCarbonEmissionsHandler := connect.NewUnaryHandler(
-		CostSourceServiceGetCarbonEmissionsProcedure,
-		svc.GetCarbonEmissions,
-		connect.WithSchema(costSourceServiceMethods.ByName("GetCarbonEmissions")),
-		connect.WithHandlerOptions(opts...),
+// RegisterCostSourceServiceHandler registers svc as the finfocus.v1.CostSourceService
+// implementation on server.
+func RegisterCostSourceServiceHandler(server *connect.Server, svc CostSourceServiceHandler) {
+	adapter := costSourceServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: costSourceServiceGetCarbonEmissionsSpec(), Handler: adapter.getCarbonEmissions},
+		connect.Method{Spec: costSourceServiceNameSpec(), Handler: adapter.name},
+		connect.Method{Spec: costSourceServiceSupportsSpec(), Handler: adapter.supports},
+		connect.Method{Spec: costSourceServiceGetActualCostSpec(), Handler: adapter.getActualCost},
+		connect.Method{Spec: costSourceServiceGetProjectedCostSpec(), Handler: adapter.getProjectedCost},
+		connect.Method{Spec: costSourceServiceGetPricingSpecSpec(), Handler: adapter.getPricingSpec},
+		connect.Method{Spec: costSourceServiceEstimateCostSpec(), Handler: adapter.estimateCost},
+		connect.Method{Spec: costSourceServiceGetRecommendationsSpec(), Handler: adapter.getRecommendations},
+		connect.Method{Spec: costSourceServiceDismissRecommendationSpec(), Handler: adapter.dismissRecommendation},
+		connect.Method{Spec: costSourceServiceGetRecommendationHistorySpec(), Handler: adapter.getRecommendationHistory},
+		connect.Method{Spec: costSourceServiceGetBudgetsSpec(), Handler: adapter.getBudgets},
+		connect.Method{Spec: costSourceServiceGetPluginInfoSpec(), Handler: adapter.getPluginInfo},
+		connect.Method{Spec: costSourceServiceDryRunSpec(), Handler: adapter.dryRun},
+		connect.Method{Spec: costSourceServiceBatchCostSpec(), Handler: adapter.batchCost},
+		connect.Method{Spec: costSourceServiceResolveResourceTypesSpec(), Handler: adapter.resolveResourceTypes},
 	)
-	costSourceServiceNameHandler := connect.NewUnaryHandler(
-		CostSourceServiceNameProcedure,
-		svc.Name,
-		connect.WithSchema(costSourceServiceMethods.ByName("Name")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceSupportsHandler := connect.NewUnaryHandler(
-		CostSourceServiceSupportsProcedure,
-		svc.Supports,
-		connect.WithSchema(costSourceServiceMethods.ByName("Supports")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceGetActualCostHandler := connect.NewUnaryHandler(
-		CostSourceServiceGetActualCostProcedure,
-		svc.GetActualCost,
-		connect.WithSchema(costSourceServiceMethods.ByName("GetActualCost")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceGetProjectedCostHandler := connect.NewUnaryHandler(
-		CostSourceServiceGetProjectedCostProcedure,
-		svc.GetProjectedCost,
-		connect.WithSchema(costSourceServiceMethods.ByName("GetProjectedCost")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceGetPricingSpecHandler := connect.NewUnaryHandler(
-		CostSourceServiceGetPricingSpecProcedure,
-		svc.GetPricingSpec,
-		connect.WithSchema(costSourceServiceMethods.ByName("GetPricingSpec")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceEstimateCostHandler := connect.NewUnaryHandler(
-		CostSourceServiceEstimateCostProcedure,
-		svc.EstimateCost,
-		connect.WithSchema(costSourceServiceMethods.ByName("EstimateCost")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceGetRecommendationsHandler := connect.NewUnaryHandler(
-		CostSourceServiceGetRecommendationsProcedure,
-		svc.GetRecommendations,
-		connect.WithSchema(costSourceServiceMethods.ByName("GetRecommendations")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceDismissRecommendationHandler := connect.NewUnaryHandler(
-		CostSourceServiceDismissRecommendationProcedure,
-		svc.DismissRecommendation,
-		connect.WithSchema(costSourceServiceMethods.ByName("DismissRecommendation")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceGetRecommendationHistoryHandler := connect.NewUnaryHandler(
-		CostSourceServiceGetRecommendationHistoryProcedure,
-		svc.GetRecommendationHistory,
-		connect.WithSchema(costSourceServiceMethods.ByName("GetRecommendationHistory")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceGetBudgetsHandler := connect.NewUnaryHandler(
-		CostSourceServiceGetBudgetsProcedure,
-		svc.GetBudgets,
-		connect.WithSchema(costSourceServiceMethods.ByName("GetBudgets")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceGetPluginInfoHandler := connect.NewUnaryHandler(
-		CostSourceServiceGetPluginInfoProcedure,
-		svc.GetPluginInfo,
-		connect.WithSchema(costSourceServiceMethods.ByName("GetPluginInfo")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceDryRunHandler := connect.NewUnaryHandler(
-		CostSourceServiceDryRunProcedure,
-		svc.DryRun,
-		connect.WithSchema(costSourceServiceMethods.ByName("DryRun")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceBatchCostHandler := connect.NewUnaryHandler(
-		CostSourceServiceBatchCostProcedure,
-		svc.BatchCost,
-		connect.WithSchema(costSourceServiceMethods.ByName("BatchCost")),
-		connect.WithHandlerOptions(opts...),
-	)
-	costSourceServiceResolveResourceTypesHandler := connect.NewUnaryHandler(
-		CostSourceServiceResolveResourceTypesProcedure,
-		svc.ResolveResourceTypes,
-		connect.WithSchema(costSourceServiceMethods.ByName("ResolveResourceTypes")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/finfocus.v1.CostSourceService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case CostSourceServiceGetCarbonEmissionsProcedure:
-			costSourceServiceGetCarbonEmissionsHandler.ServeHTTP(w, r)
-		case CostSourceServiceNameProcedure:
-			costSourceServiceNameHandler.ServeHTTP(w, r)
-		case CostSourceServiceSupportsProcedure:
-			costSourceServiceSupportsHandler.ServeHTTP(w, r)
-		case CostSourceServiceGetActualCostProcedure:
-			costSourceServiceGetActualCostHandler.ServeHTTP(w, r)
-		case CostSourceServiceGetProjectedCostProcedure:
-			costSourceServiceGetProjectedCostHandler.ServeHTTP(w, r)
-		case CostSourceServiceGetPricingSpecProcedure:
-			costSourceServiceGetPricingSpecHandler.ServeHTTP(w, r)
-		case CostSourceServiceEstimateCostProcedure:
-			costSourceServiceEstimateCostHandler.ServeHTTP(w, r)
-		case CostSourceServiceGetRecommendationsProcedure:
-			costSourceServiceGetRecommendationsHandler.ServeHTTP(w, r)
-		case CostSourceServiceDismissRecommendationProcedure:
-			costSourceServiceDismissRecommendationHandler.ServeHTTP(w, r)
-		case CostSourceServiceGetRecommendationHistoryProcedure:
-			costSourceServiceGetRecommendationHistoryHandler.ServeHTTP(w, r)
-		case CostSourceServiceGetBudgetsProcedure:
-			costSourceServiceGetBudgetsHandler.ServeHTTP(w, r)
-		case CostSourceServiceGetPluginInfoProcedure:
-			costSourceServiceGetPluginInfoHandler.ServeHTTP(w, r)
-		case CostSourceServiceDryRunProcedure:
-			costSourceServiceDryRunHandler.ServeHTTP(w, r)
-		case CostSourceServiceBatchCostProcedure:
-			costSourceServiceBatchCostHandler.ServeHTTP(w, r)
-		case CostSourceServiceResolveResourceTypesProcedure:
-			costSourceServiceResolveResourceTypesHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedCostSourceServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedCostSourceServiceHandler struct{}
 
-func (UnimplementedCostSourceServiceHandler) GetCarbonEmissions(context.Context, *connect.Request[v1.GetCarbonEmissionsRequest]) (*connect.Response[v1.GetCarbonEmissionsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.GetCarbonEmissions is not implemented"))
+func (UnimplementedCostSourceServiceHandler) GetCarbonEmissions(context.Context, *v1.GetCarbonEmissionsRequest) (*v1.GetCarbonEmissionsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.GetCarbonEmissions is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) Name(context.Context, *connect.Request[v1.NameRequest]) (*connect.Response[v1.NameResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.Name is not implemented"))
+func (UnimplementedCostSourceServiceHandler) Name(context.Context, *v1.NameRequest) (*v1.NameResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.Name is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) Supports(context.Context, *connect.Request[v1.SupportsRequest]) (*connect.Response[v1.SupportsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.Supports is not implemented"))
+func (UnimplementedCostSourceServiceHandler) Supports(context.Context, *v1.SupportsRequest) (*v1.SupportsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.Supports is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) GetActualCost(context.Context, *connect.Request[v1.GetActualCostRequest]) (*connect.Response[v1.GetActualCostResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.GetActualCost is not implemented"))
+func (UnimplementedCostSourceServiceHandler) GetActualCost(context.Context, *v1.GetActualCostRequest) (*v1.GetActualCostResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.GetActualCost is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) GetProjectedCost(context.Context, *connect.Request[v1.GetProjectedCostRequest]) (*connect.Response[v1.GetProjectedCostResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.GetProjectedCost is not implemented"))
+func (UnimplementedCostSourceServiceHandler) GetProjectedCost(context.Context, *v1.GetProjectedCostRequest) (*v1.GetProjectedCostResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.GetProjectedCost is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) GetPricingSpec(context.Context, *connect.Request[v1.GetPricingSpecRequest]) (*connect.Response[v1.GetPricingSpecResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.GetPricingSpec is not implemented"))
+func (UnimplementedCostSourceServiceHandler) GetPricingSpec(context.Context, *v1.GetPricingSpecRequest) (*v1.GetPricingSpecResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.GetPricingSpec is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) EstimateCost(context.Context, *connect.Request[v1.EstimateCostRequest]) (*connect.Response[v1.EstimateCostResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.EstimateCost is not implemented"))
+func (UnimplementedCostSourceServiceHandler) EstimateCost(context.Context, *v1.EstimateCostRequest) (*v1.EstimateCostResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.EstimateCost is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) GetRecommendations(context.Context, *connect.Request[v1.GetRecommendationsRequest]) (*connect.Response[v1.GetRecommendationsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.GetRecommendations is not implemented"))
+func (UnimplementedCostSourceServiceHandler) GetRecommendations(context.Context, *v1.GetRecommendationsRequest) (*v1.GetRecommendationsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.GetRecommendations is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) DismissRecommendation(context.Context, *connect.Request[v1.DismissRecommendationRequest]) (*connect.Response[v1.DismissRecommendationResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.DismissRecommendation is not implemented"))
+func (UnimplementedCostSourceServiceHandler) DismissRecommendation(context.Context, *v1.DismissRecommendationRequest) (*v1.DismissRecommendationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.DismissRecommendation is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) GetRecommendationHistory(context.Context, *connect.Request[v1.GetRecommendationHistoryRequest]) (*connect.Response[v1.GetRecommendationHistoryResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.GetRecommendationHistory is not implemented"))
+func (UnimplementedCostSourceServiceHandler) GetRecommendationHistory(context.Context, *v1.GetRecommendationHistoryRequest) (*v1.GetRecommendationHistoryResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.GetRecommendationHistory is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) GetBudgets(context.Context, *connect.Request[v1.GetBudgetsRequest]) (*connect.Response[v1.GetBudgetsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.GetBudgets is not implemented"))
+func (UnimplementedCostSourceServiceHandler) GetBudgets(context.Context, *v1.GetBudgetsRequest) (*v1.GetBudgetsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.GetBudgets is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) GetPluginInfo(context.Context, *connect.Request[v1.GetPluginInfoRequest]) (*connect.Response[v1.GetPluginInfoResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.GetPluginInfo is not implemented"))
+func (UnimplementedCostSourceServiceHandler) GetPluginInfo(context.Context, *v1.GetPluginInfoRequest) (*v1.GetPluginInfoResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.GetPluginInfo is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) DryRun(context.Context, *connect.Request[v1.DryRunRequest]) (*connect.Response[v1.DryRunResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.DryRun is not implemented"))
+func (UnimplementedCostSourceServiceHandler) DryRun(context.Context, *v1.DryRunRequest) (*v1.DryRunResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.DryRun is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) BatchCost(context.Context, *connect.Request[v1.BatchCostRequest]) (*connect.Response[v1.BatchCostResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.BatchCost is not implemented"))
+func (UnimplementedCostSourceServiceHandler) BatchCost(context.Context, *v1.BatchCostRequest) (*v1.BatchCostResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.BatchCost is not implemented")
 }
 
-func (UnimplementedCostSourceServiceHandler) ResolveResourceTypes(context.Context, *connect.Request[v1.ResolveResourceTypesRequest]) (*connect.Response[v1.ResolveResourceTypesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostSourceService.ResolveResourceTypes is not implemented"))
+func (UnimplementedCostSourceServiceHandler) ResolveResourceTypes(context.Context, *v1.ResolveResourceTypesRequest) (*v1.ResolveResourceTypesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostSourceService.ResolveResourceTypes is not implemented")
 }
+
+type costSourceServiceClient struct {
+	client *connect.Client
+}
+
+func (c *costSourceServiceClient) GetCarbonEmissions(ctx context.Context, req *v1.GetCarbonEmissionsRequest) (*v1.GetCarbonEmissionsResponse, error) {
+	var res v1.GetCarbonEmissionsResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceGetCarbonEmissionsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) Name(ctx context.Context, req *v1.NameRequest) (*v1.NameResponse, error) {
+	var res v1.NameResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceNameSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) Supports(ctx context.Context, req *v1.SupportsRequest) (*v1.SupportsResponse, error) {
+	var res v1.SupportsResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceSupportsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) GetActualCost(ctx context.Context, req *v1.GetActualCostRequest) (*v1.GetActualCostResponse, error) {
+	var res v1.GetActualCostResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceGetActualCostSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) GetProjectedCost(ctx context.Context, req *v1.GetProjectedCostRequest) (*v1.GetProjectedCostResponse, error) {
+	var res v1.GetProjectedCostResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceGetProjectedCostSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) GetPricingSpec(ctx context.Context, req *v1.GetPricingSpecRequest) (*v1.GetPricingSpecResponse, error) {
+	var res v1.GetPricingSpecResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceGetPricingSpecSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) EstimateCost(ctx context.Context, req *v1.EstimateCostRequest) (*v1.EstimateCostResponse, error) {
+	var res v1.EstimateCostResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceEstimateCostSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) GetRecommendations(ctx context.Context, req *v1.GetRecommendationsRequest) (*v1.GetRecommendationsResponse, error) {
+	var res v1.GetRecommendationsResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceGetRecommendationsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) DismissRecommendation(ctx context.Context, req *v1.DismissRecommendationRequest) (*v1.DismissRecommendationResponse, error) {
+	var res v1.DismissRecommendationResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceDismissRecommendationSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) GetRecommendationHistory(ctx context.Context, req *v1.GetRecommendationHistoryRequest) (*v1.GetRecommendationHistoryResponse, error) {
+	var res v1.GetRecommendationHistoryResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceGetRecommendationHistorySpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) GetBudgets(ctx context.Context, req *v1.GetBudgetsRequest) (*v1.GetBudgetsResponse, error) {
+	var res v1.GetBudgetsResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceGetBudgetsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) GetPluginInfo(ctx context.Context, req *v1.GetPluginInfoRequest) (*v1.GetPluginInfoResponse, error) {
+	var res v1.GetPluginInfoResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceGetPluginInfoSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) DryRun(ctx context.Context, req *v1.DryRunRequest) (*v1.DryRunResponse, error) {
+	var res v1.DryRunResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceDryRunSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) BatchCost(ctx context.Context, req *v1.BatchCostRequest) (*v1.BatchCostResponse, error) {
+	var res v1.BatchCostResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceBatchCostSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *costSourceServiceClient) ResolveResourceTypes(ctx context.Context, req *v1.ResolveResourceTypesRequest) (*v1.ResolveResourceTypesResponse, error) {
+	var res v1.ResolveResourceTypesResponse
+	if err := c.client.CallUnary(ctx, costSourceServiceResolveResourceTypesSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type costSourceServiceHandler struct{ svc CostSourceServiceHandler }
+
+func (h costSourceServiceHandler) getCarbonEmissions(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetCarbonEmissionsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetCarbonEmissions(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) name(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.NameRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Name(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) supports(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.SupportsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Supports(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) getActualCost(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetActualCostRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetActualCost(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) getProjectedCost(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetProjectedCostRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetProjectedCost(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) getPricingSpec(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPricingSpecRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPricingSpec(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) estimateCost(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.EstimateCostRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.EstimateCost(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) getRecommendations(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRecommendationsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRecommendations(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) dismissRecommendation(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DismissRecommendationRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DismissRecommendation(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) getRecommendationHistory(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetRecommendationHistoryRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetRecommendationHistory(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) getBudgets(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetBudgetsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetBudgets(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) getPluginInfo(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetPluginInfoRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetPluginInfo(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) dryRun(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.DryRunRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.DryRun(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) batchCost(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.BatchCostRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.BatchCost(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h costSourceServiceHandler) resolveResourceTypes(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ResolveResourceTypesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.ResolveResourceTypes(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+var (
+	observabilityServiceHealthCheckSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods().ByName("HealthCheck"),
+			Procedure:  ObservabilityServiceHealthCheckProcedure,
+		}
+	})
+	observabilityServiceGetMetricsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods().ByName("GetMetrics"),
+			Procedure:  ObservabilityServiceGetMetricsProcedure,
+		}
+	})
+	observabilityServiceGetServiceLevelIndicatorsSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods().ByName("GetServiceLevelIndicators"),
+			Procedure:  ObservabilityServiceGetServiceLevelIndicatorsProcedure,
+		}
+	})
+)
 
 // ObservabilityServiceClient is a client for the finfocus.v1.ObservabilityService service.
 type ObservabilityServiceClient interface {
 	// HealthCheck returns the current health status of the plugin.
-	HealthCheck(context.Context, *connect.Request[v1.HealthCheckRequest]) (*connect.Response[v1.HealthCheckResponse], error)
+	HealthCheck(context.Context, *v1.HealthCheckRequest) (*v1.HealthCheckResponse, error)
 	// GetMetrics returns current metrics for monitoring plugin performance.
-	GetMetrics(context.Context, *connect.Request[v1.GetMetricsRequest]) (*connect.Response[v1.GetMetricsResponse], error)
+	GetMetrics(context.Context, *v1.GetMetricsRequest) (*v1.GetMetricsResponse, error)
 	// GetServiceLevelIndicators returns current SLI measurements.
-	GetServiceLevelIndicators(context.Context, *connect.Request[v1.GetServiceLevelIndicatorsRequest]) (*connect.Response[v1.GetServiceLevelIndicatorsResponse], error)
+	GetServiceLevelIndicators(context.Context, *v1.GetServiceLevelIndicatorsRequest) (*v1.GetServiceLevelIndicatorsResponse, error)
 }
 
 // NewObservabilityServiceClient constructs a client for the finfocus.v1.ObservabilityService
-// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
-// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
-// the connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewObservabilityServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ObservabilityServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	observabilityServiceMethods := v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods()
-	return &observabilityServiceClient{
-		healthCheck: connect.NewClient[v1.HealthCheckRequest, v1.HealthCheckResponse](
-			httpClient,
-			baseURL+ObservabilityServiceHealthCheckProcedure,
-			connect.WithSchema(observabilityServiceMethods.ByName("HealthCheck")),
-			connect.WithClientOptions(opts...),
-		),
-		getMetrics: connect.NewClient[v1.GetMetricsRequest, v1.GetMetricsResponse](
-			httpClient,
-			baseURL+ObservabilityServiceGetMetricsProcedure,
-			connect.WithSchema(observabilityServiceMethods.ByName("GetMetrics")),
-			connect.WithClientOptions(opts...),
-		),
-		getServiceLevelIndicators: connect.NewClient[v1.GetServiceLevelIndicatorsRequest, v1.GetServiceLevelIndicatorsResponse](
-			httpClient,
-			baseURL+ObservabilityServiceGetServiceLevelIndicatorsProcedure,
-			connect.WithSchema(observabilityServiceMethods.ByName("GetServiceLevelIndicators")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// observabilityServiceClient implements ObservabilityServiceClient.
-type observabilityServiceClient struct {
-	healthCheck               *connect.Client[v1.HealthCheckRequest, v1.HealthCheckResponse]
-	getMetrics                *connect.Client[v1.GetMetricsRequest, v1.GetMetricsResponse]
-	getServiceLevelIndicators *connect.Client[v1.GetServiceLevelIndicatorsRequest, v1.GetServiceLevelIndicatorsResponse]
-}
-
-// HealthCheck calls finfocus.v1.ObservabilityService.HealthCheck.
-func (c *observabilityServiceClient) HealthCheck(ctx context.Context, req *connect.Request[v1.HealthCheckRequest]) (*connect.Response[v1.HealthCheckResponse], error) {
-	return c.healthCheck.CallUnary(ctx, req)
-}
-
-// GetMetrics calls finfocus.v1.ObservabilityService.GetMetrics.
-func (c *observabilityServiceClient) GetMetrics(ctx context.Context, req *connect.Request[v1.GetMetricsRequest]) (*connect.Response[v1.GetMetricsResponse], error) {
-	return c.getMetrics.CallUnary(ctx, req)
-}
-
-// GetServiceLevelIndicators calls finfocus.v1.ObservabilityService.GetServiceLevelIndicators.
-func (c *observabilityServiceClient) GetServiceLevelIndicators(ctx context.Context, req *connect.Request[v1.GetServiceLevelIndicatorsRequest]) (*connect.Response[v1.GetServiceLevelIndicatorsResponse], error) {
-	return c.getServiceLevelIndicators.CallUnary(ctx, req)
+// service. Multiple service clients may share a single connect.Client.
+func NewObservabilityServiceClient(client *connect.Client) ObservabilityServiceClient {
+	return &observabilityServiceClient{client: client}
 }
 
 // ObservabilityServiceHandler is an implementation of the finfocus.v1.ObservabilityService service.
 type ObservabilityServiceHandler interface {
 	// HealthCheck returns the current health status of the plugin.
-	HealthCheck(context.Context, *connect.Request[v1.HealthCheckRequest]) (*connect.Response[v1.HealthCheckResponse], error)
+	HealthCheck(context.Context, *v1.HealthCheckRequest) (*v1.HealthCheckResponse, error)
 	// GetMetrics returns current metrics for monitoring plugin performance.
-	GetMetrics(context.Context, *connect.Request[v1.GetMetricsRequest]) (*connect.Response[v1.GetMetricsResponse], error)
+	GetMetrics(context.Context, *v1.GetMetricsRequest) (*v1.GetMetricsResponse, error)
 	// GetServiceLevelIndicators returns current SLI measurements.
-	GetServiceLevelIndicators(context.Context, *connect.Request[v1.GetServiceLevelIndicatorsRequest]) (*connect.Response[v1.GetServiceLevelIndicatorsResponse], error)
+	GetServiceLevelIndicators(context.Context, *v1.GetServiceLevelIndicatorsRequest) (*v1.GetServiceLevelIndicatorsResponse, error)
 }
 
-// NewObservabilityServiceHandler builds an HTTP handler from the service implementation. It returns
-// the path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewObservabilityServiceHandler(svc ObservabilityServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	observabilityServiceMethods := v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods()
-	observabilityServiceHealthCheckHandler := connect.NewUnaryHandler(
-		ObservabilityServiceHealthCheckProcedure,
-		svc.HealthCheck,
-		connect.WithSchema(observabilityServiceMethods.ByName("HealthCheck")),
-		connect.WithHandlerOptions(opts...),
+// RegisterObservabilityServiceHandler registers svc as the finfocus.v1.ObservabilityService
+// implementation on server.
+func RegisterObservabilityServiceHandler(server *connect.Server, svc ObservabilityServiceHandler) {
+	adapter := observabilityServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: observabilityServiceHealthCheckSpec(), Handler: adapter.healthCheck},
+		connect.Method{Spec: observabilityServiceGetMetricsSpec(), Handler: adapter.getMetrics},
+		connect.Method{Spec: observabilityServiceGetServiceLevelIndicatorsSpec(), Handler: adapter.getServiceLevelIndicators},
 	)
-	observabilityServiceGetMetricsHandler := connect.NewUnaryHandler(
-		ObservabilityServiceGetMetricsProcedure,
-		svc.GetMetrics,
-		connect.WithSchema(observabilityServiceMethods.ByName("GetMetrics")),
-		connect.WithHandlerOptions(opts...),
-	)
-	observabilityServiceGetServiceLevelIndicatorsHandler := connect.NewUnaryHandler(
-		ObservabilityServiceGetServiceLevelIndicatorsProcedure,
-		svc.GetServiceLevelIndicators,
-		connect.WithSchema(observabilityServiceMethods.ByName("GetServiceLevelIndicators")),
-		connect.WithHandlerOptions(opts...),
-	)
-	return "/finfocus.v1.ObservabilityService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case ObservabilityServiceHealthCheckProcedure:
-			observabilityServiceHealthCheckHandler.ServeHTTP(w, r)
-		case ObservabilityServiceGetMetricsProcedure:
-			observabilityServiceGetMetricsHandler.ServeHTTP(w, r)
-		case ObservabilityServiceGetServiceLevelIndicatorsProcedure:
-			observabilityServiceGetServiceLevelIndicatorsHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedObservabilityServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedObservabilityServiceHandler struct{}
 
-func (UnimplementedObservabilityServiceHandler) HealthCheck(context.Context, *connect.Request[v1.HealthCheckRequest]) (*connect.Response[v1.HealthCheckResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.ObservabilityService.HealthCheck is not implemented"))
+func (UnimplementedObservabilityServiceHandler) HealthCheck(context.Context, *v1.HealthCheckRequest) (*v1.HealthCheckResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.ObservabilityService.HealthCheck is not implemented")
 }
 
-func (UnimplementedObservabilityServiceHandler) GetMetrics(context.Context, *connect.Request[v1.GetMetricsRequest]) (*connect.Response[v1.GetMetricsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.ObservabilityService.GetMetrics is not implemented"))
+func (UnimplementedObservabilityServiceHandler) GetMetrics(context.Context, *v1.GetMetricsRequest) (*v1.GetMetricsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.ObservabilityService.GetMetrics is not implemented")
 }
 
-func (UnimplementedObservabilityServiceHandler) GetServiceLevelIndicators(context.Context, *connect.Request[v1.GetServiceLevelIndicatorsRequest]) (*connect.Response[v1.GetServiceLevelIndicatorsResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.ObservabilityService.GetServiceLevelIndicators is not implemented"))
+func (UnimplementedObservabilityServiceHandler) GetServiceLevelIndicators(context.Context, *v1.GetServiceLevelIndicatorsRequest) (*v1.GetServiceLevelIndicatorsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.ObservabilityService.GetServiceLevelIndicators is not implemented")
+}
+
+type observabilityServiceClient struct {
+	client *connect.Client
+}
+
+func (c *observabilityServiceClient) HealthCheck(ctx context.Context, req *v1.HealthCheckRequest) (*v1.HealthCheckResponse, error) {
+	var res v1.HealthCheckResponse
+	if err := c.client.CallUnary(ctx, observabilityServiceHealthCheckSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *observabilityServiceClient) GetMetrics(ctx context.Context, req *v1.GetMetricsRequest) (*v1.GetMetricsResponse, error) {
+	var res v1.GetMetricsResponse
+	if err := c.client.CallUnary(ctx, observabilityServiceGetMetricsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *observabilityServiceClient) GetServiceLevelIndicators(ctx context.Context, req *v1.GetServiceLevelIndicatorsRequest) (*v1.GetServiceLevelIndicatorsResponse, error) {
+	var res v1.GetServiceLevelIndicatorsResponse
+	if err := c.client.CallUnary(ctx, observabilityServiceGetServiceLevelIndicatorsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type observabilityServiceHandler struct{ svc ObservabilityServiceHandler }
+
+func (h observabilityServiceHandler) healthCheck(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.HealthCheckRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.HealthCheck(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h observabilityServiceHandler) getMetrics(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetMetricsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetMetrics(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h observabilityServiceHandler) getServiceLevelIndicators(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetServiceLevelIndicatorsRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetServiceLevelIndicators(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

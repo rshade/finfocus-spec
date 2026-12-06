@@ -18,106 +18,95 @@
 package pbcconnect
 
 import (
-	connect "connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	context "context"
-	errors "errors"
 	v1 "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
-	http "net/http"
-	strings "strings"
+	sync "sync"
 )
-
-// This is a compile-time assertion to ensure that this generated file and the connect package are
-// compatible. If you get a compiler error that this constant is not defined, this code was
-// generated with a version of connect newer than the one compiled into your binary. You can fix the
-// problem by either regenerating this code with an older version of connect or updating the connect
-// version compiled into your binary.
-const _ = connect.IsAtLeastVersion1_13_0
 
 const (
 	// CostParseServiceName is the fully-qualified name of the CostParseService service.
 	CostParseServiceName = "finfocus.v1.CostParseService"
 )
 
-// These constants are the fully-qualified names of the RPCs defined in this package. They're
-// exposed at runtime as Spec.Procedure and as the final two segments of the HTTP route.
+// These constants are the procedure names of the RPCs defined in this package. They're exposed at
+// runtime as Spec.Procedure and as the final two segments of the HTTP route.
 //
 // Note that these are different from the fully-qualified method names used by
 // google.golang.org/protobuf/reflect/protoreflect. To convert from these constants to
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// CostParseServiceParseProcedure is the fully-qualified name of the CostParseService's Parse RPC.
+	// CostParseServiceParseProcedure is the procedure name of the CostParseService's Parse RPC.
 	CostParseServiceParseProcedure = "/finfocus.v1.CostParseService/Parse"
+)
+
+var (
+	costParseServiceParseSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType: connect.StreamTypeUnary,
+			Schema:     v1.File_finfocus_v1_parse_proto.Services().ByName("CostParseService").Methods().ByName("Parse"),
+			Procedure:  CostParseServiceParseProcedure,
+		}
+	})
 )
 
 // CostParseServiceClient is a client for the finfocus.v1.CostParseService service.
 type CostParseServiceClient interface {
 	// Parse returns the full result; streaming is not supported in this version.
-	Parse(context.Context, *connect.Request[v1.ParseRequest]) (*connect.Response[v1.ParseResponse], error)
+	Parse(context.Context, *v1.ParseRequest) (*v1.ParseResponse, error)
 }
 
-// NewCostParseServiceClient constructs a client for the finfocus.v1.CostParseService service. By
-// default, it uses the Connect protocol with the binary Protobuf Codec, asks for gzipped responses,
-// and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply the
-// connect.WithGRPC() or connect.WithGRPCWeb() options.
-//
-// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
-// http://api.acme.com or https://acme.com/grpc).
-func NewCostParseServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) CostParseServiceClient {
-	baseURL = strings.TrimRight(baseURL, "/")
-	costParseServiceMethods := v1.File_finfocus_v1_parse_proto.Services().ByName("CostParseService").Methods()
-	return &costParseServiceClient{
-		parse: connect.NewClient[v1.ParseRequest, v1.ParseResponse](
-			httpClient,
-			baseURL+CostParseServiceParseProcedure,
-			connect.WithSchema(costParseServiceMethods.ByName("Parse")),
-			connect.WithClientOptions(opts...),
-		),
-	}
-}
-
-// costParseServiceClient implements CostParseServiceClient.
-type costParseServiceClient struct {
-	parse *connect.Client[v1.ParseRequest, v1.ParseResponse]
-}
-
-// Parse calls finfocus.v1.CostParseService.Parse.
-func (c *costParseServiceClient) Parse(ctx context.Context, req *connect.Request[v1.ParseRequest]) (*connect.Response[v1.ParseResponse], error) {
-	return c.parse.CallUnary(ctx, req)
+// NewCostParseServiceClient constructs a client for the finfocus.v1.CostParseService service.
+// Multiple service clients may share a single connect.Client.
+func NewCostParseServiceClient(client *connect.Client) CostParseServiceClient {
+	return &costParseServiceClient{client: client}
 }
 
 // CostParseServiceHandler is an implementation of the finfocus.v1.CostParseService service.
 type CostParseServiceHandler interface {
 	// Parse returns the full result; streaming is not supported in this version.
-	Parse(context.Context, *connect.Request[v1.ParseRequest]) (*connect.Response[v1.ParseResponse], error)
+	Parse(context.Context, *v1.ParseRequest) (*v1.ParseResponse, error)
 }
 
-// NewCostParseServiceHandler builds an HTTP handler from the service implementation. It returns the
-// path on which to mount the handler and the handler itself.
-//
-// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
-// and JSON codecs. They also support gzip compression.
-func NewCostParseServiceHandler(svc CostParseServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
-	costParseServiceMethods := v1.File_finfocus_v1_parse_proto.Services().ByName("CostParseService").Methods()
-	costParseServiceParseHandler := connect.NewUnaryHandler(
-		CostParseServiceParseProcedure,
-		svc.Parse,
-		connect.WithSchema(costParseServiceMethods.ByName("Parse")),
-		connect.WithHandlerOptions(opts...),
+// RegisterCostParseServiceHandler registers svc as the finfocus.v1.CostParseService implementation
+// on server.
+func RegisterCostParseServiceHandler(server *connect.Server, svc CostParseServiceHandler) {
+	adapter := costParseServiceHandler{svc: svc}
+	server.Register(
+		connect.Method{Spec: costParseServiceParseSpec(), Handler: adapter.parse},
 	)
-	return "/finfocus.v1.CostParseService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case CostParseServiceParseProcedure:
-			costParseServiceParseHandler.ServeHTTP(w, r)
-		default:
-			http.NotFound(w, r)
-		}
-	})
 }
 
 // UnimplementedCostParseServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedCostParseServiceHandler struct{}
 
-func (UnimplementedCostParseServiceHandler) Parse(context.Context, *connect.Request[v1.ParseRequest]) (*connect.Response[v1.ParseResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("finfocus.v1.CostParseService.Parse is not implemented"))
+func (UnimplementedCostParseServiceHandler) Parse(context.Context, *v1.ParseRequest) (*v1.ParseResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.CostParseService.Parse is not implemented")
+}
+
+type costParseServiceClient struct {
+	client *connect.Client
+}
+
+func (c *costParseServiceClient) Parse(ctx context.Context, req *v1.ParseRequest) (*v1.ParseResponse, error) {
+	var res v1.ParseResponse
+	if err := c.client.CallUnary(ctx, costParseServiceParseSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+type costParseServiceHandler struct{ svc CostParseServiceHandler }
+
+func (h costParseServiceHandler) parse(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.ParseRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.Parse(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
 }

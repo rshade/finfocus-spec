@@ -23,7 +23,7 @@ import (
 	"fmt"
 	"testing"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -168,7 +168,7 @@ func wrappedRPCs() []wrappedRPC {
 			name: "DryRun", internalMsg: "plugin failed to execute DryRun",
 			call: func(ctx context.Context, s *Server) (proto.Message, error) { return s.DryRun(ctx, dryRun) },
 			connect: func(ctx context.Context, h *ConnectHandler) error {
-				_, err := h.DryRun(ctx, connect.NewRequest(dryRun))
+				_, err := h.DryRun(ctx, dryRun)
 				return err
 			},
 		},
@@ -176,7 +176,7 @@ func wrappedRPCs() []wrappedRPC {
 			name: "Supports", internalMsg: "plugin failed to execute",
 			call: func(ctx context.Context, s *Server) (proto.Message, error) { return s.Supports(ctx, supports) },
 			connect: func(ctx context.Context, h *ConnectHandler) error {
-				_, err := h.Supports(ctx, connect.NewRequest(supports))
+				_, err := h.Supports(ctx, supports)
 				return err
 			},
 		},
@@ -186,7 +186,7 @@ func wrappedRPCs() []wrappedRPC {
 				return s.GetRecommendations(ctx, recs)
 			},
 			connect: func(ctx context.Context, h *ConnectHandler) error {
-				_, err := h.GetRecommendations(ctx, connect.NewRequest(recs))
+				_, err := h.GetRecommendations(ctx, recs)
 				return err
 			},
 		},
@@ -194,7 +194,7 @@ func wrappedRPCs() []wrappedRPC {
 			name: "GetBudgets", internalMsg: "plugin failed to execute GetBudgets",
 			call: func(ctx context.Context, s *Server) (proto.Message, error) { return s.GetBudgets(ctx, budgets) },
 			connect: func(ctx context.Context, h *ConnectHandler) error {
-				_, err := h.GetBudgets(ctx, connect.NewRequest(budgets))
+				_, err := h.GetBudgets(ctx, budgets)
 				return err
 			},
 		},
@@ -204,7 +204,7 @@ func wrappedRPCs() []wrappedRPC {
 				return s.DismissRecommendation(ctx, dismiss)
 			},
 			connect: func(ctx context.Context, h *ConnectHandler) error {
-				_, err := h.DismissRecommendation(ctx, connect.NewRequest(dismiss))
+				_, err := h.DismissRecommendation(ctx, dismiss)
 				return err
 			},
 		},
@@ -214,7 +214,7 @@ func wrappedRPCs() []wrappedRPC {
 				return s.GetRecommendationHistory(ctx, history)
 			},
 			connect: func(ctx context.Context, h *ConnectHandler) error {
-				_, err := h.GetRecommendationHistory(ctx, connect.NewRequest(history))
+				_, err := h.GetRecommendationHistory(ctx, history)
 				return err
 			},
 		},
@@ -222,7 +222,7 @@ func wrappedRPCs() []wrappedRPC {
 			name: "BatchCost", internalMsg: "plugin failed to execute BatchCost",
 			call: func(ctx context.Context, s *Server) (proto.Message, error) { return s.BatchCost(ctx, batch) },
 			connect: func(ctx context.Context, h *ConnectHandler) error {
-				_, err := h.BatchCost(ctx, connect.NewRequest(batch))
+				_, err := h.BatchCost(ctx, batch)
 				return err
 			},
 		},
@@ -232,7 +232,7 @@ func wrappedRPCs() []wrappedRPC {
 				return s.ResolveResourceTypes(ctx, resolve)
 			},
 			connect: func(ctx context.Context, h *ConnectHandler) error {
-				_, err := h.ResolveResourceTypes(ctx, connect.NewRequest(resolve))
+				_, err := h.ResolveResourceTypes(ctx, resolve)
 				return err
 			},
 		},
@@ -240,7 +240,7 @@ func wrappedRPCs() []wrappedRPC {
 			name: "GetPluginInfo", internalMsg: "plugin failed to retrieve metadata",
 			call: func(ctx context.Context, s *Server) (proto.Message, error) { return s.GetPluginInfo(ctx, info) },
 			connect: func(ctx context.Context, h *ConnectHandler) error {
-				_, err := h.GetPluginInfo(ctx, connect.NewRequest(info))
+				_, err := h.GetPluginInfo(ctx, info)
 				return err
 			},
 		},

@@ -19,7 +19,8 @@ import (
 	"net/http"
 	"testing"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -64,15 +65,17 @@ func startScorerServer(t *testing.T, plugin pluginsdk.Plugin, web bool) (string,
 	addr, _ := startAllocServer(t, plugin, web)
 
 	if web {
-		client := pbcconnect.NewRecommendationScorerServiceClient(http.DefaultClient, "http://"+addr)
+		client := pbcconnect.NewRecommendationScorerServiceClient(
+			connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
+		)
 		return addr, func(
 			ctx context.Context, req *pbc.ScoreRecommendationsRequest,
 		) (*pbc.ScoreRecommendationsResponse, error) {
-			resp, err := client.ScoreRecommendations(ctx, connect.NewRequest(req))
+			resp, err := client.ScoreRecommendations(ctx, req)
 			if err != nil {
 				return nil, err
 			}
-			return resp.Msg, nil
+			return resp, nil
 		}
 	}
 

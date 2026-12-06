@@ -7,7 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -68,7 +69,9 @@ func serveConnectForTest(t *testing.T, plugin pluginsdk.Plugin) pbcconnect.CostS
 
 	addr := listener.Addr().String()
 	waitForServer(t, addr)
-	return pbcconnect.NewCostSourceServiceClient(http.DefaultClient, "http://"+addr)
+	return pbcconnect.NewCostSourceServiceClient(
+		connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
+	)
 }
 
 func TestConnectServe_PreservesStatusCodes(t *testing.T) {
@@ -83,7 +86,7 @@ func TestConnectServe_PreservesStatusCodes(t *testing.T) {
 		{
 			name: "Supports nil resource is InvalidArgument",
 			call: func() error {
-				_, err := client.Supports(ctx, connect.NewRequest(&pbc.SupportsRequest{}))
+				_, err := client.Supports(ctx, &pbc.SupportsRequest{})
 				return err
 			},
 			want: connect.CodeInvalidArgument,
@@ -91,7 +94,7 @@ func TestConnectServe_PreservesStatusCodes(t *testing.T) {
 		{
 			name: "GetBudgets without provider is Unimplemented",
 			call: func() error {
-				_, err := client.GetBudgets(ctx, connect.NewRequest(&pbc.GetBudgetsRequest{}))
+				_, err := client.GetBudgets(ctx, &pbc.GetBudgetsRequest{})
 				return err
 			},
 			want: connect.CodeUnimplemented,
@@ -99,7 +102,7 @@ func TestConnectServe_PreservesStatusCodes(t *testing.T) {
 		{
 			name: "GetPluginInfo on legacy plugin is Unimplemented",
 			call: func() error {
-				_, err := client.GetPluginInfo(ctx, connect.NewRequest(&pbc.GetPluginInfoRequest{}))
+				_, err := client.GetPluginInfo(ctx, &pbc.GetPluginInfoRequest{})
 				return err
 			},
 			want: connect.CodeUnimplemented,
@@ -107,9 +110,9 @@ func TestConnectServe_PreservesStatusCodes(t *testing.T) {
 		{
 			name: "DryRun without handler is Unimplemented",
 			call: func() error {
-				_, err := client.DryRun(ctx, connect.NewRequest(&pbc.DryRunRequest{
+				_, err := client.DryRun(ctx, &pbc.DryRunRequest{
 					Resource: &pbc.ResourceDescriptor{Provider: "aws", ResourceType: "ec2"},
-				}))
+				})
 				return err
 			},
 			want: connect.CodeUnimplemented,
@@ -129,17 +132,17 @@ func TestConnectServe_OptionalRPCsReachPlugin(t *testing.T) {
 	client := serveConnectForTest(t, &optionalRPCConnectPlugin{connectTestPlugin{name: "optional"}})
 	ctx := context.Background()
 
-	dryRun, err := client.DryRun(ctx, connect.NewRequest(&pbc.DryRunRequest{
+	dryRun, err := client.DryRun(ctx, &pbc.DryRunRequest{
 		Resource: &pbc.ResourceDescriptor{Provider: "aws", ResourceType: "ec2"},
-	}))
+	})
 	require.NoError(t, err)
-	assert.True(t, dryRun.Msg.GetResourceTypeSupported())
+	assert.True(t, dryRun.GetResourceTypeSupported())
 
-	resolved, err := client.ResolveResourceTypes(ctx, connect.NewRequest(&pbc.ResolveResourceTypesRequest{
+	resolved, err := client.ResolveResourceTypes(ctx, &pbc.ResolveResourceTypesRequest{
 		SourceFormat: pbc.SourceFormat_SOURCE_FORMAT_TERRAFORM,
 		SourceTypes:  []string{"aws_instance"},
-	}))
+	})
 	require.NoError(t, err)
-	require.Contains(t, resolved.Msg.GetMappings(), "aws_instance")
-	assert.Equal(t, "aws:ec2/instance:Instance", resolved.Msg.GetMappings()["aws_instance"].GetPulumiToken())
+	require.Contains(t, resolved.GetMappings(), "aws_instance")
+	assert.Equal(t, "aws:ec2/instance:Instance", resolved.GetMappings()["aws_instance"].GetPulumiToken())
 }

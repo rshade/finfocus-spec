@@ -489,7 +489,6 @@ For advanced use cases, access the underlying connect-generated client:
 
 ```go
 import (
-    "connectrpc.com/connect"
     pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
     "google.golang.org/protobuf/types/known/structpb"
 )
@@ -502,10 +501,10 @@ attrs, _ := structpb.NewStruct(map[string]any{
     "region":       "us-east-1",
 })
 
-resp, err := inner.EstimateCost(ctx, connect.NewRequest(&pbc.EstimateCostRequest{
+resp, err := inner.EstimateCost(ctx, &pbc.EstimateCostRequest{
     ResourceType: "aws:ec2/instance:Instance",
     Attributes:   attrs,
-}))
+})
 ```
 
 #### Example: Signal Handling
@@ -4329,6 +4328,38 @@ import pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 ```
 
 The `pbc` alias remains the same, so no other code changes are required.
+
+### connect-go v2 (breaking change)
+
+The Connect layer moved from `connectrpc.com/connect` to `connectrpc.com/connect/v2` and
+`connectrpc.com/grpchealth/v2`. The wire protocols (Connect, gRPC, and gRPC-Web) and the status codes they
+carry are unchanged. The Go API is not. Rebuild every plugin and host against this SDK version.
+
+| Surface | Before (connect-go v1) | After (connect-go v2) |
+| --- | --- | --- |
+| `ClientConfig.ConnectOptions` | `[]connect.ClientOption` | `[]connecthttp.Option` (transport options only) |
+| `Client.Inner()` | Generated client; methods take `*connect.Request[T]` and return `*connect.Response[T]` | Generated client; methods take `*T` and return `*T` |
+| `pbcconnect.New*Client` | `New*Client(httpClient, baseURL, opts...)` | `New*Client(*connect.Client)`, built from `connect.NewClient(connecthttp.NewTransport(httpClient, baseURL, opts...))` |
+| `pbcconnect.New*Handler` | `New*Handler(impl, opts...) (path, http.Handler)` | `Register*Handler(*connect.Server, impl)`, mounted once with `connecthttp.Mount` |
+| Handler method signatures | `func(ctx, *connect.Request[T]) (*connect.Response[T], error)` | `func(ctx, *T) (*T, error)` |
+| Per-call request headers | `req.Header()` | `connect.NewClientContext(ctx)` and `info.RequestHeader()` |
+| Health handler | `grpchealth.NewHandler` | `grpchealth.Register(server, checker)` on the `connect.Server` |
+
+Plugin authors who only implement the SDK provider interfaces and call `pluginsdk.Serve` rebuild
+without source changes. A provider that returns a Connect error must build it with
+`connectrpc.com/connect/v2`: a `*connect.Error` from the v1 module is not recognised, so it reaches callers
+as `Unknown` instead of keeping its code. Return a gRPC `status` error to stay independent of either
+module. Code that imports `pbcconnect` directly, or calls `Client.Inner()`, must move to the
+v2 shapes above. Interceptors are not carried by `ConnectOptions`; the v2 client takes `connect.ClientInterceptor`
+values through `connect.NewClient` when a caller builds its own client.
+
+The raw v2 transport limits a response message to 4 MiB, where v1 did not limit it. A caller that builds its own
+client with `connecthttp.NewTransport` should set `connecthttp.WithReadMaxBytes` to a limit that fits its workload;
+`0` restores the unbounded v1 behavior. `pluginsdk.NewClient` already sets it to `0` before applying
+`ConnectOptions`, so a `ConnectOptions` entry can still lower it.
+
+Error details (for example `google.rpc.ErrorInfo` on `BATCH_TOO_LARGE`) still reach gRPC and Connect callers. They
+are converted with `connectproto.NewErrorDetail` and read with `connectproto.UnmarshalErrorDetail`.
 
 ## API Reference
 

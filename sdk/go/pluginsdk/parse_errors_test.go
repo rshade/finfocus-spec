@@ -22,7 +22,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connectproto"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
@@ -42,7 +43,7 @@ func costParseWireDetails(t *testing.T, err error, web bool) []proto.Message {
 		require.ErrorAs(t, err, &wireErr)
 		out := make([]proto.Message, 0, len(wireErr.Details()))
 		for _, detail := range wireErr.Details() {
-			value, detailErr := detail.Value()
+			value, detailErr := connectproto.UnmarshalErrorDetail(detail)
 			require.NoError(t, detailErr)
 			out = append(out, value)
 		}

@@ -17,7 +17,6 @@ package pluginsdk
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -180,40 +179,40 @@ type supplementalConnectHandler struct {
 }
 
 func (h *supplementalConnectHandler) GetContractCommitments(
-	ctx context.Context, req *connect.Request[pbc.GetContractCommitmentsRequest],
-) (*connect.Response[pbc.GetContractCommitmentsResponse], error) {
+	ctx context.Context, req *pbc.GetContractCommitmentsRequest,
+) (*pbc.GetContractCommitmentsResponse, error) {
 	if h.commitments == nil {
 		return nil, toConnectError(unimplementedDataset("GetContractCommitments"))
 	}
-	resp, err := h.commitments.GetContractCommitments(ctx, req.Msg)
+	resp, err := h.commitments.GetContractCommitments(ctx, req)
 	if err != nil {
 		return nil, toConnectError(err)
 	}
-	return connect.NewResponse(resp), nil
+	return resp, nil
 }
 
 func (h *supplementalConnectHandler) GetBillingPeriods(
-	ctx context.Context, req *connect.Request[pbc.GetBillingPeriodsRequest],
-) (*connect.Response[pbc.GetBillingPeriodsResponse], error) {
+	ctx context.Context, req *pbc.GetBillingPeriodsRequest,
+) (*pbc.GetBillingPeriodsResponse, error) {
 	if h.invoices == nil {
 		return nil, toConnectError(unimplementedDataset("GetBillingPeriods"))
 	}
-	resp, err := h.invoices.GetBillingPeriods(ctx, req.Msg)
+	resp, err := h.invoices.GetBillingPeriods(ctx, req)
 	if err != nil {
 		return nil, toConnectError(err)
 	}
-	return connect.NewResponse(resp), nil
+	return resp, nil
 }
 
 func (h *supplementalConnectHandler) GetInvoiceDetails(
-	ctx context.Context, req *connect.Request[pbc.GetInvoiceDetailsRequest],
-) (*connect.Response[pbc.GetInvoiceDetailsResponse], error) {
+	ctx context.Context, req *pbc.GetInvoiceDetailsRequest,
+) (*pbc.GetInvoiceDetailsResponse, error) {
 	if h.invoices == nil {
 		return nil, toConnectError(unimplementedDataset("GetInvoiceDetails"))
 	}
-	resp, err := h.invoices.GetInvoiceDetails(ctx, req.Msg)
+	resp, err := h.invoices.GetInvoiceDetails(ctx, req)
 	if err != nil {
 		return nil, toConnectError(err)
 	}
-	return connect.NewResponse(resp), nil
+	return resp, nil
 }

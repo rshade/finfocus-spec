@@ -25,7 +25,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/rs/zerolog"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -83,13 +84,15 @@ func startUsageServer(t *testing.T, plugin Plugin, web bool, opts ...func(*Serve
 	})
 
 	if web {
-		client := pbcconnect.NewUsageSourceServiceClient(http.DefaultClient, "http://"+addr)
+		client := pbcconnect.NewUsageSourceServiceClient(
+			connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
+		)
 		return addr, func(ctx context.Context, req *pbc.GetStatsRequest) (*pbc.GetStatsResponse, error) {
-			resp, callErr := client.GetStats(ctx, connect.NewRequest(req))
+			resp, callErr := client.GetStats(ctx, req)
 			if callErr != nil {
 				return nil, callErr
 			}
-			return resp.Msg, nil
+			return resp, nil
 		}
 	}
 
@@ -289,17 +292,16 @@ func TestUsageSourceUnknownMetric(t *testing.T) {
 // usage service.
 func checkUsageHealth(t *testing.T, addr string) (*healthpb.HealthCheckResponse, error) {
 	t.Helper()
-	client := connect.NewClient[healthpb.HealthCheckRequest, healthpb.HealthCheckResponse](
-		http.DefaultClient, "http://"+addr+"/grpc.health.v1.Health/Check")
+	client := connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr))
 	ctx, cancel := context.WithTimeout(context.Background(), usageCallTimeout)
 	defer cancel()
-	resp, err := client.CallUnary(ctx, connect.NewRequest(&healthpb.HealthCheckRequest{
+	resp, err := healthCheckCall(ctx, client, &healthpb.HealthCheckRequest{
 		Service: pbcconnect.UsageSourceServiceName,
-	}))
+	})
 	if err != nil {
 		return nil, err
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 func TestUsageSourceHealth(t *testing.T) {

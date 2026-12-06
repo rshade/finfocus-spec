@@ -8,7 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 	"github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1/pbcconnect"
@@ -69,6 +70,9 @@ func (p Protocol) String() string {
 // DefaultClientTimeout is the default HTTP client timeout for plugin requests.
 const DefaultClientTimeout = 30 * time.Second
 
+// defaultTransportOptionCount is the number of options NewClient adds before the caller's: the read limit and the protocol.
+const defaultTransportOptionCount = 2
+
 // Default connection pool settings for high-throughput scenarios.
 const (
 	// DefaultMaxIdleConns is the max idle connections across all hosts.
@@ -99,8 +103,8 @@ type ClientConfig struct {
 	// Context deadlines (if set) take precedence over this per-client timeout.
 	Timeout time.Duration
 
-	// ConnectOptions allows passing additional connect.ClientOption values.
-	ConnectOptions []connect.ClientOption
+	// ConnectOptions allows passing additional connecthttp.Option values to the HTTP transport.
+	ConnectOptions []connecthttp.Option
 }
 
 // DefaultClientConfig returns a ClientConfig with sensible defaults.
@@ -161,12 +165,21 @@ type Client struct {
 	ownsClient bool // true if we created the http.Client and should close it
 }
 
-// attachCredentialHeaders builds a connect request and, when ctx carries a
-// validated credential set, copies it onto the request headers for this call only.
-func attachCredentialHeaders[T any](ctx context.Context, msg *T) *connect.Request[T] {
-	req := connect.NewRequest(msg)
-	applyCredentialHTTPHeaders(ctx, req.Header())
-	return req
+// clientCallContext returns a context whose client CallInfo carries the credential headers for one RPC.
+// When ctx holds a validated credential set, its entries are copied onto the request headers of the
+// caller's CallInfo, next to the headers the caller set, or onto a new CallInfo when ctx has none.
+// Without credentials the context is returned unchanged.
+func clientCallContext(ctx context.Context) context.Context {
+	creds, err := ExtractCredentials(ctx)
+	if err != nil || creds.Len() == 0 {
+		return ctx
+	}
+	info, ok := connect.CallInfoForClientContext(ctx)
+	if !ok {
+		ctx, info = connect.NewClientContext(ctx)
+	}
+	applyCredentialHTTPHeaders(ctx, info.RequestHeader())
+	return ctx
 }
 
 // wrapRPCError wraps an RPC error with context about the operation.
@@ -224,20 +237,21 @@ func NewClient(cfg ClientConfig) *Client {
 		ownsClient = true
 	}
 
-	// Build connect options based on protocol
-	opts := make([]connect.ClientOption, 0, len(cfg.ConnectOptions)+1)
+	transportOpts := make([]connecthttp.Option, 0, len(cfg.ConnectOptions)+defaultTransportOptionCount)
+	// connect-go v2 caps a response message at 4 MiB; v1 did not. Callers can still override it.
+	transportOpts = append(transportOpts, connecthttp.WithReadMaxBytes(0))
 	switch cfg.Protocol {
 	case ProtocolConnect:
-		// Connect is the default protocol, no extra option needed
 	case ProtocolGRPC:
-		opts = append(opts, connect.WithGRPC())
+		transportOpts = append(transportOpts, connecthttp.WithGRPC())
 	case ProtocolGRPCWeb:
-		opts = append(opts, connect.WithGRPCWeb())
+		transportOpts = append(transportOpts, connecthttp.WithGRPCWeb())
 	}
-	opts = append(opts, cfg.ConnectOptions...)
+	transportOpts = append(transportOpts, cfg.ConnectOptions...)
+	transport := connecthttp.NewTransport(httpClient, cfg.BaseURL, transportOpts...)
 
 	return &Client{
-		inner:      pbcconnect.NewCostSourceServiceClient(httpClient, cfg.BaseURL, opts...),
+		inner:      pbcconnect.NewCostSourceServiceClient(connect.NewClient(transport)),
 		httpClient: httpClient,
 		ownsClient: ownsClient,
 	}
@@ -290,11 +304,11 @@ func NewGRPCWebClient(baseURL string) *Client {
 
 // Name returns the display name of the cost source plugin.
 func (c *Client) Name(ctx context.Context) (string, error) {
-	resp, err := c.inner.Name(ctx, attachCredentialHeaders(ctx, &pbc.NameRequest{}))
+	resp, err := c.inner.Name(clientCallContext(ctx), &pbc.NameRequest{})
 	if err != nil {
 		return "", wrapRPCError(ctx, "Name", err)
 	}
-	return resp.Msg.GetName(), nil
+	return resp.GetName(), nil
 }
 
 // Supports checks if the cost source supports pricing for a given resource.
@@ -319,14 +333,14 @@ func (c *Client) SupportsFor(
 	if resource.GetResourceType() == "" {
 		return nil, errors.New("resource type is required")
 	}
-	resp, err := c.inner.Supports(ctx, attachCredentialHeaders(ctx, &pbc.SupportsRequest{
+	resp, err := c.inner.Supports(clientCallContext(ctx), &pbc.SupportsRequest{
 		Resource:   resource,
 		Capability: capability,
-	}))
+	})
 	if err != nil {
 		return nil, wrapRPCError(ctx, "Supports", err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // SupportsResourceType is a convenience method to check support by resource type string.
@@ -345,11 +359,11 @@ func (c *Client) EstimateCost(ctx context.Context, req *pbc.EstimateCostRequest)
 	if req == nil {
 		return nil, errors.New("request cannot be nil")
 	}
-	resp, err := c.inner.EstimateCost(ctx, attachCredentialHeaders(ctx, req))
+	resp, err := c.inner.EstimateCost(clientCallContext(ctx), req)
 	if err != nil {
 		return nil, wrapRPCError(ctx, "EstimateCost", err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // BatchCost queries cost data for multiple resources in a single request.
@@ -358,11 +372,11 @@ func (c *Client) BatchCost(ctx context.Context, req *pbc.BatchCostRequest) (*pbc
 		return nil, errors.New("request cannot be nil")
 	}
 
-	resp, err := c.inner.BatchCost(ctx, attachCredentialHeaders(ctx, req))
+	resp, err := c.inner.BatchCost(clientCallContext(ctx), req)
 	if err != nil {
 		return nil, wrapRPCError(ctx, "BatchCost", err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // GetActualCost retrieves historical cost data for a specific resource.
@@ -370,11 +384,11 @@ func (c *Client) GetActualCost(ctx context.Context, req *pbc.GetActualCostReques
 	if req == nil {
 		return nil, errors.New("request cannot be nil")
 	}
-	resp, err := c.inner.GetActualCost(ctx, attachCredentialHeaders(ctx, req))
+	resp, err := c.inner.GetActualCost(clientCallContext(ctx), req)
 	if err != nil {
 		return nil, wrapRPCError(ctx, "GetActualCost", err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // GetProjectedCost calculates projected cost information for a resource.
@@ -385,11 +399,11 @@ func (c *Client) GetProjectedCost(
 	if req == nil {
 		return nil, errors.New("request cannot be nil")
 	}
-	resp, err := c.inner.GetProjectedCost(ctx, attachCredentialHeaders(ctx, req))
+	resp, err := c.inner.GetProjectedCost(clientCallContext(ctx), req)
 	if err != nil {
 		return nil, wrapRPCError(ctx, "GetProjectedCost", err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // GetPricingSpec returns detailed pricing specification for a resource type.
@@ -400,11 +414,11 @@ func (c *Client) GetPricingSpec(
 	if req == nil {
 		return nil, errors.New("request cannot be nil")
 	}
-	resp, err := c.inner.GetPricingSpec(ctx, attachCredentialHeaders(ctx, req))
+	resp, err := c.inner.GetPricingSpec(clientCallContext(ctx), req)
 	if err != nil {
 		return nil, wrapRPCError(ctx, "GetPricingSpec", err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // GetRecommendations retrieves cost optimization recommendations.
@@ -415,11 +429,11 @@ func (c *Client) GetRecommendations(
 	if req == nil {
 		return nil, errors.New("request cannot be nil")
 	}
-	resp, err := c.inner.GetRecommendations(ctx, attachCredentialHeaders(ctx, req))
+	resp, err := c.inner.GetRecommendations(clientCallContext(ctx), req)
 	if err != nil {
 		return nil, wrapRPCError(ctx, "GetRecommendations", err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // DismissRecommendation marks a recommendation as dismissed/ignored.
@@ -430,11 +444,11 @@ func (c *Client) DismissRecommendation(
 	if req == nil {
 		return nil, errors.New("request cannot be nil")
 	}
-	resp, err := c.inner.DismissRecommendation(ctx, attachCredentialHeaders(ctx, req))
+	resp, err := c.inner.DismissRecommendation(clientCallContext(ctx), req)
 	if err != nil {
 		return nil, wrapRPCError(ctx, "DismissRecommendation", err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // GetRecommendationHistory retrieves plugin-maintained recommendation lifecycle events.
@@ -445,11 +459,11 @@ func (c *Client) GetRecommendationHistory(
 	if req == nil {
 		return nil, errors.New("request cannot be nil")
 	}
-	resp, err := c.inner.GetRecommendationHistory(ctx, attachCredentialHeaders(ctx, req))
+	resp, err := c.inner.GetRecommendationHistory(clientCallContext(ctx), req)
 	if err != nil {
 		return nil, wrapRPCError(ctx, "GetRecommendationHistory", err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // GetBudgets returns budget information from the cost management service.
@@ -457,11 +471,11 @@ func (c *Client) GetBudgets(ctx context.Context, req *pbc.GetBudgetsRequest) (*p
 	if req == nil {
 		return nil, errors.New("request cannot be nil")
 	}
-	resp, err := c.inner.GetBudgets(ctx, attachCredentialHeaders(ctx, req))
+	resp, err := c.inner.GetBudgets(clientCallContext(ctx), req)
 	if err != nil {
 		return nil, wrapRPCError(ctx, "GetBudgets", err)
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 // Inner returns the underlying connect client for advanced use cases.
