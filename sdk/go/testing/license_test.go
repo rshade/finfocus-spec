@@ -252,3 +252,8 @@ func TestMockPluginLicenseFieldsAbsentOnDryRun(t *testing.T) {
 	assert.Nil(t, resp.LicenseIncludedMonthlyCost)
 	require.NoError(t, plugintesting.ValidateProjectedLicense(resp))
 }
+
+func TestValidateLicenseNilResponseIsValid(t *testing.T) {
+	require.NoError(t, plugintesting.ValidateProjectedLicense(nil))
+	require.NoError(t, plugintesting.ValidateEstimateLicense(nil))
+}

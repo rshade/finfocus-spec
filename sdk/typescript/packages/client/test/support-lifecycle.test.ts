@@ -109,6 +109,24 @@ describe('support lifecycle readers over the shared Go case file', () => {
   });
 });
 
+describe('an invalid Date', () => {
+  it('settles nothing', () => {
+    const lifecycle = create(SupportLifecycleSchema, {
+      phases: [
+        create(SupportPhaseWindowSchema, { phase: SupportPhase.STANDARD }),
+        create(SupportPhaseWindowSchema, {
+          phase: SupportPhase.END_OF_LIFE,
+          start: { seconds: BigInt(Date.UTC(2030, 0, 1) / 1000), nanos: 0 },
+        }),
+      ],
+    });
+    const invalid = new Date(Number.NaN);
+    expect(supportPhaseAt(lifecycle, invalid)).toBeUndefined();
+    expect(nextSupportTransition(lifecycle, invalid)).toBeUndefined();
+    expect(timeToEndOfLife(lifecycle, invalid)).toBeUndefined();
+  });
+});
+
 describe('supportPhaseMismatch with an unknown window phase', () => {
   it('is not a mismatch when the dates imply an unknown phase', () => {
     const lifecycle = create(SupportLifecycleSchema, {

@@ -45,6 +45,9 @@ const unknownValuesSeen = new Set<number>();
 export function supportPhaseAt(lifecycle: SupportLifecycle | undefined, at: Date): SupportPhase | undefined {
   const windows = lifecycle?.phases ?? [];
   const t = at.getTime();
+  if (Number.isNaN(t)) {
+    return undefined;
+  }
   let found = -1;
   for (let i = 0; i < windows.length; i++) {
     if (!windowContains(windows, i, t)) {
@@ -64,6 +67,9 @@ export function nextSupportTransition(
   at: Date,
 ): SupportTransition | undefined {
   const t = at.getTime();
+  if (Number.isNaN(t)) {
+    return undefined;
+  }
   for (const window of lifecycle?.phases ?? []) {
     const start = window.start;
     if (!start || timestampDate(start).getTime() <= t) {
@@ -83,6 +89,9 @@ export function nextSupportTransition(
  * start has passed, or undefined when there is no such window or it has no start.
  */
 export function timeToEndOfLife(lifecycle: SupportLifecycle | undefined, at: Date): number | undefined {
+  if (Number.isNaN(at.getTime())) {
+    return undefined;
+  }
   for (const window of lifecycle?.phases ?? []) {
     if (window.phase !== SupportPhase.END_OF_LIFE) {
       continue;

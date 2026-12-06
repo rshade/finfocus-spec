@@ -84,7 +84,8 @@ function mergeReference(plugin: MergeRecord, source: MergeRecord): { phases: Mer
   const plugins = plugin.phases ?? [];
   const sources = source.phases ?? [];
   if (plugins.length === 0) {
-    return { phases: sources.map(cleared), warns: false };
+    const taken = sources.map(cleared);
+    return orderingHolds(taken) ? { phases: taken, warns: false } : { phases: [], warns: true };
   }
 
   const merged = plugins.map((w) => ({ ...w }));

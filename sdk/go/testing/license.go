@@ -73,8 +73,11 @@ func ValidateLicenseFields(fields LicenseFields, isDryRun bool) error {
 }
 
 // ValidateProjectedLicense validates the license fields of a GetProjectedCostResponse, rejecting
-// them when the response is a dry run.
+// them when the response is a dry run. A nil response has no license fields and is valid.
 func ValidateProjectedLicense(resp *pbc.GetProjectedCostResponse) error {
+	if resp == nil {
+		return nil
+	}
 	return ValidateLicenseFields(LicenseFields{
 		Model:                   resp.GetLicenseModel(),
 		IncludedMonthlyCost:     resp.LicenseIncludedMonthlyCost,
@@ -87,6 +90,9 @@ func ValidateProjectedLicense(resp *pbc.GetProjectedCostResponse) error {
 
 // ValidateEstimateLicense validates the license fields of an EstimateCostResponse.
 func ValidateEstimateLicense(resp *pbc.EstimateCostResponse) error {
+	if resp == nil {
+		return nil
+	}
 	return ValidateLicenseFields(LicenseFields{
 		Model:                   resp.GetLicenseModel(),
 		IncludedMonthlyCost:     resp.LicenseIncludedMonthlyCost,

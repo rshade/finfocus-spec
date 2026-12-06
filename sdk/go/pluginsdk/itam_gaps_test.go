@@ -135,8 +135,16 @@ func (p *badCoveragePlugin) GetPluginInfo(
 func TestProviderPluginInfoRejectsBadSourceCoverage(t *testing.T) {
 	bad := map[string]*pbc.ProviderResources{"custom": {ResourceTypes: []string{""}}}
 	tests := map[string]*pbc.GetPluginInfoResponse{
-		"lifecycle":       {Name: "p", Version: "v1.0.0", SupportedLifecycle: bad},
-		"vulnerabilities": {Name: "p", Version: "v1.0.0", SupportedVulnerabilities: bad},
+		"lifecycle": {
+			Name: "p", Version: "v1.0.0", SpecVersion: SpecVersion, SupportedLifecycle: bad,
+		},
+		"vulnerabilities": {
+			Name: "p", Version: "v1.0.0", SpecVersion: SpecVersion, SupportedVulnerabilities: bad,
+		},
+	}
+	wantMessage := map[string]string{
+		"lifecycle":       "plugin reported invalid supported lifecycle",
+		"vulnerabilities": "plugin reported invalid supported vulnerabilities",
 	}
 	for name, info := range tests {
 		t.Run(name, func(t *testing.T) {
@@ -144,6 +152,7 @@ func TestProviderPluginInfoRejectsBadSourceCoverage(t *testing.T) {
 			_, err := server.GetPluginInfo(context.Background(), &pbc.GetPluginInfoRequest{})
 			require.Error(t, err)
 			assert.Equal(t, codes.Internal, status.Code(err))
+			assert.Equal(t, wantMessage[name], status.Convert(err).Message())
 		})
 	}
 }

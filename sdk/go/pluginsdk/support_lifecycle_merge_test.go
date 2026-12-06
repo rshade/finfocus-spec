@@ -72,6 +72,9 @@ func mergeLifecycleReference(plugin, source *pbc.SupportLifecycle) (*pbc.Support
 	if len(plugin.GetPhases()) == 0 {
 		merged := proto.CloneOf(plugin)
 		merged.Phases = costlessWindows(source.GetPhases())
+		if err := plugintesting.ValidateSupportLifecycle(merged); err != nil {
+			return proto.CloneOf(plugin), true
+		}
 		return merged, false
 	}
 

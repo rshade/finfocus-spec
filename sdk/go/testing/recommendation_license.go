@@ -45,7 +45,8 @@ func ValidateRecommendationLicense(action pbc.RecommendationActionType, model pb
 
 // NewLicenseRecommendation returns a valid MODIFY recommendation that names a target license model.
 // The savings and currency are plugin-supplied; the SDK never computes them. The saving is conditional
-// on an available entitlement, which the recommendation does not carry.
+// on an available entitlement, which the recommendation does not carry. The resource is a
+// placeholder fixture; callers set Resource to the real resource.
 func NewLicenseRecommendation(
 	id string, target pbc.LicenseModel, estimatedSavings float64, currency string,
 ) *pbc.Recommendation {

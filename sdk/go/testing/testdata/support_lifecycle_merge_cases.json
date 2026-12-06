@@ -405,6 +405,32 @@
         "warns": false,
         "past_support_end": false
       }
+    },
+    {
+      "name": "a plugin with no windows does not take a source list that breaks ordering",
+      "at": "2026-03-01T00:00:00Z",
+      "plugin": {
+        "current_phase": "STANDARD",
+        "phases": []
+      },
+      "source": {
+        "phases": [
+          {
+            "phase": "STANDARD",
+            "start": "2025-01-01T00:00:00Z",
+            "end": "2027-01-01T00:00:00Z"
+          },
+          {
+            "phase": "EXTENDED",
+            "start": "2026-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "want": {
+        "phases": [],
+        "warns": true,
+        "past_support_end": false
+      }
     }
   ]
 }

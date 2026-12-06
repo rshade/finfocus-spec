@@ -62,7 +62,9 @@ func WithEstimateLicense(
 }
 
 // NewLicenseRecommendation builds a valid MODIFY recommendation that names target as the license
-// model. The savings and currency come from the plugin; the SDK does not compute them.
+// model. The savings and currency come from the plugin; the SDK does not compute them. The
+// resource is a placeholder fixture (id "resource-1"), as in plugintesting.NewSpotRecommendation:
+// set rec.Resource to the resource the recommendation concerns before returning it.
 func NewLicenseRecommendation(
 	id string, target pbc.LicenseModel, estimatedSavings float64, currency string,
 ) *pbc.Recommendation {

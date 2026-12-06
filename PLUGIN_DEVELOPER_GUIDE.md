@@ -1537,6 +1537,8 @@ holds that license. Otherwise report the two prices and leave the recommendation
 rec := pluginsdk.NewLicenseRecommendation(
     "vm-42-byol", pbc.LicenseModel_LICENSE_MODEL_BRING_YOUR_OWN, 350, "USD",
 )
+// The helper fills a placeholder resource; set the one the recommendation concerns.
+rec.Resource = &pbc.ResourceRecommendationInfo{Id: "vm-42", Provider: "azure"}
 if err := pluginsdk.ValidateRecommendation(rec); err != nil {
     return nil, err
 }
