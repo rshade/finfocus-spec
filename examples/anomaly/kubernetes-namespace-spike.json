@@ -1,0 +1,33 @@
+{
+  "id": "anomaly-k8s-namespace-spike",
+  "category": "RECOMMENDATION_CATEGORY_ANOMALY",
+  "action_type": "RECOMMENDATION_ACTION_TYPE_INVESTIGATE",
+  "resource": {
+    "id": "deployment/checkout",
+    "name": "checkout",
+    "provider": "kubernetes",
+    "resource_type": "deployment"
+  },
+  "anomaly": {
+    "window_start": "2026-11-25T00:00:00Z",
+    "window_end": "2026-11-26T00:00:00Z",
+    "expected_cost": 40.0,
+    "observed_cost": 95.0,
+    "deviation": 2.1,
+    "deviation_unit": "stddev",
+    "anomaly_type": "cost spike",
+    "metric": "allocated_cost",
+    "dimensions": {
+      "cluster": "prod-eu-1",
+      "namespace": "shop"
+    }
+  },
+  "impact": {
+    "estimated_savings": 0,
+    "currency": "USD",
+    "current_cost": 95.0,
+    "projected_cost": 40.0
+  },
+  "priority": "RECOMMENDATION_PRIORITY_MEDIUM",
+  "source": "allocation-anomaly-detection"
+}

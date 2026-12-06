@@ -58,6 +58,10 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - Fields, validation, windows and dates, and readers
   - `SupportLifecycleSourceService` batches, coverage, and merging a source answer
 
+- **[Anomaly Details](anomaly-action.md)** - Typed details of ANOMALY recommendations
+  - Window, expected and observed cost, deviation, and dimension scope
+  - Validation rules, builders, and examples
+
 - **[License Model](license-model.md)** - License model, prices, and entitlements on cost responses
   - Included and bring-your-own prices, the saving, and license recommendations
   - `LicenseEntitlementSourceService` paging, filters, and validation

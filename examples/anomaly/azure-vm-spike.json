@@ -1,0 +1,32 @@
+{
+  "id": "anomaly-azure-vm-spike",
+  "category": "RECOMMENDATION_CATEGORY_ANOMALY",
+  "action_type": "RECOMMENDATION_ACTION_TYPE_INVESTIGATE",
+  "resource": {
+    "id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-app/providers/Microsoft.Compute/virtualMachines/vm-app-01",
+    "name": "vm-app-01",
+    "provider": "azure",
+    "resource_type": "virtualMachines",
+    "region": "westeurope"
+  },
+  "anomaly": {
+    "window_start": "2026-11-18T00:00:00Z",
+    "window_end": "2026-11-19T00:00:00Z",
+    "detected_at": "2026-11-19T04:00:00Z",
+    "expected_cost": 85.0,
+    "observed_cost": 240.0,
+    "deviation": 182.4,
+    "deviation_unit": "percent",
+    "detection_method": "dynamic_threshold",
+    "anomaly_type": "cost spike",
+    "metric": "ActualCost"
+  },
+  "impact": {
+    "estimated_savings": 0,
+    "currency": "EUR",
+    "current_cost": 240.0,
+    "projected_cost": 85.0
+  },
+  "priority": "RECOMMENDATION_PRIORITY_MEDIUM",
+  "source": "cost-management-anomalies"
+}

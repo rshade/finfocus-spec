@@ -31,6 +31,10 @@
 ## Active Technologies
 
 - Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
+  google.golang.org/grpc, buf v1.32.1; no new dependencies (610-anomaly-action)
+- N/A (one AnomalyAction message and one oneof arm on Recommendation) (610-anomaly-action)
+
+- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
   google.golang.org/grpc, zerolog, buf v1.32.1; no new dependencies (608-actual-cost-provenance)
 - N/A (one CostProvenance enum field on ActualCostResult) (608-actual-cost-provenance)
 

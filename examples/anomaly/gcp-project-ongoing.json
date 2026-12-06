@@ -1,0 +1,30 @@
+{
+  "id": "anomaly-gcp-bigquery-ongoing",
+  "category": "RECOMMENDATION_CATEGORY_ANOMALY",
+  "action_type": "RECOMMENDATION_ACTION_TYPE_INVESTIGATE",
+  "anomaly": {
+    "window_start": "2026-12-01T00:00:00Z",
+    "detected_at": "2026-12-02T09:15:00Z",
+    "expected_cost": 300.0,
+    "observed_cost": 910.0,
+    "deviation": 0.82,
+    "deviation_unit": "score",
+    "detection_method": "forecast_band",
+    "anomaly_type": "cost spike",
+    "metric": "cost",
+    "dimensions": {
+      "project_id": "analytics-prod",
+      "service": "BigQuery",
+      "sku": "Analysis"
+    }
+  },
+  "impact": {
+    "estimated_savings": 0,
+    "currency": "USD",
+    "current_cost": 910.0,
+    "projected_cost": 300.0
+  },
+  "priority": "RECOMMENDATION_PRIORITY_HIGH",
+  "description": "The anomaly is ongoing: no window_end is set.",
+  "source": "billing-anomaly-detection"
+}

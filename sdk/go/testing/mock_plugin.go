@@ -88,7 +88,7 @@ const (
 	confidenceBase             = 0.7   // Base confidence score
 	confidenceStep             = 0.075 // Confidence increment per variation
 	savingsBase                = 50.0  // Base savings amount
-	defaultRecommendationCount = 12    // 12 samples to cover all categories and action types
+	defaultRecommendationCount = 15    // 15 samples to cover all categories, action types, and three anomaly kinds
 	defaultSpotRiskScore       = 0.3   // Default spot interruption risk score
 	defaultPreemptibleRisk     = 0.35  // Default preemptible instance risk score
 	savingsIncrement           = 25.0  // Savings increment per recommendation
@@ -1713,7 +1713,7 @@ func (m *MockPlugin) SetRecommendationsConfig(config RecommendationsConfig) {
 
 // generateAnomalyRecommendation creates a realistic anomaly recommendation with
 // appropriate negative savings (overspend) and descriptive context.
-func generateAnomalyRecommendation(index int, baseInfo *pbc.ResourceRecommendationInfo,
+func generateAnomalyRecommendation(index, ordinal int, baseInfo *pbc.ResourceRecommendationInfo,
 	confidence float64, priority pbc.RecommendationPriority) *pbc.Recommendation {
 	const (
 		anomalyVariations     = 3
@@ -1736,7 +1736,7 @@ func generateAnomalyRecommendation(index int, baseInfo *pbc.ResourceRecommendati
 		description = fmt.Sprintf("Anomaly %d: Cost anomaly requiring investigation", index+1)
 	}
 
-	return &pbc.Recommendation{
+	rec := &pbc.Recommendation{
 		Id:          fmt.Sprintf("rec-anomaly-%d", index+1),
 		Category:    pbc.RecommendationCategory_RECOMMENDATION_CATEGORY_ANOMALY,
 		ActionType:  pbc.RecommendationActionType_RECOMMENDATION_ACTION_TYPE_INVESTIGATE,
@@ -1750,6 +1750,48 @@ func generateAnomalyRecommendation(index int, baseInfo *pbc.ResourceRecommendati
 		},
 		ConfidenceScore: &confidence,
 	}
+	attachAnomalyAction(rec, ordinal)
+	return rec
+}
+
+// attachAnomalyAction sets a typed AnomalyAction on a mock anomaly recommendation. The ordinal picks the
+// kind: 0 is resource-scoped with a closed window, 1 is dimension-scoped with no resource, and 2 is
+// resource-scoped and ongoing (no window end). The numbers are fixtures; nothing is computed from them.
+func attachAnomalyAction(rec *pbc.Recommendation, ordinal int) {
+	const (
+		anomalyKinds      = 3
+		anomalyKindClosed = 0
+		anomalyKindDims   = 1
+		fixtureExpected   = 100.0
+		fixtureObserved   = 340.0
+		fixtureDeviation  = 3.2
+		windowDays        = 3
+		detectedAfter     = 36 * time.Hour
+	)
+	start := time.Date(2026, time.December, 1, 0, 0, 0, 0, time.UTC)
+	action := &pbc.AnomalyAction{
+		WindowStart:     timestamppb.New(start),
+		DetectedAt:      timestamppb.New(start.Add(detectedAfter)),
+		ExpectedCost:    proto.Float64(fixtureExpected),
+		ObservedCost:    proto.Float64(fixtureObserved),
+		Deviation:       proto.Float64(fixtureDeviation),
+		DeviationUnit:   "stddev",
+		DetectionMethod: "mock_model",
+		AnomalyType:     "cost spike",
+		Metric:          "UnblendedCost",
+	}
+	switch ordinal % anomalyKinds {
+	case anomalyKindClosed:
+		action.WindowEnd = timestamppb.New(start.Add(windowDays * 24 * time.Hour))
+	case anomalyKindDims:
+		action.WindowEnd = timestamppb.New(start.Add(windowDays * 24 * time.Hour))
+		action.Dimensions = map[string]string{
+			"account": "mock-account-" + strconv.Itoa(ordinal+1),
+			"product": "mock-product",
+		}
+		rec.Resource = nil
+	}
+	rec.ActionDetail = &pbc.Recommendation_Anomaly{Anomaly: action}
 }
 
 // GenerateSampleRecommendations creates realistic test recommendation data including anomalies.
@@ -1807,7 +1849,8 @@ func GenerateSampleRecommendations(count int) []*pbc.Recommendation {
 
 		// For anomalies, use helper function to generate complete recommendation
 		if category == pbc.RecommendationCategory_RECOMMENDATION_CATEGORY_ANOMALY {
-			recs[i] = generateAnomalyRecommendation(i, baseInfo, confidence, priorities[i%len(priorities)])
+			recs[i] = generateAnomalyRecommendation(
+				i, i/len(categories), baseInfo, confidence, priorities[i%len(priorities)])
 			continue
 		}
 

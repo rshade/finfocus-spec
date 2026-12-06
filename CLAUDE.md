@@ -1500,7 +1500,32 @@ parallel subtests complete.
 - The lifecycle readers, lifecycle, vulnerability, and entitlement response validators each have a benchmark at
   0 allocs/op next to their rule (`support_lifecycle_test.go`, `vulnerability_test.go`, `license_entitlement_test.go`).
 
+### Anomaly Action Pattern (610-anomaly-action, issue 690)
+
+- `Recommendation.anomaly = 23` (`AnomalyAction`, oneof arm). The issue said 22, but 22 became
+  `target_license_model` in 609; oneof arms and fields share one number space, so check the whole message.
+  Anomalies stay on `GetRecommendations`: no RPC, no capability.
+- The rule is `plugintesting.ValidateRecommendationAnomaly(category, arm, hasResource)` (six `ErrAnomaly*`
+  sentinels, `MaxAnomalyTextLength` 128). `pluginsdk` aliases them and `validateRecommendationAnomaly`
+  (`anomaly.go`) wraps and also runs `validateMetadataMap` on `dimensions`. It is called behind
+  `rec.ActionDetail != nil`; recommendations with no arm stay 0 allocs/op.
+- A dimension-scoped anomaly has no resource, so `ValidateRecommendation` skips the resource-required check
+  when the arm is present and lets the arm rule report scope. This was the provisional answer to an owner
+  question; recommendations without the arm still need a resource.
+- Nothing is computed or cross-checked: not the deviation, a drift, or agreement with `RecommendationImpact`.
+  The scorer request validator ignores the arm (`TestScoreRequestIgnoresAnomalyArm`).
+- The mock's anomalies rotate by ordinal: resource-scoped, dimension-scoped (no resource), ongoing.
+  `defaultRecommendationCount` is 15 so all three appear. Its overspend savings are negative, which
+  `ValidateRecommendationImpact` rejects; tests that run the full validator zero them on a copy.
+  `NewAnomalyRecommendation` uses a placeholder resource `resource-1`.
+- No Standard conformance check was added: anomaly data is vendor-specific and judging it would break the
+  604 rule that checks never judge values.
+
 ## Active Technologies
+
+- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
+  google.golang.org/grpc, buf v1.32.1; no new dependencies (610-anomaly-action)
+- N/A (one AnomalyAction message and one oneof arm on Recommendation) (610-anomaly-action)
 
 - Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
   google.golang.org/grpc, connectrpc.com/connect, buf v1.32.1; no new dependencies (609-itam-support-lifecycle)
@@ -1738,6 +1763,12 @@ A comprehensive migration guide is available in [MIGRATION.md](./MIGRATION.md) f
 See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable documentation.
 
 ## Recent Changes
+
+- 610-anomaly-action: Added AnomalyAction and the `anomaly` arm (field 23) of Recommendation.action_detail
+  (window, expected and observed cost, deviation and unit, scope by resource or dimensions), the rule
+  plugintesting.ValidateRecommendationAnomaly with six ErrAnomaly* sentinels run from ValidateRecommendation,
+  NewAnomalyRecommendation, typed anomalies in the mock plugin, the TypeScript AnomalyActionBuilder, and
+  `docs/anomaly-action.md`. A recommendation with the arm and dimensions may omit `resource` (issue 690)
 
 - 609-itam-support-lifecycle: Added the support lifecycle on projected and estimate responses (fields 19 and 9),
   license model and prices (projected 20 to 25, estimate 10 to 15), and license recommendations

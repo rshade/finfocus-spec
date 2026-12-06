@@ -1395,6 +1395,10 @@ key for its provider and no entry matches its type. A missing map or key means t
 A source-only plugin should set `PluginInfo.Capabilities` explicitly. Inference also adds the four pricing
 capabilities, and `Serve` logs a warning otherwise.
 
+Anomaly recommendations carry typed details in the `anomaly` arm of `Recommendation.action_detail`. Build one
+with `pluginsdk.NewAnomalyRecommendation` (its resource is a placeholder) and see
+[docs/anomaly-action.md](../../../docs/anomaly-action.md) for the rules and the dimension-scoped case.
+
 See [docs/support-lifecycle.md](../../../docs/support-lifecycle.md), [docs/license-model.md](../../../docs/license-model.md),
 and [docs/vulnerability-source.md](../../../docs/vulnerability-source.md) for the rules.
 

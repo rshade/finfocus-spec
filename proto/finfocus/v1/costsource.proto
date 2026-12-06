@@ -1596,7 +1596,8 @@ enum RecommendationCategory {
   // Cost anomaly requiring investigation.
   // Used for unusual spending patterns detected by cost management services
   // (AWS Cost Anomaly Detection, Azure Cost Management Anomalies, etc.).
-  // Anomaly recommendations SHOULD use RECOMMENDATION_ACTION_TYPE_INVESTIGATE.
+  // Anomaly recommendations SHOULD use RECOMMENDATION_ACTION_TYPE_INVESTIGATE and MAY carry the typed
+  // details in Recommendation.anomaly (AnomalyAction).
   // Using other action types is valid but discouraged except when specific
   // remediation suggestions are available for certain anomaly types.
   RECOMMENDATION_CATEGORY_ANOMALY = 5;
@@ -1634,7 +1635,8 @@ enum RecommendationActionType {
   // Investigate anomaly or issue requiring human analysis.
   // No automated remediation is appropriate; the recommendation indicates
   // something unusual that requires manual investigation.
-  // Commonly paired with RECOMMENDATION_CATEGORY_ANOMALY for cost anomalies.
+  // Commonly paired with RECOMMENDATION_CATEGORY_ANOMALY for cost anomalies, whose typed details are
+  // carried in Recommendation.anomaly (AnomalyAction).
   RECOMMENDATION_ACTION_TYPE_INVESTIGATE = 12;
 }
 
@@ -1846,6 +1848,9 @@ message Recommendation {
     CommitmentAction commitment = 7;
     KubernetesAction kubernetes = 8;
     ModifyAction modify = 9;
+    // anomaly carries the typed details of a cost anomaly a vendor detected. Valid only with
+    // RECOMMENDATION_CATEGORY_ANOMALY. A dimension-scoped anomaly (non-empty dimensions) may omit resource.
+    AnomalyAction anomaly = 23;
   }
 
   // impact contains the financial impact assessment
@@ -2089,6 +2094,40 @@ message ModifyAction {
   map<string, string> current_config = 2;
   // recommended_config is the recommended configuration
   map<string, string> recommended_config = 3;
+}
+
+// AnomalyAction describes a cost anomaly that a vendor detected. Use it with
+// RECOMMENDATION_CATEGORY_ANOMALY, normally with RECOMMENDATION_ACTION_TYPE_INVESTIGATE.
+// Amounts use RecommendationImpact.currency. The SDK never computes or cross-checks any value here;
+// every number is the vendor's. RecommendationImpact keeps its meaning (savings, current and projected
+// cost) and is filled as for any recommendation.
+message AnomalyAction {
+  // window_start is the start of the anomalous period (inclusive). REQUIRED.
+  google.protobuf.Timestamp window_start = 1;
+  // window_end is the end of the anomalous period (exclusive). Unset while the anomaly is ongoing.
+  // When set it must be after window_start.
+  google.protobuf.Timestamp window_end = 2;
+  // detected_at is when the vendor detected the anomaly. No ordering rule against the window.
+  google.protobuf.Timestamp detected_at = 3;
+  // expected_cost is the cost the vendor expected over the window. Not negative when set.
+  optional double expected_cost = 4;
+  // observed_cost is the cost observed over the window. Not negative when set.
+  optional double observed_cost = 5;
+  // deviation is the vendor's deviation value; its unit is deviation_unit. May be negative.
+  optional double deviation = 6;
+  // deviation_unit is the unit of deviation, for example "stddev", "percent", or "score". At most 128 bytes.
+  string deviation_unit = 7;
+  // detection_method is the vendor's detection method, for example "ai_model". At most 128 bytes.
+  string detection_method = 8;
+  // anomaly_type is the vendor's anomaly type, for example "cost spike". At most 128 bytes.
+  string anomaly_type = 9;
+  // metric is the cost metric the vendor evaluated, for example "BilledCost". At most 128 bytes.
+  string metric = 10;
+  // dimensions are billing dimensions that scope the anomaly when it is not tied to one resource, for
+  // example vendor account, region, and service. Same limits as Recommendation.metadata (at most 32
+  // entries, keys up to 64 printable ASCII bytes, values up to 1024 bytes of UTF-8 without control
+  // characters). A recommendation needs a resource, at least one dimension, or both.
+  map<string, string> dimensions = 11;
 }
 
 // =============================================================================

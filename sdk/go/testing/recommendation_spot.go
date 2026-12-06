@@ -67,7 +67,7 @@ func NewSpotRecommendation(id string, risk float64) *pbc.Recommendation {
 		Category:   pbc.RecommendationCategory_RECOMMENDATION_CATEGORY_COST,
 		ActionType: pbc.RecommendationActionType_RECOMMENDATION_ACTION_TYPE_MODIFY,
 		Resource: &pbc.ResourceRecommendationInfo{
-			Id:       "resource-1",
+			Id:       placeholderResourceID,
 			Provider: mockParseProvider,
 		},
 		Impact: &pbc.RecommendationImpact{

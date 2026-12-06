@@ -66,6 +66,7 @@ export {
 } from "./builders/contract-commitment.js";
 export { BillingPeriodBuilder, InvoiceDetailBuilder } from "./builders/invoice-datasets.js";
 export { SupportLifecycleBuilder } from "./builders/support-lifecycle.js";
+export { AnomalyActionBuilder } from "./builders/anomaly-action.js";
 
 // Utilities
 export { actualCostIterator, recommendationsIterator } from "./utils/pagination.js";

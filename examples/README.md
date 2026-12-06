@@ -70,6 +70,12 @@ demonstrating various cloud provider pricing models and billing patterns.
 
 - **[kubernetes-namespace-cpu.json](specs/kubernetes-namespace-cpu.json)**: Kubernetes namespace CPU pricing via Kubecost
 
+## Anomaly Recommendation Examples
+
+`anomaly/` holds one `Recommendation` per provider with the typed `anomaly` arm: AWS and GCP are
+dimension-scoped (GCP is ongoing), Azure and Kubernetes are resource-scoped. See
+[docs/anomaly-action.md](../docs/anomaly-action.md).
+
 ## Billing Models Demonstrated
 
 ### Time-Based Billing

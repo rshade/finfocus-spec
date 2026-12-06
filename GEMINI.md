@@ -54,6 +54,10 @@ tools to create a robust ecosystem of cost-estimation plugins.
 ## Active Technologies
 
 - Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
+  google.golang.org/grpc, buf v1.32.1; no new dependencies (610-anomaly-action)
+- N/A (one AnomalyAction message and one oneof arm on Recommendation) (610-anomaly-action)
+
+- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
   google.golang.org/grpc, zerolog, buf v1.32.1; no new dependencies (608-actual-cost-provenance)
 - N/A (one CostProvenance enum field on ActualCostResult) (608-actual-cost-provenance)
 
@@ -119,6 +123,12 @@ tools to create a robust ecosystem of cost-estimation plugins.
 - JSON Schema (Draft 2020-12) for PricingSpec and BudgetSpec validation (001-get-budgets-rpc)
 
 ## Recent Changes
+
+- 610-anomaly-action: Added AnomalyAction and the `anomaly` arm (field 23) of Recommendation.action_detail
+  (window, expected and observed cost, deviation and unit, scope by resource or dimensions), the rule
+  plugintesting.ValidateRecommendationAnomaly with six ErrAnomaly* sentinels run from ValidateRecommendation,
+  NewAnomalyRecommendation, typed anomalies in the mock plugin, the TypeScript AnomalyActionBuilder, and
+  `docs/anomaly-action.md`. A recommendation with the arm and dimensions may omit `resource` (issue 690)
 
 - 608-actual-cost-provenance: Added the CostProvenance enum (UNSPECIFIED, BILLED, ESTIMATED) and
   ActualCostResult.provenance (field 10) so hosts can prefer a billed result over an estimate;
