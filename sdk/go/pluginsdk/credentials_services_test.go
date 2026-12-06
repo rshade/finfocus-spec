@@ -21,7 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -100,13 +101,13 @@ func connectCall[Req, Resp any](
 	ctx context.Context,
 	header http.Header,
 	msg *Req,
-	call func(context.Context, *connect.Request[Req]) (*connect.Response[Resp], error),
+	call func(context.Context, *Req) (*Resp, error),
 ) error {
-	req := connect.NewRequest(msg)
+	ctx, info := connect.NewClientContext(ctx)
 	for key, values := range header {
-		req.Header()[key] = values
+		info.RequestHeader().SetValues(key, values)
 	}
-	_, err := call(ctx, req)
+	_, err := call(ctx, msg)
 	return err
 }
 
@@ -119,7 +120,9 @@ var optionalServiceCalls = []optionalServiceCall{
 			return err
 		},
 		web: func(baseURL string, ctx context.Context, header http.Header) error {
-			client := pbcconnect.NewUsageSourceServiceClient(http.DefaultClient, baseURL)
+			client := pbcconnect.NewUsageSourceServiceClient(
+				connect.NewClient(connecthttp.NewTransport(http.DefaultClient, baseURL)),
+			)
 			return connectCall(ctx, header, &pbc.GetStatsRequest{}, client.GetStats)
 		},
 	},
@@ -130,7 +133,9 @@ var optionalServiceCalls = []optionalServiceCall{
 			return err
 		},
 		web: func(baseURL string, ctx context.Context, header http.Header) error {
-			client := pbcconnect.NewAllocatorServiceClient(http.DefaultClient, baseURL)
+			client := pbcconnect.NewAllocatorServiceClient(
+				connect.NewClient(connecthttp.NewTransport(http.DefaultClient, baseURL)),
+			)
 			return connectCall(ctx, header, &pbc.AllocateRequest{}, client.Allocate)
 		},
 	},
@@ -142,7 +147,9 @@ var optionalServiceCalls = []optionalServiceCall{
 			return err
 		},
 		web: func(baseURL string, ctx context.Context, header http.Header) error {
-			client := pbcconnect.NewRecommendationScorerServiceClient(http.DefaultClient, baseURL)
+			client := pbcconnect.NewRecommendationScorerServiceClient(
+				connect.NewClient(connecthttp.NewTransport(http.DefaultClient, baseURL)),
+			)
 			return connectCall(ctx, header, &pbc.ScoreRecommendationsRequest{}, client.ScoreRecommendations)
 		},
 	},
@@ -154,7 +161,9 @@ var optionalServiceCalls = []optionalServiceCall{
 			return err
 		},
 		web: func(baseURL string, ctx context.Context, header http.Header) error {
-			client := pbcconnect.NewSupplementalDatasetServiceClient(http.DefaultClient, baseURL)
+			client := pbcconnect.NewSupplementalDatasetServiceClient(
+				connect.NewClient(connecthttp.NewTransport(http.DefaultClient, baseURL)),
+			)
 			return connectCall(ctx, header, &pbc.GetContractCommitmentsRequest{}, client.GetContractCommitments)
 		},
 	},
@@ -166,7 +175,9 @@ var optionalServiceCalls = []optionalServiceCall{
 			return err
 		},
 		web: func(baseURL string, ctx context.Context, header http.Header) error {
-			client := pbcconnect.NewSupplementalDatasetServiceClient(http.DefaultClient, baseURL)
+			client := pbcconnect.NewSupplementalDatasetServiceClient(
+				connect.NewClient(connecthttp.NewTransport(http.DefaultClient, baseURL)),
+			)
 			return connectCall(ctx, header, &pbc.GetBillingPeriodsRequest{}, client.GetBillingPeriods)
 		},
 	},
@@ -178,7 +189,9 @@ var optionalServiceCalls = []optionalServiceCall{
 			return err
 		},
 		web: func(baseURL string, ctx context.Context, header http.Header) error {
-			client := pbcconnect.NewSupplementalDatasetServiceClient(http.DefaultClient, baseURL)
+			client := pbcconnect.NewSupplementalDatasetServiceClient(
+				connect.NewClient(connecthttp.NewTransport(http.DefaultClient, baseURL)),
+			)
 			return connectCall(ctx, header, &pbc.GetInvoiceDetailsRequest{}, client.GetInvoiceDetails)
 		},
 	},

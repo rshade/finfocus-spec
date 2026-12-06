@@ -21,6 +21,7 @@ import (
 	"net/http"
 	"slices"
 
+	connect "connectrpc.com/connect/v2"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/metadata"
 )
@@ -314,7 +315,7 @@ func contextWithCredentialResult(ctx context.Context, creds Credentials, err err
 	return WithCredentials(ctx, creds)
 }
 
-func applyCredentialHTTPHeaders(ctx context.Context, header http.Header) {
+func applyCredentialHTTPHeaders(ctx context.Context, header *connect.Header) {
 	if header == nil {
 		return
 	}

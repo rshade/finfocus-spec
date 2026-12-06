@@ -20,7 +20,8 @@ import (
 	"errors"
 	"testing"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connectproto"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
@@ -37,7 +38,7 @@ import (
 func TestWrapRPCErrorReportsConnectCodeAsGRPCStatus(t *testing.T) {
 	for code := codes.Canceled; code <= codes.Unauthenticated; code++ {
 		t.Run(code.String(), func(t *testing.T) {
-			connectErr := connect.NewError(connect.Code(code), errors.New("child said no"))
+			connectErr := connect.NewError(connect.Code(code), "child said no")
 			err := wrapRPCError(context.Background(), "GetProjectedCost", connectErr)
 
 			st, ok := status.FromError(err)
@@ -54,10 +55,10 @@ func TestWrapRPCErrorReportsConnectCodeAsGRPCStatus(t *testing.T) {
 }
 
 func TestWrapRPCErrorKeepsDetails(t *testing.T) {
-	connectErr := connect.NewError(connect.CodeInvalidArgument, errors.New("too many"))
-	detail, err := connect.NewErrorDetail(&errdetails.ErrorInfo{Reason: "BATCH_TOO_LARGE"})
+	connectErr := connect.NewError(connect.CodeInvalidArgument, "too many")
+	detail, err := connectproto.NewErrorDetail(&errdetails.ErrorInfo{Reason: "BATCH_TOO_LARGE"})
 	require.NoError(t, err)
-	connectErr.AddDetail(detail)
+	connectErr = connectErr.WithDetail(detail)
 
 	st := status.Convert(wrapRPCError(context.Background(), "BatchCost", connectErr))
 	require.Len(t, st.Details(), 1)
@@ -69,7 +70,7 @@ func TestWrapRPCErrorKeepsDetails(t *testing.T) {
 func TestWrapRPCErrorWithCancelledContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	connectErr := connect.NewError(connect.CodeCanceled, errors.New("canceled"))
+	connectErr := connect.NewError(connect.CodeCanceled, "canceled")
 
 	err := wrapRPCError(ctx, "Name", connectErr)
 	assert.Equal(t, codes.Canceled, status.Code(err))
@@ -112,28 +113,28 @@ func unregisteredDetail(t *testing.T, value string) (*connect.ErrorDetail, proto
 	// Only the *anypb.Any is kept, as for a detail read off the wire, so Value must decode it.
 	packed, err := anypb.New(msg)
 	require.NoError(t, err)
-	detail, err := connect.NewErrorDetail(packed)
+	detail, err := connectproto.NewErrorDetail(packed)
 	require.NoError(t, err)
 	return detail, descriptor.FullName()
 }
 
 func TestWrapRPCErrorKeepsUndecodableDetailsInOrder(t *testing.T) {
-	first, err := connect.NewErrorDetail(&errdetails.ErrorInfo{Reason: "FIRST"})
+	first, err := connectproto.NewErrorDetail(&errdetails.ErrorInfo{Reason: "FIRST"})
 	require.NoError(t, err)
 	unknown, unknownName := unregisteredDetail(t, "from the child")
-	last, err := connect.NewErrorDetail(&errdetails.ErrorInfo{Reason: "LAST"})
+	last, err := connectproto.NewErrorDetail(&errdetails.ErrorInfo{Reason: "LAST"})
 	require.NoError(t, err)
 
-	connectErr := connect.NewError(connect.CodeFailedPrecondition, errors.New("not configured"))
-	connectErr.AddDetail(first)
-	connectErr.AddDetail(unknown)
-	connectErr.AddDetail(last)
+	connectErr := connect.NewError(connect.CodeFailedPrecondition, "not configured")
+	connectErr = connectErr.WithDetail(first)
+	connectErr = connectErr.WithDetail(unknown)
+	connectErr = connectErr.WithDetail(last)
 
 	got := status.Convert(wrapRPCError(context.Background(), "Supports", connectErr)).Proto().GetDetails()
 	require.Len(t, got, 3, "a detail the router cannot decode is forwarded, not dropped")
 
 	assert.Equal(t, "type.googleapis.com/google.rpc.ErrorInfo", got[0].GetTypeUrl())
 	assert.Equal(t, "type.googleapis.com/"+string(unknownName), got[1].GetTypeUrl())
-	assert.Equal(t, unknown.Bytes(), got[1].GetValue(), "the raw bytes are untouched")
+	assert.Equal(t, unknown.Value, got[1].GetValue(), "the raw bytes are untouched")
 	assert.Equal(t, "type.googleapis.com/google.rpc.ErrorInfo", got[2].GetTypeUrl())
 }

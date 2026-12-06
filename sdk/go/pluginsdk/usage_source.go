@@ -17,7 +17,6 @@ package pluginsdk
 import (
 	"context"
 
-	"connectrpc.com/connect"
 	"github.com/rs/zerolog"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
@@ -44,13 +43,13 @@ type usageSourceConnectHandler struct {
 }
 
 func (h *usageSourceConnectHandler) GetStats(
-	ctx context.Context, req *connect.Request[pbc.GetStatsRequest],
-) (*connect.Response[pbc.GetStatsResponse], error) {
-	resp, err := h.provider.GetStats(ctx, req.Msg)
+	ctx context.Context, req *pbc.GetStatsRequest,
+) (*pbc.GetStatsResponse, error) {
+	resp, err := h.provider.GetStats(ctx, req)
 	if err != nil {
 		return nil, toConnectError(err)
 	}
-	return connect.NewResponse(resp), nil
+	return resp, nil
 }
 
 // warnInferredOnlyCapabilities logs one warning per service-only provider

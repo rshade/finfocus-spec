@@ -17,8 +17,6 @@ package pluginsdk
 import (
 	"context"
 
-	"connectrpc.com/connect"
-
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 	plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
 )
@@ -84,11 +82,11 @@ type allocatorConnectHandler struct {
 }
 
 func (h *allocatorConnectHandler) Allocate(
-	ctx context.Context, req *connect.Request[pbc.AllocateRequest],
-) (*connect.Response[pbc.AllocateResponse], error) {
-	resp, err := h.provider.Allocate(ctx, req.Msg)
+	ctx context.Context, req *pbc.AllocateRequest,
+) (*pbc.AllocateResponse, error) {
+	resp, err := h.provider.Allocate(ctx, req)
 	if err != nil {
 		return nil, toConnectError(err)
 	}
-	return connect.NewResponse(resp), nil
+	return resp, nil
 }

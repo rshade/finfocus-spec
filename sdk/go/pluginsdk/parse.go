@@ -19,7 +19,6 @@ import (
 	"fmt"
 	"slices"
 
-	"connectrpc.com/connect"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -104,13 +103,13 @@ type costParseConnectHandler struct {
 // Parse adapts the shared dispatch result to Connect.
 func (h *costParseConnectHandler) Parse(
 	ctx context.Context,
-	req *connect.Request[pbc.ParseRequest],
-) (*connect.Response[pbc.ParseResponse], error) {
-	resp, err := dispatchParse(ctx, h.provider, h.limits, req.Msg)
+	req *pbc.ParseRequest,
+) (*pbc.ParseResponse, error) {
+	resp, err := dispatchParse(ctx, h.provider, h.limits, req)
 	if err != nil {
 		return nil, toConnectError(err)
 	}
-	return connect.NewResponse(resp), nil
+	return resp, nil
 }
 
 func configuredParseLimits(ctx context.Context, config ServeConfig) (*ParseLimits, error) {

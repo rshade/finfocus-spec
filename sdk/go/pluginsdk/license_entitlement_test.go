@@ -21,7 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -98,15 +99,17 @@ func startLicenseEntitlementServer(
 	})
 
 	if web {
-		client := pbcconnect.NewLicenseEntitlementSourceServiceClient(http.DefaultClient, "http://"+addr)
+		client := pbcconnect.NewLicenseEntitlementSourceServiceClient(
+			connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
+		)
 		return addr, func(ctx context.Context, req *pbc.GetLicenseEntitlementsRequest) (
 			*pbc.GetLicenseEntitlementsResponse, error,
 		) {
-			resp, callErr := client.GetLicenseEntitlements(ctx, connect.NewRequest(req))
+			resp, callErr := client.GetLicenseEntitlements(ctx, req)
 			if callErr != nil {
 				return nil, callErr
 			}
-			return resp.Msg, nil
+			return resp, nil
 		}
 	}
 
@@ -187,17 +190,16 @@ func TestLicenseEntitlementNotRegistered(t *testing.T) {
 
 func checkLicenseEntitlementHealth(t *testing.T, addr string) (*healthpb.HealthCheckResponse, error) {
 	t.Helper()
-	client := connect.NewClient[healthpb.HealthCheckRequest, healthpb.HealthCheckResponse](
-		http.DefaultClient, "http://"+addr+"/grpc.health.v1.Health/Check")
+	client := connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr))
 	ctx, cancel := context.WithTimeout(context.Background(), usageCallTimeout)
 	defer cancel()
-	resp, err := client.CallUnary(ctx, connect.NewRequest(&healthpb.HealthCheckRequest{
+	resp, err := healthCheckCall(ctx, client, &healthpb.HealthCheckRequest{
 		Service: pbcconnect.LicenseEntitlementSourceServiceName,
-	}))
+	})
 	if err != nil {
 		return nil, err
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 func TestLicenseEntitlementHealth(t *testing.T) {

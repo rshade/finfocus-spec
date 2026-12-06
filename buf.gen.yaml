@@ -11,9 +11,9 @@ plugins:
     out: sdk/go/proto
     opt:
       - paths=source_relative
-  # Pin the v1 generator. The unpinned plugin emits connectrpc.com/connect/v2 and
-  # rewrites every *.connect.go file. That fails generate, lint, and benchmarks.
-  - remote: buf.build/connectrpc/go:v1.21.0
+  # Pin the v2 generator explicitly. v2 generated code imports connectrpc.com/connect/v2
+  # and is always in the simple style. An unpinned plugin may drift to a different major.
+  - remote: buf.build/connectrpc/go:v2.0.2
     out: sdk/go/proto
     opt:
       - paths=source_relative

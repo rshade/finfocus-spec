@@ -4,11 +4,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http"
 	"net/http/httptest"
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -87,19 +89,21 @@ func TestGetRecommendationHistory_Transports(t *testing.T) {
 	}
 	protocols := []struct {
 		name    string
-		options []connect.ClientOption
+		options []connecthttp.Option
 	}{
 		{name: "Connect"},
-		{name: "gRPC", options: []connect.ClientOption{connect.WithGRPC()}},
-		{name: "gRPCWeb", options: []connect.ClientOption{connect.WithGRPCWeb()}},
+		{name: "gRPC", options: []connecthttp.Option{connecthttp.WithGRPC()}},
+		{name: "gRPCWeb", options: []connecthttp.Option{connecthttp.WithGRPCWeb()}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			path, handler := pbcconnect.NewCostSourceServiceHandler(
+			connectServer := connect.NewServer()
+			pbcconnect.RegisterCostSourceServiceHandler(connectServer,
 				pluginsdk.NewConnectHandler(pluginsdk.NewServer(tt.plugin)),
 			)
-			require.Equal(t, "/finfocus.v1.CostSourceService/", path)
-			server := httptest.NewUnstartedServer(handler)
+			mux := http.NewServeMux()
+			connecthttp.Mount(mux, connectServer)
+			server := httptest.NewUnstartedServer(mux)
 			server.EnableHTTP2 = true
 			server.StartTLS()
 			defer server.Close()

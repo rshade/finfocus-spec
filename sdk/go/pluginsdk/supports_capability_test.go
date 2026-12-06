@@ -25,7 +25,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	"github.com/stretchr/testify/assert"
@@ -77,13 +78,15 @@ func startSupportsServer(t *testing.T, plugin Plugin, web bool) supportsCall {
 	})
 
 	if web {
-		client := pbcconnect.NewCostSourceServiceClient(http.DefaultClient, "http://"+addr)
+		client := pbcconnect.NewCostSourceServiceClient(
+			connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
+		)
 		return func(ctx context.Context, req *pbc.SupportsRequest) (*pbc.SupportsResponse, error) {
-			resp, callErr := client.Supports(ctx, connect.NewRequest(req))
+			resp, callErr := client.Supports(ctx, req)
 			if callErr != nil {
 				return nil, callErr
 			}
-			return resp.Msg, nil
+			return resp, nil
 		}
 	}
 

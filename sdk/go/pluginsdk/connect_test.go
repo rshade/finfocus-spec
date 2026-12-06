@@ -11,7 +11,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
@@ -72,11 +73,11 @@ func TestConnectHandler_Name(t *testing.T) {
 	handler := pluginsdk.NewConnectHandler(server)
 
 	ctx := context.Background()
-	req := connect.NewRequest(&pbc.NameRequest{})
+	req := &pbc.NameRequest{}
 
 	resp, err := handler.Name(ctx, req)
 	require.NoError(t, err)
-	assert.Equal(t, "test-plugin", resp.Msg.GetName())
+	assert.Equal(t, "test-plugin", resp.GetName())
 }
 
 func TestConnectHandler_EstimateCost(t *testing.T) {
@@ -85,14 +86,14 @@ func TestConnectHandler_EstimateCost(t *testing.T) {
 	handler := pluginsdk.NewConnectHandler(server)
 
 	ctx := context.Background()
-	req := connect.NewRequest(&pbc.EstimateCostRequest{
+	req := &pbc.EstimateCostRequest{
 		ResourceType: "aws:ec2/instance:Instance",
-	})
+	}
 
 	resp, err := handler.EstimateCost(ctx, req)
 	require.NoError(t, err)
-	assert.InDelta(t, 100.0, resp.Msg.GetCostMonthly(), 0.01)
-	assert.Equal(t, "USD", resp.Msg.GetCurrency())
+	assert.InDelta(t, 100.0, resp.GetCostMonthly(), 0.01)
+	assert.Equal(t, "USD", resp.GetCurrency())
 }
 
 func TestConnectHandler_BatchCostFallback(t *testing.T) {
@@ -101,7 +102,7 @@ func TestConnectHandler_BatchCostFallback(t *testing.T) {
 	handler := pluginsdk.NewConnectHandler(server)
 
 	ctx := context.Background()
-	req := connect.NewRequest(&pbc.BatchCostRequest{
+	req := &pbc.BatchCostRequest{
 		QueryType: pbc.CostQueryType_COST_QUERY_TYPE_ESTIMATE,
 		Resources: []*pbc.ResourceDescriptor{
 			{
@@ -109,13 +110,13 @@ func TestConnectHandler_BatchCostFallback(t *testing.T) {
 				ResourceType: "ec2",
 			},
 		},
-	})
+	}
 
 	resp, err := handler.BatchCost(ctx, req)
 	require.NoError(t, err)
-	require.Len(t, resp.Msg.GetResults(), 1)
-	assert.Nil(t, resp.Msg.GetResults()[0].GetError())
-	assert.NotNil(t, resp.Msg.GetResults()[0].GetCostData().GetEstimate())
+	require.Len(t, resp.GetResults(), 1)
+	assert.Nil(t, resp.GetResults()[0].GetError())
+	assert.NotNil(t, resp.GetResults()[0].GetCostData().GetEstimate())
 }
 
 func TestConnectHandler_BatchCostCancelledContext(t *testing.T) {
@@ -126,12 +127,12 @@ func TestConnectHandler_BatchCostCancelledContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel() // cancel immediately
 
-	req := connect.NewRequest(&pbc.BatchCostRequest{
+	req := &pbc.BatchCostRequest{
 		QueryType: pbc.CostQueryType_COST_QUERY_TYPE_ESTIMATE,
 		Resources: []*pbc.ResourceDescriptor{
 			{Provider: "aws", ResourceType: "ec2"},
 		},
-	})
+	}
 
 	resp, err := handler.BatchCost(ctx, req)
 	if err != nil {
@@ -139,8 +140,8 @@ func TestConnectHandler_BatchCostCancelledContext(t *testing.T) {
 			"expected context cancellation error, got: %v", err)
 		return
 	}
-	require.Len(t, resp.Msg.GetResults(), 1)
-	result := resp.Msg.GetResults()[0]
+	require.Len(t, resp.GetResults(), 1)
+	result := resp.GetResults()[0]
 	require.NotNil(t, result.GetError(), "per-resource error expected when context is cancelled")
 	assert.Equal(t, int32(codes.Canceled), result.GetError().GetCode(),
 		"per-resource error should be cancellation")
@@ -291,21 +292,20 @@ func TestServeConnect_ConnectClient(t *testing.T) {
 
 	// Create Connect client
 	client := pbcconnect.NewCostSourceServiceClient(
-		http.DefaultClient,
-		"http://"+addr,
+		connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
 	)
 
 	// Test Name RPC
-	nameResp, err := client.Name(ctx, connect.NewRequest(&pbc.NameRequest{}))
+	nameResp, err := client.Name(ctx, &pbc.NameRequest{})
 	require.NoError(t, err)
-	assert.Equal(t, "client-test-plugin", nameResp.Msg.GetName())
+	assert.Equal(t, "client-test-plugin", nameResp.GetName())
 
 	// Test EstimateCost RPC
-	estimateResp, err := client.EstimateCost(ctx, connect.NewRequest(&pbc.EstimateCostRequest{
+	estimateResp, err := client.EstimateCost(ctx, &pbc.EstimateCostRequest{
 		ResourceType: "aws:ec2/instance:Instance",
-	}))
+	})
 	require.NoError(t, err)
-	assert.InDelta(t, 100.0, estimateResp.Msg.GetCostMonthly(), 0.01)
+	assert.InDelta(t, 100.0, estimateResp.GetCostMonthly(), 0.01)
 
 	// Cleanup
 	// Shutdown waits 5s on a pooled connection that never sent a request.
@@ -987,8 +987,7 @@ func TestServeConnect_ConcurrentRequests(t *testing.T) {
 	waitForServer(t, addr)
 
 	client := pbcconnect.NewCostSourceServiceClient(
-		http.DefaultClient,
-		"http://"+addr,
+		connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
 	)
 
 	// Run 100 concurrent requests
@@ -997,7 +996,7 @@ func TestServeConnect_ConcurrentRequests(t *testing.T) {
 
 	for range concurrency {
 		go func() {
-			_, reqErr := client.Name(context.Background(), connect.NewRequest(&pbc.NameRequest{}))
+			_, reqErr := client.Name(context.Background(), &pbc.NameRequest{})
 			doneCh <- reqErr
 		}()
 	}
@@ -1081,14 +1080,13 @@ func TestServeConnect_GracefulShutdown(t *testing.T) {
 	waitForServer(t, addr)
 
 	client := pbcconnect.NewCostSourceServiceClient(
-		http.DefaultClient,
-		"http://"+addr,
+		connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
 	)
 
 	// Start a slow request
 	reqDone := make(chan error)
 	go func() {
-		_, reqErr := client.Name(context.Background(), connect.NewRequest(&pbc.NameRequest{}))
+		_, reqErr := client.Name(context.Background(), &pbc.NameRequest{})
 		reqDone <- reqErr
 	}()
 
@@ -1165,22 +1163,22 @@ func TestConnectHandler_PreservesStatusCodes(t *testing.T) {
 		"GetProjectedCost": func() error {
 			_, err := handler.GetProjectedCost(
 				ctx,
-				connect.NewRequest(&pbc.GetProjectedCostRequest{Resource: resource}),
+				&pbc.GetProjectedCostRequest{Resource: resource},
 			)
 			return err
 		},
 		"GetActualCost": func() error {
-			_, err := handler.GetActualCost(ctx, connect.NewRequest(&pbc.GetActualCostRequest{ResourceId: "i-1"}))
+			_, err := handler.GetActualCost(ctx, &pbc.GetActualCostRequest{ResourceId: "i-1"})
 			return err
 		},
 		"GetPricingSpec": func() error {
-			_, err := handler.GetPricingSpec(ctx, connect.NewRequest(&pbc.GetPricingSpecRequest{Resource: resource}))
+			_, err := handler.GetPricingSpec(ctx, &pbc.GetPricingSpecRequest{Resource: resource})
 			return err
 		},
 		"EstimateCost": func() error {
-			_, err := handler.EstimateCost(ctx, connect.NewRequest(&pbc.EstimateCostRequest{
+			_, err := handler.EstimateCost(ctx, &pbc.EstimateCostRequest{
 				ResourceType: "aws:ec2/instance:Instance",
-			}))
+			})
 			return err
 		},
 	}
@@ -1195,7 +1193,7 @@ func TestConnectHandler_PreservesStatusCodes(t *testing.T) {
 	}
 
 	t.Run("GetPluginInfo without info", func(t *testing.T) {
-		_, err := handler.GetPluginInfo(ctx, connect.NewRequest(&pbc.GetPluginInfoRequest{}))
+		_, err := handler.GetPluginInfo(ctx, &pbc.GetPluginInfoRequest{})
 		assert.Equal(t, connect.CodeUnimplemented, connect.CodeOf(err))
 	})
 }

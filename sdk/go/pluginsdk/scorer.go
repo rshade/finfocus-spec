@@ -17,8 +17,6 @@ package pluginsdk
 import (
 	"context"
 
-	"connectrpc.com/connect"
-
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 	plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
 )
@@ -66,13 +64,13 @@ type recommendationScorerConnectHandler struct {
 }
 
 func (h *recommendationScorerConnectHandler) ScoreRecommendations(
-	ctx context.Context, req *connect.Request[pbc.ScoreRecommendationsRequest],
-) (*connect.Response[pbc.ScoreRecommendationsResponse], error) {
-	resp, err := h.provider.ScoreRecommendations(ctx, req.Msg)
+	ctx context.Context, req *pbc.ScoreRecommendationsRequest,
+) (*pbc.ScoreRecommendationsResponse, error) {
+	resp, err := h.provider.ScoreRecommendations(ctx, req)
 	if err != nil {
 		return nil, toConnectError(err)
 	}
-	return connect.NewResponse(resp), nil
+	return resp, nil
 }
 
 // WithScorerLimits advertises a scorer's max_batch_size and supported signals

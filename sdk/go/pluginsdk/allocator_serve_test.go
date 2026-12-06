@@ -23,7 +23,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -168,13 +169,15 @@ func startAllocServer(
 	})
 
 	if web {
-		client := pbcconnect.NewAllocatorServiceClient(http.DefaultClient, "http://"+addr)
+		client := pbcconnect.NewAllocatorServiceClient(
+			connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
+		)
 		return addr, func(ctx context.Context, req *pbc.AllocateRequest) (*pbc.AllocateResponse, error) {
-			resp, callErr := client.Allocate(ctx, connect.NewRequest(req))
+			resp, callErr := client.Allocate(ctx, req)
 			if callErr != nil {
 				return nil, callErr
 			}
-			return resp.Msg, nil
+			return resp, nil
 		}
 	}
 
@@ -419,15 +422,14 @@ func TestAllocator_WrappersMatchTesting(t *testing.T) {
 // checkServiceHealth calls grpc.health.v1.Health/Check over Connect for service.
 func checkServiceHealth(t *testing.T, addr, service string) (*healthpb.HealthCheckResponse, error) {
 	t.Helper()
-	client := connect.NewClient[healthpb.HealthCheckRequest, healthpb.HealthCheckResponse](
-		http.DefaultClient, "http://"+addr+"/grpc.health.v1.Health/Check")
+	client := connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr))
 	ctx, cancel := context.WithTimeout(context.Background(), allocCallTimeout)
 	defer cancel()
-	resp, err := client.CallUnary(ctx, connect.NewRequest(&healthpb.HealthCheckRequest{Service: service}))
+	resp, err := pluginsdkHealthCheck(ctx, client, &healthpb.HealthCheckRequest{Service: service})
 	if err != nil {
 		return nil, err
 	}
-	return resp.Msg, nil
+	return resp, nil
 }
 
 func TestAllocatorServe_HealthIncludesAllocator(t *testing.T) {
@@ -483,10 +485,12 @@ func TestAllocatorServe_WithUsageSource(t *testing.T) {
 			defer cancel()
 			var stats *pbc.GetStatsResponse
 			if tr.web {
-				client := pbcconnect.NewUsageSourceServiceClient(http.DefaultClient, "http://"+addr)
-				resp, statsErr := client.GetStats(ctx, connect.NewRequest(&pbc.GetStatsRequest{}))
+				client := pbcconnect.NewUsageSourceServiceClient(
+					connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
+				)
+				resp, statsErr := client.GetStats(ctx, &pbc.GetStatsRequest{})
 				require.NoError(t, statsErr)
-				stats = resp.Msg
+				stats = resp
 			} else {
 				conn, dialErr := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 				require.NoError(t, dialErr)
@@ -532,4 +536,15 @@ func TestAllocatorServe_InterceptorsApply(t *testing.T) {
 	mu.Lock()
 	defer mu.Unlock()
 	assert.Equal(t, []string{pbc.AllocatorService_Allocate_FullMethodName}, methods)
+}
+
+func pluginsdkHealthCheck(
+	ctx context.Context, client *connect.Client, req *healthpb.HealthCheckRequest,
+) (*healthpb.HealthCheckResponse, error) {
+	spec := connect.Spec{Procedure: "/grpc.health.v1.Health/Check", StreamType: connect.StreamTypeUnary}
+	var resp healthpb.HealthCheckResponse
+	if err := client.CallUnary(ctx, spec, req, &resp); err != nil {
+		return nil, err
+	}
+	return &resp, nil
 }

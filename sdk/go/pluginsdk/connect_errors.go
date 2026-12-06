@@ -15,9 +15,11 @@
 package pluginsdk
 
 import (
+	"context"
 	"errors"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connectproto"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 )
@@ -40,13 +42,26 @@ func toConnectError(err error) error {
 	}
 	st, ok := status.FromError(err)
 	if !ok || st.Code() == codes.OK {
-		return err
+		return contextConnectError(err)
 	}
-	out := connect.NewError(connect.Code(st.Code()), errors.New(st.Message()))
+	out := connect.NewError(connect.Code(st.Code()), st.Message())
 	for _, detail := range st.Proto().GetDetails() {
-		if d, detailErr := connect.NewErrorDetail(detail); detailErr == nil {
-			out.AddDetail(d)
+		if d, detailErr := connectproto.NewErrorDetail(detail); detailErr == nil {
+			out = out.WithDetail(d)
 		}
 	}
 	return out
+}
+
+// contextConnectError keeps the code and text of a context error. connect-go v2 sends a plain error
+// as a bare code with no message, so without this a deadline or cancellation would reach the client
+// with no text.
+func contextConnectError(err error) error {
+	switch {
+	case errors.Is(err, context.DeadlineExceeded):
+		return connect.NewError(connect.CodeDeadlineExceeded, err.Error())
+	case errors.Is(err, context.Canceled):
+		return connect.NewError(connect.CodeCanceled, err.Error())
+	}
+	return err
 }

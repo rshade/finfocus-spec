@@ -788,9 +788,10 @@ cd schemas && /init            # JSON Schema validation
 - Issue: `.specify/scripts/bash/update-agent-context.sh` strips the leading dash and space from
   wrapped Recent Changes bullets and can truncate Active Technologies lines.
   Solution: Edit CLAUDE.md, AGENTS.md, and GEMINI.md by hand. Leave that script unrun.
-- Issue: An unpinned `buf.build/connectrpc/go` plugin emits `connectrpc.com/connect/v2` and rewrites
+- Issue: An unpinned `buf.build/connectrpc/go` plugin may drift to another major version and rewrite
   every `*.connect.go` file. Generate, lint, and the benchmark checkout then fail.
-  Solution: Keep `buf.build/connectrpc/go:v1.21.0` in `buf.gen.yaml`. Do not commit the v2 rewrite.
+  Solution: Keep `buf.build/connectrpc/go:v2.0.2` in `buf.gen.yaml`, matching `connectrpc.com/connect/v2`
+  in go.mod. Bump both together, and review any generator rewrite before committing.
 
 - `pluginsdk` handler-error log level: `handlerLogLevel(err)` (`log_level.go`) is the one rule. A decline
   (`InvalidArgument`, `Unimplemented`, `NotFound`, `FailedPrecondition`) logs at debug, anything else at ERROR.
@@ -857,8 +858,9 @@ parallel subtests complete.
   `ConnectHandler` (all cost RPCs) do; new Connect handler methods must too.
 - `ConnectHandler` implements every `CostSourceService` RPC, including `DryRun` and
   `ResolveResourceTypes`; a new RPC needs its own method there or Connect returns `Unimplemented`.
-- `buf.gen.yaml` pins `buf.build/connectrpc/go:v1.21.0`. The unpinned plugin emits
-  `connectrpc.com/connect/v2` and rewrites every `*.connect.go` file. Do not commit that rewrite.
+- `buf.gen.yaml` pins `buf.build/connectrpc/go:v2.0.2` (connect-go v2, breaking from v1). An unpinned
+  plugin may drift to another major and rewrite every `*.connect.go` file; keep the pin with
+  `connectrpc.com/connect/v2` in go.mod.
 - `npm run build` in `sdk/typescript/packages/client` builds cleanly, DTS included
   (`tsconfig.base.json` sets `ignoreDeprecations: "6.0"`).
 
@@ -1328,8 +1330,9 @@ parallel subtests complete.
   returns `codes.Internal` with the message `plugin settings are invalid`. The log holds the rule text.
 - `WithSettings` clones with `proto.CloneOf`. `secret` is advisory. Validation text may quote `key` and
   `env`. It never quotes `default_value`, `description`, or an enum value.
-- `buf.gen.yaml` pins `buf.build/connectrpc/go:v1.21.0`. The unpinned plugin emits
-  `connectrpc.com/connect/v2` and rewrites every `*.connect.go` file. Do not commit that rewrite.
+- `buf.gen.yaml` pins `buf.build/connectrpc/go:v2.0.2` (connect-go v2, breaking from v1). An unpinned
+  plugin may drift to another major and rewrite every `*.connect.go` file; keep the pin with
+  `connectrpc.com/connect/v2` in go.mod.
   In a worktree, `buf breaking --against '.git#branch=main'` can fail to read the git object;
   archive `origin/main` and run `buf breaking` against that directory.
 

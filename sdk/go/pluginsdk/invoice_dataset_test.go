@@ -22,7 +22,8 @@ import (
 	"testing"
 	"time"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -131,30 +132,32 @@ func startInvoiceServer(t *testing.T, plugin Plugin, web bool, info ...*PluginIn
 		}
 	})
 	if web {
-		client := pbcconnect.NewSupplementalDatasetServiceClient(http.DefaultClient, "http://"+addr)
+		client := pbcconnect.NewSupplementalDatasetServiceClient(
+			connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
+		)
 		return addr, invoiceCalls{
 			periods: func(ctx context.Context, req *pbc.GetBillingPeriodsRequest) (*pbc.GetBillingPeriodsResponse, error) {
-				resp, callErr := client.GetBillingPeriods(ctx, connect.NewRequest(req))
+				resp, callErr := client.GetBillingPeriods(ctx, req)
 				if callErr != nil {
 					return nil, callErr
 				}
-				return resp.Msg, nil
+				return resp, nil
 			},
 			details: func(ctx context.Context, req *pbc.GetInvoiceDetailsRequest) (*pbc.GetInvoiceDetailsResponse, error) {
-				resp, callErr := client.GetInvoiceDetails(ctx, connect.NewRequest(req))
+				resp, callErr := client.GetInvoiceDetails(ctx, req)
 				if callErr != nil {
 					return nil, callErr
 				}
-				return resp.Msg, nil
+				return resp, nil
 			},
 			commit: func(
 				ctx context.Context, req *pbc.GetContractCommitmentsRequest,
 			) (*pbc.GetContractCommitmentsResponse, error) {
-				resp, callErr := client.GetContractCommitments(ctx, connect.NewRequest(req))
+				resp, callErr := client.GetContractCommitments(ctx, req)
 				if callErr != nil {
 					return nil, callErr
 				}
-				return resp.Msg, nil
+				return resp, nil
 			},
 		}
 	}

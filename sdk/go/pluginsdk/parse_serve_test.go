@@ -20,7 +20,8 @@ import (
 	"net/http"
 	"testing"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connecthttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc"
@@ -76,13 +77,15 @@ func startCostParseServer(
 	configure = append(configure, opts...)
 	addr, _ := startAllocServer(t, plugin, web, configure...)
 	if web {
-		client := pbcconnect.NewCostParseServiceClient(http.DefaultClient, "http://"+addr)
+		client := pbcconnect.NewCostParseServiceClient(
+			connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
+		)
 		return addr, func(ctx context.Context, req *pbc.ParseRequest) (*pbc.ParseResponse, error) {
-			resp, err := client.Parse(ctx, connect.NewRequest(req))
+			resp, err := client.Parse(ctx, req)
 			if err != nil {
 				return nil, err
 			}
-			return resp.Msg, nil
+			return resp, nil
 		}
 	}
 	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
@@ -140,10 +143,12 @@ func TestCostParseServe_ValidInputsAndDiscovery(t *testing.T) {
 					defer cancel()
 					var info *pbc.GetPluginInfoResponse
 					if tr.web {
-						client := pbcconnect.NewCostSourceServiceClient(http.DefaultClient, "http://"+addr)
-						result, infoErr := client.GetPluginInfo(ctx, connect.NewRequest(&pbc.GetPluginInfoRequest{}))
+						client := pbcconnect.NewCostSourceServiceClient(
+							connect.NewClient(connecthttp.NewTransport(http.DefaultClient, "http://"+addr)),
+						)
+						result, infoErr := client.GetPluginInfo(ctx, &pbc.GetPluginInfoRequest{})
 						require.NoError(t, infoErr)
-						info = result.Msg
+						info = result
 					} else {
 						conn, connErr := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 						require.NoError(t, connErr)

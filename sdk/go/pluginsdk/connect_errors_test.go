@@ -16,10 +16,11 @@
 package pluginsdk
 
 import (
+	"context"
 	"errors"
 	"testing"
 
-	"connectrpc.com/connect"
+	connect "connectrpc.com/connect/v2"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
@@ -34,7 +35,7 @@ func TestToConnectError(t *testing.T) {
 	})
 
 	t.Run("connect error unchanged", func(t *testing.T) {
-		in := connect.NewError(connect.CodeNotFound, errors.New("missing"))
+		in := connect.NewError(connect.CodeNotFound, "missing")
 		assert.Same(t, in, toConnectError(in))
 	})
 
@@ -68,7 +69,7 @@ func TestToConnectErrorDetails(t *testing.T) {
 		var connectErr *connect.Error
 		require.ErrorAs(t, toConnectError(statusWithDetails(t)), &connectErr)
 		require.Len(t, connectErr.Details(), 1)
-		assert.Equal(t, "google.rpc.ErrorInfo", connectErr.Details()[0].Type())
+		assert.Equal(t, "google.rpc.ErrorInfo", connectErr.Details()[0].Type)
 	})
 
 	t.Run("unregistered detail survives", func(t *testing.T) {
@@ -79,8 +80,8 @@ func TestToConnectErrorDetails(t *testing.T) {
 		var connectErr *connect.Error
 		require.ErrorAs(t, toConnectError(status.FromProto(stProto).Err()), &connectErr)
 		require.Len(t, connectErr.Details(), 1)
-		assert.Equal(t, "vendor.Unregistered", connectErr.Details()[0].Type())
-		assert.Equal(t, unknown.GetValue(), connectErr.Details()[0].Bytes())
+		assert.Equal(t, "vendor.Unregistered", connectErr.Details()[0].Type)
+		assert.Equal(t, unknown.GetValue(), connectErr.Details()[0].Value)
 	})
 }
 
@@ -97,5 +98,24 @@ func BenchmarkToConnectErrorWithDetails(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		_ = toConnectError(err)
+	}
+}
+
+func TestToConnectErrorKeepsContextErrorText(t *testing.T) {
+	tests := []struct {
+		name     string
+		err      error
+		wantCode connect.Code
+	}{
+		{name: "deadline", err: context.DeadlineExceeded, wantCode: connect.CodeDeadlineExceeded},
+		{name: "canceled", err: context.Canceled, wantCode: connect.CodeCanceled},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var connectErr *connect.Error
+			require.ErrorAs(t, toConnectError(tt.err), &connectErr)
+			assert.Equal(t, tt.wantCode, connectErr.Code())
+			assert.Equal(t, tt.err.Error(), connectErr.Message())
+		})
 	}
 }

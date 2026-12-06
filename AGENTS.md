@@ -158,9 +158,10 @@
 - Issue: `.specify/scripts/bash/update-agent-context.sh` strips the leading dash and space from
   wrapped Recent Changes bullets and can truncate Active Technologies lines.
   Solution: Edit CLAUDE.md, AGENTS.md, and GEMINI.md by hand. Leave that script unrun.
-- Issue: An unpinned `buf.build/connectrpc/go` plugin emits `connectrpc.com/connect/v2` and rewrites
+- Issue: An unpinned `buf.build/connectrpc/go` plugin may drift to another major version and rewrite
   every `*.connect.go` file. Generate, lint, and the benchmark checkout then fail.
-  Solution: Keep `buf.build/connectrpc/go:v1.21.0` in `buf.gen.yaml`. Do not commit the v2 rewrite.
+  Solution: Keep `buf.build/connectrpc/go:v2.0.2` in `buf.gen.yaml`, matching `connectrpc.com/connect/v2`
+  in go.mod. Bump both together, and review any generator rewrite before committing.
 
 ## Workflow Optimizations
 
