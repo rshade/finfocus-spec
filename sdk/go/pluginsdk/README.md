@@ -4346,9 +4346,17 @@ carry are unchanged. The Go API is not. Rebuild every plugin and host against th
 | Health handler | `grpchealth.NewHandler` | `grpchealth.Register(server, checker)` on the `connect.Server` |
 
 Plugin authors who only implement the SDK provider interfaces and call `pluginsdk.Serve` rebuild
-without source changes. Code that imports `pbcconnect` directly, or calls `Client.Inner()`, must move to the
+without source changes. A provider that returns a Connect error must build it with
+`connectrpc.com/connect/v2`: a `*connect.Error` from the v1 module is not recognised, so it reaches callers
+as `Unknown` instead of keeping its code. Return a gRPC `status` error to stay independent of either
+module. Code that imports `pbcconnect` directly, or calls `Client.Inner()`, must move to the
 v2 shapes above. Interceptors are not carried by `ConnectOptions`; the v2 client takes `connect.ClientInterceptor`
 values through `connect.NewClient` when a caller builds its own client.
+
+The raw v2 transport limits a response message to 4 MiB, where v1 did not limit it. A caller that builds its own
+client with `connecthttp.NewTransport` should set `connecthttp.WithReadMaxBytes` to a limit that fits its workload;
+`0` restores the unbounded v1 behavior. `pluginsdk.NewClient` already sets it to `0` before applying
+`ConnectOptions`, so a `ConnectOptions` entry can still lower it.
 
 Error details (for example `google.rpc.ErrorInfo` on `BATCH_TOO_LARGE`) still reach gRPC and Connect callers. They
 are converted with `connectproto.NewErrorDetail` and read with `connectproto.UnmarshalErrorDetail`.

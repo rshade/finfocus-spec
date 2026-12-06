@@ -165,15 +165,19 @@ type Client struct {
 	ownsClient bool // true if we created the http.Client and should close it
 }
 
-// clientCallContext returns a context carrying a fresh client CallInfo for one RPC.
-// When ctx holds a validated credential set, its entries are copied onto that call's
-// request headers only. Without credentials the context is returned unchanged.
+// clientCallContext returns a context whose client CallInfo carries the credential headers for one RPC.
+// When ctx holds a validated credential set, its entries are copied onto the request headers of the
+// caller's CallInfo, next to the headers the caller set, or onto a new CallInfo when ctx has none.
+// Without credentials the context is returned unchanged.
 func clientCallContext(ctx context.Context) context.Context {
 	creds, err := ExtractCredentials(ctx)
 	if err != nil || creds.Len() == 0 {
 		return ctx
 	}
-	ctx, info := connect.NewClientContext(ctx)
+	info, ok := connect.CallInfoForClientContext(ctx)
+	if !ok {
+		ctx, info = connect.NewClientContext(ctx)
+	}
 	applyCredentialHTTPHeaders(ctx, info.RequestHeader())
 	return ctx
 }

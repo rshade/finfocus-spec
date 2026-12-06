@@ -25,8 +25,12 @@ import (
 )
 
 // toConnectError converts an error carrying a gRPC status into a *connect.Error
-// with the same code, message and details. nil, *connect.Error values, and errors
+// with the same code, message and details. nil, locally created *connect.Error values, and errors
 // without a gRPC status are returned unchanged.
+//
+// An error from a pluginsdk.Client carries the child's status through GRPCStatus even though it wraps
+// a *connect.Error. connect-go v2 reports a wrapped remote *connect.Error as Internal, so the status
+// is converted first to keep a router plugin's forwarded code.
 //
 // connect-go reports any error that is not a *connect.Error as CodeUnknown, so
 // without this conversion a gRPC status such as PermissionDenied would lose its
@@ -36,12 +40,12 @@ func toConnectError(err error) error {
 	if err == nil {
 		return nil
 	}
-	var connectErr *connect.Error
-	if errors.As(err, &connectErr) {
-		return err
-	}
 	st, ok := status.FromError(err)
 	if !ok || st.Code() == codes.OK {
+		var connectErr *connect.Error
+		if errors.As(err, &connectErr) {
+			return err
+		}
 		return contextConnectError(err)
 	}
 	out := connect.NewError(connect.Code(st.Code()), st.Message())
