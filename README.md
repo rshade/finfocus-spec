@@ -1,4 +1,4 @@
-# FinFocus Specification v0.5.4
+# FinFocus Specification
 
 ## Focusing your finances left
 
@@ -10,17 +10,17 @@ This specification enables consistent cost data retrieval across AWS, Azure, GCP
 [![codecov](https://codecov.io/gh/rshade/finfocus-spec/branch/main/graph/badge.svg)](https://codecov.io/gh/rshade/finfocus-spec)
 [![Go Reference](https://pkg.go.dev/badge/github.com/rshade/finfocus-spec/sdk/go.svg)](https://pkg.go.dev/github.com/rshade/finfocus-spec/sdk/go)
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![FOCUS 1.2](https://img.shields.io/badge/FinOps-FOCUS_1.2-green)](https://focus.finops.org)
+[![FOCUS 1.2-1.4](https://img.shields.io/badge/FinOps-FOCUS_1.2--1.4-green)](https://focus.finops.org)
 
 ## Overview
 
-FinFocus Specification v0.5.4 is a complete, enterprise-ready protocol for
+The FinFocus Specification is a complete, enterprise-ready protocol for
 standardizing cloud cost data retrieval. It provides:
 
 ### Core Features
 
 - **Universal Protocol**: Standardized gRPC interface for cost plugins
-- **FinOps FOCUS 1.2**: Aligned with industry standard cost data schema
+- **FinOps FOCUS 1.2 to 1.4**: Aligned with industry standard cost data schema
 - **Comprehensive Schema**: JSON Schema supporting 44+ billing models across all major cloud providers
 - **Multi-Provider Support**: Native support for AWS, Azure, GCP, Kubernetes, and custom providers
 - **Production SDK**: Complete Go SDK with automatic protobuf generation
@@ -74,7 +74,7 @@ finfocus-spec/
 │  ├─ PLUGIN_MIGRATION_GUIDE.md   # Migration guide for breaking changes
 │  ├─ PLUGIN_STARTUP_PROTOCOL.md  # Plugin startup and lifecycle
 │  ├─ PROPERTY_MAPPING.md         # Property extraction documentation
-│  └─ focus-columns.md            # FOCUS 1.2 column mapping
+│  └─ focus-columns.md            # FOCUS 1.2-1.4 column mapping
 ├─ .github/workflows/             # Enterprise CI/CD pipeline
 │  └─ ci.yml                      # Complete validation and testing
 ├─ OBSERVABILITY_GUIDE.md         # Structured logging and metrics guide
@@ -929,7 +929,7 @@ Semantic versioning for proto changes:
 - **MINOR**: Backward-compatible additions
 - **PATCH**: Bug fixes, documentation updates
 
-Current version: **v0.5.4** (production-ready)
+Current version: see the [latest release](https://github.com/rshade/finfocus-spec/releases/latest)
 
 ## License
 
@@ -944,7 +944,7 @@ Apache License 2.0 - see [LICENSE](LICENSE) for details.
 - **[Plugin Startup Protocol](./docs/PLUGIN_STARTUP_PROTOCOL.md)** - Plugin lifecycle and initialization
 - **[Property Mapping](./docs/PROPERTY_MAPPING.md)** - Extracting properties from cloud resources, from
   structured `attributes` or flattened `tags`
-- **[FOCUS 1.2 Columns](./docs/focus-columns.md)** - FinOps FOCUS column mapping reference
+- **[FOCUS 1.2-1.4 Columns](./docs/focus-columns.md)** - FinOps FOCUS column mapping reference
 - **[Plugin Registry Spec](./docs/plugin-registry-specification.md)** - Plugin registration and discovery
 - **[Migration Guide](./docs/PLUGIN_MIGRATION_GUIDE.md)** - Upgrading between spec versions
 - **[Project Rename Migration](./MIGRATION.md)** - Guide for migrating from PulumiCost to FinFocus
@@ -956,7 +956,7 @@ Apache License 2.0 - see [LICENSE](LICENSE) for details.
 
 ---
 
-**FinFocus Specification v0.5.4** - Production-ready protocol for cloud cost source plugins
+**FinFocus Specification** - Production-ready protocol for cloud cost source plugins
 
 ## Optional cost parsing
 
