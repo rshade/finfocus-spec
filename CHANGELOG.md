@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.1](https://github.com/rshade/finfocus-spec/compare/v0.8.0...v0.8.1) (2026-12-08)
+
+
+### Documentation
+
+* align README FOCUS badge and version references ([be5122c](https://github.com/rshade/finfocus-spec/commit/be5122cebfd86090c27b3df1071eb3eccc75588b))
+* link the plugin SDK guide on finfocus.dev ([#706](https://github.com/rshade/finfocus-spec/issues/706)) ([c8eac14](https://github.com/rshade/finfocus-spec/commit/c8eac14cb78b841eae21295a463fa434e0c6f431))
+
 ## [0.8.0](https://github.com/rshade/finfocus-spec/compare/v0.7.13...v0.8.0) (2026-12-06)
 
 
