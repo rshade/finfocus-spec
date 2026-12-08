@@ -5,6 +5,7 @@
 FinFocus (formerly PulumiCost) provides a comprehensive, standardized protocol for cost source
 plugins to integrate with cost management platforms. (See [Migration Guide](MIGRATION.md) for upgrade instructions).
 This specification enables consistent cost data retrieval across AWS, Azure, GCP, Kubernetes, and custom providers.
+Plugin authors can start with the [plugin SDK guide](https://finfocus.dev/docs/plugins/plugin-sdk/) on finfocus.dev.
 
 [![CI](https://github.com/rshade/finfocus-spec/actions/workflows/ci.yml/badge.svg)](https://github.com/rshade/finfocus-spec/actions/workflows/ci.yml)
 [![codecov](https://codecov.io/gh/rshade/finfocus-spec/branch/main/graph/badge.svg)](https://codecov.io/gh/rshade/finfocus-spec)
