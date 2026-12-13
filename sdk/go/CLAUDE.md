@@ -95,8 +95,7 @@ cd ../../ && make test && make lint
 - `cli.go` - ax-go CLI entry point (`Run()`): `--version`, `--help`, `dry-run`, handshake-safe serve
 - `env.go` - Centralized environment variable handling for all FinFocus plugins
 - `env_test.go` - Comprehensive tests for environment variable functions
-- `tracing.go` - Distributed tracing utilities with `TracingUnaryServerInterceptor()`
-- `logging.go` - Structured logging helpers with zerolog integration
+- `logging.go` - Structured logging helpers (zerolog) and `TracingUnaryServerInterceptor()`
 - `metrics.go` - Prometheus metrics instrumentation for plugins
 
 **Environment Variables (env.go)**:
@@ -127,7 +126,7 @@ cd ../../ && make test && make lint
 
 **`pricing/` Package - Domain Logic**
 
-- `domain.go` - Comprehensive BillingMode and Provider enumerations (44+ billing modes)
+- `domain.go` - Comprehensive BillingMode and Provider enumerations (40 billing modes)
 - `validate.go` - JSON Schema validation with embedded schema for PricingSpec documents
 - Core domain types: `BillingMode`, `Provider` with validation functions
 
@@ -149,7 +148,7 @@ cd ../../ && make test && make lint
 ### Key Design Patterns
 
 **Billing Mode System**
-The `pricing` package defines 44+ billing modes organized by category:
+The `pricing` package defines 40 billing modes organized by category:
 
 - Time-based: `per_hour`, `per_minute`, `per_second`, etc.
 - Storage-based: `per_gb_month`, `per_gb_hour`, etc.
@@ -255,7 +254,7 @@ func IsValidProvider(p string) bool {
 - 2x faster than map-based alternatives
 - Memory footprint: ~608 bytes total for all enums
 
-**Documentation**: See `../specs/001-domain-enum-optimization/validation-pattern.md` for complete pattern guide.
+**Documentation**: See `../../specs/001-domain-enum-optimization/validation-pattern.md` for complete pattern guide.
 
 **Status**: Registry package fully optimized ✅, currency package fully optimized ✅, pricing package pending future optimization
 

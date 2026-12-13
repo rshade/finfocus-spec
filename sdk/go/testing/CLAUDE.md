@@ -134,20 +134,23 @@ go test -v -run TestStructuredLoggingExample/ErrorLogging
 **Usage Patterns**:
 
 ```go
-// Create and run conformance suite
+// Create and run conformance suite (level comes from SuiteConfig.TargetLevel; default Standard)
 suite := NewConformanceSuite()
 RegisterSpecValidationTests(suite)
 RegisterRPCCorrectnessTests(suite)
 RegisterPerformanceTests(suite)
 RegisterConcurrencyTests(suite)
 
-result := suite.Run(plugin, ConformanceLevelStandard)
+result, err := suite.Run(plugin)
+if err != nil {
+    t.Fatalf("conformance suite failed to run: %v", err)
+}
 PrintReportTo(result, os.Stdout)
 
 // Or use convenience functions
-result := RunBasicConformance(plugin)
-result := RunStandardConformance(plugin)
-result := RunAdvancedConformance(plugin)
+result, err = RunStandardConformance(plugin) // or RunBasicConformance / RunAdvancedConformance
+// or, with options:
+result, err = RunConformance(plugin, ConformanceLevelStandard, WithSampleResource(desc))
 ```
 
 **Report Generation**:

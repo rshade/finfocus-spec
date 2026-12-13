@@ -23,7 +23,7 @@ across cloud providers and billing models.
 
 - `provider` - Cloud provider enum (aws, azure, gcp, kubernetes, custom)
 - `resource_type` - Resource identifier (ec2, s3, vm, k8s-namespace)
-- `billing_mode` - How resource is charged (44+ supported modes)
+- `billing_mode` - How resource is charged (40 supported modes)
 - `rate_per_unit` - Numeric pricing rate (non-negative)
 - `currency` - ISO 4217 3-character currency code
 
