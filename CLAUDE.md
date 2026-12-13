@@ -624,7 +624,9 @@ make clean-all         # Clean all generated files and tools
 ### Cross-Vendor Example Validation
 
 ```bash
-# Validates examples/specs, recommendations, budgets, and requests (no per-file argument)
+# No per-file argument. Schema-checks examples/specs, and budget-named files in examples/requests
+# against budget_spec; examples/recommendations and examples/budgets get a JSON syntax check only;
+# other files in examples/requests (e.g. estimate_cost_*.json) are not checked at all.
 make validate-examples   # runs node validate_examples.js
 ```
 
@@ -728,10 +730,11 @@ These load on their own when Claude reads files in that directory; no command is
 - `buf.gen.yaml` pins `buf.build/connectrpc/go:v2.0.2` (connect-go v2, breaking from v1). An unpinned plugin
   may drift to another major and rewrite every `*.connect.go` file, failing generate, lint, and the benchmark
   checkout. Bump it together with `connectrpc.com/connect/v2` in go.mod and review any generator rewrite.
-- `buf breaking --against '.git#branch=main'` can fail to read the git object in a worktree. Instead run
-  `git archive origin/main proto buf.yaml` into a scratch directory and `buf breaking --against <dir>`.
+- `buf breaking --against '.git#branch=main'` can fail to read the git object in a worktree. Instead extract
+  main and compare: `git archive origin/main proto buf.yaml | tar -x -C <dir>`, then `buf breaking --against <dir>`.
   `buf.yaml` checks `finfocus/v1/focus.proto`; its `breaking.ignore` lists only the old pulumicost paths.
-- In a worktree, `make generate` uses mise's buf, so there is no `bin/buf`; run `buf` directly.
+- `make generate` runs `mise which buf` and falls back to `bin/buf` only when mise has none, so `bin/buf` is
+  usually absent (a fresh worktree never has it). Run buf the same way: `$(mise which buf)`, else `bin/buf`.
 - Hold a future proto field number with a comment, not `reserved`: undoing a `reserved` statement needs a
   `buf breaking` exception.
 - `make generate` regenerates the Go and TypeScript bindings in one run.

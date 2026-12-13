@@ -90,10 +90,10 @@
   Solution:
   - Keep `buf.build/connectrpc/go:v2.0.2` in `buf.gen.yaml`, matching `connectrpc.com/connect/v2` in go.mod;
     an unpinned plugin may drift a major and rewrite every `*.connect.go` file. Bump both together.
-  - `buf breaking --against '.git#branch=main'` can fail in a worktree: `git archive origin/main proto buf.yaml`
-    into a scratch directory and run `buf breaking --against <dir>`.
-  - In a worktree, `make generate` uses mise's buf (no `bin/buf`). Hold future field numbers with a comment,
-    not `reserved`.
+  - `buf breaking --against '.git#branch=main'` can fail in a worktree: run
+    `git archive origin/main proto buf.yaml | tar -x -C <dir>`, then `buf breaking --against <dir>`.
+  - `make generate` uses `mise which buf`, falling back to `bin/buf` only when mise has none, so `bin/buf`
+    is usually absent. Run buf the same way. Hold future field numbers with a comment, not `reserved`.
 
 ## Workflow Optimizations
 
