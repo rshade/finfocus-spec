@@ -14,7 +14,7 @@ This is **finfocus-spec**, a repository that provides the canonical protocol and
 
 ### Core Build Commands
 
-- `make generate` - Generate Go code from protobuf definitions (installs buf locally in bin/)
+- `make generate` - Generate Go and TypeScript code from the protos (uses mise's buf, else installs `bin/buf`)
 - `make tidy` - Run `go mod tidy` to clean up dependencies
 - `make test` - Run all Go tests including integration tests
 - `make validate` - Run tests, linting, and npm validations together
@@ -44,11 +44,18 @@ This is **finfocus-spec**, a repository that provides the canonical protocol and
 
 ### Core Components
 
-**Proto Definition (`proto/finfocus/v1/costsource.proto`)**
+**Proto Definitions (`proto/finfocus/v1/`)**
 
-- Defines `CostSource` gRPC service with RPCs for: Name, Supports, GetActualCost, GetProjectedCost, GetPricingSpec
-- Contains message definitions for requests/responses
-- Uses Google protobuf types (Empty, Timestamp)
+- `costsource.proto`: `CostSourceService`, the core plugin contract (Name, Supports, GetActualCost,
+  GetProjectedCost, GetPricingSpec, EstimateCost, recommendations, budgets, GetPluginInfo, DryRun,
+  BatchCost, ResolveResourceTypes, GetCarbonEmissions)
+- Optional services, each registered by `Serve` only when the plugin implements its provider interface:
+  `UsageSourceService` (usage.proto), `AllocatorService` (allocation.proto), `SupplementalDatasetService`
+  (supplemental.proto), `RecommendationScorerService` (scoring.proto), and the ITAM sources
+  (`SupportLifecycleSourceService`, `VulnerabilitySourceService`, `LicenseEntitlementSourceService`)
+- Also: `PluginRegistryService` (registry.proto), `ObservabilityService`, `CostParseService`; FOCUS
+  record messages live in `focus.proto`
+- List them all: `grep -hE '^service |^  rpc ' proto/finfocus/v1/*.proto`
 
 **JSON Schema (`schemas/pricing_spec.schema.json`)**
 
@@ -284,19 +291,20 @@ for implementation guide.
 
 **Examples (`examples/`)**
 
-- `examples/specs/` - 8 comprehensive cross-vendor JSON examples
+- `examples/specs/` - cross-vendor PricingSpec JSON examples; sibling dirs hold recommendation, budget,
+  request, plugin manifest, JSON-LD, anomaly, and support-lifecycle examples
 - `examples/README.md` - Documentation of all billing models and examples
 
 ### Generated Code
 
 The `sdk/go/proto/` directory contains generated Go protobuf code. To regenerate:
 
-1. Run `make generate` (automatically installs buf v1.32.1 locally in bin/)
+1. Run `make generate` (buf version pinned in `mise.toml`; falls back to installing `bin/buf`)
 2. Generated code is automatically validated in CI
 
 ### Code Generation Dependencies
 
-- **buf** - Protocol buffer toolchain (installed locally in bin/ via make generate)
+- **buf** - Protocol buffer toolchain (mise, or `bin/` via make generate)
 - **google.golang.org/protobuf** - Go protobuf runtime
 - **google.golang.org/grpc** - gRPC Go implementation
 - **golangci-lint** - Go linting (installed via make depend)
@@ -309,14 +317,14 @@ The `sdk/go/proto/` directory contains generated Go protobuf code. To regenerate
 
 The project uses local tool installation to avoid version conflicts:
 
-- `bin/buf` - buf CLI v1.32.1 installed automatically
+- `bin/buf` - buf CLI (version from `mise.toml`) installed when mise has none
 - Tools are excluded from git via `.gitignore`
 - `make clean-all` removes all local tools
 
 ## Development Workflow
 
 1. **Setup**: Ensure Node.js >=22 and npm >=10 are installed, then run `npm install`
-2. **Modify Proto**: Edit `proto/finfocus/costsource.proto`
+2. **Modify Proto**: Edit the relevant file under `proto/finfocus/v1/`
 3. **Update Schema**: Edit `schemas/pricing_spec.schema.json` if PricingSpec message changes
 4. **Regenerate**: Run `make generate` to update Go bindings
 5. **Update Types**: Modify helper code in `sdk/go/pricing/` as needed
@@ -367,10 +375,18 @@ if !result.Passed() {
 ## Package Structure
 
 ```text
-github.com/rshade/finfocus-spec/sdk/go/proto   # Generated protobuf code
-github.com/rshade/finfocus-spec/sdk/go/pricing # Domain types and validation (formerly 'types')
-github.com/rshade/finfocus-spec/sdk/go/testing # Plugin testing framework
+sdk/go/proto/finfocus/v1  # Generated protobuf + connect code (package pbc; do not edit)
+sdk/go/pluginsdk          # Plugin SDK: Serve/Run, builders, validators, client, manifest I/O
+sdk/go/testing            # Conformance suites, harnesses, mocks, shared validation rules
+sdk/go/pricing            # PricingSpec domain types, schema validation, growth helpers
+sdk/go/registry           # Plugin registry enums and manifest name tables
+sdk/go/currency           # ISO 4217 validation and formatting
+sdk/go/jsonld             # JSON-LD 1.1 serialization of FOCUS data
+sdk/go/internal           # grpcconv, refalloc (reference allocator), semver, testutil, utilization
 ```
+
+`sdk/go/testing` cannot import `pluginsdk` (import cycle): shared rules live in `testing` and `pluginsdk`
+delegates to them.
 
 ## Schema Validation
 
@@ -602,18 +618,14 @@ make validate-examples # Validate example files against schema
 make validate-npm      # Run all npm validations
 
 # Cleanup
-make test              # Run unit tests only
 make clean-all         # Clean all generated files and tools
 ```
 
 ### Cross-Vendor Example Validation
 
 ```bash
-# Validate all JSON examples against schema
-for file in examples/specs/*.json; do
-    echo "Validating $file..."
-    go run validate_examples.go "$file"
-done
+# Validates examples/specs, recommendations, budgets, and requests (no per-file argument)
+make validate-examples   # runs node validate_examples.js
 ```
 
 ### Plugin Development Testing
@@ -683,18 +695,6 @@ go test -bench=BenchmarkAllMethods
 2. **CI Debugging**: Use `gh run view --log-failed` for specific error details
 3. **Dependency Updates**: Always run both `npm install` and `go mod tidy` together
 
-### Directory-Specific CLAUDE.md Files
-
-- **Multiple CLAUDE.md Strategy**: Use `/init` in each important directory for context-aware guidance
-- **Recommended directories for CLAUDE.md**:
-  - `sdk/go/pricing/` (domain logic, billing modes, validation)
-  - `sdk/go/testing/` (testing framework, harness, mocks)
-  - `examples/` (pricing spec patterns, cross-vendor examples)
-  - `schemas/` (JSON schema validation patterns)
-  - `.claude/agents/` (agent configurations and prompts)
-- **Process**: Use `cd <directory> && /init` to create directory-specific guidance
-- **Benefits**: Context-aware content, proper tool detection, inheritance + specialization
-
 ### Markdown Linting Advanced Configuration
 
 - **MD024 duplicate headings**: Use `"siblings_only": true` in `.markdownlint.json` to allow duplicate headings across
@@ -711,75 +711,30 @@ go test -bench=BenchmarkAllMethods
   }
   ```
 
-## Directory-Specific CLAUDE.md Documentation
+## Nested CLAUDE.md Files
 
-This repository uses a **multi-level CLAUDE.md strategy** with specialized guidance files in key directories to provide
-context-aware development assistance. Each directory-specific CLAUDE.md file inherits from this root file and adds
-specialized knowledge for its domain.
+These load on their own when Claude reads files in that directory; no command is needed.
 
-### Directory Structure
+- `sdk/go/CLAUDE.md` - SDK overview, environment variables, FallbackHint, plugin implementation flow
+- `sdk/go/testing/CLAUDE.md` - harness, mock plugin, conformance levels, benchmarks
+- `sdk/go/pricing/CLAUDE.md`, `sdk/go/registry/CLAUDE.md`, `sdk/go/currency/CLAUDE.md` - per-package rules
+- `schemas/CLAUDE.md`, `examples/CLAUDE.md`, `examples/specs/CLAUDE.md` - schema and example patterns
+- `.claude/agents/CLAUDE.md` - the project's custom agents
 
-The following directories contain specialized CLAUDE.md files:
+## Feature Patterns and Gotchas
 
-- **`.claude/agents/CLAUDE.md`** - Agent system configuration and specialized agent prompts
-- **`examples/CLAUDE.md`** - Examples directory with validation architecture and cross-provider patterns
-- **`examples/specs/CLAUDE.md`** - Specific PricingSpec JSON examples with billing model coverage
-- **`schemas/CLAUDE.md`** - JSON Schema validation patterns and schema evolution strategies
-- **`sdk/go/CLAUDE.md`** - Go SDK overview with package structure and development patterns
-- **`sdk/go/pricing/CLAUDE.md`** - Pricing package with billing modes, domain types, and validation
-- **`sdk/go/testing/CLAUDE.md`** - Testing framework with harness, mocks, conformance, and benchmarks
+### Proto Tooling Gotchas
 
-### Specialized Content Areas
-
-**Agent Configuration (`.claude/agents/`)**:
-
-- Custom agent configurations for FinFocus ecosystem development
-- Specialized prompts for technical writing, product management, and senior engineering
-- Agent invocation patterns and result expectations
-
-**Schema and Validation (`schemas/`)**:
-
-- JSON Schema architecture with 44+ billing modes and advanced features
-- Cross-provider validation patterns and schema evolution strategies
-- AJV integration and multi-language validation approaches
-
-**Examples and Documentation (`examples/`)**:
-
-- Cross-provider billing model matrix with AWS, Azure, GCP, and Kubernetes examples
-- Metadata patterns, resource tags, and plugin-specific configuration
-- Validation integration with CI/CD pipeline and quality standards
-
-**Go SDK Development (`sdk/go/`)**:
-
-- Three-package architecture: `pricing/`, `proto/`, and `testing/`
-- Domain type systems with comprehensive billing mode enumerations
-- Testing framework architecture with harness, mocks, and conformance levels
-
-### Usage Patterns
-
-**Context-Aware Development**:
-
-Use `/init` commands in specific directories to access specialized guidance:
-
-```bash
-cd sdk/go/pricing && /init     # Domain types and billing validation
-cd sdk/go/testing && /init     # Testing framework and conformance
-cd examples/specs && /init     # PricingSpec examples and patterns
-cd schemas && /init            # JSON Schema validation
-```
-
-**Inheritance + Specialization**:
-
-- Each directory CLAUDE.md inherits common patterns from root
-- Specialized content focuses on directory-specific architecture and workflows
-- Build commands and development patterns remain consistent across directories
-
-### Directory-Specific Benefits
-
-- **Focused Context**: Relevant architecture patterns and command references
-- **Specialized Workflows**: Directory-appropriate development and testing approaches
-- **Tool Detection**: Context-aware build commands and validation approaches
-- **Knowledge Preservation**: Captures domain-specific best practices and solutions
+- `buf.gen.yaml` pins `buf.build/connectrpc/go:v2.0.2` (connect-go v2, breaking from v1). An unpinned plugin
+  may drift to another major and rewrite every `*.connect.go` file, failing generate, lint, and the benchmark
+  checkout. Bump it together with `connectrpc.com/connect/v2` in go.mod and review any generator rewrite.
+- `buf breaking --against '.git#branch=main'` can fail to read the git object in a worktree. Instead run
+  `git archive origin/main proto buf.yaml` into a scratch directory and `buf breaking --against <dir>`.
+  `buf.yaml` checks `finfocus/v1/focus.proto`; its `breaking.ignore` lists only the old pulumicost paths.
+- In a worktree, `make generate` uses mise's buf, so there is no `bin/buf`; run `buf` directly.
+- Hold a future proto field number with a comment, not `reserved`: undoing a `reserved` statement needs a
+  `buf breaking` exception.
+- `make generate` regenerates the Go and TypeScript bindings in one run.
 
 ### Common Issues & Solutions (Updated)
 
@@ -788,10 +743,6 @@ cd schemas && /init            # JSON Schema validation
 - Issue: `.specify/scripts/bash/update-agent-context.sh` strips the leading dash and space from
   wrapped Recent Changes bullets and can truncate Active Technologies lines.
   Solution: Edit CLAUDE.md, AGENTS.md, and GEMINI.md by hand. Leave that script unrun.
-- Issue: An unpinned `buf.build/connectrpc/go` plugin may drift to another major version and rewrite
-  every `*.connect.go` file. Generate, lint, and the benchmark checkout then fail.
-  Solution: Keep `buf.build/connectrpc/go:v2.0.2` in `buf.gen.yaml`, matching `connectrpc.com/connect/v2`
-  in go.mod. Bump both together, and review any generator rewrite before committing.
 
 - `pluginsdk` handler-error log level: `handlerLogLevel(err)` (`log_level.go`) is the one rule. A decline
   (`InvalidArgument`, `Unimplemented`, `NotFound`, `FailedPrecondition`) logs at debug, anything else at ERROR.
@@ -858,9 +809,6 @@ parallel subtests complete.
   `ConnectHandler` (all cost RPCs) do; new Connect handler methods must too.
 - `ConnectHandler` implements every `CostSourceService` RPC, including `DryRun` and
   `ResolveResourceTypes`; a new RPC needs its own method there or Connect returns `Unimplemented`.
-- `buf.gen.yaml` pins `buf.build/connectrpc/go:v2.0.2` (connect-go v2, breaking from v1). An unpinned
-  plugin may drift to another major and rewrite every `*.connect.go` file; keep the pin with
-  `connectrpc.com/connect/v2` in go.mod.
 - `npm run build` in `sdk/typescript/packages/client` builds cleanly, DTS included
   (`tsconfig.base.json` sets `ignoreDeprecations: "6.0"`).
 
@@ -907,7 +855,6 @@ parallel subtests complete.
   policy. Only the top level is probed for unknown keys: nested objects may be map fields, which accept
   any key, and the effective JSON cannot tell a map from a struct. `testing/export_test.go` exposes
   `runAllocatorScenarios` so broken-allocator tests assert specific scenario failures.
-- `make generate` also regenerates the TypeScript bindings; no separate TS buf run was needed.
 
 ### Cost Breakdown Pattern (053-projected-cost-breakdown)
 
@@ -970,9 +917,6 @@ parallel subtests complete.
 - `testing/focus14_conformance_test.go` asserts `FocusFieldNames()` equals the `FocusCostRecord`
   descriptor's fields and the mock's default dry-run mappings; a new proto field fails it until both
   `dry_run.go` and `mock_plugin.go` list it.
-- `buf.yaml` checks `proto/finfocus/v1/focus.proto`. `breaking.ignore` lists only the old
-  pulumicost paths. In a worktree, `buf breaking --against '.git#branch=main'` can fail to read
-  the git object; archive origin/main and run `buf breaking` against that directory.
 
 ### FOCUS 1.4 Contract Commitment Pattern (545-focus-14-contract-commitment)
 
@@ -1019,10 +963,6 @@ parallel subtests complete.
 - JSON-LD writes `billedCost` even when it is 0. `paymentCurrencyBilledCost` is written when the
   pointer is set, including 0, and omitted when nil. Document ids are private hashes.
   `IDGenerator` is unchanged.
-- `buf.yaml` checks `proto/finfocus/v1/focus.proto` (`breaking.ignore` lists only the old
-  pulumicost paths). In a worktree, `buf breaking --against '.git#branch=main'` can fail to read
-  the git object; `git archive origin/main` into a scratch directory and run `buf breaking`
-  against that directory.
 
 ### Invoice Dataset RPC Pattern (547-invoice-dataset-rpcs)
 
@@ -1070,8 +1010,6 @@ parallel subtests complete.
 - The reference producer is `MockContractCommitmentSource`, not a `MockPlugin` method, so
   `MockPlugin`'s inferred capabilities do not change. No startup warning for commitment providers
   (they are normally also cost sources).
-- In an agent worktree, `buf breaking --against '.git#branch=main'` is blocked; `git archive main
-  proto buf.yaml` into a scratch dir and run `buf breaking --against <dir>` instead.
 
 ### Recommendation Scorer Pattern (556-recommendation-scoring)
 
@@ -1121,7 +1059,6 @@ parallel subtests complete.
   struct literal, since `sdk/go/testing` cannot import `pluginsdk`). The batch path never sets it.
 - `plugintesting.ValidateActualCostBillingAccount` and `RPCCorrectness_GetActualCostBillingAccount`
   (Standard level) check only the echo rule; "do not invent" cannot be tested mechanically.
-- In a worktree, `make generate` uses mise's buf, so there is no `bin/buf`; run `buf breaking` directly.
 
 ### Region Prices Pattern (586-region-prices)
 
@@ -1330,11 +1267,6 @@ parallel subtests complete.
   returns `codes.Internal` with the message `plugin settings are invalid`. The log holds the rule text.
 - `WithSettings` clones with `proto.CloneOf`. `secret` is advisory. Validation text may quote `key` and
   `env`. It never quotes `default_value`, `description`, or an enum value.
-- `buf.gen.yaml` pins `buf.build/connectrpc/go:v2.0.2` (connect-go v2, breaking from v1). An unpinned
-  plugin may drift to another major and rewrite every `*.connect.go` file; keep the pin with
-  `connectrpc.com/connect/v2` in go.mod.
-  In a worktree, `buf breaking --against '.git#branch=main'` can fail to read the git object;
-  archive `origin/main` and run `buf breaking` against that directory.
 
 ### Capability-Scoped Supports Pattern (606-supports-request-capability)
 
@@ -1523,224 +1455,10 @@ parallel subtests complete.
 
 ## Active Technologies
 
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
-  google.golang.org/grpc, buf v1.32.1; no new dependencies (610-anomaly-action)
-- N/A (one AnomalyAction message and one oneof arm on Recommendation) (610-anomaly-action)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
-  google.golang.org/grpc, connectrpc.com/connect, buf v1.32.1; no new dependencies (609-itam-support-lifecycle)
-- N/A (advisory fields on cost responses, three source services, and coverage maps; stateless) (609-itam-support-lifecycle)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
-  google.golang.org/grpc, zerolog, buf v1.32.1; no new dependencies (608-actual-cost-provenance)
-- N/A (one CostProvenance enum field on ActualCostResult) (608-actual-cost-provenance)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
-  google.golang.org/grpc, connectrpc.com/connect, buf v1.32.1; no new dependencies
-  (607-plugin-info-supported-resources)
-- N/A (one map<string, ProviderResources> field on GetPluginInfoResponse)
-  (607-plugin-info-supported-resources)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
-  google.golang.org/grpc, connectrpc.com/connect, zerolog, buf v1.32.1; no new dependencies
-  (606-supports-request-capability)
-- N/A (one PluginCapability field on SupportsRequest) (606-supports-request-capability)
-
-- Go 1.27.1 (per go.mod) + google.golang.org/grpc (`status.Code`), zerolog; no new dependencies
-  (605-sdk-decline-log-level)
-- N/A (log level chosen from the gRPC code; no proto change) (605-sdk-decline-log-level)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
-  google.golang.org/grpc, buf v1.32.1; no new dependencies (603-on-demand-equivalent)
-- N/A (one optional double on projected cost and estimate responses) (603-on-demand-equivalent)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
-  google.golang.org/grpc, connectrpc.com/connect, buf v1.32.1; no new dependencies
-  (601-plugin-info-settings)
-- N/A (one repeated PluginSetting list on GetPluginInfoResponse) (601-plugin-info-settings)
-
-- Go 1.27.1 (per go.mod) + google.golang.org/grpc (`status`), connectrpc.com/connect; no new dependencies
-  (600-handler-status-codes)
-- N/A (server-side error classification; no proto change) (600-handler-status-codes)
-
-- Go 1.27.1 (per go.mod) + google.golang.org/protobuf (`proto.CloneOf`), google.golang.org/grpc;
-  no new dependencies (598-conformance-sample-resource)
-- N/A (conformance test tooling; no proto change) (598-conformance-sample-resource)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
-  buf v1.32.1; no new dependencies (597-actual-cost-resource-descriptor)
-- N/A (one optional ResourceDescriptor on GetActualCostRequest) (597-actual-cost-resource-descriptor)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf
-  (`proto.Size`, `structpb`), buf v1.32.1; no new dependencies (596-resource-descriptor-attributes)
-- N/A (one optional Struct on ResourceDescriptor, two size limits, one read helper)
-  (596-resource-descriptor-attributes)
-
-- Go 1.27.1 (per go.mod) + google.golang.org/protobuf (protojson, protoreflect), gopkg.in/yaml.v3,
-  santhosh-tekuri/jsonschema/v6 (tests); no new dependencies (595-manifest-writer-validator)
-- Files (canonical plugin manifest JSON or YAML) (595-manifest-writer-validator)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) + google.golang.org/protobuf, buf v1.32.1;
-  no new dependencies (592-cross-batch-scoring-groups)
-- N/A (stateless; group ids derived per call) (592-cross-batch-scoring-groups)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1; no new dependencies (594-allocation-row-provenance)
-- N/A (three optional strings on AllocationRow, one validator rule) (594-allocation-row-provenance)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, connectrpc.com/connect, buf v1.32.1;
-  no new dependencies (588-allocate-period-selector)
-- N/A (allocation window and selector on AllocateRequest, echoed window on AllocateResponse)
-  (588-allocate-period-selector)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, connectrpc.com/connect, buf v1.32.1;
-  no new dependencies (589-scorer-multi-call)
-- N/A (ScorerInfo list fields and per-item error rules) (589-scorer-multi-call)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf (`proto.CloneOf`), buf v1.32.1; no new dependencies (557-price-options)
-- N/A (advisory repeated PriceOption on GetProjectedCostResponse and EstimateCostResponse)
-  (557-price-options)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1; no new dependencies
-  (586-region-prices)
-- N/A (advisory repeated RegionPrice on projected cost and estimate responses) (586-region-prices)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1; no new dependencies
-  (585-actual-cost-billing-account-id)
-- N/A (one optional string on GetActualCostRequest) (585-actual-cost-billing-account-id)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, connectrpc.com/connect,
-  buf v1.32.1; no new dependencies (547-invoice-dataset-rpcs)
-- N/A (paged RPCs over the existing BillingPeriod and InvoiceDetail messages)
-  (547-invoice-dataset-rpcs)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1; stdlib only
-  (546-focus-14-billing-invoice)
-- N/A (stateless BillingPeriod and InvoiceDetail messages, builders, and per-record validation)
-  (546-focus-14-billing-invoice)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, connectrpc.com/connect,
-  buf v1.32.1; no new dependencies (544-supplemental-contract-commitments)
-- N/A (stateless paged RPC over the existing ContractCommitment message)
-  (544-supplemental-contract-commitments)
-
-- Go 1.27.1 (go.mod) + Existing `google.golang.org/protobuf` (protojson, protocmp in tests). (055-cost-allocation-lineage)
-- N/A (wire contract and in-memory builder only) (055-cost-allocation-lineage)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1; stdlib encoding/json
-  (055-focus-14-cost-usage-columns)
-- N/A (stateless FocusCostRecord fields + zero-alloc validation) (055-focus-14-cost-usage-columns)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1 (053-projected-cost-breakdown)
-- N/A (stateless map field on GetProjectedCostResponse + zero-alloc validation) (053-projected-cost-breakdown)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, connectrpc.com/connect,
-  buf v1.32.1; no new Go dependencies (052-allocator-allocate)
-- N/A (stateless allocation RPC contract and SDK helpers) (052-allocator-allocate)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, connectrpc.com/connect,
-  buf v1.32.1 (051-usage-source-getstats)
-- N/A (stateless usage-stats RPC; new `usage.proto` + UsageSourceService) (051-usage-source-getstats)
-
-- Go 1.27.1 (per go.mod) + github.com/rshade/ax-go v0.6.0 (Cobra CLI) (494-ax-go-plugin-cli)
-- N/A (stateless CLI wrapper around Serve; handshake stdout stays PORT=n) (494-ax-go-plugin-cli)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1
-  (050-resolve-resource-types-hardening)
-- N/A (stateless in-memory type mappings and metrics counters)
-  (050-resolve-resource-types-hardening)
-
-- Go 1.27.1 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1
-  (049-resolve-resource-types)
-- N/A (stateless type mappings held in-memory after initialization)
-  (049-resolve-resource-types)
-
-- Go 1.25.8 (per go.mod) + `github.com/stretchr/testify`,
-  `google.golang.org/protobuf` (existing, unchanged) (048-test-descriptor-helper)
-- N/A (test-only refactoring) (048-test-descriptor-helper)
-
-- Go 1.25.8 (per go.mod) + google.golang.org/protobuf, google.golang.org/grpc
-  (existing, unchanged) (047-validation-error-integration)
-
-- Go 1.25.8 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1
-  (046-batch-cost-rpc)
-- N/A (stateless batch RPC, no data persistence) (046-batch-cost-rpc)
-
-- Go 1.25.8 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1
-  (045-caching-hint-expires-at)
-- N/A (stateless proto field addition, no persistence) (045-caching-hint-expires-at)
-
-- Go 1.25.8 (per go.mod) + Protocol Buffers v3, TypeScript (SDK) +
-  google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1
-  (044-actual-cost-pagination)
-- N/A (stateless pagination with offset-based tokens) (044-actual-cost-pagination)
-
-- Markdown documentation (no code changes) + N/A (documentation only) (043-docs-drift-audit)
-
-- Go 1.25.8 (per go.mod) + Protocol Buffers v3, buf v1.32.1, google.golang.org/protobuf,
-  google.golang.org/grpc, zerolog (042-usage-profile-context)
-- N/A (stateless proto definitions and SDK helpers) (042-usage-profile-context)
-
-- Go 1.25.5 (per go.mod) + Standard library only (`time`, `encoding/json`) (034-validation-bypass-metadata)
-- N/A (stateless struct extension; retention is caller's responsibility) (034-validation-bypass-metadata)
-
-- Go 1.25.5 (per go.mod), Protocol Buffers v3, buf v1.32.1 (040-anomaly-detection-recommendations)
-- N/A (stateless enum additions) (040-anomaly-detection-recommendations)
-
-- Go 1.25.5 (per go.mod) + net/http (stdlib), strings (stdlib) - no new dependencies (033-cors-headers-config)
-- N/A (stateless configuration extension) (033-cors-headers-config)
-
-- Go 1.25.5 (per go.mod) + Protocol Buffers v3 (032-plugin-dry-run)
-- N/A (stateless RPC introspection, no data persistence) (032-plugin-dry-run)
-- Go 1.25.5 (per go.mod) + encoding/json (stdlib), crypto/sha256 (stdlib), no external JSON-LD (032-jsonld-serialization)
-- N/A (stateless serialization library) (032-jsonld-serialization)
-
-- Go 1.25.5 (per go.mod) + markdown documentation + pluginsdk package, testing package, zerolog (logging examples) (031-sdk-docs-consolidation)
-- N/A (pure documentation) (031-sdk-docs-consolidation)
-- Go 1.25.5 (per go.mod) + google.golang.org/protobuf, google.golang.org/grpc (029-plugin-info-rpc)
-- N/A (stateless proto definitions) (029-plugin-info-rpc)
-- N/A (stateless proto definitions) (028-resource-id)
-- Go 1.25.5 (per go.mod) + google.golang.org/protobuf, google.golang.org/grpc (existing) (027-finops-validation)
-- N/A (stateless validation functions) (027-finops-validation)
-
-- Go 1.25.5 (per go.mod) + google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1 (026-focus-1-3-migration)
-- N/A (stateless proto definitions and SDK) (026-focus-1-3-migration)
-
-- Go 1.25.5 (per go.mod) + Protocol Buffers v3 + google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1 (019-target-resources)
-- Go 1.25.5 (per go.mod) + zerolog v1.34.0+ (already in go.mod), stdlib only for file operations (015-log-file)
-- File system (log file) - append mode with 0644 permissions (015-log-file)
-- Go 1.25.5 (per go.mod) + zerolog (logging), google.golang.org/grpc (001-pluginsdk-serve-docs)
-- Go 1.25.5 (as per go.mod) + Go stdlib only (`os`, `strconv`, `strings`) (013-pluginsdk-env)
-- N/A (reads environment variables at runtime) (013-pluginsdk-env)
-- Go 1.25.5 (as per go.mod) + google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1 (013-recommendations-rpc)
-- N/A (stateless RPC, recommendations fetched from backend services) (013-recommendations-rpc)
-- Go 1.25.5 (as per go.mod) + google.golang.org/grpc, prometheus/client_golang (new) (014-plugin-metrics)
-- N/A (in-memory metrics only) (014-plugin-metrics)
-- Go 1.25.5 (as per go.mod) + None (stdlib only - no external dependencies required) (013-iso4217-currency)
-- N/A (static in-memory data structures) (013-iso4217-currency)
-- Go 1.25.5 + `sdk/go/testing` (conformance suite), `sdk/go/pluginsdk` (target package) (012-pluginsdk-conformance)
-- N/A (testing utilities only) (012-pluginsdk-conformance)
-- sdk/go/testing harness (007-zerolog-logging-example)
-- N/A (example code, no data persistence) (007-zerolog-logging-example)
-- JSON Schema draft 2020-12 + AJV (validation)(004-plugin-registry-schema)
-- Go 1.25.5 (per go.mod) + Go stdlib only (`strings`) (016-pluginsdk-mapping)
-- N/A (stateless helper functions, no data persistence) (016-pluginsdk-mapping)
+- Go 1.27.1 (go.mod; pinned with buf 1.32.1 and node in `mise.toml`), Protocol Buffers v3 via buf,
+  google.golang.org/protobuf, google.golang.org/grpc, connectrpc.com/connect/v2, zerolog, ax-go (plugin CLI)
+- TypeScript SDK (`sdk/typescript/`, npm workspaces): protobuf-es v2, connect-es, tsup, vitest
+- Stateless contracts and SDK helpers; the only file I/O is the optional log file and plugin manifests
 
 ## PulumiCost to FinFocus Migration Documentation
 
@@ -1795,137 +1513,4 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
   in the Supports handler-error log, MockPlugin.UnsupportedCapabilities, and the Standard conformance
   check RPCCorrectness_SupportsCapability (issue 675)
 
-- 605-sdk-decline-log-level: The interceptor ("rpc failed") and the nine handlerStatus wrappers log
-  InvalidArgument, Unimplemented, NotFound, and FailedPrecondition at debug instead of ERROR; faults
-  stay at ERROR. Plugins must rebuild to pick it up (issue 664)
-
-- 604-recommendation-spot-category: Added Recommendation pricing_category (20) and
-  spot_interruption_risk_score (21), plugintesting.ValidateRecommendationSpot with
-  ErrRecommendationSpotInvalidValue and ErrRecommendationSpotInvalidCategory, the rule inside
-  pluginsdk.ValidateRecommendation, NewSpotRecommendation, and the Standard conformance check
-  RPCCorrectness_GetRecommendationsSpot; the scorer request validator is unchanged (issue 663)
-
-- 603-on-demand-equivalent: Added on_demand_equivalent_monthly_cost (optional double) on
-  GetProjectedCostResponse (18) and EstimateCostResponse (8), shared validation and sentinels,
-  pluginsdk options, CheckOnDemandEquivalentConsistency, and MockPlugin.OnDemandEquivalentMonthlyCost
-  (issue 646)
-
-- 601-plugin-info-settings: Added PluginSetting and GetPluginInfoResponse.settings (field 7)
-  so a plugin can advertise the settings it reads and the environment variable a host injects.
-  pluginsdk.WithSettings and ValidatePluginSettings gate the list; the manifest configuration
-  object stays and is not the delivery channel (issue 635)
-
-- 600-handler-status-codes: pluginsdk.Server keeps a handler's gRPC status for the eight wrapped RPCs,
-  answers a handler's Unimplemented with the SDK default (so embedding the generated stub is safe), and
-  keeps Internal with the generic message for plain errors (issue 626)
-
-- 598-conformance-sample-resource: Added SuiteConfig.SampleResource, DefaultSampleResource,
-  ConformanceOption, WithSampleResource, RunConformance (plugintesting and pluginsdk), and
-  TestHarness.SampleResource; every conformance check that sends a descriptor uses the sample, and the
-  actual-cost checks send it in GetActualCostRequest.resource (issue 625)
-
-- 597-actual-cost-resource-descriptor: Added GetActualCostRequest.resource (field 11, a
-  ResourceDescriptor) with the fallback and tags-precedence rules, descriptor validation in
-  pluginsdk.ValidateActualCostRequest and plugintesting.ValidateGetActualCostRequest, mock FOCUS
-  records that read type, region, and SKU from it, and the Standard conformance test
-  RPCCorrectness_GetActualCostWithResource (issue 620)
-
-- 596-resource-descriptor-attributes: Added ResourceDescriptor.attributes (field 12, a
-  google.protobuf.Struct) with the host redaction rule and the tags fallback, MaxAttributesBytes
-  (65536) and ErrAttributesTooLarge in both validators, MaxTagValueLength 256 to 2048 in both,
-  pluginsdk.AttributeValue, the TypeScript ResourceDescriptorBuilder.withAttributes, and the Basic
-  conformance test RPCCorrectness_GetProjectedCostWithAttributes (issue 617)
-
-- 595-manifest-writer-validator: SaveManifest writes the canonical manifest (snake_case, schema enum
-  strings, stable bytes) and LoadManifest reads every earlier form; added MarshalManifestJSON/YAML,
-  supported_resources and capabilities validation, descriptor-derived methods and capabilities,
-  ManifestCapabilityName, and a 256-character resource type bound (issue 611)
-
-- 594-allocation-row-provenance: Added AllocationRow allocated_method_id (7), allocated_method_details (8),
-  allocated_resource_id (9); a method id requires a resource id; field 10 held by comment for a later LineageNode
-
-- 592-cross-batch-scoring-groups: Added scorer `session_id` (request 4, response 5), session-aware
-  validators, mock group ids, three session conformance scenarios, and docs for cached items (issue 574)
-
-- 588-allocate-period-selector: Added AllocateRequest start/end/selector and the echoed
-  AllocateResponse start/end, the window rule (Q7) and echo rule (P8), the refalloc echo and
-  partial-selection warning, and the period_echoed and selector_keeps_invariants scenarios.
-
-- 590-shared-supplemental-harness: The six bufconn harnesses share an unexported generic
-  `bufconnHarness`, and the three supplemental duplicate-key checks share `findDuplicate`.
-  No exported API, validation rule, or error text changed (issue 561)
-- 589-scorer-multi-call: Added ScorerInfo.provider_request_ids (5) and models (6), deprecated
-  provider_request_id, validator rules for both lists and resource_type_unsupported, the mock options
-  WithScorerModels and WithScorerProviderRequestIDs, and the unscorable_item conformance scenario.
-
-- 557-price-options: Added PriceOption, GetProjectedCostResponse.price_options (16) and
-  EstimateCostResponse.price_options (6), three ErrPriceOption* sentinels,
-  pluginsdk.WithProjectedCostPriceOptions and WithEstimatePriceOptions, and MockPlugin
-  ProjectedCostPriceOptions / EstimateCostPriceOptions; advisory and never summed into the
-  selected price; fields 17 and 7 held by comment for a per-region price list (issue 588)
-- 586-region-prices: Added RegionPrice and region_prices on GetProjectedCostResponse (17) and
-  EstimateCostResponse (7), plugintesting.ValidateRegionPrices with ErrInvalidRegionPrice and
-  ErrRegionPricesWithDryRun, pluginsdk region price options, and MockPlugin.RegionPrices.
-
-- 585-actual-cost-billing-account-id: Added GetActualCostRequest.billing_account_id (field 9),
-  MockPlugin FOCUS records keyed on it, ValidateActualCostBillingAccount with
-  ErrBillingAccountIDMismatch, and RPCCorrectness_GetActualCostBillingAccount. Closes #590.
-
-- 547-invoice-dataset-rpcs: Added SupplementalDatasetService.GetBillingPeriods and
-  GetInvoiceDetails, PLUGIN_CAPABILITY_INVOICE_DATA = 17, pluginsdk.InvoiceDatasetProvider,
-  shared window and page helpers, MockInvoiceDatasetSource, RunInvoiceDatasetConformance,
-  and TypeScript iterators. Closes the FOCUS 1.4 delivery gap on issue 540.
-
-- 546-focus-14-billing-invoice: Added BillingPeriod and InvoiceDetail messages, status enums,
-  pluginsdk builders, per-record validators, JSON-LD serializers, and TypeScript builders.
-  No invoice RPC.
-
-- 544-supplemental-contract-commitments: Added SupplementalDatasetService.GetContractCommitments
-  (supplemental.proto), PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS = 16,
-  pluginsdk.ContractCommitmentProvider with validation, window, and pagination helpers,
-  MockContractCommitmentSource, RunContractCommitmentConformance, and a TS
-  SupplementalDatasetClient
-
-- 055-focus-14-cost-usage-columns: Added FocusCostRecord.invoice_detail_id (67) and
-  commitment_program_eligibility_details (68, JSON object string),
-  pluginsdk.WithInvoiceDetailID and WithCommitmentProgramEligibilityDetails, two sentinels,
-  and TS builder setters; the provider rule now accepts service_provider_name (FOCUS 1.4
-  removes ProviderName)
-
-- 055-cost-allocation-lineage: Added Go 1.27.1 (go.mod) +
-  `google.golang.org/protobuf` (protojson, protocmp in tests)
-
-- 053-projected-cost-breakdown: Added GetProjectedCostResponse.cost_breakdown
-  (map<string,double>, field 15), pluginsdk.WithProjectedCostBreakdown, five
-  ErrCostBreakdown* sentinels, and MockPlugin.ProjectedCostBreakdown; validated for
-  snake_case keys, non-negative values, and sum within max(0.01, 0.1%) of cost_per_month
-
-- 052-allocator-allocate: Adds AllocatorService.Allocate (allocation.proto),
-  PLUGIN_CAPABILITY_ALLOCATION = 15, pluginsdk.AllocatorProvider and DecodePolicy,
-  conservation/validation helpers, RunAllocatorConformance, and a TS AllocatorClient
-
-- 051-usage-source-getstats: Added UsageSourceService.GetStats (usage.proto),
-  PLUGIN_CAPABILITY_USAGE_STATS = 14, pluginsdk.UsageSourceProvider, and a TS
-  UsageSourceClient
-
-- 494-ax-go-plugin-cli: Added pluginsdk.Run() ax-go CLI (handshake-safe Serve, dry-run subcommand)
-
-- 050-resolve-resource-types-hardening: Added Go 1.27.1 (per go.mod) + Protocol
-  Buffers v3, TypeScript (SDK) + google.golang.org/protobuf,
-  google.golang.org/grpc, buf v1.32.1
-
-- 049-resolve-resource-types: Added Go 1.27.1 (per go.mod) + Protocol Buffers v3,
-  TypeScript (SDK) + google.golang.org/protobuf, google.golang.org/grpc,
-  buf v1.32.1
-
-- 048-test-descriptor-helper: Added Go 1.25.8 (per go.mod) +
-  `github.com/stretchr/testify`, `google.golang.org/protobuf` (existing, unchanged)
-
-- 047-validation-error-integration: Added Go 1.25.8 (per go.mod) +
-  google.golang.org/protobuf, google.golang.org/grpc (existing, unchanged)
-
-- 046-batch-cost-rpc: Added Go 1.25.8 (per go.mod) + Protocol Buffers v3,
-  TypeScript (SDK) + google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1
-
-- 045-caching-hint-expires-at: Added Go 1.25.8 (per go.mod) + Protocol Buffers v3,
-  TypeScript (SDK) + google.golang.org/protobuf, google.golang.org/grpc, buf v1.32.1
+- Older entries: see CHANGELOG.md (release-please), `git log`, and each `specs/<NNN>-*/spec.md`

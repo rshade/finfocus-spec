@@ -16,11 +16,11 @@ The FinFocus ecosystem uses **specialized agents** to handle different aspects o
 
 **Repository Detection Pattern:**
 
-- **finfocus-spec**: Contains `proto/finfocus/costsource.proto` and `schemas/pricing_spec.schema.json`
+- **finfocus-spec**: Contains `proto/finfocus/v1/*.proto` and `schemas/pricing_spec.schema.json`
 - **finfocus-core**: Contains `cmd/finfocus/` and `internal/{pluginhost,engine,ingest,spec,cli}/`
 - **finfocus-plugin-\***: Contains `cmd/finfocus-<name>/` and `plugin.manifest.json`
 
-### Three Specialized Agents
+### Specialized Agents
 
 ### 1. FinFocus Senior Engineer (`finfocus-senior-engineer.md`)
 
@@ -92,6 +92,11 @@ The FinFocus ecosystem uses **specialized agents** to handle different aspects o
 - gRPC protocol as single source of truth
 - Apache-2.0 licensing across all repos
 
+### 4. Go Code Reviewer (`golang-code-reviewer.md`)
+
+A general Go reviewer (Sonnet) for reviewing changed Go code against Go best practices; it is not
+FinFocus-specific and its examples are Pulumi-oriented.
+
 ## Agent Selection Guidelines
 
 ### Use Senior Engineer Agent When
@@ -123,7 +128,7 @@ The FinFocus ecosystem uses **specialized agents** to handle different aspects o
 ### Current Repository Status (finfocus-spec)
 
 **Repository Type**: Specification repository
-**Version**: v0.4.6 (production-ready)
+**Version**: see `.release-please-manifest.json`
 **Key Components**:
 
 - gRPC service definitions (`proto/finfocus/v1/costsource.proto`)
@@ -135,7 +140,7 @@ The FinFocus ecosystem uses **specialized agents** to handle different aspects o
 **Architecture Highlights**:
 
 - 8 RPC methods (Name, Supports, GetActualCost, GetProjectedCost, GetPricingSpec, EstimateCost, GetRecommendations, GetBudgets)
-- 44+ billing modes across all major cloud providers
+- 40 billing modes across all major cloud providers
 - Multi-level conformance testing (Basic/Standard/Advanced)
 - Complete CI/CD pipeline with validation and benchmarks
 

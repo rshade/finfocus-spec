@@ -145,9 +145,9 @@ result := suite.Run(plugin, ConformanceLevelStandard)
 PrintReportTo(result, os.Stdout)
 
 // Or use convenience functions
-result := RunBasicConformance(plugin)
-result := RunStandardConformance(plugin)
-result := RunAdvancedConformance(plugin)
+result, err := RunStandardConformance(plugin) // or RunBasicConformance / RunAdvancedConformance
+// or, with options:
+result, err = RunConformance(plugin, ConformanceLevelStandard, WithSampleResource(desc))
 ```
 
 **Report Generation**:
