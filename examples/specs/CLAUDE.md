@@ -63,13 +63,10 @@ models, advanced pricing features, and comprehensive metadata patterns.
 ### Validation Commands
 
 ```bash
-# Validate single example (from repo root)
-go run validate_examples.go examples/specs/aws-ec2-t3-micro.json
+# Validate every example against the schema (from repo root; no per-file argument)
+node validate_examples.js
 
-# Validate all examples with comprehensive output
-for file in *.json; do echo "Validating $file..."; go run ../../validate_examples.js; done
-
-# Schema validation via npm (from repo root)
+# Same check via npm (from repo root)
 npm run validate:examples
 ```
 
@@ -80,8 +77,8 @@ npm run validate:examples
 cp aws-ec2-t3-micro.json new-provider-resource.json
 # Edit with provider-specific details...
 
-# Immediate validation
-go run ../../validate_examples.js
+# Immediate validation (from repo root; the script resolves paths from there)
+cd ../.. && node validate_examples.js
 
 # Integration with full validation pipeline
 cd ../.. && make validate

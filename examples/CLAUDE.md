@@ -14,14 +14,17 @@ test data for the FinFocus ecosystem.
 
 **`specs/` Directory - PricingSpec Examples**
 
-- **10 comprehensive examples** across 4 cloud providers (AWS, Azure, GCP, Kubernetes)
+- **9 examples** across 4 cloud providers (AWS, Azure, GCP, Kubernetes)
 - **Cross-vendor billing model coverage**: 8+ different billing modes demonstrated
 - **Real pricing data**: Current, realistic pricing from actual cloud providers
 - **Schema validation targets**: All examples validate against `../schemas/pricing_spec.schema.json`
 
 **`requests/` Directory - gRPC Request Samples**
 
-- **Sample request payloads** for `GetActualCost` and `GetProjectedCost` RPCs
+- **Sample request payloads** for `GetActualCost`, `GetProjectedCost`, `EstimateCost`, `GetBudgets`,
+  and `DryRun` (`dry_run/` holds request/response pairs)
+- Decoded strictly as their proto messages by `sdk/go/pluginsdk/request_examples_test.go`; the file-name
+  prefix picks the message, and an unmapped prefix fails the test
 - **Integration testing data** for plugin development
 - **Realistic request patterns** with proper field structures
 
@@ -30,14 +33,11 @@ test data for the FinFocus ecosystem.
 ### Schema Validation
 
 ```bash
-# Validate all examples against JSON Schema (from repo root)
+# Validate all examples against JSON Schema (from repo root; no per-file argument)
 npm run validate:examples
 
-# Validate single example
-go run validate_examples.go examples/specs/aws-ec2-t3-micro.json
-
-# Validate all examples with detailed output
-for file in specs/*.json; do go run ../validate_examples.go "$file"; done
+# Decode every request example as its gRPC request message (from repo root)
+go test ./sdk/go/pluginsdk/ -run 'TestRequestExamplesDecode|TestDryRunExamplesDecode'
 ```
 
 ### Example Testing Integration
@@ -46,20 +46,20 @@ for file in specs/*.json; do go run ../validate_examples.go "$file"; done
 # Run example validation in CI pipeline (from repo root)
 make validate-examples
 
-# Test examples in Go SDK integration tests
-cd ../sdk/go && go test -v -run TestValidatePricingSpec
+# Test PricingSpec validation in the Go SDK (from repo root)
+go test ./sdk/go/pricing/ -run TestValidatePricingSpec
 ```
 
 ### Development Workflow
 
 ```bash
-# Add new example and validate immediately
-cp template.json specs/new-example.json
+# Add new example from an existing one and validate immediately (from repo root)
+cp examples/specs/aws-ec2-t3-micro.json examples/specs/new-example.json
 # Edit new example...
-go run ../validate_examples.js  # Validates all examples
+node validate_examples.js  # Validates all examples
 
 # Verify example integration
-cd .. && npm run validate
+npm run validate
 ```
 
 ## Example Architecture Patterns
