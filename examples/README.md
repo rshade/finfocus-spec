@@ -191,17 +191,18 @@ Features demonstrated:
 
 ## Validation
 
-All examples have been validated against the PricingSpec JSON Schema:
+PricingSpec examples are validated against the JSON Schema, and every request example is decoded
+strictly as its gRPC request message:
 
 ```bash
-# Validate individual example
-go run validate_examples.go examples/specs/aws-ec2-t3-micro.json
-
-# Validate all examples
-for file in examples/specs/*.json; do
-    go run validate_examples.go "$file"
-done
+# From the repository root
+make validate-examples   # PricingSpec schema check (node validate_examples.js)
+go test ./sdk/go/pluginsdk/ -run 'TestRequestExamplesDecode|TestDryRunExamplesDecode'
 ```
+
+A request file is matched to its message by file-name prefix (`actual-cost`, `estimate_cost`,
+`get-budgets`, `projected`); a new prefix must be added to `requestExampleKinds` in
+`sdk/go/pluginsdk/request_examples_test.go`. A top-level `$comment` key is allowed for notes.
 
 ## RPC Request Examples
 

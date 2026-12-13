@@ -625,9 +625,10 @@ make clean-all         # Clean all generated files and tools
 
 ```bash
 # No per-file argument. Schema-checks examples/specs, and budget-named files in examples/requests
-# against budget_spec; examples/recommendations and examples/budgets get a JSON syntax check only;
-# other files in examples/requests (e.g. estimate_cost_*.json) are not checked at all.
+# against budget_spec; examples/recommendations and examples/budgets get a JSON syntax check only.
 make validate-examples   # runs node validate_examples.js
+# Every examples/requests file (and dry_run pairs) decodes strictly as its proto request message:
+go test ./sdk/go/pluginsdk/ -run 'TestRequestExamplesDecode|TestDryRunExamplesDecode'
 ```
 
 ### Plugin Development Testing
