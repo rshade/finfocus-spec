@@ -1535,4 +1535,9 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
   WithSupportedResources, WithSupportedResourceTypes, MockPlugin.AdvertisedResourceTypes, the TS
   helpers, and the Standard check RPCCorrectness_SupportedResourcesMatchSupports (issue 685)
 
+- 606-supports-request-capability: Added SupportsRequest.capability (field 2, PluginCapability;
+  UNSPECIFIED means any capability), pluginsdk.RequestedCapability, Client.SupportsFor, the capability
+  in the Supports handler-error log, MockPlugin.UnsupportedCapabilities, and the Standard conformance
+  check RPCCorrectness_SupportsCapability (issue 675)
+
 - Older entries: see CHANGELOG.md (release-please), `git log`, and each `specs/<NNN>-*/spec.md`
