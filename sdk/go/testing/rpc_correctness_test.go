@@ -571,3 +571,74 @@ func TestRPCCorrectness_GetRecommendationsSpot_PageCapReported(t *testing.T) {
 		t.Errorf("complete run: Success = %v, details = %q", complete.Success, complete.Details)
 	}
 }
+
+// TestGetRecommendationsSpotImpactMetrics checks that the recommendation conformance check applies
+// the impact metric rule: recommendations with or without metrics pass, and an invalid entry fails
+// with the recommendation named.
+func TestGetRecommendationsSpotImpactMetrics(t *testing.T) {
+	var test plugintesting.ConformanceSuiteTest
+	for _, candidate := range plugintesting.RPCCorrectnessTests() {
+		if candidate.Name == "RPCCorrectness_GetRecommendationsSpot" {
+			test = candidate
+		}
+	}
+	if test.TestFunc == nil {
+		t.Fatal("RPCCorrectness_GetRecommendationsSpot is not registered")
+	}
+
+	withMetrics := plugintesting.NewImpactMetricsRecommendation("rec-metrics",
+		[]*pbc.ImpactMetric{plugintesting.NewImpactMetric(carbon, 1200)},
+		[]*pbc.ImpactMetric{plugintesting.NewImpactMetric(carbon, 950)},
+	)
+	negative := plugintesting.NewImpactMetricsRecommendation("rec-negative",
+		[]*pbc.ImpactMetric{plugintesting.NewImpactMetric(carbon, 1200)},
+		[]*pbc.ImpactMetric{{Kind: carbon, Value: -1, Unit: "gCO2e"}},
+	)
+	declared := []pbc.PluginCapability{pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATIONS}
+
+	cases := []struct {
+		name        string
+		recs        []*pbc.Recommendation
+		wantSuccess bool
+	}{
+		{name: "recommendation with metrics passes", recs: []*pbc.Recommendation{withMetrics}, wantSuccess: true},
+		{
+			name:        "recommendation without metrics passes",
+			recs:        []*pbc.Recommendation{plugintesting.NewSpotRecommendation("rec-1", 0.2)},
+			wantSuccess: true,
+		},
+		{name: "negative carbon value fails", recs: []*pbc.Recommendation{withMetrics, negative}},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			harness := plugintesting.NewTestHarness(&spotRecommendationsPlugin{
+				MockPlugin: plugintesting.NewMockPlugin(), recommendations: tc.recs, capabilities: declared,
+			})
+			harness.Start(t)
+			defer harness.Stop()
+
+			assertImpactMetricsResult(t, test.TestFunc(harness), tc.wantSuccess)
+		})
+	}
+}
+
+func assertImpactMetricsResult(t *testing.T, result plugintesting.TestResult, wantSuccess bool) {
+	t.Helper()
+	if result.Success != wantSuccess {
+		t.Fatalf("Success = %v, want %v (error: %v, details: %s)",
+			result.Success, wantSuccess, result.Error, result.Details)
+	}
+	if wantSuccess {
+		if !strings.Contains(result.Details, "impact metric") {
+			t.Errorf("Details = %q, want it to name the impact metric fields", result.Details)
+		}
+		return
+	}
+	if !errors.Is(result.Error, plugintesting.ErrRecommendationImpactMetricInvalidValue) {
+		t.Errorf("Error = %v, want ErrRecommendationImpactMetricInvalidValue", result.Error)
+	}
+	if !strings.Contains(result.Details, `"rec-negative"`) || !strings.Contains(result.Details, "impact metrics") {
+		t.Errorf("Details = %q, want the recommendation id and the impact metrics rule", result.Details)
+	}
+}

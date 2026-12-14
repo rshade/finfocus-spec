@@ -46,6 +46,12 @@
 
 ## Recent Changes
 
+- 611-recommendation-impact-metrics: Added RecommendationImpact.current_impact_metrics (9) and
+  projected_impact_metrics (10), repeated ImpactMetric over projection_period (empty means unknown; a kind on
+  one side only has no comparison), the rule plugintesting.ValidateRecommendationImpactMetrics with five
+  ErrRecommendationImpactMetric* sentinels run from ValidateRecommendationImpact and the recommendation
+  conformance check, CanonicalImpactMetricUnit, NewImpactMetric, and NewImpactMetricsRecommendation (issue 708)
+
 - 610-anomaly-action: Added AnomalyAction and the `anomaly` arm (field 23) of Recommendation.action_detail
   (window, expected and observed cost, deviation and unit, scope by resource or dimensions), the rule
   plugintesting.ValidateRecommendationAnomaly with six ErrAnomaly* sentinels run from ValidateRecommendation,

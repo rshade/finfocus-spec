@@ -512,6 +512,27 @@ plugin.SetRecommendationsConfig(plugintesting.RecommendationsConfig{
 })
 ```
 
+### Recommendation Impact Metric Helpers
+
+`ValidateRecommendationImpactMetrics(current, projected)` is the shared rule behind
+`pluginsdk.ValidateRecommendationImpact` and the `RPCCorrectness_GetRecommendationsSpot` check. Each entry
+needs a known kind, a finite non-negative value, and exactly its kind's canonical unit, and a kind may appear
+once per list; empty lists are valid. Errors wrap one of the five `ErrRecommendationImpactMetric*` sentinels
+and start with the list and index. It does not allocate on valid input. `CanonicalImpactMetricUnit(kind)`
+returns `gCO2e`, `kWh`, or `L`; `NewImpactMetric(kind, value)` builds an entry with that unit; and
+`NewImpactMetricsRecommendation(id, current, projected)` builds a `MODIFY` recommendation carrying both lists.
+
+```go
+carbon := pbc.MetricKind_METRIC_KIND_CARBON_FOOTPRINT
+plugin := plugintesting.NewMockPlugin()
+plugin.SetRecommendationsConfig(plugintesting.RecommendationsConfig{
+    Recommendations: []*pbc.Recommendation{plugintesting.NewImpactMetricsRecommendation("rec-1",
+        []*pbc.ImpactMetric{plugintesting.NewImpactMetric(carbon, 1200)},
+        []*pbc.ImpactMetric{plugintesting.NewImpactMetric(carbon, 950)},
+    )},
+})
+```
+
 ### Supported Resource Helpers
 
 `ValidateSupportedResources(resources, providers)` is the shared rule behind `pluginsdk.PluginInfo.Validate`,
@@ -957,7 +978,8 @@ The conformance suite provides multi-level validation across four test categorie
 - `RPCCorrectness_GetProjectedCostWithAttributes` - GetProjectedCost accepts a descriptor carrying nested
   `attributes` (Basic; a plugin that ignores the field passes)
 - `RPCCorrectness_GetRecommendationsSpot` - Every recommendation it reads (up to 100 pages) pairs a non-zero
-  `spot_interruption_risk_score` with `DYNAMIC` pricing and keeps it within 0.0 to 1.0 (Standard; plugins
+  `spot_interruption_risk_score` with `DYNAMIC` pricing and keeps it within 0.0 to 1.0, sets a license target
+  only on `MODIFY` or `MIGRATE`, and carries valid impact metric lists (Standard; plugins
   that never set the fields, return no recommendations, or declare capabilities without recommendations
   pass, and so do plugins that declare no capabilities and answer `Unimplemented`; a plugin that declares
   `PLUGIN_CAPABILITY_RECOMMENDATIONS` and answers `Unimplemented` fails)
