@@ -15,6 +15,7 @@
 package pluginsdk_test
 
 import (
+	"math"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -118,6 +119,32 @@ func TestValidateRecommendationStillRequiresResourceWithoutArm(t *testing.T) {
 	rec.ActionDetail = nil
 	rec.Resource = nil
 	require.ErrorContains(t, pluginsdk.ValidateRecommendation(rec), "recommendation.resource is required")
+}
+
+func TestValidateRecommendationNegativeSavingsOnlyForAnomalies(t *testing.T) {
+	rec := pluginsdk.NewAnomalyRecommendation("a-1", anomalyTestStart(), "USD")
+	rec.Impact.EstimatedSavings = -150
+	require.NoError(t, pluginsdk.ValidateRecommendation(rec))
+
+	rec.Category = pbc.RecommendationCategory_RECOMMENDATION_CATEGORY_COST
+	require.ErrorContains(t, pluginsdk.ValidateRecommendation(rec), "estimated_savings cannot be negative")
+}
+
+func TestValidateRecommendationRejectsNonFiniteSavings(t *testing.T) {
+	for name, savings := range map[string]float64{"NaN": math.NaN(), "+Inf": math.Inf(1), "-Inf": math.Inf(-1)} {
+		rec := pluginsdk.NewAnomalyRecommendation("a-1", anomalyTestStart(), "USD")
+		rec.Impact.EstimatedSavings = savings
+		require.ErrorContains(t, pluginsdk.ValidateRecommendation(rec),
+			"estimated_savings must be finite", "anomaly %s", name)
+		require.ErrorContains(t, pluginsdk.ValidateRecommendationImpact(rec.GetImpact()),
+			"estimated_savings must be finite", "impact %s", name)
+	}
+}
+
+func TestSampleRecommendationsPassValidator(t *testing.T) {
+	for _, rec := range plugintesting.GenerateSampleRecommendations(60) {
+		require.NoError(t, pluginsdk.ValidateRecommendation(rec), "recommendation %s", rec.GetId())
+	}
 }
 
 func TestAnomalyExamplesValidate(t *testing.T) {

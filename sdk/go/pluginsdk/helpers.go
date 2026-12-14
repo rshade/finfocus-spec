@@ -598,7 +598,8 @@ func ValidateRecommendation(rec *pbc.Recommendation) error {
 	if rec.GetImpact() == nil {
 		return errors.New("recommendation.impact is required")
 	}
-	if err := ValidateRecommendationImpact(rec.GetImpact()); err != nil {
+	if err := validateRecommendationImpact(rec.GetImpact(),
+		rec.GetCategory() == pbc.RecommendationCategory_RECOMMENDATION_CATEGORY_ANOMALY); err != nil {
 		return fmt.Errorf("recommendation.impact: %w", err)
 	}
 	if rec.ConfidenceScore != nil {
@@ -663,10 +664,15 @@ func ValidateResourceRecommendationInfo(res *pbc.ResourceRecommendationInfo) err
 }
 
 // ValidateRecommendationImpact validates impact information fields.
-// Validates currency against ISO 4217 standard. When either impact metric list is set, it also applies
-// plugintesting.ValidateRecommendationImpactMetrics; errors then wrap an ErrRecommendationImpactMetric
-// sentinel and name the list and index.
+// Validates currency against ISO 4217 and requires finite, non-negative savings.
+// ValidateRecommendation allows negative savings for anomaly recommendations. When either impact metric
+// list is set, it also applies plugintesting.ValidateRecommendationImpactMetrics; errors then wrap an
+// ErrRecommendationImpactMetric sentinel and name the list and index.
 func ValidateRecommendationImpact(impact *pbc.RecommendationImpact) error {
+	return validateRecommendationImpact(impact, false)
+}
+
+func validateRecommendationImpact(impact *pbc.RecommendationImpact, allowNegativeSavings bool) error {
 	if impact == nil {
 		return errors.New("impact cannot be nil")
 	}
@@ -676,7 +682,10 @@ func ValidateRecommendationImpact(impact *pbc.RecommendationImpact) error {
 	if !currency.IsValid(impact.GetCurrency()) {
 		return fmt.Errorf("impact.currency %q is not a valid ISO 4217 currency code", impact.GetCurrency())
 	}
-	if impact.GetEstimatedSavings() < 0 {
+	if math.IsNaN(impact.GetEstimatedSavings()) || math.IsInf(impact.GetEstimatedSavings(), 0) {
+		return errors.New("impact.estimated_savings must be finite")
+	}
+	if impact.GetEstimatedSavings() < 0 && !allowNegativeSavings {
 		return errors.New("impact.estimated_savings cannot be negative")
 	}
 	if len(impact.GetCurrentImpactMetrics()) > 0 || len(impact.GetProjectedImpactMetrics()) > 0 {

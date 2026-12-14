@@ -2136,7 +2136,8 @@ message AnomalyAction {
 
 // RecommendationImpact describes the financial impact of implementing a recommendation.
 message RecommendationImpact {
-  // estimated_savings is the estimated cost savings
+  // estimated_savings is the estimated cost savings. It MUST be finite, and non-negative except on
+  // ANOMALY recommendations, where a negative value represents a cost overspend above baseline.
   double estimated_savings = 1;
   // currency is the ISO 4217 currency code
   string currency = 2;

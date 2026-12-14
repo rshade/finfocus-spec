@@ -26,9 +26,13 @@ The four text fields hold at most 128 bytes. `dimensions` follows the `metadata`
 entries, a non-empty key of at most 64 printable ASCII bytes, and a value of at most 1024 bytes of UTF-8
 with no control characters.
 
-Amounts use `RecommendationImpact.currency`, which stays required. `RecommendationImpact` keeps its meaning
-and is filled as for any recommendation. The three optional doubles use pointer presence: unset means
-unknown, and zero is a real zero.
+Amounts use `RecommendationImpact.currency`, which stays required. For an ANOMALY recommendation,
+`impact.estimated_savings` may be negative to represent the cost overspend above baseline. Savings on
+other recommendation categories must be non-negative. Savings must always be finite: NaN and infinity are
+rejected. `ValidateRecommendationImpact` checks an impact
+without category context, so it still rejects negative savings; `ValidateRecommendation` applies the
+anomaly exception. The three optional doubles use pointer presence: unset means unknown, and zero is a
+real zero.
 
 The SDK computes nothing. It never derives a deviation, a percent drift, or a difference from the two
 costs, and it never checks that they agree with `deviation` or with `RecommendationImpact`.

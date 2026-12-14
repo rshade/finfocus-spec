@@ -2328,7 +2328,9 @@ Available validation functions:
   defined `provenance`
 - `ValidateRecommendation(rec)` - Validates recommendation has all required fields
 - `ValidateResourceRecommendationInfo(res)` - Validates resource info fields
-- `ValidateRecommendationImpact(impact)` - Validates impact with ISO 4217 currency
+- `ValidateRecommendationImpact(impact)` - Validates impact with ISO 4217 currency and finite,
+  non-negative `estimated_savings`. `ValidateRecommendation` alone accepts negative savings, and only
+  for the ANOMALY category, where they report a cost overspend
 
 ## Caching Hint Helpers (expires_at)
 
