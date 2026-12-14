@@ -107,9 +107,9 @@ func ParseScorerLimits(metadata map[string]string) (*ScorerLimits, error) {
 	return &ScorerLimits{MaxBatchSize: int32(limit), SupportedSignals: signals}, nil
 }
 
-// IsBatchTooLarge reports whether err is the error a scorer, lifecycle source,
-// or vulnerability source returns for a batch above its limit: a gRPC status of InvalidArgument carrying an
-// ErrorInfo detail with reason BATCH_TOO_LARGE. Other InvalidArgument errors
+// IsBatchTooLarge reports whether err is the error a scorer, or a lifecycle,
+// vulnerability, or policy source, returns for a batch above its limit: a gRPC status of InvalidArgument carrying
+// an ErrorInfo detail with reason BATCH_TOO_LARGE. Other InvalidArgument errors
 // (empty request, duplicate ids, unsupported signals) return false.
 func IsBatchTooLarge(err error) bool {
 	st, ok := status.FromError(err)

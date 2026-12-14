@@ -127,7 +127,8 @@
             "historical_carbon",
             "lifecycle_source",
             "license_entitlements",
-            "vulnerability_source"
+            "vulnerability_source",
+            "policy_source"
             ]
           },
           "uniqueItems": true

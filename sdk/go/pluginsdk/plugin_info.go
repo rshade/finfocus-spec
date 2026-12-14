@@ -272,8 +272,8 @@ const (
 	// UsageSourceProvider, AllocatorProvider, ContractCommitmentProvider,
 	// InvoiceDatasetProvider, RecommendationScorerProvider, CostParseProvider,
 	// SupportLifecycleSourceProvider, LicenseEntitlementProvider,
-	// VulnerabilitySourceProvider.
-	optionalCapabilities = 15
+	// VulnerabilitySourceProvider, PolicySourceProvider.
+	optionalCapabilities = 16
 
 	// maxCapabilities is the total maximum number of capabilities a plugin
 	// can have. Used for pre-allocation to minimize allocations during
@@ -283,7 +283,7 @@ const (
 	// MaxConfiguredCapabilities is the maximum number of capabilities allowed
 	// in PluginInfo.Capabilities. This limit prevents DoS attacks where malicious
 	// plugins configure excessive capabilities to exhaust memory. The limit is
-	// generous (64) compared to currently defined capabilities (23) to allow for
+	// generous (64) compared to currently defined capabilities (24) to allow for
 	// future growth while still providing protection.
 	MaxConfiguredCapabilities = 64
 
@@ -293,7 +293,7 @@ const (
 
 	// maxValidCapability is the maximum valid PluginCapability enum value.
 	// This should be updated when new capabilities are added to the proto definition.
-	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE // 23
+	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE // 24
 )
 
 // IsValidCapability reports whether a PluginCapability value is within the
@@ -378,6 +378,9 @@ func inferCapabilities(plugin Plugin) []pbc.PluginCapability {
 	}
 	if _, ok := plugin.(VulnerabilitySourceProvider); ok {
 		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE)
+	}
+	if _, ok := plugin.(PolicySourceProvider); ok {
+		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE)
 	}
 	return capabilities
 }

@@ -284,6 +284,18 @@ type VulnerabilitySourceProvider interface {
 	) (*pbc.GetVulnerabilitiesResponse, error)
 }
 
+// PolicySourceProvider is an optional interface for plugins that serve
+// PolicySourceService, a price-free source of policy outcomes. It registers,
+// reports health, and infers PLUGIN_CAPABILITY_POLICY_SOURCE the same way
+// SupportLifecycleSourceProvider does. Implementations call
+// ValidateEvaluatePoliciesRequest first, and never report a pass for a resource
+// they could not evaluate.
+type PolicySourceProvider interface {
+	EvaluatePolicies(
+		ctx context.Context, req *pbc.EvaluatePoliciesRequest,
+	) (*pbc.EvaluatePoliciesResponse, error)
+}
+
 // LicenseEntitlementProvider is an optional interface for plugins that serve
 // LicenseEntitlementSourceService. It registers, reports health, and infers
 // PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS the same way SupportLifecycleSourceProvider does.
@@ -1573,6 +1585,7 @@ type optionalServices struct {
 	lifecycle   SupportLifecycleSourceProvider
 	licenses    LicenseEntitlementProvider
 	vulns       VulnerabilitySourceProvider
+	policies    PolicySourceProvider
 }
 
 func newOptionalServices(plugin Plugin) optionalServices {
@@ -1586,6 +1599,7 @@ func newOptionalServices(plugin Plugin) optionalServices {
 	services.lifecycle, _ = plugin.(SupportLifecycleSourceProvider)
 	services.licenses, _ = plugin.(LicenseEntitlementProvider)
 	services.vulns, _ = plugin.(VulnerabilitySourceProvider)
+	services.policies, _ = plugin.(PolicySourceProvider)
 	return services
 }
 
@@ -1635,6 +1649,9 @@ func (s optionalServices) registerConnect(server *connect.Server) {
 			&vulnerabilitySourceConnectHandler{provider: s.vulns},
 		)
 	}
+	if s.policies != nil {
+		pbcconnect.RegisterPolicySourceServiceHandler(server, &policySourceConnectHandler{provider: s.policies})
+	}
 }
 
 // healthServiceNames lists CostSourceService and each optional service that is
@@ -1664,6 +1681,9 @@ func (s optionalServices) healthServiceNames() []string {
 	}
 	if s.vulns != nil {
 		names = append(names, pbcconnect.VulnerabilitySourceServiceName)
+	}
+	if s.policies != nil {
+		names = append(names, pbcconnect.PolicySourceServiceName)
 	}
 	return names
 }
@@ -1724,6 +1744,9 @@ func serveGRPC(
 	if services.vulns != nil {
 		pbc.RegisterVulnerabilitySourceServiceServer(grpcServer,
 			&vulnerabilitySourceGRPCServer{provider: services.vulns})
+	}
+	if services.policies != nil {
+		pbc.RegisterPolicySourceServiceServer(grpcServer, &policySourceGRPCServer{provider: services.policies})
 	}
 	reflection.Register(grpcServer)
 
