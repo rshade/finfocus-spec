@@ -1,4 +1,4 @@
 {
-  ".": "0.8.0",
-  "sdk/typescript/packages/client": "0.7.12"
+  ".": "0.8.1",
+  "sdk/typescript/packages/client": "0.7.13"
 }

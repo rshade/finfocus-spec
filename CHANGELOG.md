@@ -5,6 +5,29 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.1](https://github.com/rshade/finfocus-spec/compare/v0.8.0...v0.8.1) (2026-12-14)
+
+
+### Added
+
+* **proto:** add FOCUS 1.5 Cost and Usage columns ([#722](https://github.com/rshade/finfocus-spec/issues/722)) ([0a49663](https://github.com/rshade/finfocus-spec/commit/0a496633c86187e0ded6f6fb5929536e24e669b1))
+* **proto:** add PolicySourceService so plugins can supply policy rules ([c31ac89](https://github.com/rshade/finfocus-spec/commit/c31ac89a0b608a2f2fbacd3edd506d62a5e32374)), closes [#707](https://github.com/rshade/finfocus-spec/issues/707)
+* **proto:** add PolicySourceService so plugins can supply policy rules ([#721](https://github.com/rshade/finfocus-spec/issues/721)) ([c31ac89](https://github.com/rshade/finfocus-spec/commit/c31ac89a0b608a2f2fbacd3edd506d62a5e32374))
+* **proto:** carry impact metrics on RecommendationImpact ([#712](https://github.com/rshade/finfocus-spec/issues/712)) ([99e2a9a](https://github.com/rshade/finfocus-spec/commit/99e2a9a3b41e84b5c4dfc488746113e8571b8e94))
+* **proto:** report anomaly overspend in RecommendationSummary ([#715](https://github.com/rshade/finfocus-spec/issues/715)) ([9acb31e](https://github.com/rshade/finfocus-spec/commit/9acb31e0a8d0a5c83be65cabf34d91befa0cb482))
+
+
+### Fixed
+
+* **examples:** validate request examples as their proto messages ([#710](https://github.com/rshade/finfocus-spec/issues/710)) ([567eb2e](https://github.com/rshade/finfocus-spec/commit/567eb2edc211eddfc564ee767e78bd197ed913f8))
+* **sdk:** allow negative estimated_savings on anomaly recommendations ([#713](https://github.com/rshade/finfocus-spec/issues/713)) ([fc34d8f](https://github.com/rshade/finfocus-spec/commit/fc34d8f9f5c6cb65a72a22d9a7651dbf366c0796)), closes [#702](https://github.com/rshade/finfocus-spec/issues/702)
+
+
+### Documentation
+
+* align README FOCUS badge and version references ([be5122c](https://github.com/rshade/finfocus-spec/commit/be5122cebfd86090c27b3df1071eb3eccc75588b))
+* link the plugin SDK guide on finfocus.dev ([#706](https://github.com/rshade/finfocus-spec/issues/706)) ([c8eac14](https://github.com/rshade/finfocus-spec/commit/c8eac14cb78b841eae21295a463fa434e0c6f431))
+
 ## [0.8.0](https://github.com/rshade/finfocus-spec/compare/v0.7.13...v0.8.0) (2026-12-06)
 
 
