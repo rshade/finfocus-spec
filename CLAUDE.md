@@ -1457,6 +1457,23 @@ parallel subtests complete.
 - No Standard conformance check was added: anomaly data is vendor-specific and judging it would break the
   604 rule that checks never judge values.
 
+### Recommendation Impact Metrics Pattern (611-recommendation-impact-metrics, issue 708)
+
+- `RecommendationImpact.current_impact_metrics` (9) and `projected_impact_metrics` (10) reuse `ImpactMetric`.
+  Units are exact: `gCO2e`, `kWh`, `L`. `CanonicalImpactMetricUnit` is the one switch for units and for valid
+  kinds, so a new `MetricKind` value stays invalid until it gets a unit. Cost-result `impact_metrics` rules are
+  unchanged.
+- The rule is `plugintesting.ValidateRecommendationImpactMetrics` (`sdk/go/testing/recommendation_impact_metrics.go`);
+  `pluginsdk/impact_metrics.go` aliases the five sentinels. Order: current list, then projected; per entry nil,
+  kind, value, unit, duplicate. Duplicates use a `uint8` bit set, so valid lists stay 0 allocs/op.
+- `ValidateRecommendationImpact` guards with `len(current) > 0 || len(projected) > 0` and calls the pointer helper
+  `validateRecommendationImpactMetrics(impact)`. Passing both slices inline grew its frame from 64 to 72 bytes;
+  the helper keeps it at 64. It returns the rule's error unwrapped: `ValidateRecommendation` adds
+  the `recommendation.impact:` prefix.
+- Conformance goes through `checkRecommendationFocusFields`, so `RPCCorrectness_GetRecommendationsSpot` covers it
+  with no new check; its details now say "spot, license, and impact metric fields". The scorer request validator
+  ignores the lists (`TestScoreRequestIgnoresImpactMetrics`). Nothing compares the lists with each other or with money.
+
 ## Active Technologies
 
 - Go 1.27.1 (go.mod; pinned with buf 1.32.1 and node in `mise.toml`), Protocol Buffers v3 via buf,
@@ -1486,6 +1503,12 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
 
 ## Recent Changes
 
+- 611-recommendation-impact-metrics: Added RecommendationImpact.current_impact_metrics (9) and
+  projected_impact_metrics (10), repeated ImpactMetric over projection_period (empty means unknown; a kind on
+  one side only has no comparison), the rule plugintesting.ValidateRecommendationImpactMetrics with five
+  ErrRecommendationImpactMetric* sentinels run from ValidateRecommendationImpact and the recommendation
+  conformance check, CanonicalImpactMetricUnit, NewImpactMetric, and NewImpactMetricsRecommendation (issue 708)
+
 - 610-anomaly-action: Added AnomalyAction and the `anomaly` arm (field 23) of Recommendation.action_detail
   (window, expected and observed cost, deviation and unit, scope by resource or dimensions), the rule
   plugintesting.ValidateRecommendationAnomaly with six ErrAnomaly* sentinels run from ValidateRecommendation,
@@ -1511,10 +1534,5 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
   Added ValidateSupportedResources, MatchResourceTypePattern, pluginsdk.AdvertisesResourceType,
   WithSupportedResources, WithSupportedResourceTypes, MockPlugin.AdvertisedResourceTypes, the TS
   helpers, and the Standard check RPCCorrectness_SupportedResourcesMatchSupports (issue 685)
-
-- 606-supports-request-capability: Added SupportsRequest.capability (field 2, PluginCapability;
-  UNSPECIFIED means any capability), pluginsdk.RequestedCapability, Client.SupportsFor, the capability
-  in the Supports handler-error log, MockPlugin.UnsupportedCapabilities, and the Standard conformance
-  check RPCCorrectness_SupportsCapability (issue 675)
 
 - Older entries: see CHANGELOG.md (release-please), `git log`, and each `specs/<NNN>-*/spec.md`

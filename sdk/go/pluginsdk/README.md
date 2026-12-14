@@ -1526,6 +1526,25 @@ if err := pluginsdk.ValidateRecommendation(rec); err != nil {
 }
 ```
 
+`ValidateRecommendationImpact` (called by `ValidateRecommendation`) also checks the impact's
+`current_impact_metrics` and `projected_impact_metrics` when either is set: each entry needs a known kind, a
+finite non-negative value (0 is valid), and exactly its kind's canonical unit (`gCO2e`, `kWh`, `L`), and a kind
+may appear once per list. An empty list means unknown. Build entries with `NewImpactMetric(kind, value)`, which
+fills in the unit; `CanonicalImpactMetricUnit(kind)` returns it. Failures wrap
+`ErrRecommendationImpactMetricNil`, `ErrRecommendationImpactMetricInvalidKind`,
+`ErrRecommendationImpactMetricInvalidValue`, `ErrRecommendationImpactMetricInvalidUnit`, or
+`ErrRecommendationImpactMetricDuplicateKind` and name the list and index. See
+[Recommendation Impact Metrics](../../../PLUGIN_DEVELOPER_GUIDE.md#recommendation-impact-metrics).
+
+```go
+impact.CurrentImpactMetrics = []*pbc.ImpactMetric{
+    pluginsdk.NewImpactMetric(pbc.MetricKind_METRIC_KIND_CARBON_FOOTPRINT, 1200),
+}
+impact.ProjectedImpactMetrics = []*pbc.ImpactMetric{
+    pluginsdk.NewImpactMetric(pbc.MetricKind_METRIC_KIND_CARBON_FOOTPRINT, 950),
+}
+```
+
 **AllocatorProvider** - Serves `AllocatorService.Allocate`; see
 [Allocation-Only Plugins](#allocation-only-plugins).
 

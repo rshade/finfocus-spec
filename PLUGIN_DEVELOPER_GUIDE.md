@@ -1145,6 +1145,75 @@ as sent and handles its own data.
 stay valid, and hosts that do not know the fields ignore them. A host reads the two typed values instead
 of parsing `metadata` keys; a plugin sets them in place of any spot-specific `metadata` convention.
 
+#### Recommendation Impact Metrics
+
+A recommendation can report its sustainability effect next to its money effect. Two lists on
+`RecommendationImpact` mirror `current_cost` and `projected_cost`, and use the same `ImpactMetric` message that
+projected and actual cost results carry:
+
+| Field                      | Number | Meaning                                                              |
+| -------------------------- | ------ | -------------------------------------------------------------------- |
+| `current_impact_metrics`   | 9      | The resource's metrics as it is now, over `projection_period`.       |
+| `projected_impact_metrics` | 10     | The same metrics after the recommendation is applied, same period.   |
+
+Each entry uses the canonical unit of its kind, matched exactly:
+
+| Kind                             | Unit    |
+| -------------------------------- | ------- |
+| `METRIC_KIND_CARBON_FOOTPRINT`   | `gCO2e` |
+| `METRIC_KIND_ENERGY_CONSUMPTION` | `kWh`   |
+| `METRIC_KIND_WATER_USAGE`        | `L`     |
+
+Reading rules:
+
+- An empty list means the metrics are unknown, not zero. A value of `0` is a real zero.
+- A kind present in only one list has no comparison. Hosts must not read the missing side as zero.
+- The change for a kind is projected minus current; a negative change is a reduction. There is no separate
+  delta field.
+- The lists are never summed into, or compared with, `estimated_savings` or the cost fields. A recommendation
+  may save money and raise emissions, or the reverse.
+
+```go
+impact := &pbc.RecommendationImpact{
+    EstimatedSavings: 18,
+    Currency:         "USD",
+    ProjectionPeriod: "monthly",
+    CurrentImpactMetrics: []*pbc.ImpactMetric{
+        pluginsdk.NewImpactMetric(pbc.MetricKind_METRIC_KIND_CARBON_FOOTPRINT, 1200),
+        pluginsdk.NewImpactMetric(pbc.MetricKind_METRIC_KIND_ENERGY_CONSUMPTION, 14.5),
+    },
+    ProjectedImpactMetrics: []*pbc.ImpactMetric{
+        pluginsdk.NewImpactMetric(pbc.MetricKind_METRIC_KIND_CARBON_FOOTPRINT, 950),
+    },
+}
+if err := pluginsdk.ValidateRecommendationImpact(impact); err != nil {
+    if errors.Is(err, pluginsdk.ErrRecommendationImpactMetricInvalidUnit) {
+        // an entry used a unit other than its kind's canonical unit
+    }
+    return nil, err
+}
+```
+
+`NewImpactMetric` fills in the canonical unit, and `CanonicalImpactMetricUnit` returns it for a kind (`""` for
+`UNSPECIFIED`). `ValidateRecommendationImpact`, and so `ValidateRecommendation`, check the lists only when one
+is set, and stop at the first failure: the current list before the projected list, entries in order, and each
+entry in this order:
+
+| Error                                        | Raised when                                     |
+| -------------------------------------------- | ----------------------------------------------- |
+| `ErrRecommendationImpactMetricNil`           | An entry is null                                |
+| `ErrRecommendationImpactMetricInvalidKind`   | The kind is `UNSPECIFIED` or has no unit        |
+| `ErrRecommendationImpactMetricInvalidValue`  | The value is negative, NaN, or infinite         |
+| `ErrRecommendationImpactMetricInvalidUnit`   | The unit is not the kind's canonical unit       |
+| `ErrRecommendationImpactMetricDuplicateKind` | A kind appears twice in one list                |
+
+Messages start with the list and index, for example `projected_impact_metrics[1]:`. The Standard conformance
+check `RPCCorrectness_GetRecommendationsSpot` applies the same rule to every recommendation it reads, so a
+plugin that never sets the lists passes unchanged. The scorer request validator does not apply it.
+
+**Upgrading**: the change is additive and ships in a minor release. Plugins that leave both lists empty stay
+valid, and hosts that do not know the fields ignore them.
+
 #### DismissRecommendation RPC
 
 Dismisses a recommendation so it stays out of later GetRecommendations responses

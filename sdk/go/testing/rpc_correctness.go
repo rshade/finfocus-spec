@@ -526,15 +526,9 @@ func unimplementedRecommendationsResult(profile *capabilityProfile, start time.T
 // maxSpotCheckPages bounds how many pages testGetRecommendationsSpot follows.
 const maxSpotCheckPages = 100
 
-// testGetRecommendationsSpot checks the spot pricing fields of the recommendations it reads, following
-// page tokens until the last page, a repeated token, or maxSpotCheckPages. When the page cap leaves a
-// next page unvisited, the result still passes but its details say the later pages were not checked.
-// It does not use withCapability: that wrapper probes an undeclared capability with an RPC, and
-// recommendations have no probe. A plugin that declares capabilities without recommendations is
-// skipped, and a plugin that declares no capabilities and answers Unimplemented passes. A plugin that
-// declares recommendations and answers Unimplemented fails: its declaration contradicts its answer.
-// checkRecommendationFocusFields applies the spot and license target rules to one recommendation. It
-// returns a description of the failing field, or an empty string when the fields are valid.
+// checkRecommendationFocusFields applies the spot, license target, and impact metric rules to one
+// recommendation. It returns a description of the failing field, or an empty string when the fields
+// are valid.
 func checkRecommendationFocusFields(rec *pbc.Recommendation) (string, error) {
 	if err := ValidateRecommendationSpot(rec.GetPricingCategory(), rec.GetSpotInterruptionRiskScore()); err != nil {
 		return "has an invalid spot pricing pair", err
@@ -542,9 +536,23 @@ func checkRecommendationFocusFields(rec *pbc.Recommendation) (string, error) {
 	if err := ValidateRecommendationLicense(rec.GetActionType(), rec.GetTargetLicenseModel()); err != nil {
 		return "has an invalid license target", err
 	}
+	impact := rec.GetImpact()
+	if err := ValidateRecommendationImpactMetrics(
+		impact.GetCurrentImpactMetrics(), impact.GetProjectedImpactMetrics(),
+	); err != nil {
+		return "has invalid impact metrics", err
+	}
 	return "", nil
 }
 
+// testGetRecommendationsSpot checks the spot pricing, license target, and impact metric fields of the
+// recommendations it reads, following page tokens until the last page, a repeated token, or
+// maxSpotCheckPages. When the page cap leaves a next page unvisited, the result still passes but its
+// details say the later pages were not checked.
+// It does not use withCapability: that wrapper probes an undeclared capability with an RPC, and
+// recommendations have no probe. A plugin that declares capabilities without recommendations is
+// skipped, and a plugin that declares no capabilities and answers Unimplemented passes. A plugin that
+// declares recommendations and answers Unimplemented fails: its declaration contradicts its answer.
 func testGetRecommendationsSpot(harness *TestHarness) TestResult {
 	start := time.Now()
 	harness.discoverCapabilities()
@@ -595,10 +603,10 @@ func testGetRecommendationsSpot(harness *TestHarness) TestResult {
 		seen[token] = struct{}{}
 		truncated = page == maxSpotCheckPages-1
 	}
-	details := fmt.Sprintf("Checked spot fields on %d recommendations", checked)
+	details := fmt.Sprintf("Checked spot, license, and impact metric fields on %d recommendations", checked)
 	if truncated {
-		details = fmt.Sprintf("Checked spot fields on %d recommendations; stopped at %d pages, later pages not checked",
-			checked, maxSpotCheckPages)
+		details = fmt.Sprintf("Checked spot, license, and impact metric fields on %d recommendations; "+
+			"stopped at %d pages, later pages not checked", checked, maxSpotCheckPages)
 	}
 	return TestResult{
 		Method: MethodGetRecommendations, Category: CategoryRPCCorrectness, Success: true, Duration: time.Since(start),

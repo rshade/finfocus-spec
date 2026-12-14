@@ -663,7 +663,9 @@ func ValidateResourceRecommendationInfo(res *pbc.ResourceRecommendationInfo) err
 }
 
 // ValidateRecommendationImpact validates impact information fields.
-// Validates currency against ISO 4217 standard.
+// Validates currency against ISO 4217 standard. When either impact metric list is set, it also applies
+// plugintesting.ValidateRecommendationImpactMetrics; errors then wrap an ErrRecommendationImpactMetric
+// sentinel and name the list and index.
 func ValidateRecommendationImpact(impact *pbc.RecommendationImpact) error {
 	if impact == nil {
 		return errors.New("impact cannot be nil")
@@ -677,7 +679,17 @@ func ValidateRecommendationImpact(impact *pbc.RecommendationImpact) error {
 	if impact.GetEstimatedSavings() < 0 {
 		return errors.New("impact.estimated_savings cannot be negative")
 	}
+	if len(impact.GetCurrentImpactMetrics()) > 0 || len(impact.GetProjectedImpactMetrics()) > 0 {
+		return validateRecommendationImpactMetrics(impact)
+	}
 	return nil
+}
+
+// validateRecommendationImpactMetrics applies the impact metric list rule. It is kept out of
+// ValidateRecommendationImpact so impacts without metrics never pay for passing both lists.
+func validateRecommendationImpactMetrics(impact *pbc.RecommendationImpact) error {
+	return plugintesting.ValidateRecommendationImpactMetrics(
+		impact.GetCurrentImpactMetrics(), impact.GetProjectedImpactMetrics())
 }
 
 // ValidateConfidenceScore validates that a confidence score is within the valid range.

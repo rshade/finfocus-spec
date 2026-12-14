@@ -60,6 +60,12 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 611-recommendation-impact-metrics: Added RecommendationImpact.current_impact_metrics (9) and
+  projected_impact_metrics (10), repeated ImpactMetric over projection_period (empty means unknown; a kind on
+  one side only has no comparison), the rule plugintesting.ValidateRecommendationImpactMetrics with five
+  ErrRecommendationImpactMetric* sentinels run from ValidateRecommendationImpact and the recommendation
+  conformance check, CanonicalImpactMetricUnit, NewImpactMetric, and NewImpactMetricsRecommendation (issue 708)
+
 - 610-anomaly-action: Added AnomalyAction and the `anomaly` arm (field 23) of Recommendation.action_detail
   (window, expected and observed cost, deviation and unit, scope by resource or dimensions), the rule
   plugintesting.ValidateRecommendationAnomaly with six ErrAnomaly* sentinels run from ValidateRecommendation,
@@ -85,11 +91,6 @@ tools to create a robust ecosystem of cost-estimation plugins.
   Added ValidateSupportedResources, MatchResourceTypePattern, pluginsdk.AdvertisesResourceType,
   WithSupportedResources, WithSupportedResourceTypes, MockPlugin.AdvertisedResourceTypes, the TS
   helpers, and the Standard check RPCCorrectness_SupportedResourcesMatchSupports (issue 685)
-
-- 606-supports-request-capability: Added SupportsRequest.capability (field 2, PluginCapability;
-  UNSPECIFIED means any capability), pluginsdk.RequestedCapability, Client.SupportsFor, the capability
-  in the Supports handler-error log, MockPlugin.UnsupportedCapabilities, and the Standard conformance
-  check RPCCorrectness_SupportsCapability (issue 675)
 
 - Older entries: see CHANGELOG.md (release-please), `git log`, and each `specs/<NNN>-*/spec.md`
 

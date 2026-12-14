@@ -2152,6 +2152,18 @@ message RecommendationImpact {
   optional double implementation_cost = 7;
   // migration_effort_hours is the estimated effort in hours
   optional double migration_effort_hours = 8;
+  // current_impact_metrics are the resource's sustainability metrics as it is now, over
+  // projection_period, the same period as current_cost. Each entry uses the canonical unit of its
+  // kind: "gCO2e" for CARBON_FOOTPRINT, "kWh" for ENERGY_CONSUMPTION, "L" for WATER_USAGE. A kind
+  // appears at most once, and a value is finite and non-negative; 0 is a real zero. An empty list
+  // means the metrics are unknown, not zero.
+  repeated ImpactMetric current_impact_metrics = 9;
+  // projected_impact_metrics are the same metrics after the recommendation is applied, over
+  // projection_period, under the same rules as current_impact_metrics. The change for a kind is
+  // projected minus current; a negative change is a reduction. A kind present in only one of the two
+  // lists has no comparison: hosts must not read the missing side as zero. These lists are never
+  // summed into, or compared with, estimated_savings or the cost fields.
+  repeated ImpactMetric projected_impact_metrics = 10;
 }
 
 // RecommendationSummary provides aggregated statistics for a page of recommendations.
