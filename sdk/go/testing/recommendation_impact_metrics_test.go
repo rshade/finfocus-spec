@@ -60,6 +60,15 @@ func TestCanonicalImpactMetricUnit(t *testing.T) {
 	}
 }
 
+func TestCanonicalUnitKindsFitDuplicateBitSet(t *testing.T) {
+	for value, name := range pbc.MetricKind_name {
+		if plugintesting.CanonicalImpactMetricUnit(pbc.MetricKind(value)) != "" {
+			assert.Less(t, value, int32(8),
+				"%s has a canonical unit but does not fit the uint8 duplicate bit set", name)
+		}
+	}
+}
+
 func TestNewImpactMetric(t *testing.T) {
 	m := plugintesting.NewImpactMetric(carbon, 1200)
 
