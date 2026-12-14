@@ -6564,7 +6564,8 @@ func (x *AnomalyAction) GetDimensions() map[string]string {
 // RecommendationImpact describes the financial impact of implementing a recommendation.
 type RecommendationImpact struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// estimated_savings is the estimated cost savings
+	// estimated_savings is the estimated cost savings. It MUST be finite, and non-negative except on
+	// ANOMALY recommendations, where a negative value represents a cost overspend above baseline.
 	EstimatedSavings float64 `protobuf:"fixed64,1,opt,name=estimated_savings,json=estimatedSavings,proto3" json:"estimated_savings,omitempty"`
 	// currency is the ISO 4217 currency code
 	Currency string `protobuf:"bytes,2,opt,name=currency,proto3" json:"currency,omitempty"`

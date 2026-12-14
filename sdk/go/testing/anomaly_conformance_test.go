@@ -25,7 +25,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"google.golang.org/protobuf/proto"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -460,9 +459,7 @@ func TestAnomalyConformance_ExclusionFiltering(t *testing.T) {
 // for backward compatibility testing.
 
 // TestAnomalyConformance_TypedAction verifies that the mock reports a resource-scoped, a dimension-scoped,
-// and an ongoing anomaly, each with the typed AnomalyAction arm. The mock's existing overspend savings are
-// negative, which ValidateRecommendationImpact rejects, so the full validator runs on a copy with the
-// savings zeroed; the anomaly rule runs on the original.
+// and an ongoing anomaly, each with the typed AnomalyAction arm.
 func TestAnomalyConformance_TypedAction(t *testing.T) {
 	plugin := plugintesting.NewMockPlugin()
 	harness := plugintesting.NewTestHarness(plugin)
@@ -482,9 +479,7 @@ func TestAnomalyConformance_TypedAction(t *testing.T) {
 		require.NotNil(t, rec.GetAnomaly(), "anomaly %s should carry the typed arm", rec.GetId())
 		require.NoError(t, plugintesting.ValidateRecommendationAnomaly(
 			rec.GetCategory(), rec.GetAnomaly(), rec.GetResource() != nil), "anomaly %s", rec.GetId())
-		clone := proto.CloneOf(rec)
-		clone.Impact.EstimatedSavings = 0
-		require.NoError(t, pluginsdk.ValidateRecommendation(clone), "anomaly %s", rec.GetId())
+		require.NoError(t, pluginsdk.ValidateRecommendation(rec), "anomaly %s", rec.GetId())
 		if rec.GetResource() != nil {
 			resourceScoped++
 		}

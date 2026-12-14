@@ -246,8 +246,8 @@ and the examples cover four providers, so a plugin author can test against typed
   every field of the arm.
 - **FR-017**: The mock plugin MUST report a resource-scoped, a dimension-scoped, and an ongoing anomaly, all
   passing the anomaly rule. The mock keeps its existing negative overspend savings (spec 040 requires them),
-  which `ValidateRecommendationImpact` rejects, so the full recommendation validator runs on a copy with the
-  savings zeroed. The anomaly conformance tests MUST assert them and the rules.
+  which `ValidateRecommendation` accepts for the ANOMALY category (issue 702). The anomaly conformance tests
+  MUST assert them and the rules.
 - **FR-018**: A Standard conformance check MAY be added only if it fits the 604 pattern (it follows
   pagination, skips plugins that do not declare recommendations, and judges no values). The plan decides.
 

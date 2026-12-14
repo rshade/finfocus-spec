@@ -1805,7 +1805,6 @@ func GenerateSampleRecommendations(count int) []*pbc.Recommendation {
 	}
 
 	actionTypes := []pbc.RecommendationActionType{
-		pbc.RecommendationActionType_RECOMMENDATION_ACTION_TYPE_UNSPECIFIED,         // 0
 		pbc.RecommendationActionType_RECOMMENDATION_ACTION_TYPE_RIGHTSIZE,           // 1
 		pbc.RecommendationActionType_RECOMMENDATION_ACTION_TYPE_TERMINATE,           // 2
 		pbc.RecommendationActionType_RECOMMENDATION_ACTION_TYPE_PURCHASE_COMMITMENT, // 3

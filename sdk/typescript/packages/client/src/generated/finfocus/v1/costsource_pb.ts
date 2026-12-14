@@ -3753,7 +3753,8 @@ export const AnomalyActionSchema: GenMessage<AnomalyAction> = /*@__PURE__*/
  */
 export type RecommendationImpact = Message<"finfocus.v1.RecommendationImpact"> & {
   /**
-   * estimated_savings is the estimated cost savings
+   * estimated_savings is the estimated cost savings. It MUST be finite, and non-negative except on
+   * ANOMALY recommendations, where a negative value represents a cost overspend above baseline.
    *
    * @generated from field: double estimated_savings = 1;
    */

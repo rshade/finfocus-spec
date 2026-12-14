@@ -165,6 +165,8 @@ results, ensuring automation systems only receive actionable recommendations.
 
 - **FR-006**: The existing `estimated_savings` field in `RecommendationImpact` MUST represent the
   anomaly amount (deviation from baseline), which MAY be negative for cost overspend anomalies.
+  `ValidateRecommendation` MUST accept negative savings only when the recommendation category is
+  ANOMALY. All other categories MUST have non-negative savings.
 
 - **FR-007**: The `description` field MUST provide human-readable context about the anomaly
   (e.g., baseline, deviation percentage, affected service/resource).
