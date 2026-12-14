@@ -21,6 +21,13 @@ centered around the FinOps Foundation's FOCUS standard.
   ([#564](https://github.com/rshade/finfocus-spec/issues/564)) [S] -
   Actions holding a PAT or package-write token use mutable tags.
 
+### Post-0.8.1 Downstream Requests
+
+- [ ] **Impact-Only Actual-Cost Results and ImpactMetric Provenance**
+  ([#725](https://github.com/rshade/finfocus-spec/issues/725)) [M] -
+  A result that reports carbon without money must stay out of money totals, and each impact metric
+  says whether it was billed or estimated. Needed by core's carbon pass on actual-cost rows.
+
 ---
 
 ## Future Vision (Long-Term)
@@ -30,6 +37,21 @@ centered around the FinOps Foundation's FOCUS standard.
 - [ ] **Authorization Middleware (OIDC/IAM)**
   ([#195](https://github.com/rshade/finfocus-spec/issues/195)) (spike, timebox 1d) -
   Standardizing how plugins receive and validate identity without violating "Stateless" boundaries.
+- [ ] **FOCUS 1.5 SKU Price Dataset Readiness**
+  ([#723](https://github.com/rshade/finfocus-spec/issues/723)) (spike, timebox 2h) -
+  The dataset is a FOCUS 1.5 preview. Decide whether to build it on `SupplementalDatasetService` now,
+  build only its stable columns, or watch until the preview ends. It is the last gap keeping the
+  FOCUS badge at 1.4.
+
+### Proposed Features
+
+- [ ] **Cost and Forecast for an Account, Service, or Workspace Scope**
+  ([#724](https://github.com/rshade/finfocus-spec/issues/724)) [L] -
+  A cost query keyed to a scope instead of a resource, for spend no resource owns and for
+  plugin-supplied account forecasts. Gated on core's spike on unowned spend.
+- [ ] **Manifest Spec Version Matches GetPluginInfo**
+  ([#726](https://github.com/rshade/finfocus-spec/issues/726)) [S] -
+  Opt-in conformance check that the manifest's `spec_version` equals the version the binary reports.
 
 ### Completed Research
 
@@ -79,6 +101,28 @@ centered around the FinOps Foundation's FOCUS standard.
 
 ### Q4 2026
 
+- [x] #714 `proto`: Anomaly overspend reported apart from summary savings. Closed 2026-12-14. [M]
+- [x] #708 `proto`: Current and projected impact metrics on RecommendationImpact. Closed 2026-12-14. [S]
+- [x] #707 `proto`: PolicySourceService for plugin-supplied policy rule outcomes. Closed 2026-12-14. [M]
+- [x] #704 `proto`: FOCUS 1.5 Cost and Usage columns and gap decisions. Closed 2026-12-14. [M]
+- [x] #702 `testing`: Mock anomaly recommendations pass validation with overspend. Closed 2026-12-14. [S]
+- [x] #694 `proto`: Lifecycle and vulnerability context for recommendation scoring. Closed 2026-12-06. [M]
+- [x] #693 `proto`: License model on cost responses and entitlements dataset. Closed 2026-12-06. [L]
+- [x] #692 `proto`: Support lifecycle on projected and estimate responses. Closed 2026-12-06. [L]
+- [x] #690 `proto`: Anomaly details on ANOMALY recommendations. Closed 2026-12-06. [M]
+- [x] #686 `proto`: Actual-cost results marked as billed or estimated. Closed 2026-12-03. [M]
+- [x] #685 `proto`: Plugins report supported resource types in GetPluginInfo. Closed 2026-12-03. [L]
+- [x] #675 `proto`: Supports request names the capability being asked about. Closed 2026-11-09. [M]
+- [x] #668 `testing`: Spot check fails declared-but-Unimplemented recommendations. Closed 2026-11-09. [S]
+- [x] #664 `pluginsdk`: Handled InvalidArgument and Unimplemented declines log at debug. Closed 2026-11-04. [S]
+- [x] #663 `proto`: Spot pricing category and interruption risk on Recommendation. Closed 2026-11-04. [M]
+- [x] #646 `proto`: Optional on-demand equivalent monthly cost for spot results. Closed 2026-10-19. [M]
+- [x] #640 `proto`: GetRecommendationHistory RPC on CostSourceService. Closed 2026-10-19. [M]
+- [x] #635 `pluginsdk`: Plugins advertise their settings in GetPluginInfo. Closed 2026-10-16. [M]
+- [x] #626 `pluginsdk`: Handler gRPC status codes kept instead of rewrapped as Internal. Closed 2026-10-04. [S]
+- [x] #625 `testing`: Conformance runs with the plugin's own sample resource. Closed 2026-10-04. [S]
+- [x] #620 `proto`: ResourceDescriptor on GetActualCostRequest. Closed 2026-10-04. [S]
+- [x] #617 `proto`: Structured ResourceDescriptor attributes and larger tag values. Closed 2026-10-04. [M]
 - [x] #611 `registry`: Manifest schema and SDK writer accept valid manifests. Closed 2026-10-03. [M]
 - [x] #609 `docs`: Document how Pulumi inputs reach plugin tags. Closed 2026-10-03. [S]
 - [x] #612 `proto`: Nine missing FOCUS 1.3 ServiceCategory values (not planned). Closed 2026-10-03. [S]
