@@ -1455,8 +1455,10 @@ parallel subtests complete.
   `NewAnomalyRecommendation` uses a placeholder resource `resource-1`.
 - Overspend is a negative `estimated_savings` (issue 702). `ValidateRecommendation` accepts it only for
   ANOMALY; the public `ValidateRecommendationImpact` has no category and rejects it. Both reject NaN and
-  ±Inf. Summaries net negative savings into `total_estimated_savings`, and `min_estimated_savings > 0`
-  hides overspend anomalies.
+  ±Inf. `min_estimated_savings > 0` hides overspend anomalies.
+- Summaries (issue 714) keep ANOMALY out of `total_estimated_savings` and the savings maps, and sum
+  overspend magnitudes in `total_anomaly_overspend`. The one rule is
+  `plugintesting.CalculateRecommendationSummary`; `pluginsdk` and `CalculateMockSummary` delegate.
 - No Standard conformance check was added: anomaly data is vendor-specific and judging it would break the
   604 rule that checks never judge values.
 

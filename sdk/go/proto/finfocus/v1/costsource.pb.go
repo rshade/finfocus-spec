@@ -6702,7 +6702,9 @@ type RecommendationSummary struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// total_recommendations is the count of recommendations in this page
 	TotalRecommendations int32 `protobuf:"varint,1,opt,name=total_recommendations,json=totalRecommendations,proto3" json:"total_recommendations,omitempty"`
-	// total_estimated_savings is the total savings for recommendations in this page
+	// total_estimated_savings is the total savings for recommendations in this page.
+	// ANOMALY recommendations are not included: an anomaly reports how spend differs
+	// from a baseline, not money that can be saved.
 	TotalEstimatedSavings float64 `protobuf:"fixed64,2,opt,name=total_estimated_savings,json=totalEstimatedSavings,proto3" json:"total_estimated_savings,omitempty"`
 	// currency is the ISO 4217 currency code for savings
 	Currency string `protobuf:"bytes,3,opt,name=currency,proto3" json:"currency,omitempty"`
@@ -6711,14 +6713,20 @@ type RecommendationSummary struct {
 	ProjectionPeriod string `protobuf:"bytes,4,opt,name=projection_period,json=projectionPeriod,proto3" json:"projection_period,omitempty"`
 	// count_by_category maps category name to count
 	CountByCategory map[string]int32 `protobuf:"bytes,5,rep,name=count_by_category,json=countByCategory,proto3" json:"count_by_category,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
-	// savings_by_category maps category name to total savings
+	// savings_by_category maps category name to total savings. It has no ANOMALY entry.
 	SavingsByCategory map[string]float64 `protobuf:"bytes,6,rep,name=savings_by_category,json=savingsByCategory,proto3" json:"savings_by_category,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`
 	// count_by_action_type maps action type name to count
 	CountByActionType map[string]int32 `protobuf:"bytes,7,rep,name=count_by_action_type,json=countByActionType,proto3" json:"count_by_action_type,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
-	// savings_by_action_type maps action type name to total savings
+	// savings_by_action_type maps action type name to total savings, without ANOMALY
+	// recommendations.
 	SavingsByActionType map[string]float64 `protobuf:"bytes,8,rep,name=savings_by_action_type,json=savingsByActionType,proto3" json:"savings_by_action_type,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// total_anomaly_overspend is the overspend reported by ANOMALY recommendations in
+	// this page: the sum of the magnitudes of their negative estimated_savings. It is
+	// never negative. Like total_estimated_savings it is in currency, and it is 0 when
+	// currency is withheld because the page mixes currencies.
+	TotalAnomalyOverspend float64 `protobuf:"fixed64,9,opt,name=total_anomaly_overspend,json=totalAnomalyOverspend,proto3" json:"total_anomaly_overspend,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *RecommendationSummary) Reset() {
@@ -6805,6 +6813,13 @@ func (x *RecommendationSummary) GetSavingsByActionType() map[string]float64 {
 		return x.SavingsByActionType
 	}
 	return nil
+}
+
+func (x *RecommendationSummary) GetTotalAnomalyOverspend() float64 {
+	if x != nil {
+		return x.TotalAnomalyOverspend
+	}
+	return 0
 }
 
 // DismissRecommendationRequest contains parameters for dismissing a recommendation.
@@ -8967,7 +8982,7 @@ const file_finfocus_v1_costsource_proto_rawDesc = "" +
 	"\x18projected_impact_metrics\x18\n" +
 	" \x03(\v2\x19.finfocus.v1.ImpactMetricR\x16projectedImpactMetricsB\x16\n" +
 	"\x14_implementation_costB\x19\n" +
-	"\x17_migration_effort_hours\"\x93\a\n" +
+	"\x17_migration_effort_hours\"\xcb\a\n" +
 	"\x15RecommendationSummary\x123\n" +
 	"\x15total_recommendations\x18\x01 \x01(\x05R\x14totalRecommendations\x126\n" +
 	"\x17total_estimated_savings\x18\x02 \x01(\x01R\x15totalEstimatedSavings\x12\x1a\n" +
@@ -8976,7 +8991,8 @@ const file_finfocus_v1_costsource_proto_rawDesc = "" +
 	"\x11count_by_category\x18\x05 \x03(\v27.finfocus.v1.RecommendationSummary.CountByCategoryEntryR\x0fcountByCategory\x12i\n" +
 	"\x13savings_by_category\x18\x06 \x03(\v29.finfocus.v1.RecommendationSummary.SavingsByCategoryEntryR\x11savingsByCategory\x12j\n" +
 	"\x14count_by_action_type\x18\a \x03(\v29.finfocus.v1.RecommendationSummary.CountByActionTypeEntryR\x11countByActionType\x12p\n" +
-	"\x16savings_by_action_type\x18\b \x03(\v2;.finfocus.v1.RecommendationSummary.SavingsByActionTypeEntryR\x13savingsByActionType\x1aB\n" +
+	"\x16savings_by_action_type\x18\b \x03(\v2;.finfocus.v1.RecommendationSummary.SavingsByActionTypeEntryR\x13savingsByActionType\x126\n" +
+	"\x17total_anomaly_overspend\x18\t \x01(\x01R\x15totalAnomalyOverspend\x1aB\n" +
 	"\x14CountByCategoryEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x05R\x05value:\x028\x01\x1aD\n" +

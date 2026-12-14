@@ -3118,3 +3118,35 @@ func TestRecommendationSpotEpsilonMatchesCostResponses(t *testing.T) {
 		}
 	}
 }
+
+func TestCalculateRecommendationSummaryAnomalyOverspend(t *testing.T) {
+	rec := func(category pbc.RecommendationCategory, savings float64, currency string) *pbc.Recommendation {
+		return &pbc.Recommendation{
+			Category:   category,
+			ActionType: pbc.RecommendationActionType_RECOMMENDATION_ACTION_TYPE_INVESTIGATE,
+			Impact:     &pbc.RecommendationImpact{EstimatedSavings: savings, Currency: currency},
+		}
+	}
+	cost := pbc.RecommendationCategory_RECOMMENDATION_CATEGORY_COST
+	anomaly := pbc.RecommendationCategory_RECOMMENDATION_CATEGORY_ANOMALY
+
+	summary := pluginsdk.CalculateRecommendationSummary([]*pbc.Recommendation{
+		rec(cost, 500, "USD"), rec(anomaly, -400, "USD"), rec(anomaly, 275, "USD"),
+	}, "monthly")
+
+	assert.InDelta(t, 500, summary.GetTotalEstimatedSavings(), 1e-9)
+	assert.InDelta(t, 400, summary.GetTotalAnomalyOverspend(), 1e-9)
+	assert.Equal(t, map[string]float64{cost.String(): 500}, summary.GetSavingsByCategory())
+	assert.Equal(t, map[string]float64{
+		pbc.RecommendationActionType_RECOMMENDATION_ACTION_TYPE_INVESTIGATE.String(): 500,
+	}, summary.GetSavingsByActionType())
+	assert.Equal(t, int32(2), summary.GetCountByCategory()[anomaly.String()])
+
+	mixed := pluginsdk.CalculateRecommendationSummary([]*pbc.Recommendation{
+		rec(cost, 500, "USD"), rec(anomaly, -400, "EUR"),
+	}, "monthly")
+
+	assert.Empty(t, mixed.GetCurrency())
+	assert.Zero(t, mixed.GetTotalEstimatedSavings())
+	assert.Zero(t, mixed.GetTotalAnomalyOverspend())
+}
