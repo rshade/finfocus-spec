@@ -8,6 +8,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
 	plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
 
 	"google.golang.org/grpc/codes"
@@ -1707,28 +1710,24 @@ func createGetRecommendationsSummaryTest() func(*plugintesting.TestHarness) plug
 			}
 		}
 
-		// Verify total savings matches sum of individual impacts
-		var calculatedSavings float64
-		for _, rec := range recs {
-			if rec.GetImpact() != nil {
-				calculatedSavings += rec.GetImpact().GetEstimatedSavings()
-			}
-		}
-
-		// Allow small floating point difference
+		// Verify the savings figures follow the shared summary rule
+		expected := plugintesting.CalculateRecommendationSummary(recs, "")
 		tolerance := 0.01
-		diff := summary.GetTotalEstimatedSavings() - calculatedSavings
-		if diff < -tolerance || diff > tolerance {
-			return plugintesting.TestResult{
-				Method:  "GetRecommendations",
-				Success: false,
-				Error: fmt.Errorf(
-					"summary.total_estimated_savings=%f doesn't match sum=%f",
-					summary.GetTotalEstimatedSavings(),
-					calculatedSavings,
-				),
-				Duration: duration,
-				Details:  "Summary savings must match sum of individual impacts",
+		for _, total := range []struct {
+			field     string
+			got, want float64
+		}{
+			{"total_estimated_savings", summary.GetTotalEstimatedSavings(), expected.GetTotalEstimatedSavings()},
+			{"total_anomaly_overspend", summary.GetTotalAnomalyOverspend(), expected.GetTotalAnomalyOverspend()},
+		} {
+			if diff := total.got - total.want; diff < -tolerance || diff > tolerance {
+				return plugintesting.TestResult{
+					Method:   "GetRecommendations",
+					Success:  false,
+					Error:    fmt.Errorf("summary.%s=%f doesn't match expected=%f", total.field, total.got, total.want),
+					Duration: duration,
+					Details:  "Summary savings must match the recommendations returned",
+				}
 			}
 		}
 
@@ -2716,4 +2715,19 @@ func createSupportsGranularDiscoveryTest() func(*plugintesting.TestHarness) plug
 			),
 		}
 	}
+}
+
+func TestRecommendationsSummaryCheckExcludesAnomalies(t *testing.T) {
+	plugin := plugintesting.NewMockPlugin()
+	plugin.SetRecommendationsConfig(plugintesting.RecommendationsConfig{
+		Recommendations: plugintesting.GenerateSampleRecommendations(15),
+	})
+	harness := plugintesting.NewTestHarness(plugin)
+	harness.Start(t)
+	defer harness.Stop()
+
+	result := createGetRecommendationsSummaryTest()(harness)
+
+	require.NoError(t, result.Error)
+	assert.True(t, result.Success)
 }
