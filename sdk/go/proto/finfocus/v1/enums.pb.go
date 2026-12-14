@@ -738,6 +738,9 @@ const (
 	// Plugin implements VulnerabilitySourceService.GetVulnerabilities: a
 	// price-free source of vulnerability counts for a product and version.
 	PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE PluginCapability = 23
+	// Plugin implements PolicySourceService.EvaluatePolicies: a price-free source
+	// of policy outcomes for a batch of resources.
+	PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE PluginCapability = 24
 )
 
 // Enum value maps for PluginCapability.
@@ -767,6 +770,7 @@ var (
 		21: "PLUGIN_CAPABILITY_LIFECYCLE_SOURCE",
 		22: "PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS",
 		23: "PLUGIN_CAPABILITY_VULNERABILITY_SOURCE",
+		24: "PLUGIN_CAPABILITY_POLICY_SOURCE",
 	}
 	PluginCapability_value = map[string]int32{
 		"PLUGIN_CAPABILITY_UNSPECIFIED":             0,
@@ -793,6 +797,7 @@ var (
 		"PLUGIN_CAPABILITY_LIFECYCLE_SOURCE":        21,
 		"PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS":    22,
 		"PLUGIN_CAPABILITY_VULNERABILITY_SOURCE":    23,
+		"PLUGIN_CAPABILITY_POLICY_SOURCE":           24,
 	}
 )
 
@@ -1367,7 +1372,7 @@ const file_finfocus_v1_enums_proto_rawDesc = "" +
 	"'RECOMMENDATION_REASON_UNDER_PROVISIONED\x10\x02\x12\x1e\n" +
 	"\x1aRECOMMENDATION_REASON_IDLE\x10\x03\x12#\n" +
 	"\x1fRECOMMENDATION_REASON_REDUNDANT\x10\x04\x12-\n" +
-	")RECOMMENDATION_REASON_OBSOLETE_GENERATION\x10\x05*\x94\a\n" +
+	")RECOMMENDATION_REASON_OBSOLETE_GENERATION\x10\x05*\xb9\a\n" +
 	"\x10PluginCapability\x12!\n" +
 	"\x1dPLUGIN_CAPABILITY_UNSPECIFIED\x10\x00\x12%\n" +
 	"!PLUGIN_CAPABILITY_PROJECTED_COSTS\x10\x01\x12\"\n" +
@@ -1393,7 +1398,8 @@ const file_finfocus_v1_enums_proto_rawDesc = "" +
 	"#PLUGIN_CAPABILITY_HISTORICAL_CARBON\x10\x14\x12&\n" +
 	"\"PLUGIN_CAPABILITY_LIFECYCLE_SOURCE\x10\x15\x12*\n" +
 	"&PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS\x10\x16\x12*\n" +
-	"&PLUGIN_CAPABILITY_VULNERABILITY_SOURCE\x10\x17*\x84\x01\n" +
+	"&PLUGIN_CAPABILITY_VULNERABILITY_SOURCE\x10\x17\x12#\n" +
+	"\x1fPLUGIN_CAPABILITY_POLICY_SOURCE\x10\x18*\x84\x01\n" +
 	"\fSupportPhase\x12\x1d\n" +
 	"\x19SUPPORT_PHASE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16SUPPORT_PHASE_STANDARD\x10\x01\x12\x1a\n" +

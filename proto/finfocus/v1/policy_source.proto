@@ -1,0 +1,101 @@
+// Copyright 2026 The FinFocus Authors
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package finfocus.v1;
+
+option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
+
+import "finfocus/v1/costsource.proto";
+
+// PolicySourceService is a price-free source of policy outcomes. A plugin
+// evaluates its own rules; this specification defines no policy language, rule
+// catalogue, exemption, or remediation, and no tag, region, or provider
+// vocabulary. No price or cost is sent to the plugin.
+// Same error semantics as SupportLifecycleSourceService.
+service PolicySourceService {
+  // EvaluatePolicies answers one result per resource, in order.
+  rpc EvaluatePolicies(EvaluatePoliciesRequest) returns (EvaluatePoliciesResponse);
+}
+
+message EvaluatePoliciesRequest {
+  // resources has 1 to 100 entries. Each names a provider and a resource_type;
+  // the provider value is not restricted. A batch of large descriptors can
+  // exceed the transport message limit, so hosts also split by size.
+  //
+  // The host removes credential-named keys and secret values from tags and
+  // attributes before it sends them.
+  repeated ResourceDescriptor resources = 1;
+}
+
+message EvaluatePoliciesResponse {
+  // results align one to one with the request resources, in order.
+  repeated PolicyResult results = 1;
+}
+
+// PolicyResult is one answer. Neither field set means unknown.
+//
+// A plugin MUST NOT report POLICY_OUTCOME_PASS for a resource it could not
+// evaluate. It returns an error, or leaves the result unset.
+message PolicyResult {
+  oneof result {
+    PolicyEvaluation evaluation = 1;
+    // error code MUST NOT be OK, and resource_type_unsupported MUST NOT be set.
+    ResourceError error = 2;
+  }
+}
+
+// PolicyEvaluation holds the outcomes of the rules a plugin checked for one
+// resource.
+message PolicyEvaluation {
+  // outcomes holds at most one entry per rule_id. An empty list means no rule
+  // of this plugin applies; it is not a pass.
+  repeated PolicyRuleOutcome outcomes = 1;
+}
+
+// PolicyRuleOutcome is the answer of one rule for one resource.
+message PolicyRuleOutcome {
+  // rule_id is an opaque identifier chosen by the plugin. It MUST NOT be empty.
+  string rule_id = 1;
+  // outcome MUST NOT be POLICY_OUTCOME_UNSPECIFIED.
+  PolicyOutcome outcome = 2;
+  // severity MUST be set when outcome is POLICY_OUTCOME_FAIL.
+  PolicySeverity severity = 3;
+  // message explains the outcome to a person, for example why a granted
+  // exception passed.
+  string message = 4;
+}
+
+// PolicyOutcome says whether a resource satisfies a rule.
+enum PolicyOutcome {
+  // POLICY_OUTCOME_UNSPECIFIED is not a valid answer.
+  POLICY_OUTCOME_UNSPECIFIED = 0;
+  // POLICY_OUTCOME_PASS means the resource satisfies the rule.
+  POLICY_OUTCOME_PASS = 1;
+  // POLICY_OUTCOME_FAIL means the resource breaks the rule.
+  POLICY_OUTCOME_FAIL = 2;
+  // POLICY_OUTCOME_NOT_APPLICABLE means the rule does not apply, so hosts leave
+  // the resource out of that rule's compliance total.
+  POLICY_OUTCOME_NOT_APPLICABLE = 3;
+}
+
+// PolicySeverity says how much a failed rule matters.
+enum PolicySeverity {
+  // POLICY_SEVERITY_UNSPECIFIED is valid only when the outcome is not a failure.
+  POLICY_SEVERITY_UNSPECIFIED = 0;
+  // POLICY_SEVERITY_ADVISORY is guidance.
+  POLICY_SEVERITY_ADVISORY = 1;
+  // POLICY_SEVERITY_MANDATORY is a requirement.
+  POLICY_SEVERITY_MANDATORY = 2;
+}
