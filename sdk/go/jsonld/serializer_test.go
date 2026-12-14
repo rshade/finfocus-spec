@@ -992,6 +992,15 @@ func TestSerialize_Focus15RequesterDetailsInvalidUTF8(t *testing.T) {
 			t.Errorf("%s: err = %v, want a ValidationError for requesterDetails", name, err)
 		}
 	}
+
+	// The first invalid field is the one reported: the hash path must not replace an
+	// earlier error.
+	record.CredentialId = "key-\xff"
+	_, err := jsonld.NewSerializer().Serialize(record)
+	var vErr *jsonld.ValidationError
+	if !errors.As(err, &vErr) || vErr.Field != "credentialId" {
+		t.Errorf("err = %v, want the earlier credentialId error", err)
+	}
 }
 
 func TestVocabulary_Focus15Terms(t *testing.T) {
