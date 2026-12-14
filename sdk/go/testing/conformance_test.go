@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"strings"
 	"testing"
 	"time"
@@ -1720,7 +1721,7 @@ func createGetRecommendationsSummaryTest() func(*plugintesting.TestHarness) plug
 			{"total_estimated_savings", summary.GetTotalEstimatedSavings(), expected.GetTotalEstimatedSavings()},
 			{"total_anomaly_overspend", summary.GetTotalAnomalyOverspend(), expected.GetTotalAnomalyOverspend()},
 		} {
-			if diff := total.got - total.want; diff < -tolerance || diff > tolerance {
+			if diff := total.got - total.want; math.IsNaN(diff) || math.Abs(diff) > tolerance {
 				return plugintesting.TestResult{
 					Method:   "GetRecommendations",
 					Success:  false,
@@ -2730,4 +2731,27 @@ func TestRecommendationsSummaryCheckExcludesAnomalies(t *testing.T) {
 
 	require.NoError(t, result.Error)
 	assert.True(t, result.Success)
+}
+
+type nanOverspendPlugin struct{ *plugintesting.MockPlugin }
+
+func (p nanOverspendPlugin) GetRecommendations(
+	ctx context.Context,
+	req *pbc.GetRecommendationsRequest,
+) (*pbc.GetRecommendationsResponse, error) {
+	resp, err := p.MockPlugin.GetRecommendations(ctx, req)
+	if err == nil {
+		resp.Summary.TotalAnomalyOverspend = math.NaN()
+	}
+	return resp, err
+}
+
+func TestRecommendationsSummaryCheckRejectsNaN(t *testing.T) {
+	harness := plugintesting.NewTestHarness(nanOverspendPlugin{plugintesting.NewMockPlugin()})
+	harness.Start(t)
+	defer harness.Stop()
+
+	result := createGetRecommendationsSummaryTest()(harness)
+
+	assert.False(t, result.Success)
 }
