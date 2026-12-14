@@ -2589,11 +2589,22 @@ func TestGetRecommendations_SummaryValidation(t *testing.T) {
 			summary.GetTotalRecommendations(), len(recs))
 	}
 
-	var expectedSavings float64
+	var expectedSavings, expectedOverspend float64
 	for _, rec := range recs {
-		if rec.GetImpact() != nil {
-			expectedSavings += rec.GetImpact().GetEstimatedSavings()
+		amount := rec.GetImpact().GetEstimatedSavings()
+		if rec.GetCategory() != pbc.RecommendationCategory_RECOMMENDATION_CATEGORY_ANOMALY {
+			expectedSavings += amount
+		} else if amount < 0 {
+			expectedOverspend -= amount
 		}
+	}
+
+	if expectedOverspend == 0 {
+		t.Fatal("sample data has no overspend anomaly, so the check below proves nothing")
+	}
+	if diff := summary.GetTotalAnomalyOverspend() - expectedOverspend; diff < -0.01 || diff > 0.01 {
+		t.Errorf("Summary anomaly overspend %f doesn't match calculated %f",
+			summary.GetTotalAnomalyOverspend(), expectedOverspend)
 	}
 
 	if diff := summary.GetTotalEstimatedSavings() - expectedSavings; diff < -0.01 || diff > 0.01 {

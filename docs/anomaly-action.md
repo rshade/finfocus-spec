@@ -34,7 +34,17 @@ without category context, so it still rejects negative savings; `ValidateRecomme
 anomaly exception. The three optional doubles use pointer presence: unset means unknown, and zero is a
 real zero.
 
-The SDK computes nothing. It never derives a deviation, a percent drift, or a difference from the two
+## Summaries
+
+`CalculateRecommendationSummary` counts ANOMALY recommendations but leaves them out of
+`total_estimated_savings` and the savings maps. Their negative `estimated_savings` add up, as positive
+magnitudes, in `total_anomaly_overspend`, so a host can report the two side by side: "You could save $500.
+Separately, anomalies show $400 of overspend." An underspend anomaly (a positive value) is in neither
+figure. When the page mixes currencies, both totals are 0 and `currency` is empty.
+
+## What the SDK does not check
+
+The SDK computes nothing from the anomaly arm. It never derives a deviation, a percent drift, or a difference from the two
 costs, and it never checks that they agree with `deviation` or with `RecommendationImpact`.
 
 ## Scope

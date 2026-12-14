@@ -4,6 +4,8 @@
 package testing
 
 import (
+	"math"
+
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
 
@@ -45,6 +47,10 @@ func (a *savingsAggregate) amount() float64 {
 // the page total is 0 and Currency is empty, and a mixed bucket stores 0. A total of 0 with
 // a non-empty Currency is a real zero. Counts are unaffected. Comparison is exact, so "usd"
 // and "USD" differ, and "XXX" is its own currency.
+//
+// ANOMALY recommendations are counted but are not savings: they appear in no savings total or
+// bucket. Their negative estimated_savings add up, as magnitudes, in TotalAnomalyOverspend,
+// which follows the page's currency rule.
 func CalculateRecommendationSummary(
 	recommendations []*pbc.Recommendation,
 	projectionPeriod string,
@@ -61,6 +67,7 @@ func CalculateRecommendationSummary(
 	categories := make(map[string]*savingsAggregate)
 	actions := make(map[string]*savingsAggregate)
 	var page savingsAggregate
+	var overspend float64
 
 	for _, rec := range recommendations {
 		catName := rec.GetCategory().String()
@@ -75,6 +82,11 @@ func CalculateRecommendationSummary(
 		}
 		amount := impact.GetEstimatedSavings()
 		currency := impact.GetCurrency()
+		if rec.GetCategory() == pbc.RecommendationCategory_RECOMMENDATION_CATEGORY_ANOMALY {
+			page.add(0, currency)
+			overspend += math.Max(-amount, 0)
+			continue
+		}
 		addSavings(categories, catName, amount, currency)
 		addSavings(actions, actionName, amount, currency)
 		page.add(amount, currency)
@@ -91,6 +103,7 @@ func CalculateRecommendationSummary(
 		summary.Currency = ""
 	} else {
 		summary.TotalEstimatedSavings = page.sum
+		summary.TotalAnomalyOverspend = overspend
 		summary.Currency = page.first
 	}
 

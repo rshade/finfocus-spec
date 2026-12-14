@@ -2171,7 +2171,9 @@ message RecommendationImpact {
 message RecommendationSummary {
   // total_recommendations is the count of recommendations in this page
   int32 total_recommendations = 1;
-  // total_estimated_savings is the total savings for recommendations in this page
+  // total_estimated_savings is the total savings for recommendations in this page.
+  // ANOMALY recommendations are not included: an anomaly reports how spend differs
+  // from a baseline, not money that can be saved.
   double total_estimated_savings = 2;
   // currency is the ISO 4217 currency code for savings
   string currency = 3;
@@ -2180,12 +2182,18 @@ message RecommendationSummary {
   string projection_period = 4;
   // count_by_category maps category name to count
   map<string, int32> count_by_category = 5;
-  // savings_by_category maps category name to total savings
+  // savings_by_category maps category name to total savings. It has no ANOMALY entry.
   map<string, double> savings_by_category = 6;
   // count_by_action_type maps action type name to count
   map<string, int32> count_by_action_type = 7;
-  // savings_by_action_type maps action type name to total savings
+  // savings_by_action_type maps action type name to total savings, without ANOMALY
+  // recommendations.
   map<string, double> savings_by_action_type = 8;
+  // total_anomaly_overspend is the overspend reported by ANOMALY recommendations in
+  // this page: the sum of the magnitudes of their negative estimated_savings. It is
+  // never negative. Like total_estimated_savings it is in currency, and it is 0 when
+  // currency is withheld because the page mixes currencies.
+  double total_anomaly_overspend = 9;
 }
 
 // =============================================================================
