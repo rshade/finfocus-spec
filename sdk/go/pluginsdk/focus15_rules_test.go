@@ -110,6 +110,12 @@ func invalidRequesterCases() []requesterCase {
 			reason:  "required when principal_id or credential_id is set",
 		},
 		{name: "V3 not JSON", principalID: "user-0001", details: `Principal=Alex`, reason: "must be a JSON array"},
+		{
+			name:        "V3 invalid UTF-8 in a string",
+			principalID: "user-0001",
+			details:     "[{\"key\":\"Principal\",\"value\":{\"Name\":\"\xff\"}}]",
+			reason:      "must be valid UTF-8",
+		},
 		{name: "V3 truncated", principalID: "user-0001", details: `[` + p, reason: "must be a JSON array"},
 		{name: "V3 object", principalID: "user-0001", details: p, reason: "must be a JSON array"},
 		{name: "V3 null", principalID: "user-0001", details: `null`, reason: "must be a JSON array"},

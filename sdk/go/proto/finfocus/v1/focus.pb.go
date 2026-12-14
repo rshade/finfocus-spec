@@ -883,10 +883,10 @@ type FocusCostRecord struct {
 	// Each entry has exactly "key" ("Principal", "Credential", or a custom key
 	// matching ^x_[A-Z][a-zA-Z0-9]*$) and "value" (an object with at least one
 	// property: "Type", "Name", "Email" as strings, or custom x_ properties).
-	// Keys are unique, and no object names a member twice (JSON parsers disagree
-	// on which repeated member wins). A "Principal" entry requires principal_id and
-	// a "Credential" entry requires credential_id; this field MUST be set when
-	// either ID is set.
+	// Keys are unique, and no entry or value object names a member twice (JSON
+	// parsers disagree on which repeated member wins). The value must be valid
+	// UTF-8. A "Principal" entry requires principal_id and a "Credential" entry
+	// requires credential_id; this field MUST be set when either ID is set.
 	// Empty means null.
 	//
 	// Personal data: the value can identify a person (names, email addresses).

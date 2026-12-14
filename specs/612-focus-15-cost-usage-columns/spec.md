@@ -103,7 +103,7 @@ value appears.
 1. **Given** a record with requester details, **When** it is exported with default options, **Then**
    the output holds a hash of the value and no part of the raw value.
 2. **Given** the same record twice, **When** both are exported with default options, **Then** the two
-   hashes are equal, so exports can still be grouped by requester.
+   hashes are equal, so byte-identical values match across exports.
 3. **Given** the opt-in to raw requester details, **When** the record is exported, **Then** the raw
    value appears.
 4. **Given** a record with a principal ID and a credential ID, **When** it is exported with default

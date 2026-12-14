@@ -19,6 +19,7 @@ import (
 	"encoding/json"
 	"errors"
 	"strconv"
+	"unicode/utf8"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -105,6 +106,10 @@ func validateFocus15Rules(r *pbc.FocusCostRecord) []error {
 // failing rule (V3 to V10 in the data model) as a fixed reason. A reason names an
 // entry by its 0-based index and never contains any part of the input.
 func requesterDetailsFailure(details string, hasPrincipal, hasCredential bool) string {
+	// encoding/json turns invalid UTF-8 in a string into U+FFFD instead of failing.
+	if !utf8.ValidString(details) {
+		return "must be valid UTF-8"
+	}
 	var entries []json.RawMessage
 	if err := json.Unmarshal([]byte(details), &entries); err != nil || entries == nil {
 		return "must be a JSON array"
@@ -112,7 +117,7 @@ func requesterDetailsFailure(details string, hasPrincipal, hasCredential bool) s
 	if len(entries) == 0 {
 		return "must hold at least one entry"
 	}
-	seen := make([]string, 0, len(entries))
+	seen := make(map[string]struct{}, len(entries))
 	for i, raw := range entries {
 		key, value, reason := requesterEntry(raw)
 		if reason == "" {
@@ -124,7 +129,7 @@ func requesterDetailsFailure(details string, hasPrincipal, hasCredential bool) s
 		if reason != "" {
 			return "entry " + strconv.Itoa(i) + ": " + reason
 		}
-		seen = append(seen, key)
+		seen[key] = struct{}{}
 	}
 	return ""
 }
@@ -153,11 +158,11 @@ func requesterEntry(raw json.RawMessage) (string, json.RawMessage, string) {
 
 // requesterKeyFailure applies the key rules: allowed names, uniqueness, and the
 // Principal and Credential entries' dependence on their IDs.
-func requesterKeyFailure(key string, seen []string, hasPrincipal, hasCredential bool) string {
+func requesterKeyFailure(key string, seen map[string]struct{}, hasPrincipal, hasCredential bool) string {
 	switch {
 	case key != "Principal" && key != "Credential" && !isFocusCustomName(key):
 		return `key must be "Principal", "Credential", or match ^x_[A-Z][a-zA-Z0-9]*$`
-	case containsString(seen, key):
+	case hasKey(seen, key):
 		return "key repeats an earlier entry"
 	case key == "Principal" && !hasPrincipal:
 		return "a Principal entry requires principal_id"
@@ -247,11 +252,7 @@ func isFocusCustomName(s string) bool {
 	return true
 }
 
-func containsString(list []string, s string) bool {
-	for _, v := range list {
-		if v == s {
-			return true
-		}
-	}
-	return false
+func hasKey(seen map[string]struct{}, key string) bool {
+	_, ok := seen[key]
+	return ok
 }

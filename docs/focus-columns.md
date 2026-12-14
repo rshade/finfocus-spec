@@ -428,7 +428,8 @@ without the four columns skip these rules and stay at 0 allocs/op. A record that
   `requesterDetails` as is.
 
 The hash is a pseudonym, not anonymization: anyone who holds a candidate value can hash it and
-match. It is stable for one value, so rows from the same requester can still be grouped.
+match. Only byte-identical values share a hash. The same requester written with another key order
+or spacing hashes differently, so the hash is not a requester identity.
 
 ### Consumption Currency
 

@@ -339,3 +339,14 @@ host prints records. US4 to US6 complete the issue's decisions.
   sdk/go/pluginsdk/focus15_rules_test.go per FR-008
 - [X] T045 State in sdk/go/pluginsdk/pricing_currency.go and its README that an empty code is not valid
   and callers treat it as null, per FR-017
+
+## Phase 12: PR Review Fixes
+
+- [X] T046 Reject requester details that are not valid UTF-8 before decoding, in
+  sdk/go/pluginsdk/focus15_rules.go, with a V3 case in focus15_rules_test.go per FR-005
+- [X] T047 Check key uniqueness with a map so validation stays linear in the number of entries, in
+  sdk/go/pluginsdk/focus15_rules.go per FR-006
+- [X] T048 Limit the repeated-member wording in focus.proto to entry and value objects, matching the
+  validator and docs/focus-columns.md
+- [X] T049 Say in docs/focus-columns.md, sdk/go/jsonld/README.md and spec.md that only byte-identical
+  values share a hash, and drop the incomplete allocation setter from the sdk/typescript/README.md example

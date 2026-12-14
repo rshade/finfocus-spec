@@ -19,7 +19,7 @@ Rules run only when at least one of the four fields is non-empty.
 | --- | --- | --- | --- |
 | V1 | `allocated_service_name` set requires `allocated_method_id` set | `allocated_service_name` | `ErrAllocatedServiceNameWithoutMethod` |
 | V2 | `principal_id` or `credential_id` set requires `requester_details` set | `requester_details` | `ErrRequesterDetailsMissing` |
-| V3 | `requester_details`, when set, is a JSON array with at least one entry | `requester_details` | `ErrInvalidRequesterDetails` |
+| V3 | `requester_details`, when set, is valid UTF-8 and a JSON array with at least one entry | `requester_details` | `ErrInvalidRequesterDetails` |
 | V4 | Each entry is an object with exactly `key` (string) and `value`, each named once | `requester_details` | `ErrInvalidRequesterDetails` |
 | V5 | `key` is `Principal`, `Credential`, or matches `^x_[A-Z][a-zA-Z0-9]*$` | `requester_details` | `ErrInvalidRequesterDetails` |
 | V6 | Keys are unique | `requester_details` | `ErrInvalidRequesterDetails` |

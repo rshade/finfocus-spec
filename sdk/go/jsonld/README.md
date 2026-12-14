@@ -110,9 +110,10 @@ serializer := jsonld.NewSerializer(
 
 FOCUS 1.5 `requester_details` can identify a person (names, email addresses). By default the
 serializer writes `requesterDetailsHash`, `"sha256:"` followed by the hex SHA-256 digest of the
-value, and leaves `requesterDetails` out. The hash is stable, so rows from one requester still
-group, but it is a pseudonym, not anonymization: anyone holding a candidate value can hash it and
-match. Pass `WithRawRequesterDetails(true)` only when the output's readers may see personal data.
+value, and leaves `requesterDetails` out. Only byte-identical values share a hash: the same
+requester written with another key order or spacing hashes differently, so the hash is not a
+requester identity. It is a pseudonym, not anonymization: anyone holding a candidate value can hash
+it and match. Pass `WithRawRequesterDetails(true)` only when the output's readers may see personal data.
 `allocatedServiceName`, `principalId`, and `credentialId` are written as plain strings.
 Invalid UTF-8 in the value fails serialization in both modes, as for any other string column.
 With `WithOmitEmpty(false)`, an empty value writes `"requesterDetails": ""` and no hash.
