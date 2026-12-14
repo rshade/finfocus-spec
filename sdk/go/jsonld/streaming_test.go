@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -945,4 +946,40 @@ func (w *signalWriter) Write(p []byte) (int, error) {
 		w.once.Do(func() { close(w.signal) })
 	}
 	return n, err
+}
+
+// TestSerializeStream_HashesRequesterDetailsByDefault shows the streaming path shares the
+// single-record default: requester details leave as a hash, never as the raw value.
+func TestSerializeStream_HashesRequesterDetailsByDefault(t *testing.T) {
+	records := []*pbc.FocusCostRecord{
+		focus15Record(focus15RequesterDetails),
+		focus15Record(focus15RequesterDetails),
+	}
+
+	var buf bytes.Buffer
+	result, err := jsonld.NewSerializer().SerializeSlice(context.Background(), records, &buf)
+	if err != nil {
+		t.Fatalf("SerializeSlice() failed: %v", err)
+	}
+	if result.HasErrors() || result.RecordsWritten != len(records) {
+		t.Fatalf("RecordsWritten = %d, errors = %d", result.RecordsWritten, len(result.Errors))
+	}
+
+	var docs []map[string]interface{}
+	if unmarshalErr := json.Unmarshal(buf.Bytes(), &docs); unmarshalErr != nil {
+		t.Fatalf("Output is not valid JSON array: %v", unmarshalErr)
+	}
+	for i, doc := range docs {
+		if _, ok := doc["requesterDetails"]; ok {
+			t.Errorf("record %d: requesterDetails written without WithRawRequesterDetails(true)", i)
+		}
+		if _, ok := doc["requesterDetailsHash"]; !ok {
+			t.Errorf("record %d: requesterDetailsHash missing", i)
+		}
+	}
+	for _, secret := range []string{"Alex Example", "alex@example.test"} {
+		if strings.Contains(buf.String(), secret) {
+			t.Errorf("streamed output contains %q", secret)
+		}
+	}
 }

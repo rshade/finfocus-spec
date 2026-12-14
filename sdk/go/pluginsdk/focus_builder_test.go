@@ -1582,3 +1582,32 @@ func BenchmarkFocusRecordBuilder_WithCommitmentProgramEligibilityDetails(b *test
 		builder.WithCommitmentProgramEligibilityDetails(details)
 	}
 }
+
+// TestFocusRecordBuilder_Focus15Setters verifies the FOCUS 1.5 setters store their
+// values unchanged and chain.
+func TestFocusRecordBuilder_Focus15Setters(t *testing.T) {
+	details := `[{"key":"Principal","value":{"Type":"User"}},{"key":"Credential","value":{"Type":"API Key"}}]`
+	record, err := createValidBuilder().
+		WithAllocation("proportional-cpu", "split by CPU").
+		WithAllocatedResource("pod-1", "Pod 1").
+		WithAllocatedServiceName("Compute").
+		WithPrincipalID("user-0001").
+		WithCredentialID("key-0001").
+		WithRequesterDetails(details).
+		Build()
+	if err != nil {
+		t.Fatalf("Build failed: %v", err)
+	}
+	if got := record.GetAllocatedServiceName(); got != "Compute" {
+		t.Errorf("AllocatedServiceName = %q, want Compute", got)
+	}
+	if got := record.GetPrincipalId(); got != "user-0001" {
+		t.Errorf("PrincipalId = %q, want user-0001", got)
+	}
+	if got := record.GetCredentialId(); got != "key-0001" {
+		t.Errorf("CredentialId = %q, want key-0001", got)
+	}
+	if got := record.GetRequesterDetails(); got != details {
+		t.Errorf("RequesterDetails = %q, want %q", got, details)
+	}
+}

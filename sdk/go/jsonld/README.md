@@ -104,6 +104,16 @@ serializer := jsonld.NewSerializer(
 | `WithPrettyPrint(bool)` | `false` | Indent JSON output |
 | `WithUserIDField(field)` | none | Field to use as @id |
 | `WithIDPrefix(prefix)` | `urn:focus:cost:` | Prefix for generated IDs |
+| `WithRawRequesterDetails(bool)` | `false` | Write FOCUS 1.5 `requesterDetails` as is instead of its hash |
+
+### Requester Details
+
+FOCUS 1.5 `requester_details` can identify a person (names, email addresses). By default the
+serializer writes `requesterDetailsHash`, `"sha256:"` followed by the hex SHA-256 digest of the
+value, and leaves `requesterDetails` out. The hash is stable, so rows from one requester still
+group, but it is a pseudonym, not anonymization: anyone holding a candidate value can hash it and
+match. Pass `WithRawRequesterDetails(true)` only when the output's readers may see personal data.
+`allocatedServiceName`, `principalId`, and `credentialId` are written as plain strings.
 
 ## Output Format
 

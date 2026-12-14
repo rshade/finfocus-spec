@@ -969,7 +969,7 @@ func copyStringMap(in map[string]string) map[string]string {
 // generateDefaultFieldMappings returns a slice of FieldMapping entries for the canonical FOCUS fields,
 // each marked as FIELD_SUPPORT_STATUS_SUPPORTED. This is used when no custom field mappings are configured.
 func generateDefaultFieldMappings() []*pbc.FieldMapping {
-	// FOCUS 1.2-1.4 field names matching FocusCostRecord
+	// FOCUS 1.2-1.5 field names matching FocusCostRecord
 	fieldNames := []string{
 		// Identity & Hierarchy
 		"provider_name", "billing_account_id", "billing_account_name",
@@ -1015,6 +1015,8 @@ func generateDefaultFieldMappings() []*pbc.FieldMapping {
 		"contract_applied",
 		// FOCUS 1.4 Cost and Usage
 		"invoice_detail_id", "commitment_program_eligibility_details",
+		// FOCUS 1.5 Cost and Usage
+		"allocated_service_name", "principal_id", "credential_id", "requester_details",
 	}
 
 	mappings := make([]*pbc.FieldMapping, len(fieldNames))

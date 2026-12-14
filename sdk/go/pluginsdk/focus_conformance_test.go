@@ -475,7 +475,11 @@ func TestValidateFocusRecord_ISO4217Currency(t *testing.T) {
 		{"invalid lowercase", "usd", "", true, "billing_currency: must be valid ISO 4217"},
 		{"empty pricing currency ok", "USD", "", false, ""},
 		{"valid pricing currency", "USD", "EUR", false, ""},
-		{"invalid pricing currency", "USD", "ZZZ", true, "pricing_currency: must be valid ISO 4217"},
+		{"consumption pricing currency, not an ISO code", "USD", "ZZZ", false, ""},
+		{"consumption pricing currency", "USD", "Credits", false, ""},
+		{"case variant of an ISO pricing currency", "USD", "usd", true,
+			"pricing_currency: must be ISO 4217 code or a consumption currency"},
+		{"consumption billing currency", "Credits", "", true, "billing_currency: must be valid ISO 4217"},
 	}
 
 	for _, tt := range tests {

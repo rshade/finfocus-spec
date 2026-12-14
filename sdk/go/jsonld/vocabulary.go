@@ -98,6 +98,14 @@ const (
 	InvoiceDetailID                     = "focus:invoiceDetailId"
 	CommitmentProgramEligibilityDetails = "focus:commitmentProgramEligibilityDetails"
 
+	// FOCUS 1.5 Cost and Usage fields. The serializer writes RequesterDetails only
+	// when WithRawRequesterDetails(true) is set; by default it writes the SDK term
+	// requesterDetailsHash, which has no FOCUS vocabulary entry.
+	AllocatedServiceName = "focus:allocatedServiceName"
+	PrincipalID          = "focus:principalId"
+	CredentialID         = "focus:credentialId" //nolint:gosec // G101: FOCUS vocabulary IRI, not a secret
+	RequesterDetails     = "focus:requesterDetails"
+
 	// Map fields.
 	Tags            = "focus:tags"
 	ExtendedColumns = "focus:extendedColumns"

@@ -1,6 +1,8 @@
 package jsonld
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"time"
@@ -37,6 +39,12 @@ type SerializerOptions struct {
 	// StreamLimits configures optional limits for streaming serialization.
 	// Zero values mean unlimited (no limit enforced).
 	StreamLimits StreamLimits
+	// IncludeRawRequesterDetails writes the FOCUS 1.5 requester_details value as
+	// requesterDetails. It is false by default: the value can identify a person, so
+	// the serializer writes requesterDetailsHash ("sha256:" and the hex digest of the
+	// value) instead. The hash is a pseudonym, not anonymization: anyone holding a
+	// candidate value can compute and match it.
+	IncludeRawRequesterDetails bool
 }
 
 // DefaultSerializerOptions returns sensible defaults for serialization.
@@ -180,6 +188,16 @@ func WithDeprecated(include bool) SerializerOption {
 func WithPrettyPrint(pretty bool) SerializerOption {
 	return func(s *Serializer) {
 		s.options.PrettyPrint = pretty
+	}
+}
+
+// WithRawRequesterDetails controls whether the FOCUS 1.5 requester_details value is
+// written as is (requesterDetails) instead of as a SHA-256 hash
+// (requesterDetailsHash). Leave it off unless the output's readers are allowed to see
+// personal data such as names and email addresses.
+func WithRawRequesterDetails(include bool) SerializerOption {
+	return func(s *Serializer) {
+		s.options.IncludeRawRequesterDetails = include
 	}
 }
 
@@ -605,6 +623,19 @@ func (s *Serializer) serializeCostRecordFields(doc map[string]interface{}, recor
 	fw.addString("invoiceDetailId", record.GetInvoiceDetailId())
 	fw.addString("commitmentProgramEligibilityDetails", record.GetCommitmentProgramEligibilityDetails())
 
+	// FOCUS 1.5 Cost and Usage fields. Requester details are hashed unless the caller
+	// opted in to the raw value (they can identify a person).
+	fw.addString("allocatedServiceName", record.GetAllocatedServiceName())
+	fw.addString("principalId", record.GetPrincipalId())
+	fw.addString("credentialId", record.GetCredentialId())
+	if details := record.GetRequesterDetails(); details != "" {
+		if s.options.IncludeRawRequesterDetails {
+			fw.addString("requesterDetails", details)
+		} else {
+			fw.addString("requesterDetailsHash", requesterDetailsHash(details))
+		}
+	}
+
 	// Map fields (tags and extended columns)
 	fw.addMap("tags", record.GetTags())
 	fw.addMap("extendedColumns", record.GetExtendedColumns())
@@ -783,4 +814,11 @@ func toCamelCase(s string) string {
 		result = append(result, c)
 	}
 	return string(result)
+}
+
+// requesterDetailsHash returns "sha256:" followed by the lowercase hex SHA-256 digest
+// of details.
+func requesterDetailsHash(details string) string {
+	sum := sha256.Sum256([]byte(details))
+	return "sha256:" + hex.EncodeToString(sum[:])
 }

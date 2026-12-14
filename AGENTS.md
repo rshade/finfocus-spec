@@ -46,6 +46,13 @@
 
 ## Recent Changes
 
+- 612-focus-15-cost-usage-columns: Added the FOCUS 1.5 Cost and Usage columns allocated_service_name (69),
+  principal_id (70), credential_id (71), and requester_details (72) to FocusCostRecord (73 to 80 stay held), with
+  builder setters, ErrAllocatedServiceNameWithoutMethod, ErrRequesterDetailsMissing, ErrInvalidRequesterDetails,
+  a hashed JSON-LD requesterDetailsHash by default (WithRawRequesterDetails opts in), and TypeScript setters.
+  pricing_currency accepts a consumption currency (IsValidPricingCurrency); BuildFocus14 applies the FOCUS 1.5
+  duration rule. Gap decisions are in `docs/focus-columns.md` (issue 704)
+
 - 613-policy-source-service: Added PolicySourceService.EvaluatePolicies (price-free rule outcomes per
   resource), capability 24, pluginsdk.PolicySourceProvider, MockPolicySource, the TypeScript
   PolicySourceClient, and `docs/policy-source.md` (issue 707)

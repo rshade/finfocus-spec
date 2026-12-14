@@ -93,6 +93,64 @@ export class FocusRecordBuilder {
     return this;
   }
 
+  /**
+   * Sets the FOCUS 1.5 AllocatedServiceName: the service that receives cost in a split
+   * cost allocation. Pair it with an allocated method ID; the Go validator rejects it
+   * without one.
+   */
+  withAllocatedServiceName(serviceName: string): this {
+    if (!serviceName || serviceName.trim() === '') {
+      throw new ValidationError("Allocated service name cannot be empty", "allocatedServiceName");
+    }
+    this.record.allocatedServiceName = serviceName;
+    return this;
+  }
+
+  /**
+   * Sets the FOCUS 1.5 PrincipalId. It is an identifier, never a secret that
+   * authenticates a request.
+   */
+  withPrincipalId(principalId: string): this {
+    if (!principalId || principalId.trim() === '') {
+      throw new ValidationError("Principal ID cannot be empty", "principalId");
+    }
+    this.record.principalId = principalId;
+    return this;
+  }
+
+  /**
+   * Sets the FOCUS 1.5 CredentialId: the credential's identifier, never the credential
+   * value itself.
+   */
+  withCredentialId(credentialId: string): this {
+    if (!credentialId || credentialId.trim() === '') {
+      throw new ValidationError("Credential ID cannot be empty", "credentialId");
+    }
+    this.record.credentialId = credentialId;
+    return this;
+  }
+
+  /**
+   * Sets the FOCUS 1.5 RequesterDetails column, a JSON array such as
+   * [{"key":"Principal","value":{"Type":"User"}}]. Throws a ValidationError unless the
+   * value parses to a JSON array; the Go validator checks the full FOCUS schema. The
+   * value can identify a person, so the error never quotes it and callers should not
+   * log it.
+   */
+  withRequesterDetails(detailsJson: string): this {
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(detailsJson);
+    } catch {
+      throw new ValidationError("Requester details must be well-formed JSON", "requesterDetails");
+    }
+    if (!Array.isArray(parsed)) {
+      throw new ValidationError("Requester details must be a JSON array", "requesterDetails");
+    }
+    this.record.requesterDetails = detailsJson;
+    return this;
+  }
+
   build(): FocusCostRecord {
     // Create a copy to prevent mutation issues when reusing the builder
     return clone(FocusCostRecordSchema, this.record);

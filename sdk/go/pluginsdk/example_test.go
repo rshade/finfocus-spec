@@ -705,3 +705,42 @@ func ExampleWithProjectedCostPriceOptions() {
 	// cost_per_month: 70.08
 	// valid: <nil>
 }
+
+func ExampleFocusRecordBuilder_WithRequesterDetails() {
+	monthStart := time.Date(2026, time.September, 1, 0, 0, 0, 0, time.UTC)
+	monthEnd := monthStart.AddDate(0, 1, 0)
+	newBuilder := func() *pluginsdk.FocusRecordBuilder {
+		return pluginsdk.NewFocusRecordBuilder().
+			WithIdentity("", "account-1", "Example Account").
+			WithServiceProvider("Example Provider").
+			WithBillingPeriod(monthStart, monthEnd, "USD").
+			WithChargePeriod(monthStart, monthEnd).
+			WithChargeDetails(
+				pbc.FocusChargeCategory_FOCUS_CHARGE_CATEGORY_USAGE,
+				pbc.FocusPricingCategory_FOCUS_PRICING_CATEGORY_STANDARD,
+			).
+			WithChargeClassification(
+				pbc.FocusChargeClass_FOCUS_CHARGE_CLASS_REGULAR,
+				"Model inference requests",
+				pbc.FocusChargeFrequency_FOCUS_CHARGE_FREQUENCY_USAGE_BASED,
+			).
+			WithUsage(1000, "requests").
+			WithService(pbc.FocusServiceCategory_FOCUS_SERVICE_CATEGORY_MACHINE_LEARNING, "Example Inference").
+			WithFinancials(5.0, 5.0, 5.0, "USD", "").
+			WithContractedCost(5.0).
+			WithPrincipalID("user-0001")
+	}
+
+	record, err := newBuilder().
+		WithRequesterDetails(`[{"key":"Principal","value":{"Type":"User"}}]`).
+		Build()
+	fmt.Println("build error:", err)
+	fmt.Println("principal:", record.GetPrincipalId())
+
+	_, err = newBuilder().Build()
+	fmt.Println("missing details:", errors.Is(err, pluginsdk.ErrRequesterDetailsMissing))
+	// Output:
+	// build error: <nil>
+	// principal: user-0001
+	// missing details: true
+}

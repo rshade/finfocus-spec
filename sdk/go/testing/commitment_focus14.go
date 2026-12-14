@@ -18,7 +18,6 @@ import (
 	"math"
 	"strings"
 
-	"github.com/rshade/finfocus-spec/sdk/go/currency"
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
 
@@ -39,7 +38,7 @@ func validateFocus14Commitment(c *pbc.ContractCommitment) error {
 	}
 	if !validDurationType(c.GetContractCommitmentDurationType()) {
 		return commitmentError(
-			"contract_commitment_duration_type must be a positive integer and a FOCUS unit")
+			"contract_commitment_duration_type must be a positive integer and a FOCUS unit, in the largest whole unit")
 	}
 	if err := requireEnum("contract_commitment_fulfillment_interval",
 		int32(c.GetContractCommitmentFulfillmentInterval()),
@@ -194,8 +193,9 @@ func validatePricingCurrency(c *pbc.ContractCommitment) error {
 		}
 		return nil
 	}
-	if !currency.IsValid(code) {
-		return commitmentError("pricing_currency must be a valid ISO 4217 currency code, got %q", code)
+	if !IsValidPricingCurrency(code) {
+		return commitmentError(
+			"pricing_currency must be an ISO 4217 code or a consumption currency, got %q", code)
 	}
 	spend := c.GetContractCommitmentCategory() ==
 		pbc.FocusContractCommitmentCategory_FOCUS_CONTRACT_COMMITMENT_CATEGORY_SPEND
@@ -210,8 +210,13 @@ func validatePricingCurrency(c *pbc.ContractCommitment) error {
 		c.GetPricingCurrencyContractCommitmentCost())
 }
 
-// validDurationType reports whether s is "[positive integer] [FOCUS unit]".
-// Units are Minute(s), Hour(s), Day(s), Week(s), Month(s), Quarter(s), and Year(s).
+// validDurationType reports whether s is "[positive integer] [FOCUS unit]" in the
+// largest whole unit, the FOCUS 1.5 rule. Units come from FOCUS UnitFormat, Minute
+// through Year: Minute(s), Hour(s), Day(s), Week(s), Month(s), Year(s). Quarter, which
+// FOCUS 1.4 listed, is not a 1.5 unit. A number that converts exactly to the next
+// unit is rejected (60 Minutes, 24 Hours, 7 Days, 12 Months); Days are not converted
+// to Months, and Weeks are the largest unit below Months. The number can have any
+// number of digits.
 func validDurationType(value string) bool {
 	number, unit, ok := strings.Cut(value, " ")
 	if !ok || number == "" || number[0] == '0' || strings.Contains(unit, " ") {
@@ -222,13 +227,39 @@ func validDurationType(value string) bool {
 			return false
 		}
 	}
+	var nextUnit int
 	switch unit {
-	case "Minute", "Minutes", "Hour", "Hours", "Day", "Days", "Week", "Weeks",
-		"Month", "Months", "Quarter", "Quarters", "Year", "Years":
+	case "Minute", "Minutes":
+		nextUnit = minutesPerHour
+	case "Hour", "Hours":
+		nextUnit = hoursPerDay
+	case "Day", "Days":
+		nextUnit = daysPerWeek
+	case "Month", "Months":
+		nextUnit = monthsPerYear
+	case "Week", "Weeks", "Year", "Years":
 		return true
 	default:
 		return false
 	}
+	return decimalRemainder(number, nextUnit) != 0
+}
+
+// Unit sizes for the largest-whole-unit duration rule; hoursPerDay is in contract.go.
+const (
+	minutesPerHour = 60
+	daysPerWeek    = 7
+	monthsPerYear  = 12
+)
+
+// decimalRemainder returns digits mod divisor, where digits is a non-empty string of
+// ASCII digits of any length.
+func decimalRemainder(digits string, divisor int) int {
+	remainder := 0
+	for i := range len(digits) {
+		remainder = (remainder*10 + int(digits[i]-'0')) % divisor
+	}
+	return remainder
 }
 
 // maxJSONDepth matches encoding/json's nesting limit.

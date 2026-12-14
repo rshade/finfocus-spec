@@ -258,3 +258,53 @@ func TestValidateFocusRecord_Focus14Allocs(t *testing.T) {
 		})
 	}
 }
+
+// createFocus15BenchmarkRecord returns the valid benchmark record with all four FOCUS
+// 1.5 Cost and Usage columns set.
+func createFocus15BenchmarkRecord() *pbc.FocusCostRecord {
+	r := createValidBenchmarkRecord()
+	r.AllocatedMethodId = "proportional-cpu"
+	r.AllocatedResourceId = "pod-1"
+	r.AllocatedServiceName = "Compute"
+	r.PrincipalId = "user-0001"
+	r.CredentialId = "key-0001"
+	r.RequesterDetails = `[{"key":"Principal","value":{"Type":"User","Name":"Example"}},` +
+		`{"key":"Credential","value":{"Type":"API Key"}}]`
+	return r
+}
+
+// BenchmarkValidateFocusRecord_Focus15Fields measures validation of a record that sets
+// all four FOCUS 1.5 columns. The requester details JSON decode allocates; records
+// without requester details do not.
+func BenchmarkValidateFocusRecord_Focus15Fields(b *testing.B) {
+	record := createFocus15BenchmarkRecord()
+
+	b.ResetTimer()
+	b.ReportAllocs()
+	for range b.N {
+		_ = pluginsdk.ValidateFocusRecord(record)
+	}
+}
+
+// TestValidateFocusRecord_Focus15Allocs guards the allocation budget: a record with
+// no FOCUS 1.5 column, or only allocated_service_name, stays allocation-free.
+func TestValidateFocusRecord_Focus15Allocs(t *testing.T) {
+	serviceNameOnly := createFocus15BenchmarkRecord()
+	serviceNameOnly.PrincipalId = ""
+	serviceNameOnly.CredentialId = ""
+	serviceNameOnly.RequesterDetails = ""
+
+	for name, record := range map[string]*pbc.FocusCostRecord{
+		"no_focus15_columns":     createValidBenchmarkRecord(),
+		"allocated_service_name": serviceNameOnly,
+	} {
+		t.Run(name, func(t *testing.T) {
+			if err := pluginsdk.ValidateFocusRecord(record); err != nil {
+				t.Fatalf("record must be valid: %v", err)
+			}
+			if allocs := testing.AllocsPerRun(100, func() { _ = pluginsdk.ValidateFocusRecord(record) }); allocs != 0 {
+				t.Errorf("ValidateFocusRecord allocs = %v, want 0", allocs)
+			}
+		})
+	}
+}

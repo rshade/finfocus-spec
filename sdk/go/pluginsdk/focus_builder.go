@@ -24,11 +24,14 @@ var (
 //
 // # FOCUS Version Compatibility
 //
-// This builder supports the FOCUS 1.2, 1.3 and 1.4 specifications:
+// This builder supports the FOCUS 1.2, 1.3, 1.4 and 1.5 specifications:
 //   - FOCUS 1.2: Original columns (all existing methods)
 //   - FOCUS 1.3: New columns for split cost allocation, provider identification, and contract commitments
 //   - FOCUS 1.4: Cost and Usage columns InvoiceDetailId (WithInvoiceDetailID) and
 //     CommitmentProgramEligibilityDetails (WithCommitmentProgramEligibilityDetails)
+//   - FOCUS 1.5: Cost and Usage columns AllocatedServiceName (WithAllocatedServiceName),
+//     PrincipalId (WithPrincipalID), CredentialId (WithCredentialID) and
+//     RequesterDetails (WithRequesterDetails)
 //
 // # FOCUS 1.4 Removed Columns
 //
@@ -528,6 +531,53 @@ func (b *FocusRecordBuilder) WithInvoiceDetailID(invoiceDetailID string) *FocusR
 // FOCUS 1.4 Section: Commitment Program Eligibility Details (CONDITIONAL).
 func (b *FocusRecordBuilder) WithCommitmentProgramEligibilityDetails(detailsJSON string) *FocusRecordBuilder {
 	b.record.CommitmentProgramEligibilityDetails = detailsJSON
+	return b
+}
+
+// =============================================================================
+// FOCUS 1.5 Cost and Usage Builder Methods
+// =============================================================================
+
+// WithAllocatedServiceName sets the FOCUS 1.5 AllocatedServiceName: the service that
+// receives cost in a split cost allocation. Build fails with
+// ErrAllocatedServiceNameWithoutMethod when it is set without allocated_method_id
+// (WithAllocation). FOCUS 1.5 also expects it whenever allocated_method_id is set; the
+// SDK does not enforce that direction, so FOCUS 1.3 allocation records stay valid.
+// The setter does not validate or allocate.
+// FOCUS 1.5 Section: Allocated Service Name (CONDITIONAL).
+func (b *FocusRecordBuilder) WithAllocatedServiceName(serviceName string) *FocusRecordBuilder {
+	b.record.AllocatedServiceName = serviceName
+	return b
+}
+
+// WithPrincipalID sets the FOCUS 1.5 PrincipalId: the identifier of the principal
+// granted access to the resource or service that incurred the charge. It must be an
+// identifier, never a secret that authenticates a request. When it is set, Build
+// requires requester_details (WithRequesterDetails). The setter does not validate.
+// FOCUS 1.5 Section: Principal ID (CONDITIONAL).
+func (b *FocusRecordBuilder) WithPrincipalID(principalID string) *FocusRecordBuilder {
+	b.record.PrincipalId = principalID
+	return b
+}
+
+// WithCredentialID sets the FOCUS 1.5 CredentialId: the identifier of the credential
+// presented on the request, never the credential value itself. When it is set, Build
+// requires requester_details (WithRequesterDetails). The setter does not validate.
+// FOCUS 1.5 Section: Credential ID (CONDITIONAL).
+func (b *FocusRecordBuilder) WithCredentialID(credentialID string) *FocusRecordBuilder {
+	b.record.CredentialId = credentialID
+	return b
+}
+
+// WithRequesterDetails sets the FOCUS 1.5 RequesterDetails column, a JSON array of
+// {"key", "value"} entries such as
+// [{"key":"Principal","value":{"Type":"User","Name":"Alex"}}]. The setter stores the
+// string as given and does not validate; Build checks it against the FOCUS 1.5
+// RequesterDetailsObject schema and fails with ErrInvalidRequesterDetails without
+// quoting the value. The value can identify a person: do not log it.
+// FOCUS 1.5 Section: Requester Details (CONDITIONAL).
+func (b *FocusRecordBuilder) WithRequesterDetails(detailsJSON string) *FocusRecordBuilder {
+	b.record.RequesterDetails = detailsJSON
 	return b
 }
 

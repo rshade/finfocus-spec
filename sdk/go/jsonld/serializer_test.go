@@ -1,6 +1,8 @@
 package jsonld_test
 
 import (
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"strings"
 	"testing"
@@ -855,5 +857,117 @@ func TestVocabulary_Focus14Terms(t *testing.T) {
 	}
 	if jsonld.CommitmentProgramEligibilityDetails != "focus:commitmentProgramEligibilityDetails" {
 		t.Errorf("CommitmentProgramEligibilityDetails = %q", jsonld.CommitmentProgramEligibilityDetails)
+	}
+}
+
+const focus15RequesterDetails = `[{"key":"Principal","value":{"Type":"User","Name":"Alex Example",` +
+	`"Email":"alex@example.test"}}]`
+
+func focus15Record(details string) *pbc.FocusCostRecord {
+	return &pbc.FocusCostRecord{
+		BillingAccountId:     "123456789012",
+		ChargePeriodStart:    &timestamppb.Timestamp{Seconds: 1735689600},
+		ServiceName:          "Example Service",
+		BilledCost:           1,
+		BillingCurrency:      "USD",
+		AllocatedMethodId:    "proportional-cpu",
+		AllocatedResourceId:  "pod-1",
+		AllocatedServiceName: "Compute",
+		PrincipalId:          "user-0001",
+		CredentialId:         "key-0001",
+		RequesterDetails:     details,
+	}
+}
+
+func serializeToMap(
+	t *testing.T, serializer *jsonld.Serializer, record *pbc.FocusCostRecord,
+) (map[string]interface{}, string) {
+	t.Helper()
+	output, err := serializer.Serialize(record)
+	if err != nil {
+		t.Fatalf("Serialize() failed: %v", err)
+	}
+	var result map[string]interface{}
+	if unmarshalErr := json.Unmarshal(output, &result); unmarshalErr != nil {
+		t.Fatalf("Output is not valid JSON: %v", unmarshalErr)
+	}
+	return result, string(output)
+}
+
+func TestSerialize_Focus15ColumnsHashRequesterDetailsByDefault(t *testing.T) {
+	result, raw := serializeToMap(t, jsonld.NewSerializer(), focus15Record(focus15RequesterDetails))
+
+	for key, want := range map[string]string{
+		"allocatedServiceName": "Compute",
+		"principalId":          "user-0001",
+		"credentialId":         "key-0001",
+	} {
+		if got := result[key]; got != want {
+			t.Errorf("%s = %v, want %q", key, got, want)
+		}
+	}
+	if _, ok := result["requesterDetails"]; ok {
+		t.Error("requesterDetails written without WithRawRequesterDetails(true)")
+	}
+	sum := sha256.Sum256([]byte(focus15RequesterDetails))
+	if got, want := result["requesterDetailsHash"], "sha256:"+hex.EncodeToString(sum[:]); got != want {
+		t.Errorf("requesterDetailsHash = %v, want %q", got, want)
+	}
+	for _, secret := range []string{"Alex Example", "alex@example.test"} {
+		if strings.Contains(raw, secret) {
+			t.Errorf("default output contains %q", secret)
+		}
+	}
+}
+
+func TestSerialize_Focus15RequesterDetailsHashIsStable(t *testing.T) {
+	serializer := jsonld.NewSerializer()
+	first, _ := serializeToMap(t, serializer, focus15Record(focus15RequesterDetails))
+	second, _ := serializeToMap(t, serializer, focus15Record(focus15RequesterDetails))
+	if first["requesterDetailsHash"] != second["requesterDetailsHash"] {
+		t.Errorf("hash changed between runs: %v vs %v", first["requesterDetailsHash"], second["requesterDetailsHash"])
+	}
+	other, _ := serializeToMap(t, serializer,
+		focus15Record(`[{"key":"Principal","value":{"Type":"Service Account"}}]`))
+	if other["requesterDetailsHash"] == first["requesterDetailsHash"] {
+		t.Error("different values produced the same hash")
+	}
+}
+
+func TestSerialize_Focus15RawRequesterDetailsOptIn(t *testing.T) {
+	serializer := jsonld.NewSerializer(jsonld.WithRawRequesterDetails(true))
+	result, _ := serializeToMap(t, serializer, focus15Record(focus15RequesterDetails))
+	if got := result["requesterDetails"]; got != focus15RequesterDetails {
+		t.Errorf("requesterDetails = %v, want the raw value", got)
+	}
+	if _, ok := result["requesterDetailsHash"]; ok {
+		t.Error("requesterDetailsHash written alongside the raw value")
+	}
+}
+
+func TestSerialize_Focus15NoRequesterDetails(t *testing.T) {
+	for _, serializer := range []*jsonld.Serializer{
+		jsonld.NewSerializer(), jsonld.NewSerializer(jsonld.WithRawRequesterDetails(true)),
+	} {
+		result, _ := serializeToMap(t, serializer, focus15Record(""))
+		if _, ok := result["requesterDetails"]; ok {
+			t.Error("requesterDetails written for an empty value")
+		}
+		if _, ok := result["requesterDetailsHash"]; ok {
+			t.Error("requesterDetailsHash written for an empty value")
+		}
+	}
+}
+
+func TestVocabulary_Focus15Terms(t *testing.T) {
+	for got, want := range map[string]string{
+		jsonld.AllocatedServiceName: "focus:allocatedServiceName",
+		jsonld.PrincipalID:          "focus:principalId",
+		jsonld.CredentialID:         "focus:credentialId",
+		jsonld.RequesterDetails:     "focus:requesterDetails",
+	} {
+		if got != want {
+			t.Errorf("term = %q, want %q", got, want)
+		}
 	}
 }

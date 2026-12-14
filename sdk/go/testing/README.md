@@ -749,8 +749,13 @@ cannot import `pluginsdk`; the `pluginsdk` functions of the same names delegate 
 failure wraps one sentinel (`ErrInvalidContractCommitment`, `ErrInvalidContractCommitmentsRequest`,
 or `ErrInvalidContractCommitmentsResponse`) and carries `codes.InvalidArgument`.
 
-- `ValidateContractCommitment(c)`: the rules `ContractCommitmentBuilder.Build` applies, with the
-  builder's messages.
+- `ValidateContractCommitment(c)`: the rules `ContractCommitmentBuilder.BuildFocus14` applies, with
+  the builder's messages, including the FOCUS 1.5 duration rule (no Quarter unit, largest whole
+  unit). `ValidateContractCommitmentBase(c)` is the smaller set `Build` applies and does not check
+  the duration.
+- `IsValidPricingCurrency(code)`: the FOCUS 1.5 `PricingCurrency` rule shared with `pluginsdk`. An
+  ISO 4217 code or a consumption currency (`Credits`) passes; a case variant of an ISO code (`usd`)
+  and empty fail. It does not allocate.
 - `ValidateGetContractCommitmentsRequest(req)`: `start` and `end` set together or not at all,
   valid, and `end` after `start`; `page_size` not negative.
 - `ContractCommitmentMatchesWindow(c, start, end)`: overlap with the half-open window.

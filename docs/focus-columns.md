@@ -1,14 +1,17 @@
-# FOCUS 1.2-1.4 Column Reference
+# FOCUS 1.2-1.5 Column Reference
 
 This document provides a comprehensive reference for columns defined in the
 FinOps FOCUS (FinOps Open Cost and Usage Specification) as implemented in
-FinFocus, covering FOCUS 1.2 and the 1.3 and 1.4 additions.
+FinFocus, covering FOCUS 1.2 and the 1.3, 1.4, and 1.5 additions. The SDK advertises FOCUS
+1.4; the FOCUS 1.5 Cost and Usage columns are supported, and the remaining 1.5 changes are
+listed in [FOCUS 1.5 Gap Decisions](#focus-15-gap-decisions).
 
 References:
 
 - FOCUS 1.2: <https://focus.finops.org/focus-specification/v1-2/>
 - FOCUS 1.3: <https://focus.finops.org/focus-specification/v1-3/>
 - FOCUS 1.4: <https://focus.finops.org/focus-specification/v1-4/>
+- FOCUS 1.5: <https://focus.finops.org/focus-specification/v1-5/>
 
 ## Column Summary
 
@@ -284,7 +287,8 @@ builder.WithContractApplied("ri-123456789")  // Links to ContractCommitment data
 
 FOCUS 1.4 adds 2 columns to the Cost and Usage dataset, removes 2, and changes the rules of
 several existing columns. Every change here is additive on the wire: no field was renamed,
-renumbered, or removed. Field numbers 69 to 80 are reserved for future Cost and Usage columns.
+renumbered, or removed. FOCUS 1.5 uses field numbers 69 to 72; 73 to 80 are held for future Cost
+and Usage columns.
 
 ### New Columns (2)
 
@@ -358,6 +362,127 @@ generated Go or TypeScript API breaks.
 
 The per-record checks allocate nothing on valid records.
 
+## FOCUS 1.5 Changes (Cost and Usage)
+
+FOCUS 1.5 adds 4 Cost and Usage columns, which take field numbers 69 to 72. Numbers 73 to 80
+stay held for later columns. Nothing was renamed, renumbered, or removed.
+
+### New Columns (4)
+
+| Column                   | Proto field (number)          | Type            | Level       | Operating model condition      | Builder method                   |
+| ------------------------ | ----------------------------- | --------------- | ----------- | ------------------------------ | -------------------------------- |
+| **AllocatedServiceName** | `allocated_service_name` (69) | string          | Conditional | Includes Split Cost Allocation | `WithAllocatedServiceName(name)` |
+| **PrincipalId**          | `principal_id` (70)           | string          | Conditional | Includes Requester Attribution | `WithPrincipalID(id)`            |
+| **CredentialId**         | `credential_id` (71)          | string          | Conditional | Includes Requester Attribution | `WithCredentialID(id)`           |
+| **RequesterDetails**     | `requester_details` (72)      | JSON array text | Conditional | Includes Requester Attribution | `WithRequesterDetails(js)`       |
+
+- **AllocatedServiceName** names the service that receives cost in a split cost allocation.
+  `service_name` keeps the service of the origin charge. FOCUS 1.5 requires it exactly when
+  `allocated_method_id` is set. The SDK enforces one direction: it may not be set without
+  `allocated_method_id`. A FOCUS 1.3 allocation record without it stays valid.
+- **PrincipalId** and **CredentialId** identify who made the request and which credential they
+  presented. They are identifiers. They must never be a secret that authenticates a request
+  (an API key, a token, a password), and the SDK cannot detect one.
+- **RequesterDetails** describes the requester as a JSON array (FOCUS `RequesterDetailsObject`).
+
+```go
+builder.WithAllocation("proportional-cpu", "split by CPU").
+    WithAllocatedResource("pod-1", "Pod 1").
+    WithAllocatedServiceName("Compute").
+    WithPrincipalID("user-0001").
+    WithCredentialID("key-0001").
+    WithRequesterDetails(
+        `[{"key":"Principal","value":{"Type":"User","Name":"Alex Example"}},` +
+            `{"key":"Credential","value":{"Type":"API Key"}}]`,
+    )
+```
+
+### Validation Summary (FOCUS 1.5)
+
+Requester-details errors use the column `requester_details`, leave the actual value empty, and
+name only the entry index and the rule.
+
+| Rule                                                                                         | Error (`errors.Is`)                    |
+| -------------------------------------------------------------------------------------------- | -------------------------------------- |
+| `allocated_service_name` set requires `allocated_method_id` set                              | `ErrAllocatedServiceNameWithoutMethod` |
+| `principal_id` or `credential_id` set requires `requester_details` set                       | `ErrRequesterDetailsMissing`           |
+| `requester_details` is a JSON array with at least one entry                                  | `ErrInvalidRequesterDetails`           |
+| Each entry has exactly `key` and `value`, and `key` is a string                              | `ErrInvalidRequesterDetails`           |
+| `key` is `Principal`, `Credential`, or matches `^x_[A-Z][a-zA-Z0-9]*$`; keys are unique      | `ErrInvalidRequesterDetails`           |
+| A `Principal` entry needs `principal_id`; a `Credential` entry needs `credential_id`          | `ErrInvalidRequesterDetails`           |
+| `value` is an object with at least one property                                              | `ErrInvalidRequesterDetails`           |
+| `Type`, `Name`, `Email` are strings; other properties match the `x_` pattern and are not null | `ErrInvalidRequesterDetails`           |
+
+A malformed value yields one `requester_details` error, for the first rule it breaks. Records
+without the four columns skip these rules and stay at 0 allocs/op. A record that sets
+`requester_details` pays for one JSON decode.
+
+### Requester Details Are Personal Data
+
+`requester_details` can hold names and email addresses.
+
+- Hosts must not print or log it by default.
+- The SDK never logs it and never quotes it in a validation error.
+- The JSON-LD serializer writes `requesterDetailsHash` (`"sha256:"` plus the hex SHA-256 of the
+  value) instead of the value. Pass `jsonld.WithRawRequesterDetails(true)` to write
+  `requesterDetails` as is.
+
+The hash is a pseudonym, not anonymization: anyone who holds a candidate value can hash it and
+match. It is stable for one value, so rows from the same requester can still be grouped.
+
+### Consumption Currency
+
+FOCUS 1.5 lets `PricingCurrency` hold a consumption currency, such as `Credits`, as well as a
+national ISO 4217 code. A consumption currency must not use an ISO 4217 code.
+
+| `pricing_currency` value | Result   | Why                                   |
+| ------------------------ | -------- | ------------------------------------- |
+| `USD`                    | Accepted | Active ISO 4217 code                  |
+| `Credits`, `ZZZ`         | Accepted | Consumption currency, not an ISO code |
+| `usd`, `Usd`             | Rejected | Case variant of an ISO code           |
+| empty                    | Accepted | Null; the column is absent            |
+
+This applies to cost records (`ValidateFocusRecord`) and to contract commitments
+(`ValidateContractCommitment`). `billing_currency` stays ISO 4217 only. A value is checked
+against the active ISO 4217 list, so a retired code such as `DEM` counts as a consumption
+currency. A plugin that emits consumption currencies must document which of its values are
+national. `pluginsdk.IsValidPricingCurrency` exposes the rule.
+
+### Contract Commitment Duration
+
+In FOCUS 1.5, `ContractCommitmentDurationType` takes its units from UnitFormat: Minute, Hour, Day,
+Week, Month, and Year, each singular or plural. Quarter, which FOCUS 1.4 listed, is gone. The
+number must be in the largest whole unit.
+
+| Value                           | `BuildFocus14`, `ValidateContractCommitment` | `Build`, `ValidateContractCommitmentBase` |
+| ------------------------------- | -------------------------------------------- | ----------------------------------------- |
+| `1 Year`, `3 Months`, `2 Weeks` | Accepted                                     | Accepted                                  |
+| `30 Days`, `13 Months`          | Accepted                                     | Accepted                                  |
+| `12 Months` (use `1 Year`)      | Rejected                                     | Accepted                                  |
+| `7 Days` (use `1 Week`)         | Rejected                                     | Accepted                                  |
+| `24 Hours`, `60 Minutes`        | Rejected                                     | Accepted                                  |
+| `1 Quarter`                     | Rejected                                     | Accepted                                  |
+
+Days are not converted to Months, because months differ in length. The mock commitment source
+and the conformance suite use the strict path.
+
+### FOCUS 1.5 Gap Decisions
+
+Every FOCUS 1.5 change is either supported above or recorded here.
+
+| FOCUS 1.5 change                                                | Decision     | Notes                                                                    |
+| --------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------ |
+| SKU Price dataset; AI properties in `SkuPriceDetails`           | Deferred     | Preview dataset; the properties are keys inside `sku_price_details` text |
+| `Bare Metal` service subcategory under Compute                  | Documented   | `service_subcategory` is free text; there is no SDK list to update       |
+| ListCost and ContractedCost defined by negotiated pricing terms | Documented   | Changes each plugin's mapping, not the contract                          |
+| Operating model conditions replace inline triggers              | Documented   | Named on fields 67 to 72; nothing in the SDK reads them                  |
+| User-defined tag keys match the tag source's keys               | Documented   | Applies to plugins that rewrite tag keys; see `tags`                     |
+| ConsumedQuantity excludes cached tokens counted elsewhere       | Documented   | Applies to plugins that meter tokens                                     |
+| Requirements model renames `ApplicabilityCriteria` `Conditions` | Documented   | Breaks tools reading that JSON; nothing in the SDK reads it              |
+| FOCUS 1.3 Recency and Dataset Instance                          | Deferred     | Dataset metadata, out of scope since spec 026                            |
+| FOCUS 1.4 dataset attributes                                    | Deferred     | Generator behavior, not columns; tracked in #540                         |
+| README FOCUS badge                                              | Stays at 1.4 | The SKU Price dataset is deferred                                        |
+
 ---
 
 ## ContractCommitment Supplemental Dataset (FOCUS 1.3)
@@ -406,15 +531,17 @@ discount programs separately from cost records.
 
 FOCUS 1.4 adds lifecycle, payment, and benefit columns. `optional` doubles keep null
 distinct from 0. Applicability is a JSON object string. `WithBaselineTerms` fills the
-columns that do not allow nulls with a public monthly no-upfront discount.
+columns that do not allow nulls with a public monthly no-upfront discount. `Build` applies only
+the rules from before FOCUS 1.4; `BuildFocus14` (and `ValidateContractCommitment`) applies this
+table.
 
-| Column | Type | Nulls | Rule enforced by Build |
+| Column | Type | Nulls | Rule enforced by BuildFocus14 |
 | --- | --- | --- | --- |
 | ContractCommitmentApplicability | JSON object string | No | Must be one JSON object |
 | ContractCommitmentBenefitCategory | enum | No | Not UNSPECIFIED |
 | ContractCommitmentCreated | Timestamp | No | Required |
 | ContractCommitmentDiscountPercentage | optional double | Yes | Required for Discount; null for Availability; 0 to 1 |
-| ContractCommitmentDurationType | string | No | Positive integer plus a FOCUS unit, for example `1 Year` |
+| ContractCommitmentDurationType | string | No | Positive integer plus a FOCUS 1.5 unit, in the largest whole unit (`1 Year`) |
 | ContractCommitmentFulfillmentInterval | enum | No | Full Period requires a Discontinuous model |
 | ContractCommitmentLastUpdated | Timestamp | No | Must be >= Created |
 | ContractCommitmentLifecycleStatus | enum | No | Not UNSPECIFIED |
@@ -424,7 +551,7 @@ columns that do not allow nulls with a public monthly no-upfront discount.
 | ContractCommitmentPaymentModel | enum | No | Not UNSPECIFIED |
 | ContractCommitmentPaymentUpfrontPercentage | optional double | No when the model is set | 0, 1, or strictly between, matching the model |
 | InvoiceIssuerName | string | No | Required |
-| PricingCurrency | string | Yes | ISO 4217 when set |
+| PricingCurrency | string | Yes | ISO 4217 or a consumption currency when set |
 | PricingCurrencyContractCommitmentCost | optional double | Yes | Required for SPEND when PricingCurrency is set |
 | ServiceProviderName | string | No | Required |
 | ContractCommitmentDescription | string | Yes | 1.3 column; empty means null |
