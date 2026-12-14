@@ -194,8 +194,12 @@ describe("scorer advertised limits", () => {
     expect(isBatchTooLarge(new ConnectError("down", Code.Unavailable))).toBe(false);
   });
 
-  it("recognizes the lifecycle and vulnerability source domains", () => {
-    for (const domain of ["finfocus.v1.SupportLifecycleSourceService", "finfocus.v1.VulnerabilitySourceService"]) {
+  it("recognizes the lifecycle, vulnerability, and policy source domains", () => {
+    for (const domain of [
+      "finfocus.v1.SupportLifecycleSourceService",
+      "finfocus.v1.VulnerabilitySourceService",
+      "finfocus.v1.PolicySourceService",
+    ]) {
       const value = Uint8Array.from([...field(1, "BATCH_TOO_LARGE"), ...field(2, domain)]);
       const err = new ConnectError("too many", Code.InvalidArgument, undefined, [{ type: "google.rpc.ErrorInfo", value }]);
       expect(isBatchTooLarge(err)).toBe(true);

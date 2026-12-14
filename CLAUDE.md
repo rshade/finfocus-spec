@@ -1477,6 +1477,19 @@ parallel subtests complete.
   with no new check; its details now say "spot, license, and impact metric fields". The scorer request validator
   ignores the lists (`TestScoreRequestIgnoresImpactMetrics`). Nothing compares the lists with each other or with money.
 
+### Policy Source Pattern (613-policy-source-service, issue 707)
+
+- `PolicySourceService` takes `ResourceDescriptor`s, not `ProductLookup`s, so it has its own conformance
+  scenarios; `runSourceConformance` is typed to lookups and only `runSourceScenarios` is shared.
+- A request needs a non-empty `provider` and `resource_type`, but the provider value is free (no provider
+  vocabulary).
+- A production validator in `testing` must use `internal/descriptorlimits` (the limits of
+  `pluginsdk.ValidateResourceDescriptor`, 256 tags), not the contract `ValidateResourceDescriptor` (50 tags,
+  fixed provider list), or one valid resource fails a whole batch.
+- `findDuplicate` returns `(repeat, first)`, in that order.
+- Adding capability N: also move the "just above max" cases in `conformance_test.go` and
+  `parse_info_test.go`, and the `AllPluginCapabilities` count in `registry/domain_test.go`.
+
 ## Active Technologies
 
 - Go 1.27.1 (go.mod; pinned with buf 1.32.1 and node in `mise.toml`), Protocol Buffers v3 via buf,
@@ -1511,6 +1524,11 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
   one side only has no comparison), the rule plugintesting.ValidateRecommendationImpactMetrics with five
   ErrRecommendationImpactMetric* sentinels run from ValidateRecommendationImpact and the recommendation
   conformance check, CanonicalImpactMetricUnit, NewImpactMetric, and NewImpactMetricsRecommendation (issue 708)
+
+- 613-policy-source-service: Added PolicySourceService.EvaluatePolicies (price-free rule outcomes per
+  resource), PolicyOutcome and PolicySeverity, capability 24, pluginsdk.PolicySourceProvider, the shared
+  validators, MockPolicySource, RunPolicySourceConformance, the TypeScript PolicySourceClient, and
+  `docs/policy-source.md` (issue 707)
 
 - 610-anomaly-action: Added AnomalyAction and the `anomaly` arm (field 23) of Recommendation.action_detail
   (window, expected and observed cost, deviation and unit, scope by resource or dimensions), the rule

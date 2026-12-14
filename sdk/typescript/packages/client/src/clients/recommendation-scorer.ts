@@ -56,11 +56,13 @@ export const BATCH_TOO_LARGE_REASON = "BATCH_TOO_LARGE";
 export const SCORER_ERROR_DOMAIN = "finfocus.v1.RecommendationScorerService";
 export const LIFECYCLE_SOURCE_ERROR_DOMAIN = "finfocus.v1.SupportLifecycleSourceService";
 export const VULNERABILITY_SOURCE_ERROR_DOMAIN = "finfocus.v1.VulnerabilitySourceService";
+export const POLICY_SOURCE_ERROR_DOMAIN = "finfocus.v1.PolicySourceService";
 
 const BATCH_ERROR_DOMAINS: readonly string[] = [
   SCORER_ERROR_DOMAIN,
   LIFECYCLE_SOURCE_ERROR_DOMAIN,
   VULNERABILITY_SOURCE_ERROR_DOMAIN,
+  POLICY_SOURCE_ERROR_DOMAIN,
 ];
 
 export interface ScorerLimits {
