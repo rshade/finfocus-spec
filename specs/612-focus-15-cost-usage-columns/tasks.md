@@ -326,3 +326,16 @@ host prints records. US4 to US6 complete the issue's decisions.
   the four FOCUS 1.5 names to TestFocusFieldNames per FR-010 (partial)
 - [X] T040 Add a SerializeStream test in sdk/go/jsonld/streaming_test.go proving default streaming export writes
   requesterDetailsHash and never the raw requester details per SC-003 (partial)
+
+## Phase 11: Local Review Fixes
+
+- [X] T041 Reject a requester details entry or value that names a member twice, in
+  sdk/go/pluginsdk/focus15_rules.go, with V4 and V8 cases in focus15_rules_test.go per FR-006
+- [X] T042 Check requester details for invalid UTF-8 before hashing in sdk/go/jsonld/serializer.go, so
+  both export modes reject it, per FR-014
+- [X] T043 Write an empty requesterDetails string when WithOmitEmpty(false) is set, per the data model's
+  JSON-LD table
+- [X] T044 Assert each invalid case's reason text, and add a FOCUS 1.4 and 1.5 aggregate-mode test, in
+  sdk/go/pluginsdk/focus15_rules_test.go per FR-008
+- [X] T045 State in sdk/go/pluginsdk/pricing_currency.go and its README that an empty code is not valid
+  and callers treat it as null, per FR-017

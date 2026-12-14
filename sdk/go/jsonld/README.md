@@ -114,6 +114,8 @@ value, and leaves `requesterDetails` out. The hash is stable, so rows from one r
 group, but it is a pseudonym, not anonymization: anyone holding a candidate value can hash it and
 match. Pass `WithRawRequesterDetails(true)` only when the output's readers may see personal data.
 `allocatedServiceName`, `principalId`, and `credentialId` are written as plain strings.
+Invalid UTF-8 in the value fails serialization in both modes, as for any other string column.
+With `WithOmitEmpty(false)`, an empty value writes `"requesterDetails": ""` and no hash.
 
 ## Output Format
 

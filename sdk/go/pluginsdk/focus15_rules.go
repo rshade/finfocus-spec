@@ -15,6 +15,7 @@
 package pluginsdk
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"strconv"
@@ -135,6 +136,9 @@ func requesterEntry(raw json.RawMessage) (string, json.RawMessage, string) {
 	if err := json.Unmarshal(raw, &entry); err != nil || entry == nil {
 		return "", nil, "must be a JSON object"
 	}
+	if hasRepeatedMember(raw, len(entry)) {
+		return "", nil, "must not repeat a member name"
+	}
 	keyRaw, hasKey := entry["key"]
 	value, hasValue := entry["value"]
 	if !hasKey || !hasValue || len(entry) != 2 {
@@ -175,6 +179,9 @@ func requesterValueFailure(raw json.RawMessage) string {
 	if len(value) == 0 {
 		return "value must have at least one property"
 	}
+	if hasRepeatedMember(raw, len(value)) {
+		return "value must not repeat a property name"
+	}
 	var badStandard, unknownName, nullCustom bool
 	for name, prop := range value {
 		switch {
@@ -195,6 +202,29 @@ func requesterValueFailure(raw json.RawMessage) string {
 		return "custom value properties must not be null"
 	}
 	return ""
+}
+
+// hasRepeatedMember reports whether the JSON object raw, which decoded to a map of
+// members entries, names a member more than once. encoding/json keeps the last of
+// repeated names while other parsers keep the first, so a value judged only by its
+// decoded map could mean something else to the host that reads it.
+func hasRepeatedMember(raw json.RawMessage, members int) bool {
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	if _, err := dec.Token(); err != nil {
+		return false
+	}
+	count := 0
+	for dec.More() {
+		var skip json.RawMessage
+		if _, err := dec.Token(); err != nil {
+			return false
+		}
+		if err := dec.Decode(&skip); err != nil {
+			return false
+		}
+		count++
+	}
+	return count != members
 }
 
 // isJSONString reports whether raw, a single JSON value, is a string.

@@ -3155,8 +3155,9 @@ FOCUS 1.5 also changes two existing rules:
 
 - **Consumption currency.** `pricing_currency` accepts a consumption currency such as `Credits`
   as well as an ISO 4217 code, but rejects a case variant of an ISO code (`usd`).
-  `IsValidPricingCurrency(code)` exposes the rule (0 allocs/op). `billing_currency` stays
-  ISO 4217 only.
+  `IsValidPricingCurrency(code)` exposes the rule (0 allocs/op). It returns false for an
+  empty code, so treat an empty `pricing_currency` as null before calling it.
+  `billing_currency` stays ISO 4217 only.
 - **Commitment duration.** `ContractCommitmentBuilder.BuildFocus14` rejects a Quarter unit and a
   duration that is not in the largest whole unit (`12 Months`; use `1 Year`). `Build` does not
   check the duration.

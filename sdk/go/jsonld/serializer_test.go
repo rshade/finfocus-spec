@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 
@@ -955,6 +956,40 @@ func TestSerialize_Focus15NoRequesterDetails(t *testing.T) {
 		}
 		if _, ok := result["requesterDetailsHash"]; ok {
 			t.Error("requesterDetailsHash written for an empty value")
+		}
+	}
+}
+
+// TestSerialize_Focus15EmptyRequesterDetailsWithoutOmitEmpty follows the data model: with
+// OmitEmptyFields off, empty requester details write an empty requesterDetails string, as
+// other empty string columns do, and never a hash.
+func TestSerialize_Focus15EmptyRequesterDetailsWithoutOmitEmpty(t *testing.T) {
+	for name, serializer := range map[string]*jsonld.Serializer{
+		"hashed": jsonld.NewSerializer(jsonld.WithOmitEmpty(false)),
+		"raw":    jsonld.NewSerializer(jsonld.WithOmitEmpty(false), jsonld.WithRawRequesterDetails(true)),
+	} {
+		result, _ := serializeToMap(t, serializer, focus15Record(""))
+		if got, ok := result["requesterDetails"]; !ok || got != "" {
+			t.Errorf("%s: requesterDetails = %v (present %v), want an empty string", name, got, ok)
+		}
+		if _, ok := result["requesterDetailsHash"]; ok {
+			t.Errorf("%s: requesterDetailsHash written for an empty value", name)
+		}
+	}
+}
+
+// TestSerialize_Focus15RequesterDetailsInvalidUTF8 checks that both modes reject invalid
+// UTF-8 in requester details: hashing must not hide it.
+func TestSerialize_Focus15RequesterDetailsInvalidUTF8(t *testing.T) {
+	record := focus15Record("[{\"key\":\"x_Team\",\"value\":{\"x_Name\":\"\xff\"}}]")
+	for name, serializer := range map[string]*jsonld.Serializer{
+		"hashed": jsonld.NewSerializer(),
+		"raw":    jsonld.NewSerializer(jsonld.WithRawRequesterDetails(true)),
+	} {
+		_, err := serializer.Serialize(record)
+		var vErr *jsonld.ValidationError
+		if !errors.As(err, &vErr) || vErr.Field != "requesterDetails" {
+			t.Errorf("%s: err = %v, want a ValidationError for requesterDetails", name, err)
 		}
 	}
 }

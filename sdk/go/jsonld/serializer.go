@@ -628,12 +628,16 @@ func (s *Serializer) serializeCostRecordFields(doc map[string]interface{}, recor
 	fw.addString("allocatedServiceName", record.GetAllocatedServiceName())
 	fw.addString("principalId", record.GetPrincipalId())
 	fw.addString("credentialId", record.GetCredentialId())
-	if details := record.GetRequesterDetails(); details != "" {
-		if s.options.IncludeRawRequesterDetails {
-			fw.addString("requesterDetails", details)
-		} else {
-			fw.addString("requesterDetailsHash", requesterDetailsHash(details))
+	switch details := record.GetRequesterDetails(); {
+	case details == "" || s.options.IncludeRawRequesterDetails:
+		fw.addString("requesterDetails", details)
+	case fw.err == nil:
+		// Check the input, not the digest: the hash is always valid UTF-8.
+		if err := s.validateUTF8("requesterDetails", details); err != nil {
+			fw.err = err
+			break
 		}
+		fw.addString("requesterDetailsHash", requesterDetailsHash(details))
 	}
 
 	// Map fields (tags and extended columns)

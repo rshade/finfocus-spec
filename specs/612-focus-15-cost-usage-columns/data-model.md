@@ -20,11 +20,11 @@ Rules run only when at least one of the four fields is non-empty.
 | V1 | `allocated_service_name` set requires `allocated_method_id` set | `allocated_service_name` | `ErrAllocatedServiceNameWithoutMethod` |
 | V2 | `principal_id` or `credential_id` set requires `requester_details` set | `requester_details` | `ErrRequesterDetailsMissing` |
 | V3 | `requester_details`, when set, is a JSON array with at least one entry | `requester_details` | `ErrInvalidRequesterDetails` |
-| V4 | Each entry is an object with exactly `key` (string) and `value` | `requester_details` | `ErrInvalidRequesterDetails` |
+| V4 | Each entry is an object with exactly `key` (string) and `value`, each named once | `requester_details` | `ErrInvalidRequesterDetails` |
 | V5 | `key` is `Principal`, `Credential`, or matches `^x_[A-Z][a-zA-Z0-9]*$` | `requester_details` | `ErrInvalidRequesterDetails` |
 | V6 | Keys are unique | `requester_details` | `ErrInvalidRequesterDetails` |
 | V7 | No `Principal` key when `principal_id` is empty; no `Credential` key when `credential_id` is empty | `requester_details` | `ErrInvalidRequesterDetails` |
-| V8 | `value` is an object with at least one property | `requester_details` | `ErrInvalidRequesterDetails` |
+| V8 | `value` is an object with at least one property, and no property name repeats | `requester_details` | `ErrInvalidRequesterDetails` |
 | V9 | `Type`, `Name`, `Email` are strings when present | `requester_details` | `ErrInvalidRequesterDetails` |
 | V10 | Any other value property matches `^x_[A-Z][a-zA-Z0-9]*$` and is not null | `requester_details` | `ErrInvalidRequesterDetails` |
 

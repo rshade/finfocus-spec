@@ -18,8 +18,9 @@ import plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
 
 // IsValidPricingCurrency reports whether code is a valid FOCUS 1.5 PricingCurrency:
 // an active ISO 4217 code or a consumption currency that is not a case variant of an
-// ISO code. See plugintesting.IsValidPricingCurrency for the rule. It does not
-// allocate.
+// ISO code. An empty code is not valid: pricing_currency is nullable, so treat empty
+// as null before calling, as ValidateFocusRecord does. See
+// plugintesting.IsValidPricingCurrency for the rule. It does not allocate.
 func IsValidPricingCurrency(code string) bool {
 	return plugintesting.IsValidPricingCurrency(code)
 }

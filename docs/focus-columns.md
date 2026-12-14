@@ -407,10 +407,10 @@ name only the entry index and the rule.
 | `allocated_service_name` set requires `allocated_method_id` set                              | `ErrAllocatedServiceNameWithoutMethod` |
 | `principal_id` or `credential_id` set requires `requester_details` set                       | `ErrRequesterDetailsMissing`           |
 | `requester_details` is a JSON array with at least one entry                                  | `ErrInvalidRequesterDetails`           |
-| Each entry has exactly `key` and `value`, and `key` is a string                              | `ErrInvalidRequesterDetails`           |
+| Each entry has exactly `key` and `value`, each named once, and `key` is a string             | `ErrInvalidRequesterDetails`           |
 | `key` is `Principal`, `Credential`, or matches `^x_[A-Z][a-zA-Z0-9]*$`; keys are unique      | `ErrInvalidRequesterDetails`           |
 | A `Principal` entry needs `principal_id`; a `Credential` entry needs `credential_id`          | `ErrInvalidRequesterDetails`           |
-| `value` is an object with at least one property                                              | `ErrInvalidRequesterDetails`           |
+| `value` is an object with at least one property, and no property name repeats                | `ErrInvalidRequesterDetails`           |
 | `Type`, `Name`, `Email` are strings; other properties match the `x_` pattern and are not null | `ErrInvalidRequesterDetails`           |
 
 A malformed value yields one `requester_details` error, for the first rule it breaks. Records
