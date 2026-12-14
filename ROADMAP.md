@@ -42,6 +42,31 @@ centered around the FinOps Foundation's FOCUS standard.
   The dataset is a FOCUS 1.5 preview. Decide whether to build it on `SupplementalDatasetService` now,
   build only its stable columns, or watch until the preview ends. It is the last gap keeping the
   FOCUS badge at 1.4.
+- [ ] **Contract and Transport Hygiene Audit**
+  ([#728](https://github.com/rshade/finfocus-spec/issues/728)) (spike, timebox 2h) -
+  Decide `ObservabilityService` disposition, Connect `x-finfocus-trace-id` handling,
+  `MergeSupportLifecycle` export, and pre-1.0 contract/doc cleanup.
+- [ ] **OwnershipSourceService vs AllocatorService Enrichment**
+  ([#729](https://github.com/rshade/finfocus-spec/issues/729)) (spike, timebox 1d) -
+  Decide whether virtual-tag/CMDB ownership resolution belongs in a price-free
+  `OwnershipSourceService` or `AllocatorService`, and how `AllocationRow` field 10 (`LineageNode`)
+  is populated.
+- [ ] **AI/GPU/Token Usage and Allocation Generalization**
+  ([#730](https://github.com/rshade/finfocus-spec/issues/730)) (spike, timebox 1d) -
+  Evaluate how to generalize `UsageSourceService` and `AllocatorService` beyond CPU/memory for GPU
+  inference and LLM tokens aligned with OTel GenAI and FOCUS 1.5.
+- [ ] **Unit Economics and Software Carbon Intensity (SCI) Contract Shape**
+  ([#731](https://github.com/rshade/finfocus-spec/issues/731)) (spike, timebox 1d) -
+  Decide between a price-free denominator source, upstream pass-through unit-cost/SCI fields, or a
+  hybrid without putting math in the spec.
+- [ ] **Multi-Language Plugin Authoring (Python SDK & TypeScript Server)**
+  ([#732](https://github.com/rshade/finfocus-spec/issues/732)) (spike, timebox 1d) -
+  Evaluate a Python authoring wedge, a TypeScript `servePlugin` helper, and a black-box TCP runner
+  for the Go conformance suite.
+- [ ] **Stateless CostEvent Contract for Budget and Runaway-Spend Guardrails**
+  ([#733](https://github.com/rshade/finfocus-spec/issues/733)) (spike, timebox 2h) -
+  Decide whether `finfocus-spec` should define a cursor-polled or streaming stateless `CostEvent`
+  feed for upstream budget and AI spend alerts.
 
 ### Proposed Features
 
@@ -52,6 +77,42 @@ centered around the FinOps Foundation's FOCUS standard.
 - [ ] **Manifest Spec Version Matches GetPluginInfo**
   ([#726](https://github.com/rshade/finfocus-spec/issues/726)) [S] -
   Opt-in conformance check that the manifest's `spec_version` equals the version the binary reports.
+- [ ] **Add Optional cost_breakdown Map to EstimateCostResponse**
+  ([#734](https://github.com/rshade/finfocus-spec/issues/734)) [S] -
+  Fill held field 16+ on `EstimateCostResponse` with `cost_breakdown`, matching
+  `GetProjectedCostResponse.cost_breakdown`.
+- [ ] **Unify Go Client Wrappers Across All Plugin Services and Iterators**
+  ([#735](https://github.com/rshade/finfocus-spec/issues/735)) [M] -
+  Bring `pluginsdk.Client` to parity with TypeScript across all 15 `CostSourceService` RPCs, the
+  remaining 9 plugin-served services, and pagination iterators.
+- [ ] **Close Conformance Suite Gaps Across UsageSource, CostSource RPCs, and Connect**
+  ([#736](https://github.com/rshade/finfocus-spec/issues/736)) [M] -
+  Add `RunUsageSourceConformance`, wire the remaining 6 `CostSourceService` RPCs into
+  `RunStandardConformance`, and verify Connect/HTTP transport parity.
+- [ ] **Add manifest, info, and validate-config Subcommands to pluginsdk.Run**
+  ([#737](https://github.com/rshade/finfocus-spec/issues/737)) [S] -
+  Extend the `ax-go` CLI in `pluginsdk.Run` to emit canonical manifests from `PluginInfo`, print
+  discovered capabilities, and validate configuration.
+- [ ] **Policy/Sustainability Scoring Context, ScorerInfo Cache Hint, and History Capability**
+  ([#738](https://github.com/rshade/finfocus-spec/issues/738)) [M] -
+  Attach `PolicyEvaluation` to `ResourceRecommendationInfo`, add sustainability recommendation
+  category, `ScorerInfo.valid_for`, and `RECOMMENDATION_HISTORY` capability.
+- [ ] **Wire Remaining 8 Services into TS RESTGateway and Add Credential/Trace Helpers**
+  ([#739](https://github.com/rshade/finfocus-spec/issues/739)) [M] -
+  Complete `RESTGateway` coverage for all 12 protobuf services and add TypeScript
+  `x-finfocus-credential-*` and `x-finfocus-trace-id` header helpers.
+- [ ] **Enable regions and billing_modes Pre-Filtering in supported_resources**
+  ([#740](https://github.com/rshade/finfocus-spec/issues/740)) [M] -
+  Lift the reserved-empty restriction on `ProviderResources.regions` and `billing_modes` in
+  `GetPluginInfoResponse.supported_resources`.
+- [ ] **Support Terraform Plan JSON, OpenTofu, and CloudFormation ChangeSet Parsing**
+  ([#741](https://github.com/rshade/finfocus-spec/issues/741)) [M] -
+  Define conventions, validation, conformance tests, and SDK helpers for shift-left IaC plan/diff
+  parsing via `ParseAction`.
+- [ ] **Add Schema.org JSON-LD Serializers for Carbon, Recommendations, and Allocations**
+  ([#742](https://github.com/rshade/finfocus-spec/issues/742)) [M] -
+  Extend `sdk/go/jsonld` with streaming NDJSON serializers for `CarbonEmissionRecord`,
+  `Recommendation`, and `AllocationRow`.
 
 ### Completed Research
 
