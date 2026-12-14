@@ -199,6 +199,9 @@ The pluginsdk implements FOCUS 1.3 FinOps specification extensions:
 - **FOCUS 1.4 Cost and Usage**: InvoiceDetailId (`WithInvoiceDetailID`) and
   CommitmentProgramEligibilityDetails (`WithCommitmentProgramEligibilityDetails`); ProviderName and
   PublisherName are removed in 1.4, so validation accepts `service_provider_name` alone
+- **FOCUS 1.5 Cost and Usage**: AllocatedServiceName, PrincipalId, CredentialId, RequesterDetails
+  (`WithAllocatedServiceName`, `WithPrincipalID`, `WithCredentialID`, `WithRequesterDetails`); requester
+  details are personal data and JSON-LD hashes them by default
 
 Key files:
 
@@ -261,7 +264,7 @@ The DryRun feature enables hosts to query plugin field mapping capabilities with
 
 Key helpers:
 
-- `FocusFieldNames()` - Returns all ~68 FOCUS 1.2-1.4 field names
+- `FocusFieldNames()` - Returns all ~72 FOCUS 1.2-1.5 field names
 - `NewFieldMapping()` - Creates field mapping with status and optional description
 - `AllFieldsWithStatus()` - Creates mappings for all fields with given status
 - `SetFieldStatus()` - Updates specific field status in mapping slice
@@ -911,7 +914,7 @@ parallel subtests complete.
 ### FOCUS 1.4 Cost and Usage Pattern (055-focus-14-cost-usage-columns)
 
 - `FocusCostRecord` fields 67 (`invoice_detail_id`) and 68 (`commitment_program_eligibility_details`)
-  are FOCUS 1.4; 69-80 are reserved by comment for later cost-row columns. Fields 1 and 55 stay
+  are FOCUS 1.4; 69-72 are FOCUS 1.5 (see the 612 pattern) and 73-80 stay reserved by comment. Fields 1 and 55 stay
   (deprecated) until a v2 package; `invoice_issuer` (40) carries FOCUS 1.4 `InvoiceIssuerName`.
 - The mandatory provider rule accepts `service_provider_name` or `provider_name`; when both are empty
   the error keeps `FieldName "provider_name"` so hosts matching on it keep working.
@@ -1493,6 +1496,32 @@ parallel subtests complete.
 - Adding capability N: also move the "just above max" cases in `conformance_test.go` and
   `parse_info_test.go`, and the `AllPluginCapabilities` count in `registry/domain_test.go`.
 
+### FOCUS 1.5 Cost and Usage Pattern (612-focus-15-cost-usage-columns, issue 704)
+
+- `FocusCostRecord` fields 69 to 72 are FOCUS 1.5 (`allocated_service_name`, `principal_id`,
+  `credential_id`, `requester_details`); 73 to 80 stay held by comment. The SDK still advertises FOCUS 1.4:
+  the README badge moves only when the deferred SKU Price dataset lands.
+- `allocated_service_name` requires `allocated_method_id`, but not the reverse, so FOCUS 1.3 allocation
+  records stay valid. `principal_id` or `credential_id` requires `requester_details`.
+- `requester_details` is checked against the FOCUS RequesterDetailsObject schema in `pluginsdk/focus15_rules.go`
+  with `encoding/json` (about 35 allocs/op, only when set). It yields one error per column; reasons name the
+  entry index and rule, `ActualValue` stays empty, and the text never quotes the value (personal data). Property
+  checks finish before a reason is chosen, so map order cannot change it. `hasFocus15Columns` is the one guard;
+  records without the columns stay 0 allocs/op (`TestValidateFocusRecord_Focus15Allocs`).
+- `validateCostAndUsageColumnRules` runs the 1.4 then 1.5 rules from `validateBusinessRulesWithOptions`. A
+  separate 1.5 block there pushed that function past gocognit 20.
+- JSON-LD writes `requesterDetailsHash` (`sha256:` plus hex) unless `WithRawRequesterDetails(true)`; the hash has
+  no `focus:` vocabulary term. The `CredentialID` vocabulary constant needs a gosec G101 nolint.
+- `IsValidPricingCurrency` (`sdk/go/testing/pricing_currency.go`, `pluginsdk` delegates): an active ISO 4217 code,
+  or any non-empty value that is not a case variant of one (`Credits`, `ZZZ` pass; `usd` fails). Retired codes
+  such as `DEM` count as consumption currencies. `billing_currency` stays ISO only.
+- The FOCUS 1.5 duration rule (no Quarter, largest whole unit: 60 Minutes, 24 Hours, 7 Days, 12 Months are
+  rejected; Days never convert to Months) lives in `validDurationType`, which only the strict path
+  (`ValidateContractCommitment`, `BuildFocus14`) calls. `hoursPerDay` is shared with `contract.go`.
+- FOCUS 1.5 sources: `gh api repos/FinOps-Open-Cost-and-Usage-Spec/FOCUS_Spec/contents/<path>?ref=v1.5`
+  (columns under `specification/datasets/cost_and_usage/columns/`, conditions under
+  `specification/operating_model_conditions/`).
+
 ## Active Technologies
 
 - Go 1.27.1 (go.mod; pinned with buf 1.32.1 and node in `mise.toml`), Protocol Buffers v3 via buf,
@@ -1521,6 +1550,13 @@ A comprehensive migration guide is available in [MIGRATION.md](./MIGRATION.md) f
 See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable documentation.
 
 ## Recent Changes
+
+- 612-focus-15-cost-usage-columns: Added the FOCUS 1.5 Cost and Usage columns allocated_service_name (69),
+  principal_id (70), credential_id (71), and requester_details (72) to FocusCostRecord (73 to 80 stay held), with
+  builder setters, ErrAllocatedServiceNameWithoutMethod, ErrRequesterDetailsMissing, ErrInvalidRequesterDetails,
+  a hashed JSON-LD requesterDetailsHash by default (WithRawRequesterDetails opts in), and TypeScript setters.
+  pricing_currency accepts a consumption currency (IsValidPricingCurrency); BuildFocus14 applies the FOCUS 1.5
+  duration rule. Gap decisions are in `docs/focus-columns.md` (issue 704)
 
 - 611-recommendation-impact-metrics: Added RecommendationImpact.current_impact_metrics (9) and
   projected_impact_metrics (10), repeated ImpactMetric over projection_period (empty means unknown; a kind on

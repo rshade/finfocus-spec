@@ -26,6 +26,7 @@ utilities for plugin development.
 - [FOCUS 1.2 Cost Records](#focus-12-cost-records)
 - [FOCUS 1.3 Extensions](#focus-13-extensions)
 - [FOCUS 1.4 Cost and Usage Columns](#focus-14-cost-and-usage-columns)
+- [FOCUS 1.5 Cost and Usage Columns](#focus-15-cost-and-usage-columns)
 - [Contract Commitment Dataset](#contract-commitment-dataset-focus-13)
 - [Serving Contract Commitments](#serving-contract-commitments-supplementaldatasetservice)
 - [Serving Invoice Datasets](#serving-invoice-datasets-supplementaldatasetservice)
@@ -3114,6 +3115,53 @@ See `ExampleFocusRecordBuilder_WithCommitmentProgramEligibilityDetails` for a ru
 the [FOCUS column reference](../../../docs/focus-columns.md#focus-14-changes-cost-and-usage) for
 the full FOCUS 1.4 change list.
 
+## FOCUS 1.5 Cost and Usage Columns
+
+FOCUS 1.5 adds four Cost and Usage columns (fields 69 to 72; 73 to 80 stay held).
+
+| Column               | Builder Method                       | Purpose                                                  |
+| -------------------- | ------------------------------------ | -------------------------------------------------------- |
+| AllocatedServiceName | `WithAllocatedServiceName(name)`     | Service that receives cost in a split cost allocation    |
+| PrincipalId          | `WithPrincipalID(principalID)`       | Identifier of the principal that made the request        |
+| CredentialId         | `WithCredentialID(credentialID)`     | Identifier of the credential presented on the request    |
+| RequesterDetails     | `WithRequesterDetails(detailsJSON)`  | JSON array describing the requester (personal data)      |
+
+The setters store the value as given. `Build()` and `ValidateFocusRecord` apply these rules:
+
+| Rule                                                                              | Error                                  |
+| --------------------------------------------------------------------------------- | -------------------------------------- |
+| `allocated_service_name` set requires `allocated_method_id` set                   | `ErrAllocatedServiceNameWithoutMethod` |
+| `principal_id` or `credential_id` set requires `requester_details` set            | `ErrRequesterDetailsMissing`           |
+| `requester_details` matches the FOCUS 1.5 `RequesterDetailsObject` schema and IDs | `ErrInvalidRequesterDetails`           |
+
+A FOCUS 1.3 allocation record that sets `allocated_method_id` without `allocated_service_name`
+stays valid: the SDK does not enforce that direction of the FOCUS 1.5 rule. Requester-details
+errors name the entry index and the rule and never quote the value, which can hold names and
+email addresses. Do not log it. Records without the four columns skip these rules and allocate
+nothing. The full rule list is in [FOCUS 1.5 Changes](../../../docs/focus-columns.md#focus-15-changes-cost-and-usage).
+
+```go
+builder.
+    WithAllocation("proportional-cpu", "split by CPU").
+    WithAllocatedResource("pod-1", "Pod 1").
+    WithAllocatedServiceName("Compute").
+    WithPrincipalID("user-0001").
+    WithCredentialID("key-0001").
+    WithRequesterDetails(`[{"key":"Principal","value":{"Type":"User"}},` +
+        `{"key":"Credential","value":{"Type":"API Key"}}]`)
+```
+
+FOCUS 1.5 also changes two existing rules:
+
+- **Consumption currency.** `pricing_currency` accepts a consumption currency such as `Credits`
+  as well as an ISO 4217 code, but rejects a case variant of an ISO code (`usd`).
+  `IsValidPricingCurrency(code)` exposes the rule (0 allocs/op). It returns false for an
+  empty code, so treat an empty `pricing_currency` as null before calling it.
+  `billing_currency` stays ISO 4217 only.
+- **Commitment duration.** `ContractCommitmentBuilder.BuildFocus14` rejects a Quarter unit and a
+  duration that is not in the largest whole unit (`12 Months`; use `1 Year`). `Build` does not
+  check the duration.
+
 ## Contract Commitment Dataset (FOCUS 1.3)
 
 FOCUS 1.3 introduces a supplemental dataset for tracking contractual obligations separately
@@ -3635,7 +3683,7 @@ Each FOCUS field can have one of the following support statuses:
 
 ### Field Mapping Helpers
 
-**FocusFieldNames()** - Returns all ~68 FOCUS 1.2-1.4 field names:
+**FocusFieldNames()** - Returns all ~72 FOCUS 1.2-1.5 field names:
 
 ```go
 fields := pluginsdk.FocusFieldNames()

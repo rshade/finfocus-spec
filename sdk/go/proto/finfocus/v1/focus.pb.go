@@ -667,11 +667,16 @@ type FocusCostRecord struct {
 	PricingQuantity float64 `protobuf:"fixed64,31,opt,name=pricing_quantity,json=pricingQuantity,proto3" json:"pricing_quantity,omitempty"`
 	// PricingUnit: The unit of measure for pricing (e.g., "Hours", "GB").
 	PricingUnit string `protobuf:"bytes,32,opt,name=pricing_unit,json=pricingUnit,proto3" json:"pricing_unit,omitempty"`
-	// ListUnitPrice: The published unit price before any discounts.
+	// ListUnitPrice: The published unit price before any discounts (FOCUS 1.5:
+	// before negotiated pricing terms).
 	ListUnitPrice float64 `protobuf:"fixed64,33,opt,name=list_unit_price,json=listUnitPrice,proto3" json:"list_unit_price,omitempty"`
 	// PricingCurrency: Currency for pricing-related columns when different from
 	// billing currency. FOCUS 1.2 Section 3.34: Pricing Currency (CONDITIONAL).
-	// Format: ISO 4217 currency code.
+	// Format: an ISO 4217 code for a national currency, or (FOCUS 1.5) a consumption
+	// currency such as "Credits". A consumption currency MUST NOT use an ISO 4217
+	// code, so the SDK rejects a case variant of one ("usd"). A plugin that emits
+	// consumption currencies MUST document which values are national. Unlike this
+	// column, billing_currency stays ISO 4217 only.
 	// FOCUS 1.4: not nullable when the column applies.
 	PricingCurrency string `protobuf:"bytes,51,opt,name=pricing_currency,json=pricingCurrency,proto3" json:"pricing_currency,omitempty"`
 	// PricingCurrencyContractedUnitPrice: Contracted unit price denominated in
@@ -691,6 +696,9 @@ type FocusCostRecord struct {
 	ServiceName string `protobuf:"bytes,7,opt,name=service_name,json=serviceName,proto3" json:"service_name,omitempty"`
 	// ServiceSubcategory: Granular service classification supporting functional
 	// categorization. FOCUS 1.2 Section 3.43: Service Subcategory (CONDITIONAL).
+	// Free text: the SDK keeps no list of allowed values. FOCUS 1.5 adds
+	// "Bare Metal" under the Compute category (physical servers without a
+	// provider-managed hypervisor).
 	ServiceSubcategory string `protobuf:"bytes,56,opt,name=service_subcategory,json=serviceSubcategory,proto3" json:"service_subcategory,omitempty"`
 	// Publisher: Entity that published the service or product.
 	// FOCUS 1.2 Section 3.39: Publisher (CONDITIONAL).
@@ -723,7 +731,9 @@ type FocusCostRecord struct {
 	AvailabilityZone string `protobuf:"bytes,36,opt,name=availability_zone,json=availabilityZone,proto3" json:"availability_zone,omitempty"`
 	// BilledCost: The amount billed for the charge.
 	BilledCost float64 `protobuf:"fixed64,15,opt,name=billed_cost,json=billedCost,proto3" json:"billed_cost,omitempty"`
-	// ListCost: The cost at list price before any discounts.
+	// ListCost: The cost at list price before any discounts. FOCUS 1.5 words this as
+	// the cost before any negotiated pricing terms or discount-bearing commitment
+	// programs; it MUST NOT reflect negotiated pricing terms.
 	ListCost float64 `protobuf:"fixed64,16,opt,name=list_cost,json=listCost,proto3" json:"list_cost,omitempty"`
 	// EffectiveCost: The actual cost after all discounts and adjustments.
 	EffectiveCost float64 `protobuf:"fixed64,17,opt,name=effective_cost,json=effectiveCost,proto3" json:"effective_cost,omitempty"`
@@ -731,11 +741,17 @@ type FocusCostRecord struct {
 	// pricing quantity. FOCUS 1.2 Section 3.20: Contracted Cost (MANDATORY).
 	// Constraint: Must equal ContractedUnitPrice × PricingQuantity when both
 	// are present and ChargeClass is not "Correction".
+	// FOCUS 1.5 defines it as the cost under negotiated pricing terms, before any
+	// discount-bearing commitment programs; it defaults to ListCost when no
+	// negotiated pricing terms apply.
 	ContractedCost float64 `protobuf:"fixed64,41,opt,name=contracted_cost,json=contractedCost,proto3" json:"contracted_cost,omitempty"`
 	// ContractedUnitPrice: Agreed-upon unit price per pricing unit for the
 	// associated SKU. FOCUS 1.2 Section 3.21: Contracted Unit Price (CONDITIONAL).
+	// FOCUS 1.5 defines it under negotiated pricing terms.
 	ContractedUnitPrice float64 `protobuf:"fixed64,50,opt,name=contracted_unit_price,json=contractedUnitPrice,proto3" json:"contracted_unit_price,omitempty"`
-	// ConsumedQuantity: The amount of usage consumed.
+	// ConsumedQuantity: The amount of usage consumed. FOCUS 1.5: it MUST NOT
+	// include tokens counted on another row whose SkuPriceDetails has
+	// TokenCacheAction "Read" or "Write" (a cached token is counted once).
 	ConsumedQuantity float64 `protobuf:"fixed64,20,opt,name=consumed_quantity,json=consumedQuantity,proto3" json:"consumed_quantity,omitempty"`
 	// ConsumedUnit: The unit of measure for consumption (e.g., "Hours", "GB").
 	ConsumedUnit string `protobuf:"bytes,21,opt,name=consumed_unit,json=consumedUnit,proto3" json:"consumed_unit,omitempty"`
@@ -772,7 +788,10 @@ type FocusCostRecord struct {
 	// InvoiceIssuerName (FOCUS 1.4 column name; formerly InvoiceIssuer): The entity
 	// that issues the invoice. The proto field keeps its original name.
 	InvoiceIssuer string `protobuf:"bytes,40,opt,name=invoice_issuer,json=invoiceIssuer,proto3" json:"invoice_issuer,omitempty"`
-	// Tags: User-defined key-value pairs for resource tagging.
+	// Tags: User-defined and provider-defined key-value pairs for resource tagging.
+	// FOCUS 1.5: a user-defined key MUST match the key on the tag source, prefixed
+	// by the tag scheme's prefix when one is prepended; provider-defined keys carry
+	// a provider-specified prefix.
 	Tags map[string]string `protobuf:"bytes,22,rep,name=tags,proto3" json:"tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// ExtendedColumns: The "Backpack" - supports future FOCUS columns or
 	// provider-specific extensions without requiring a schema update.
@@ -806,7 +825,8 @@ type FocusCostRecord struct {
 	// FOCUS 1.3 Section: Allocated Resource Name (CONDITIONAL)
 	AllocatedResourceName string `protobuf:"bytes,64,opt,name=allocated_resource_name,json=allocatedResourceName,proto3" json:"allocated_resource_name,omitempty"`
 	// AllocatedTags: Tags associated with the allocated resource.
-	// Follows same map<string, string> pattern as existing tags field.
+	// Follows same map<string, string> pattern as existing tags field, including
+	// the FOCUS 1.5 key rules described on tags.
 	// FOCUS 1.3 Section: Allocated Tags (CONDITIONAL)
 	AllocatedTags map[string]string `protobuf:"bytes,65,rep,name=allocated_tags,json=allocatedTags,proto3" json:"allocated_tags,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// ContractApplied: FOCUS 1.4 ContractAppliedObject JSON
@@ -818,8 +838,8 @@ type FocusCostRecord struct {
 	// InvoiceDetailId: Identifier of the invoice line item this row contributes to.
 	// Unique within an InvoiceId, so invoice_id MUST be set when this is set.
 	// Empty means null: there is no invoice or only a provisional invoice.
-	// FOCUS 1.4 Section: Invoice Detail ID (CONDITIONAL: required when the invoice
-	// issuer supports payable invoices).
+	// FOCUS 1.4 Section: Invoice Detail ID (CONDITIONAL; FOCUS 1.5 operating model
+	// condition: Includes Payable Invoices).
 	InvoiceDetailId string `protobuf:"bytes,67,opt,name=invoice_detail_id,json=invoiceDetailId,proto3" json:"invoice_detail_id,omitempty"`
 	// CommitmentProgramEligibilityDetails: JSON object listing the commitment
 	// programs this charge is eligible for, whether or not one was applied, e.g.
@@ -827,11 +847,57 @@ type FocusCostRecord struct {
 	// Stored as a JSON string, like allocated_method_details. When set, it MUST be
 	// a well-formed JSON object. One ProgramType SHOULD match commitment_discount_type
 	// when that is set; custom keys use the "x_" prefix. Empty means null.
-	// FOCUS 1.4 Section: Commitment Program Eligibility Details (CONDITIONAL:
-	// required when the provider has one or more commitment programs).
+	// FOCUS 1.4 Section: Commitment Program Eligibility Details (CONDITIONAL; FOCUS
+	// 1.5 operating model condition: Includes Commitment Programs).
 	CommitmentProgramEligibilityDetails string `protobuf:"bytes,68,opt,name=commitment_program_eligibility_details,json=commitmentProgramEligibilityDetails,proto3" json:"commitment_program_eligibility_details,omitempty"`
-	unknownFields                       protoimpl.UnknownFields
-	sizeCache                           protoimpl.SizeCache
+	// AllocatedServiceName: Display name of the service that receives cost in a
+	// data generator-calculated split cost allocation. It names the consuming
+	// service on allocated charges; service_name keeps the origin charge's service.
+	// It SHOULD match the service_name the data generator uses for that service.
+	// Empty means null. FOCUS 1.5 requires it to be set exactly when
+	// allocated_method_id is set. The SDK enforces one direction only: this field
+	// MUST NOT be set without allocated_method_id. FOCUS 1.3 allocation records that
+	// set allocated_method_id without this field stay valid.
+	// FOCUS 1.5 Section: Allocated Service Name (CONDITIONAL; operating model
+	// condition: Includes Split Cost Allocation).
+	AllocatedServiceName string `protobuf:"bytes,69,opt,name=allocated_service_name,json=allocatedServiceName,proto3" json:"allocated_service_name,omitempty"`
+	// PrincipalId: Identifier of the principal (for example a user or service
+	// account) granted access to the resource or service that incurred the charge.
+	// Unique within the service provider. Descriptive attributes of the principal
+	// belong in requester_details. It MUST be an identifier and MUST NOT be a value
+	// that authenticates a request (an API key, an access token, a password); the
+	// SDK cannot detect such values. Empty means null: no principal, or no
+	// published identifier for it.
+	// FOCUS 1.5 Section: Principal ID (CONDITIONAL; operating model condition:
+	// Includes Requester Attribution).
+	PrincipalId string `protobuf:"bytes,70,opt,name=principal_id,json=principalId,proto3" json:"principal_id,omitempty"`
+	// CredentialId: Identifier of the credential (for example an API key's ID)
+	// presented on the request that produced the charge. Unique within the service
+	// provider. It MUST be an identifier and MUST NOT be the credential value itself;
+	// the SDK cannot detect such values. Empty means null.
+	// FOCUS 1.5 Section: Credential ID (CONDITIONAL; operating model condition:
+	// Includes Requester Attribution).
+	CredentialId string `protobuf:"bytes,71,opt,name=credential_id,json=credentialId,proto3" json:"credential_id,omitempty"`
+	// RequesterDetails: JSON array (FOCUS RequesterDetailsObject) describing the
+	// requester, e.g. [{"key":"Principal","value":{"Type":"User","Name":"Alex"}}].
+	// Each entry has exactly "key" ("Principal", "Credential", or a custom key
+	// matching ^x_[A-Z][a-zA-Z0-9]*$) and "value" (an object with at least one
+	// property: "Type", "Name", "Email" as strings, or custom x_ properties).
+	// Keys are unique, and no entry or value object names a member twice (JSON
+	// parsers disagree on which repeated member wins). The value must be valid
+	// UTF-8. A "Principal" entry requires principal_id and a "Credential" entry
+	// requires credential_id; this field MUST be set when either ID is set.
+	// Empty means null.
+	//
+	// Personal data: the value can identify a person (names, email addresses).
+	// Hosts MUST NOT print or log it by default. The SDK never logs it, never quotes
+	// it in validation errors, and its JSON-LD serializer writes a SHA-256 hash of
+	// it unless the caller opts in to the raw value.
+	// FOCUS 1.5 Section: Requester Details (CONDITIONAL; operating model condition:
+	// Includes Requester Attribution).
+	RequesterDetails string `protobuf:"bytes,72,opt,name=requester_details,json=requesterDetails,proto3" json:"requester_details,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *FocusCostRecord) Reset() {
@@ -1342,6 +1408,34 @@ func (x *FocusCostRecord) GetCommitmentProgramEligibilityDetails() string {
 	return ""
 }
 
+func (x *FocusCostRecord) GetAllocatedServiceName() string {
+	if x != nil {
+		return x.AllocatedServiceName
+	}
+	return ""
+}
+
+func (x *FocusCostRecord) GetPrincipalId() string {
+	if x != nil {
+		return x.PrincipalId
+	}
+	return ""
+}
+
+func (x *FocusCostRecord) GetCredentialId() string {
+	if x != nil {
+		return x.CredentialId
+	}
+	return ""
+}
+
+func (x *FocusCostRecord) GetRequesterDetails() string {
+	if x != nil {
+		return x.RequesterDetails
+	}
+	return ""
+}
+
 // ContractCommitment represents a contractual commitment record in the
 // FOCUS 1.3 and 1.4 Contract Commitment supplemental dataset.
 //
@@ -1417,7 +1511,12 @@ type ContractCommitment struct {
 	// FOCUS 1.4 Contract Commitment Discount Percentage (MANDATORY column, nulls allowed).
 	ContractCommitmentDiscountPercentage *float64 `protobuf:"fixed64,16,opt,name=contract_commitment_discount_percentage,json=contractCommitmentDiscountPercentage,proto3,oneof" json:"contract_commitment_discount_percentage,omitempty"`
 	// ContractCommitmentDurationType: "[positive integer] [unit]", for example "3 Years".
-	// Units: Minute(s), Hour(s), Day(s), Week(s), Month(s), Quarter(s), Year(s).
+	// FOCUS 1.5 units: Minute(s), Hour(s), Day(s), Week(s), Month(s), Year(s); Quarter,
+	// listed in FOCUS 1.4, is not a 1.5 unit. The number MUST be in the largest whole
+	// unit: "1 Year", not "12 Months"; "1 Hour", not "60 Minutes" (60 Minutes, 24 Hours,
+	// 7 Days and 12 Months each make one of the next unit; Days are not converted to
+	// Months). ValidateContractCommitment (BuildFocus14, the mock source, conformance)
+	// enforces this; ValidateContractCommitmentBase (Build) does not check the duration.
 	// FOCUS 1.4 Contract Commitment Duration Type (MANDATORY).
 	ContractCommitmentDurationType string `protobuf:"bytes,17,opt,name=contract_commitment_duration_type,json=contractCommitmentDurationType,proto3" json:"contract_commitment_duration_type,omitempty"`
 	// ContractCommitmentFulfillmentInterval: How often the commitment is fulfilled.
@@ -1449,8 +1548,10 @@ type ContractCommitment struct {
 	// InvoiceIssuerName: The entity that issues invoices for this commitment.
 	// FOCUS 1.4 Invoice Issuer Name (MANDATORY).
 	InvoiceIssuerName string `protobuf:"bytes,26,opt,name=invoice_issuer_name,json=invoiceIssuerName,proto3" json:"invoice_issuer_name,omitempty"`
-	// PricingCurrency: ISO 4217 code when pricing and billing currencies differ.
-	// Empty means the conditional column is absent.
+	// PricingCurrency: Set when pricing and billing currencies differ: an ISO 4217
+	// code, or (FOCUS 1.5) a consumption currency such as "Credits" that is not a
+	// case variant of an ISO code. A plugin that emits consumption currencies MUST
+	// document which values are national. Empty means the conditional column is absent.
 	// FOCUS 1.4 Pricing Currency (CONDITIONAL).
 	PricingCurrency string `protobuf:"bytes,27,opt,name=pricing_currency,json=pricingCurrency,proto3" json:"pricing_currency,omitempty"`
 	// PricingCurrencyContractCommitmentCost: Commitment cost in PricingCurrency.
@@ -2094,7 +2195,7 @@ var File_finfocus_v1_focus_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_focus_proto_rawDesc = "" +
 	"\n" +
-	"\x17finfocus/v1/focus.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17finfocus/v1/enums.proto\"\xa9\x1e\n" +
+	"\x17finfocus/v1/focus.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17finfocus/v1/enums.proto\"\xd4\x1f\n" +
 	"\x0fFocusCostRecord\x12'\n" +
 	"\rprovider_name\x18\x01 \x01(\tB\x02\x18\x01R\fproviderName\x12,\n" +
 	"\x12billing_account_id\x18\x02 \x01(\tR\x10billingAccountId\x120\n" +
@@ -2169,7 +2270,11 @@ const file_finfocus_v1_focus_proto_rawDesc = "" +
 	"\x0eallocated_tags\x18A \x03(\v2/.finfocus.v1.FocusCostRecord.AllocatedTagsEntryR\rallocatedTags\x12)\n" +
 	"\x10contract_applied\x18B \x01(\tR\x0fcontractApplied\x12*\n" +
 	"\x11invoice_detail_id\x18C \x01(\tR\x0finvoiceDetailId\x12S\n" +
-	"&commitment_program_eligibility_details\x18D \x01(\tR#commitmentProgramEligibilityDetails\x1a7\n" +
+	"&commitment_program_eligibility_details\x18D \x01(\tR#commitmentProgramEligibilityDetails\x124\n" +
+	"\x16allocated_service_name\x18E \x01(\tR\x14allocatedServiceName\x12!\n" +
+	"\fprincipal_id\x18F \x01(\tR\vprincipalId\x12#\n" +
+	"\rcredential_id\x18G \x01(\tR\fcredentialId\x12+\n" +
+	"\x11requester_details\x18H \x01(\tR\x10requesterDetails\x1a7\n" +
 	"\tTagsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aB\n" +

@@ -574,6 +574,19 @@ const record = new FocusRecordBuilder()
   .build();
 ```
 
+FOCUS 1.5 columns have their own setters. `withAllocatedServiceName`, `withPrincipalId`, and
+`withCredentialId` reject empty strings. `withRequesterDetails` rejects text that is not a JSON array
+and never quotes it in the error; the full schema check runs in the Go validator. Requester details
+can identify a person, so do not log them. An allocated service name is valid only on a record that
+also sets `allocatedMethodId`, which this builder has no setter for, so the example leaves it out.
+
+```typescript
+const attributed = new FocusRecordBuilder()
+  .withPrincipalId("user-0001")
+  .withRequesterDetails('[{"key":"Principal","value":{"Type":"User"}}]')
+  .build();
+```
+
 ## Error Handling
 
 ### Comprehensive Error Handling Pattern

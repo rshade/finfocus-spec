@@ -30,7 +30,7 @@ import (
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
 
-// focusFieldNames contains all FOCUS 1.2-1.4 field names from FocusCostRecord.
+// focusFieldNames contains all FOCUS 1.2-1.5 field names from FocusCostRecord.
 // This is a package-level variable for zero-allocation access.
 //
 //nolint:gochecknoglobals // Intentional optimization for zero-allocation access
@@ -140,10 +140,16 @@ var focusFieldNames = []string{
 	// FOCUS 1.4 Cost and Usage
 	"invoice_detail_id",                      // field 67
 	"commitment_program_eligibility_details", // field 68
+
+	// FOCUS 1.5 Cost and Usage
+	"allocated_service_name", // field 69
+	"principal_id",           // field 70
+	"credential_id",          // field 71
+	"requester_details",      // field 72
 }
 
-// FocusFieldNames returns all FOCUS 1.2-1.4 field names from FocusCostRecord.
-// The returned slice contains ~68 field names matching the FocusCostRecord message.
+// FocusFieldNames returns all FOCUS 1.2-1.5 field names from FocusCostRecord.
+// The returned slice contains ~72 field names matching the FocusCostRecord message.
 //
 // This function is safe for concurrent use and returns a direct reference
 // to the package-level slice (zero allocation).

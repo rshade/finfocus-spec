@@ -75,7 +75,7 @@ var (
 )
 
 // ValidateFocusRecord checks if a record complies with FOCUS mandatory fields and business rules
-// (FOCUS 1.2 through the FOCUS 1.4 Cost and Usage columns).
+// (FOCUS 1.2 through the FOCUS 1.5 Cost and Usage columns).
 // This is a convenience wrapper that uses fail-fast validation mode.
 // For aggregate mode or other options, use ValidateFocusRecordWithOptions.
 // Reference: https://focus.finops.org
@@ -87,7 +87,7 @@ func ValidateFocusRecord(r *pbc.FocusCostRecord) error {
 	return nil
 }
 
-// ValidateFocusRecordWithOptions validates a FocusCostRecord according to FOCUS 1.2 to 1.4
+// ValidateFocusRecordWithOptions validates a FocusCostRecord according to FOCUS 1.2 to 1.5
 // and contextual FinOps rules using the provided ValidationOptions.
 // In FailFast mode, validation stops on the first error. In Aggregate mode, all errors
 // are collected and returned. Returns an empty slice when the record is valid.
@@ -254,16 +254,18 @@ func validateCurrencyFields(r *pbc.FocusCostRecord) error {
 		return err
 	}
 
-	// PricingCurrency is optional, but if present, must be valid ISO 4217.
-	if r.GetPricingCurrency() != "" {
-		if err := validateCurrency(r.GetPricingCurrency(), "pricing_currency"); err != nil {
-			return err
-		}
+	// PricingCurrency is optional. When present it is an ISO 4217 code or, per FOCUS
+	// 1.5, a consumption currency that is not a case variant of an ISO code.
+	if code := r.GetPricingCurrency(); code != "" && !IsValidPricingCurrency(code) {
+		return NewValidationError(
+			"pricing_currency", "must be ISO 4217 code or a consumption currency",
+			code, "ISO 4217 code or consumption currency",
+		)
 	}
 	return nil
 }
 
-// validateBusinessRulesWithOptions validates FOCUS 1.2 to 1.4 business rules with options support.
+// validateBusinessRulesWithOptions validates FOCUS 1.2 to 1.5 business rules with options support.
 func validateBusinessRulesWithOptions(r *pbc.FocusCostRecord, opts ValidationOptions) []error {
 	var errs []error
 
@@ -300,13 +302,14 @@ func validateBusinessRulesWithOptions(r *pbc.FocusCostRecord, opts ValidationOpt
 		errs = append(errs, err)
 	}
 
-	// Validate FOCUS 1.4 Cost and Usage rules (invoice detail, commitment program eligibility).
-	focus14Errs := validateFocus14Rules(r, opts)
-	if len(focus14Errs) > 0 {
+	// Validate FOCUS 1.4 and 1.5 Cost and Usage column rules (invoice detail, commitment
+	// program eligibility, allocated service, requester attribution).
+	columnErrs := validateCostAndUsageColumnRules(r, opts)
+	if len(columnErrs) > 0 {
 		if opts.Mode == ValidationModeFailFast {
-			return []error{focus14Errs[0]}
+			return []error{columnErrs[0]}
 		}
-		errs = append(errs, focus14Errs...)
+		errs = append(errs, columnErrs...)
 	}
 
 	// Validate contextual FinOps rules (cost hierarchy, commitment discounts, etc.)

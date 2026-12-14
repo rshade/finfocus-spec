@@ -298,7 +298,10 @@ func (b *ContractCommitmentBuilder) Build() (*pbc.ContractCommitment, error) {
 // BuildFocus14 validates the record with ValidateContractCommitment, which adds
 // the FOCUS 1.4 columns that do not allow nulls to the rules Build enforces, and
 // returns it. Call WithBaselineTerms first to fill them. This is the rule set
-// hosts and the conformance suite apply to served commitments.
+// hosts and the conformance suite apply to served commitments. It also applies the
+// FOCUS 1.5 duration rule: contract_commitment_duration_type uses no Quarter unit and
+// states the number in the largest whole unit ("1 Year", not "12 Months"). Build
+// does not check the duration.
 func (b *ContractCommitmentBuilder) BuildFocus14() (*pbc.ContractCommitment, error) {
 	if err := plugintesting.ValidateContractCommitment(b.record); err != nil {
 		return nil, err
