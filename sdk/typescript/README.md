@@ -15,6 +15,7 @@ error handling.
 - **Usage Sources** - `UsageSourceClient` for workload CPU/memory usage (`UsageSourceService.GetStats`)
 - **Allocators** - `AllocatorClient` for splitting priced nodes across workloads (`AllocatorService.Allocate`)
 - **Supplemental Datasets** - `SupplementalDatasetClient` for FOCUS contract commitments
+- **Policy Source** - `PolicySourceClient` for rule outcomes per resource
 - **Source Services** - `SupportLifecycleSourceClient`, `LicenseEntitlementSourceClient`, and
   `VulnerabilitySourceClient` for price-free lifecycle, entitlement, and vulnerability sources
   (`SupplementalDatasetService.GetContractCommitments`)
@@ -423,6 +424,12 @@ Lifecycle helpers in `utils/support-lifecycle` (`supportPhaseAt`, `nextSupportTr
 and `supportPhaseMismatch`) return `undefined` for unknown and take a `Date`. `SupportLifecycleBuilder` builds a
 lifecycle and clones its input. In a vulnerability summary, an unset count is unknown and a set zero is none
 known, so read presence rather than a default.
+
+### Policy Source Client
+
+`PolicySourceClient` calls `evaluatePolicies` with up to 100 resources. The source answers one result per
+resource, in order: an evaluation of the plugin's rules, a per-resource error, or neither, which means
+unknown and is not a pass. See [docs/policy-source.md](../../docs/policy-source.md).
 
 ### Pagination
 

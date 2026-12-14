@@ -15,6 +15,7 @@ export * from "./generated/finfocus/v1/supplemental_pb.js";
 export * from "./generated/finfocus/v1/support_lifecycle_pb.js";
 export * from "./generated/finfocus/v1/license_entitlement_pb.js";
 export * from "./generated/finfocus/v1/vulnerability_pb.js";
+export * from "./generated/finfocus/v1/policy_source_pb.js";
 export * from "./generated/finfocus/v1/scoring_pb.js";
 export * from "./generated/finfocus/v1/parse_pb.js";
 
@@ -30,6 +31,7 @@ export { SupplementalDatasetClient } from "./clients/supplemental-dataset.js";
 export { SupportLifecycleSourceClient } from "./clients/support-lifecycle-source.js";
 export { LicenseEntitlementSourceClient } from "./clients/license-entitlement-source.js";
 export { VulnerabilitySourceClient } from "./clients/vulnerability-source.js";
+export { PolicySourceClient } from "./clients/policy-source.js";
 export {
   RecommendationScorerClient,
   parseScorerLimits,
@@ -40,6 +42,7 @@ export {
   SCORER_ERROR_DOMAIN,
   LIFECYCLE_SOURCE_ERROR_DOMAIN,
   VULNERABILITY_SOURCE_ERROR_DOMAIN,
+  POLICY_SOURCE_ERROR_DOMAIN,
 } from "./clients/recommendation-scorer.js";
 export type { ScorerLimits } from "./clients/recommendation-scorer.js";
 

@@ -17,11 +17,9 @@ package pluginsdk
 import (
 	"errors"
 
-	connect "connectrpc.com/connect/v2"
-	"connectrpc.com/connect/v2/connectproto"
-	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/types/known/anypb"
+
+	"github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv"
 )
 
 // rpcStatusError carries the gRPC status of a failed Client call. The connect-go client reports
@@ -42,33 +40,15 @@ func (e *rpcStatusError) Unwrap() error { return e.error }
 func (e *rpcStatusError) GRPCStatus() *status.Status { return e.status }
 
 // withGRPCStatus returns err with a GRPCStatus method when err wraps a *connect.Error and no
-// status is reachable yet. Any other error is returned as it is. The numeric values of
-// codes.Code and connect.Code match for codes 1-16.
+// status is reachable yet. Any other error is returned as it is.
 func withGRPCStatus(err error) error {
 	var withStatus interface{ GRPCStatus() *status.Status }
 	if err == nil || errors.As(err, &withStatus) {
 		return err
 	}
-	var connectErr *connect.Error
-	if !errors.As(err, &connectErr) {
+	st, ok := grpcconv.StatusFromConnect(err)
+	if !ok {
 		return err
 	}
-	st := status.New(codes.Code(connectErr.Code()), connectErr.Message())
-	statusProto := st.Proto()
-	for _, detail := range connectErr.Details() {
-		statusProto.Details = append(statusProto.Details, forwardedDetail(detail))
-	}
-	st = status.FromProto(statusProto)
 	return &rpcStatusError{error: err, status: st}
-}
-
-// forwardedDetail returns detail as an Any. A message type the router has not linked cannot be
-// decoded, so it is sent on as the raw type name and bytes the child produced.
-func forwardedDetail(detail *connect.ErrorDetail) *anypb.Any {
-	if msg, err := connectproto.UnmarshalErrorDetail(detail); err == nil {
-		if packed, packErr := anypb.New(msg); packErr == nil {
-			return packed
-		}
-	}
-	return connectproto.ErrorDetailToAny(detail)
 }

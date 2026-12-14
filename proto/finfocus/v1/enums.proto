@@ -212,6 +212,9 @@ enum PluginCapability {
   // Plugin implements VulnerabilitySourceService.GetVulnerabilities: a
   // price-free source of vulnerability counts for a product and version.
   PLUGIN_CAPABILITY_VULNERABILITY_SOURCE = 23;
+  // Plugin implements PolicySourceService.EvaluatePolicies: a price-free source
+  // of policy outcomes for a batch of resources.
+  PLUGIN_CAPABILITY_POLICY_SOURCE = 24;
 }
 
 // SupportPhase is the vendor support phase of a product version.

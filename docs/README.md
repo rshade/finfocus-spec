@@ -70,6 +70,10 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - CVSS v3 band counts, where unset means unknown and zero means none known
   - Batches, coverage, and the scorer input
 
+- **[Policy Source](policy-source.md)** - `PolicySourceService.EvaluatePolicies`
+  - Write a plugin that reports pass, fail, or not applicable for your own rules
+  - The result contract, resource inputs, and conformance
+
 - **[Plugin Migration Guide](PLUGIN_MIGRATION_GUIDE.md)** - Breaking change migrations
   - Version upgrade paths
   - Backwards compatibility

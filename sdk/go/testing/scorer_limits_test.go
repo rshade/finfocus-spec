@@ -16,11 +16,15 @@ package testing_test
 
 import (
 	"context"
+	"fmt"
 	"testing"
 	"time"
 
+	connect "connectrpc.com/connect/v2"
+	"connectrpc.com/connect/v2/connectproto"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -174,6 +178,31 @@ func BenchmarkParseScorerLimits(b *testing.B) {
 		if _, err := plugintesting.ParseScorerLimits(md); err != nil {
 			b.Fatal(err)
 		}
+	}
+}
+
+// A host that calls a plugin with a connect-go client gets a *connect.Error, which has no
+// gRPC status of its own.
+func TestIsBatchTooLargeReadsConnectErrors(t *testing.T) {
+	connectError := func(code connect.Code, reason, domain string) error {
+		detail, err := connectproto.NewErrorDetail(&errdetails.ErrorInfo{Reason: reason, Domain: domain})
+		require.NoError(t, err)
+		return connect.NewError(code, "too large").WithDetail(detail)
+	}
+	oversize := connectError(connect.CodeInvalidArgument,
+		plugintesting.BatchTooLargeReason, plugintesting.PolicySourceErrorDomain)
+
+	assert.True(t, plugintesting.IsBatchTooLarge(oversize))
+	assert.True(t, plugintesting.IsBatchTooLarge(fmt.Errorf("evaluate: %w", oversize)))
+
+	for name, other := range map[string]error{
+		"wrong code": connectError(connect.CodeInternal,
+			plugintesting.BatchTooLargeReason, plugintesting.PolicySourceErrorDomain),
+		"wrong reason": connectError(connect.CodeInvalidArgument, "OTHER", plugintesting.PolicySourceErrorDomain),
+		"wrong domain": connectError(connect.CodeInvalidArgument, plugintesting.BatchTooLargeReason, "example.com"),
+		"no detail":    connect.NewError(connect.CodeInvalidArgument, "empty"),
+	} {
+		assert.False(t, plugintesting.IsBatchTooLarge(other), name)
 	}
 }
 

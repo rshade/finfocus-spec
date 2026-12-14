@@ -60,6 +60,10 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 613-policy-source-service: Added PolicySourceService.EvaluatePolicies (price-free rule outcomes per
+  resource), capability 24, pluginsdk.PolicySourceProvider, MockPolicySource, the TypeScript
+  PolicySourceClient, and `docs/policy-source.md` (issue 707)
+
 - 611-recommendation-impact-metrics: Added RecommendationImpact.current_impact_metrics (9) and
   projected_impact_metrics (10), repeated ImpactMetric over projection_period (empty means unknown; a kind on
   one side only has no comparison), the rule plugintesting.ValidateRecommendationImpactMetrics with five

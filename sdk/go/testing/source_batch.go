@@ -18,19 +18,21 @@ import (
 )
 
 const (
-	// MaxSourceBatchSize is the most items a lifecycle or vulnerability source
-	// batch may carry.
+	// MaxSourceBatchSize is the most entries a lifecycle, vulnerability, or
+	// policy source batch may carry.
 	MaxSourceBatchSize = 100
 
 	// LifecycleSourceErrorDomain is the ErrorInfo domain of lifecycle source errors.
 	LifecycleSourceErrorDomain = "finfocus.v1.SupportLifecycleSourceService"
 	// VulnerabilitySourceErrorDomain is the ErrorInfo domain of vulnerability source errors.
 	VulnerabilitySourceErrorDomain = "finfocus.v1.VulnerabilitySourceService"
+	// PolicySourceErrorDomain is the ErrorInfo domain of policy source errors.
+	PolicySourceErrorDomain = "finfocus.v1.PolicySourceService"
 )
 
 func isBatchErrorDomain(domain string) bool {
 	switch domain {
-	case ScorerErrorDomain, LifecycleSourceErrorDomain, VulnerabilitySourceErrorDomain:
+	case ScorerErrorDomain, LifecycleSourceErrorDomain, VulnerabilitySourceErrorDomain, PolicySourceErrorDomain:
 		return true
 	}
 	return false
@@ -40,13 +42,18 @@ func isBatchErrorDomain(domain string) bool {
 // Both errors wrap sentinel and carry InvalidArgument; the oversize error also
 // carries an ErrorInfo detail with reason BATCH_TOO_LARGE in the given domain.
 func ValidateBatchSize(sentinel error, domain string, n int) error {
+	return validateBatchSize(sentinel, domain, "items", n)
+}
+
+// validateBatchSize is ValidateBatchSize with the request field named in the message.
+func validateBatchSize(sentinel error, domain, field string, n int) error {
 	switch {
 	case n == 0:
-		return newInvalidArgument(sentinel, "items must not be empty")
+		return newInvalidArgument(sentinel, "%s must not be empty", field)
 	case n > MaxSourceBatchSize:
 		return &batchTooLargeError{
 			invalidArgumentError: invalidArgumentError{
-				msg:     fmt.Sprintf("%s: %d items exceed the limit of %d", sentinel, n, MaxSourceBatchSize),
+				msg:     fmt.Sprintf("%s: %d %s exceed the limit of %d", sentinel, n, field, MaxSourceBatchSize),
 				wrapped: sentinel,
 			},
 			domain: domain,

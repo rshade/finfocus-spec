@@ -121,3 +121,12 @@ describe('vulnerability source exports', () => {
     expect(publicSDK.GetVulnerabilitiesRequestSchema).toBeDefined();
   });
 });
+
+describe('policy source exports', () => {
+  it('exports the policy source client, its service descriptor, and the error domain', () => {
+    expect(publicSDK.PolicySourceClient).toBeDefined();
+    expect(publicSDK.PolicySourceService).toBeDefined();
+    expect(publicSDK.EvaluatePoliciesRequestSchema).toBeDefined();
+    expect(publicSDK.POLICY_SOURCE_ERROR_DOMAIN).toBe('finfocus.v1.PolicySourceService');
+  });
+});

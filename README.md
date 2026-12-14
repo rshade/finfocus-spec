@@ -57,7 +57,8 @@ finfocus-spec/
 │  ├─ supplemental.proto          # Supplemental dataset service (FOCUS contract commitments)
 │  ├─ support_lifecycle.proto     # Support lifecycle on cost responses and the lifecycle source
 │  ├─ license_entitlement.proto   # License model, prices, and entitlement source
-│  └─ vulnerability.proto         # Vulnerability source (CVSS v3 band counts)
+│  ├─ vulnerability.proto         # Vulnerability source (CVSS v3 band counts)
+│  └─ policy_source.proto         # Policy source (rule outcomes per resource)
 ├─ schemas/                       # JSON schema validation
 │  └─ pricing_spec.schema.json    # Comprehensive pricing schema (44+ billing modes)
 ├─ sdk/go/                        # Production Go SDK
@@ -97,6 +98,8 @@ finfocus-spec/
   costs, deviation, and dimension scope
 - **[Vulnerability Source](docs/vulnerability-source.md)**: VulnerabilitySourceService (GetVulnerabilities)
   with CVSS v3 band counts
+- **[Policy Source](docs/policy-source.md)**: PolicySourceService (EvaluatePolicies), where a plugin
+  reports which of its own rules each resource passes or fails
 - **[JSON Schema](schemas/pricing_spec.schema.json)**: Comprehensive validation supporting all major cloud providers
 - **[Go SDK](sdk/go/)**: Production-ready SDK with automatic protobuf generation
 - **[Plugin SDK](sdk/go/pluginsdk/)**: Serve(), environment handling, logging, metrics, FOCUS builder
@@ -810,6 +813,12 @@ interface, `Serve` registers the service in gRPC and Connect modes, and the capa
 Cost responses carry an optional lifecycle and an optional license model with its prices. Both are advisory
 and are never summed into the primary cost. Scorers receive the lifecycle and vulnerability summary on each
 recommendation's resource info. See [docs/recommendation-scoring.md](docs/recommendation-scoring.md).
+
+### Policy Source
+
+`PolicySourceService` (`PolicySourceProvider`, `PLUGIN_CAPABILITY_POLICY_SOURCE`) lets a plugin evaluate
+its own rules against a batch of resources and report pass, fail, or not applicable per rule. No price is
+sent to the plugin. See [docs/policy-source.md](docs/policy-source.md).
 
 ### JSON Schema Validation
 

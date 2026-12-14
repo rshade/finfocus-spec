@@ -1652,6 +1652,14 @@ resource's provider and no entry matches its resource type (`pluginsdk.Advertise
 `AdvertisesVulnerabilities`). A missing map or a missing key means the host asks the source. The license
 entitlement service has no coverage map, because it is not resource-scoped.
 
+## Policy Source
+
+A plugin can report which of its own rules each planned resource passes or fails. Implement
+`pluginsdk.PolicySourceProvider`, and `Serve` registers `PolicySourceService` and infers
+`PLUGIN_CAPABILITY_POLICY_SOURCE` (24). The request holds resource descriptors, not product lookups, and
+no price. Never report a pass for a resource you could not evaluate. See
+[docs/policy-source.md](docs/policy-source.md) for the contract, a minimal plugin, and testing.
+
 ## Packaging and Manifest Format
 
 Plugins must follow a standardized packaging format for consistent deployment and discovery.

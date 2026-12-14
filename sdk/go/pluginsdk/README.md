@@ -1402,6 +1402,14 @@ with `pluginsdk.NewAnomalyRecommendation` (its resource is a placeholder) and se
 See [docs/support-lifecycle.md](../../../docs/support-lifecycle.md), [docs/license-model.md](../../../docs/license-model.md),
 and [docs/vulnerability-source.md](../../../docs/vulnerability-source.md) for the rules.
 
+## Policy Source
+
+`PolicySourceProvider` (one method, `EvaluatePolicies`) lets a plugin report rule outcomes per resource.
+`Serve` registers `PolicySourceService` and infers `PLUGIN_CAPABILITY_POLICY_SOURCE` (24). Call
+`ValidateEvaluatePoliciesRequest` first, because `Serve` does not. Hosts call
+`ValidateEvaluatePoliciesResponse` on every answer. A source-only plugin should set
+`PluginInfo.Capabilities` explicitly. See [docs/policy-source.md](../../../docs/policy-source.md).
+
 ## Environment Variables
 
 Plugins can be configured using standard environment variables. The SDK provides backward compatibility

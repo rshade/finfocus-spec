@@ -27,6 +27,7 @@ import (
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 
+	"github.com/rshade/finfocus-spec/sdk/go/internal/descriptorlimits"
 	"github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv"
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -61,32 +62,32 @@ const (
 // in bytes.
 const (
 	// MaxTagsPerResource is the maximum number of tags allowed per ResourceDescriptor.
-	MaxTagsPerResource = 256
+	MaxTagsPerResource = descriptorlimits.MaxTagsPerResource
 	// MaxProviderLength is the maximum length for the provider field.
-	MaxProviderLength = 32
+	MaxProviderLength = descriptorlimits.MaxProviderLength
 	// MaxResourceTypeLength is the maximum length for the resource_type field.
-	MaxResourceTypeLength = 256
+	MaxResourceTypeLength = descriptorlimits.MaxResourceTypeLength
 	// MaxIDLength is the maximum length for the id field.
-	MaxIDLength = 1024
+	MaxIDLength = descriptorlimits.MaxIDLength
 	// MaxARNLength is the maximum length for the arn field.
-	MaxARNLength = 2048
+	MaxARNLength = descriptorlimits.MaxARNLength
 	// MaxSKULength is the maximum length for the sku field.
-	MaxSKULength = 128
+	MaxSKULength = descriptorlimits.MaxSKULength
 	// MaxRegionLength is the maximum length for the region field.
-	MaxRegionLength = 64
+	MaxRegionLength = descriptorlimits.MaxRegionLength
 	// MaxTagKeyLength is the maximum length for tag keys.
-	MaxTagKeyLength = 128
+	MaxTagKeyLength = descriptorlimits.MaxTagKeyLength
 	// MaxTagValueLength is the maximum length for tag values. It matches
 	// MaxARNLength so long scalar inputs (policy documents, user data, ARNs)
 	// fit in a tag.
-	MaxTagValueLength = 2048
+	MaxTagValueLength = descriptorlimits.MaxTagValueLength
 	// MaxAttributesBytes is the maximum encoded (protobuf wire) size of
 	// ResourceDescriptor.attributes. Wire size is what counts against the
 	// transport limits (1 MB on Connect/HTTP, 4 MB by default on gRPC); 64 KiB
 	// fits a full pod spec while leaving room for several resources per request.
 	// A batch must still fit the transport limit as a whole, so hosts split
 	// batches whose resources carry large attributes.
-	MaxAttributesBytes = 64 << 10
+	MaxAttributesBytes = descriptorlimits.MaxAttributesBytes
 )
 
 const (
@@ -155,118 +156,9 @@ func NormalizeCostQueryType(queryType pbc.CostQueryType) pbc.CostQueryType {
 //
 // Returns nil if validation passes, or a gRPC InvalidArgument error describing the violation.
 func ValidateResourceDescriptor(resource *pbc.ResourceDescriptor) error {
-	if resource == nil {
-		return status.Error(codes.InvalidArgument, "resource descriptor must not be nil")
+	if problem := descriptorlimits.Problem(resource); problem != "" {
+		return status.Error(codes.InvalidArgument, problem)
 	}
-
-	provider := resource.GetProvider()
-	if len(provider) > MaxProviderLength {
-		return status.Errorf(
-			codes.InvalidArgument,
-			"provider length %d exceeds maximum %d",
-			len(provider),
-			MaxProviderLength,
-		)
-	}
-
-	resourceType := resource.GetResourceType()
-	if len(resourceType) > MaxResourceTypeLength {
-		return status.Errorf(
-			codes.InvalidArgument,
-			"resource_type length %d exceeds maximum %d",
-			len(resourceType),
-			MaxResourceTypeLength,
-		)
-	}
-
-	id := resource.GetId()
-	if len(id) > MaxIDLength {
-		return status.Errorf(
-			codes.InvalidArgument,
-			"id length %d exceeds maximum %d",
-			len(id),
-			MaxIDLength,
-		)
-	}
-
-	arn := resource.GetArn()
-	if len(arn) > MaxARNLength {
-		return status.Errorf(
-			codes.InvalidArgument,
-			"arn length %d exceeds maximum %d",
-			len(arn),
-			MaxARNLength,
-		)
-	}
-
-	sku := resource.GetSku()
-	if len(sku) > MaxSKULength {
-		return status.Errorf(
-			codes.InvalidArgument,
-			"sku length %d exceeds maximum %d",
-			len(sku),
-			MaxSKULength,
-		)
-	}
-
-	region := resource.GetRegion()
-	if len(region) > MaxRegionLength {
-		return status.Errorf(
-			codes.InvalidArgument,
-			"region length %d exceeds maximum %d",
-			len(region),
-			MaxRegionLength,
-		)
-	}
-
-	return validateDescriptorInputs(resource)
-}
-
-// validateDescriptorInputs applies the tag and attributes limits of
-// ValidateResourceDescriptor.
-func validateDescriptorInputs(resource *pbc.ResourceDescriptor) error {
-	tags := resource.GetTags()
-	if len(tags) > MaxTagsPerResource {
-		return status.Errorf(
-			codes.InvalidArgument,
-			"tag count %d exceeds maximum %d",
-			len(tags),
-			MaxTagsPerResource,
-		)
-	}
-
-	for key, value := range tags {
-		if len(key) > MaxTagKeyLength {
-			return status.Errorf(
-				codes.InvalidArgument,
-				"tag key %q: length %d exceeds maximum %d",
-				key,
-				len(key),
-				MaxTagKeyLength,
-			)
-		}
-		if len(value) > MaxTagValueLength {
-			return status.Errorf(
-				codes.InvalidArgument,
-				"tag value for key %q: length %d exceeds maximum %d",
-				key,
-				len(value),
-				MaxTagValueLength,
-			)
-		}
-	}
-
-	if attrs := resource.GetAttributes(); attrs != nil {
-		if size := proto.Size(attrs); size > MaxAttributesBytes {
-			return status.Errorf(
-				codes.InvalidArgument,
-				"attributes size %d bytes exceeds maximum %d",
-				size,
-				MaxAttributesBytes,
-			)
-		}
-	}
-
 	return nil
 }
 

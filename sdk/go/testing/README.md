@@ -630,6 +630,13 @@ The scorer runner includes a `lifecycle_and_vulnerabilities` scenario that sends
 info carries a lifecycle and a vulnerability summary. The request validator checks only the envelope, so a
 malformed lifecycle or summary on a resource is reported per item and does not fail the batch.
 
+### Policy Source Testing
+
+`MockPolicySource` answers from `Evaluations` and `Failures`, keyed by `resource_type`. An unlisted type is
+unknown. `RunPolicySourceConformance(t, impl)` checks one resource, a batch of 100, an unlisted provider
+name, and rejection of an empty batch, an oversize batch (with `BATCH_TOO_LARGE`), and a resource with no
+provider or type. It does not judge your rules.
+
 ### Allocator Testing
 
 Helpers for plugins that implement `AllocatorService.Allocate` (see
