@@ -25,6 +25,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv"
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
 
@@ -108,11 +109,14 @@ func ParseScorerLimits(metadata map[string]string) (*ScorerLimits, error) {
 }
 
 // IsBatchTooLarge reports whether err is the error a scorer, or a lifecycle,
-// vulnerability, or policy source, returns for a batch above its limit: a gRPC status of InvalidArgument carrying
-// an ErrorInfo detail with reason BATCH_TOO_LARGE. Other InvalidArgument errors
-// (empty request, duplicate ids, unsupported signals) return false.
+// vulnerability, or policy source, returns for a batch above its limit: InvalidArgument carrying an ErrorInfo
+// detail with reason BATCH_TOO_LARGE, read from a gRPC status or from a *connect.Error. Other
+// InvalidArgument errors (empty request, duplicate ids, unsupported signals) return false.
 func IsBatchTooLarge(err error) bool {
 	st, ok := status.FromError(err)
+	if !ok {
+		st, ok = grpcconv.StatusFromConnect(err)
+	}
 	if !ok || st.Code() != codes.InvalidArgument {
 		return false
 	}

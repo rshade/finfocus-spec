@@ -1037,7 +1037,8 @@ parallel subtests complete.
   `pluginsdk.WithScorerLimits`. No proto field was added; response fields stay authoritative.
   `PluginInfo.Validate` rejects a malformed pair via `ParseScorerLimits`.
 - The oversize-batch error keeps `InvalidArgument` (existing hosts keep working) and gains a
-  `google.rpc.ErrorInfo` detail, reason `BATCH_TOO_LARGE`; test it with `IsBatchTooLarge`. `toConnectError`
+  `google.rpc.ErrorInfo` detail, reason `BATCH_TOO_LARGE`; test it with `IsBatchTooLarge`, which also reads a raw
+  `*connect.Error` (`grpcconv.StatusFromConnect`, shared with `Client`; `status.FromError` alone misses it). `toConnectError`
   now copies status details onto the `connect.Error`.
 - Helpers live in `sdk/go/testing/scorer_limits.go` (import cycle); `pluginsdk/scorer.go` delegates.
   `RunScorerConformance` adds `advertised_limits` only for impls with `AdvertisedScorerMetadata()`.

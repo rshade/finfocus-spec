@@ -159,12 +159,6 @@ func TestPolicySourceTransportParity(t *testing.T) {
 				oversize[i] = &pbc.ResourceDescriptor{Provider: "custom", ResourceType: "t"}
 			}
 			_, err = callEvaluatePolicies(t, call, &pbc.EvaluatePoliciesRequest{Resources: oversize})
-			if tr.web {
-				var connectErr *connect.Error
-				require.ErrorAs(t, err, &connectErr)
-				assert.Len(t, connectErr.Details(), 1, "the BATCH_TOO_LARGE detail survives Connect")
-				return
-			}
 			assert.True(t, IsBatchTooLarge(err))
 		})
 	}

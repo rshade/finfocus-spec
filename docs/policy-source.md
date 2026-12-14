@@ -127,9 +127,7 @@ the transport message limit, so hosts split by size as well as by the count of 1
 | TypeScript client | `PolicySourceClient` with `evaluatePolicies` |
 
 Hosts call `ValidateEvaluatePoliciesResponse` on every answer before they use it. An oversize batch is
-`INVALID_ARGUMENT` with the `BATCH_TOO_LARGE` reason. `pluginsdk.IsBatchTooLarge` reads it from a gRPC
-status error. A Go host on the Connect protocol reads the `ErrorInfo` detail of the
-`connect.Error`.
+`INVALID_ARGUMENT` with the `BATCH_TOO_LARGE` reason, which `pluginsdk.IsBatchTooLarge` recognizes.
 
 ## Test your plugin
 
