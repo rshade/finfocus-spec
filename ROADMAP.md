@@ -9,113 +9,137 @@ centered around the FinOps Foundation's FOCUS standard.
 
 ## Immediate Focus
 
-*No active items. Next candidate: [#564](https://github.com/rshade/finfocus-spec/issues/564).*
+*No active items. Next candidate: [#758](https://github.com/rshade/finfocus-spec/issues/758) (`v0.8.3` Pre-Flight hygiene).*
 
 ---
 
 ## Near-Term Vision
 
-### Post-0.7.0 Review Follow-ups
+### In-Flight (v0.8.2 PRs Open)
 
-- [ ] **Pin Release and Publish Actions to SHAs**
-  ([#564](https://github.com/rshade/finfocus-spec/issues/564)) [S] -
-  Actions holding a PAT or package-write token use mutable tags.
-
-### Post-0.8.1 Downstream Requests
-
-- [ ] **Impact-Only Actual-Cost Results and ImpactMetric Provenance**
-  ([#725](https://github.com/rshade/finfocus-spec/issues/725)) [M] -
-  A result that reports carbon without money must stay out of money totals, and each impact metric
-  says whether it was billed or estimated. Needed by core's carbon pass on actual-cost rows.
+- [ ] **Add Optional cost_breakdown Map to EstimateCostResponse**
+  ([#734](https://github.com/rshade/finfocus-spec/issues/734)) [S] -
+  Fill held field 16+ on `EstimateCostResponse` with `cost_breakdown`, matching
+  `GetProjectedCostResponse.cost_breakdown` (PR [#754](https://github.com/rshade/finfocus-spec/pull/754)).
+- [ ] **Close Conformance Suite Gaps Across UsageSource, CostSource RPCs, and Connect**
+  ([#736](https://github.com/rshade/finfocus-spec/issues/736)) [M] -
+  Add `RunUsageSourceConformance`, wire the remaining 6 `CostSourceService` RPCs into
+  `RunStandardConformance`, and verify Connect/HTTP transport parity (PR [#752](https://github.com/rshade/finfocus-spec/pull/752)).
+- [ ] **Policy/Sustainability Scoring Context, ScorerInfo Cache Hint, and History Capability**
+  ([#738](https://github.com/rshade/finfocus-spec/issues/738)) [M] -
+  Attach `PolicyEvaluation` to `ResourceRecommendationInfo`, add sustainability recommendation
+  category, `ScorerInfo.valid_for`, and `RECOMMENDATION_HISTORY` capability (PR [#756](https://github.com/rshade/finfocus-spec/pull/756)).
+- [ ] **Enable regions and billing_modes Pre-Filtering in supported_resources**
+  ([#740](https://github.com/rshade/finfocus-spec/issues/740)) [M] -
+  Lift the reserved-empty restriction on `ProviderResources.regions` and `billing_modes` in
+  `GetPluginInfoResponse.supported_resources` (PR [#755](https://github.com/rshade/finfocus-spec/pull/755)).
+- [ ] **Support Terraform Plan JSON, OpenTofu, and CloudFormation ChangeSet Parsing**
+  ([#741](https://github.com/rshade/finfocus-spec/issues/741)) [M] -
+  Define conventions, validation, conformance tests, and SDK helpers for shift-left IaC plan/diff
+  parsing via `ParseAction` (PR [#753](https://github.com/rshade/finfocus-spec/pull/753)).
 
 ---
 
 ## Future Vision (Long-Term)
 
-### Active Research
-
-- [ ] **Authorization Middleware (OIDC/IAM)**
-  ([#195](https://github.com/rshade/finfocus-spec/issues/195)) (spike, timebox 1d) -
-  Standardizing how plugins receive and validate identity without violating "Stateless" boundaries.
-- [ ] **FOCUS 1.5 SKU Price Dataset Readiness**
-  ([#723](https://github.com/rshade/finfocus-spec/issues/723)) (spike, timebox 2h) -
-  The dataset is a FOCUS 1.5 preview. Decide whether to build it on `SupplementalDatasetService` now,
-  build only its stable columns, or watch until the preview ends. It is the last gap keeping the
-  FOCUS badge at 1.4.
-- [ ] **Contract and Transport Hygiene Audit**
-  ([#728](https://github.com/rshade/finfocus-spec/issues/728)) (spike, timebox 2h) -
-  Decide `ObservabilityService` disposition, Connect `x-finfocus-trace-id` handling,
-  `MergeSupportLifecycle` export, and pre-1.0 contract/doc cleanup.
-- [ ] **OwnershipSourceService vs AllocatorService Enrichment**
-  ([#729](https://github.com/rshade/finfocus-spec/issues/729)) (spike, timebox 1d) -
-  Decide whether virtual-tag/CMDB ownership resolution belongs in a price-free
-  `OwnershipSourceService` or `AllocatorService`, and how `AllocationRow` field 10 (`LineageNode`)
-  is populated.
-- [ ] **AI/GPU/Token Usage and Allocation Generalization**
-  ([#730](https://github.com/rshade/finfocus-spec/issues/730)) (spike, timebox 1d) -
-  Evaluate how to generalize `UsageSourceService` and `AllocatorService` beyond CPU/memory for GPU
-  inference and LLM tokens aligned with OTel GenAI and FOCUS 1.5.
-- [ ] **Unit Economics and Software Carbon Intensity (SCI) Contract Shape**
-  ([#731](https://github.com/rshade/finfocus-spec/issues/731)) (spike, timebox 1d) -
-  Decide between a price-free denominator source, upstream pass-through unit-cost/SCI fields, or a
-  hybrid without putting math in the spec.
-- [ ] **Multi-Language Plugin Authoring (Python SDK & TypeScript Server)**
-  ([#732](https://github.com/rshade/finfocus-spec/issues/732)) (spike, timebox 1d) -
-  Evaluate a Python authoring wedge, a TypeScript `servePlugin` helper, and a black-box TCP runner
-  for the Go conformance suite.
-- [ ] **Stateless CostEvent Contract for Budget and Runaway-Spend Guardrails**
-  ([#733](https://github.com/rshade/finfocus-spec/issues/733)) (spike, timebox 2h) -
-  Decide whether `finfocus-spec` should define a cursor-polled or streaming stateless `CostEvent`
-  feed for upstream budget and AI spend alerts.
-
 ### Proposed Features
+
+#### Milestone v0.8.3
+
+- [ ] **Deprecate ObservabilityService, Fix Doc Drift, and Record v2.0 Checklist**
+  ([#758](https://github.com/rshade/finfocus-spec/issues/758)) [S] -
+  Deprecate unused `ObservabilityService` pointing to `/healthz` (`grpc.health.v1`) and `/metrics`,
+  update `docs/README.md` / `AGENTS.md` / `README.md` (`FOCUS 1.5 (Cost & Usage)`), and document
+  the v2.0 removal list (`spike-parent: #728`).
+- [ ] **Propagate `x-finfocus-trace-id` in `serveConnect` and Export `MergeSupportLifecycle`**
+  ([#759](https://github.com/rshade/finfocus-spec/issues/759)) [S] -
+  Add HTTP trace middleware in `serveConnect` and export `MergeSupportLifecycle` in Go and TypeScript
+  against shared test vectors (`spike-parent: #728`).
+- [ ] **Generalize `UsageRow` and `AllocationRow` for GPU and OTel GenAI Token Workloads**
+  ([#760](https://github.com/rshade/finfocus-spec/issues/760)) [M] -
+  Add optional `AllocationRow.cost_components` conservation map, extensible `UsageRow` GPU/token
+  metrics, and OTel GenAI/GPU mapping conventions (`spike-parent: #730`).
+- [ ] **Stateless `CostEventSourceService.ListCostEvents` for Budget and AI Guardrails**
+  ([#761](https://github.com/rshade/finfocus-spec/issues/761)) [M] -
+  Dedicated optional service with read-only cursor polling for normalized budget and runaway-spend
+  events (`spike-parent: #733`).
+
+#### Milestone v0.8.4
+
+- [ ] **Black-Box TCP Binary Conformance Runner in `sdk/go/testing`**
+  ([#762](https://github.com/rshade/finfocus-spec/issues/762)) [M] -
+  Stage 1 of multi-language authoring: launch plugin binaries via `PORT=<n>` and run conformance over
+  TCP (`spike-parent: #732`).
+- [ ] **TypeScript `servePlugin` Helper for Plugin Authoring**
+  ([#763](https://github.com/rshade/finfocus-spec/issues/763)) [M] -
+  Stage 2 of multi-language authoring: Connect/Node plugin server lifecycle helper certified by `#762`
+  (`spike-parent: #732`).
+- [ ] **Thin Python Plugin Authoring Wedge (`buf` Stubs + `serve()` Handshake)**
+  ([#764](https://github.com/rshade/finfocus-spec/issues/764)) [M] -
+  Stage 3 of multi-language authoring: automated `buf` Python stubs and minimal `serve()` helper
+  certified by `#762` (`spike-parent: #732`).
+- [ ] **Price-Free `OwnershipSourceService.ResolveOwnership` and `AllocationRow.lineage`**
+  ([#765](https://github.com/rshade/finfocus-spec/issues/765)) [M] -
+  Batch ownership/virtual-tag lookup service and held field 10 (`LineageNode`) on `AllocationRow`
+  (`spike-parent: #729`).
+
+#### Milestone v0.8.5
 
 - [ ] **Cost and Forecast for an Account, Service, or Workspace Scope**
   ([#724](https://github.com/rshade/finfocus-spec/issues/724)) [L] -
   A cost query keyed to a scope instead of a resource, for spend no resource owns and for
   plugin-supplied account forecasts. Gated on core's spike on unowned spend.
-- [ ] **Manifest Spec Version Matches GetPluginInfo**
-  ([#726](https://github.com/rshade/finfocus-spec/issues/726)) [S] -
-  Opt-in conformance check that the manifest's `spec_version` equals the version the binary reports.
-- [ ] **Add Optional cost_breakdown Map to EstimateCostResponse**
-  ([#734](https://github.com/rshade/finfocus-spec/issues/734)) [S] -
-  Fill held field 16+ on `EstimateCostResponse` with `cost_breakdown`, matching
-  `GetProjectedCostResponse.cost_breakdown`.
-- [ ] **Unify Go Client Wrappers Across All Plugin Services and Iterators**
-  ([#735](https://github.com/rshade/finfocus-spec/issues/735)) [M] -
-  Bring `pluginsdk.Client` to parity with TypeScript across all 15 `CostSourceService` RPCs, the
-  remaining 9 plugin-served services, and pagination iterators.
-- [ ] **Close Conformance Suite Gaps Across UsageSource, CostSource RPCs, and Connect**
-  ([#736](https://github.com/rshade/finfocus-spec/issues/736)) [M] -
-  Add `RunUsageSourceConformance`, wire the remaining 6 `CostSourceService` RPCs into
-  `RunStandardConformance`, and verify Connect/HTTP transport parity.
-- [ ] **Add manifest, info, and validate-config Subcommands to pluginsdk.Run**
-  ([#737](https://github.com/rshade/finfocus-spec/issues/737)) [S] -
-  Extend the `ax-go` CLI in `pluginsdk.Run` to emit canonical manifests from `PluginInfo`, print
-  discovered capabilities, and validate configuration.
-- [ ] **Policy/Sustainability Scoring Context, ScorerInfo Cache Hint, and History Capability**
-  ([#738](https://github.com/rshade/finfocus-spec/issues/738)) [M] -
-  Attach `PolicyEvaluation` to `ResourceRecommendationInfo`, add sustainability recommendation
-  category, `ScorerInfo.valid_for`, and `RECOMMENDATION_HISTORY` capability.
-- [ ] **Wire Remaining 8 Services into TS RESTGateway and Add Credential/Trace Helpers**
-  ([#739](https://github.com/rshade/finfocus-spec/issues/739)) [M] -
-  Complete `RESTGateway` coverage for all 12 protobuf services and add TypeScript
-  `x-finfocus-credential-*` and `x-finfocus-trace-id` header helpers.
-- [ ] **Enable regions and billing_modes Pre-Filtering in supported_resources**
-  ([#740](https://github.com/rshade/finfocus-spec/issues/740)) [M] -
-  Lift the reserved-empty restriction on `ProviderResources.regions` and `billing_modes` in
-  `GetPluginInfoResponse.supported_resources`.
-- [ ] **Support Terraform Plan JSON, OpenTofu, and CloudFormation ChangeSet Parsing**
-  ([#741](https://github.com/rshade/finfocus-spec/issues/741)) [M] -
-  Define conventions, validation, conformance tests, and SDK helpers for shift-left IaC plan/diff
-  parsing via `ParseAction`.
-- [ ] **Add Schema.org JSON-LD Serializers for Carbon, Recommendations, and Allocations**
-  ([#742](https://github.com/rshade/finfocus-spec/issues/742)) [M] -
-  Extend `sdk/go/jsonld` with streaming NDJSON serializers for `CarbonEmissionRecord`,
-  `Recommendation`, and `AllocationRow`.
+- [ ] **Pass-Through `UnitCost` and `SciMetric` Fields for Unit Economics and GSF SCI**
+  ([#766](https://github.com/rshade/finfocus-spec/issues/766)) [M] -
+  Phase 1 of `#731`: zero-math pass-through unit-cost and ISO/IEC 21031 SCI fields coordinated with
+  `#724` (`spike-parent: #731`).
+- [ ] **Price-Free `UnitMetricSourceService` for Functional-Unit Denominators**
+  ([#767](https://github.com/rshade/finfocus-spec/issues/767)) [M] -
+  Phase 2 of `#731`: raw functional-unit counts separate from K8s `UsageSourceService` (`spike-parent: #731`).
+- [ ] **`GetSkuPrices` Stable Core RPC on `SupplementalDatasetService` (FOCUS 1.5, Low Priority)**
+  ([#768](https://github.com/rshade/finfocus-spec/issues/768)) [L] -
+  Stable core columns plus opaque preview JSON for `SkuPriceEligibility` and `SkuPriceDetails` AI
+  keys, absorbing `FOCUS_Spec#2768` updates before build (`spike-parent: #723`).
 
 ### Completed Research
 
+- [x] **FOCUS 1.5 SKU Price Dataset Readiness**
+  ([#723](https://github.com/rshade/finfocus-spec/issues/723)) (spike) -
+  Verdict: GO (Low Priority, Option 2 stable core + opaque preview JSON on
+  `SupplementalDatasetService`). Successor: [#768](https://github.com/rshade/finfocus-spec/issues/768)
+  (`v0.8.5`). Dec 2026.
+- [x] **Contract and Transport Hygiene Audit**
+  ([#728](https://github.com/rshade/finfocus-spec/issues/728)) (spike) -
+  Verdict: GO in 2 PRs — deprecate `ObservabilityService` pointing to `/healthz` + `/metrics`,
+  fix doc drift + v2.0 checklist ([#758](https://github.com/rshade/finfocus-spec/issues/758)),
+  and add `serveConnect` trace propagation + `MergeSupportLifecycle` Go/TS export
+  ([#759](https://github.com/rshade/finfocus-spec/issues/759)) (`v0.8.3`). Dec 2026.
+- [x] **OwnershipSourceService vs AllocatorService Enrichment**
+  ([#729](https://github.com/rshade/finfocus-spec/issues/729)) (spike) -
+  Verdict: GO (Option A) — dedicated price-free `OwnershipSourceService.ResolveOwnership` +
+  `AllocationRow` field 10 (`LineageNode`). Successor:
+  [#765](https://github.com/rshade/finfocus-spec/issues/765) (`v0.8.4`). Dec 2026.
+- [x] **AI/GPU/Token Usage and Allocation Generalization**
+  ([#730](https://github.com/rshade/finfocus-spec/issues/730)) (spike) -
+  Verdict: GO (Option 1 + 2) — `AllocationRow.cost_components`, extensible `UsageRow` GPU/token
+  metrics, and OTel GenAI/GPU mapping helpers. Successor:
+  [#760](https://github.com/rshade/finfocus-spec/issues/760) (`v0.8.3`). Dec 2026.
+- [x] **Unit Economics and Software Carbon Intensity (SCI) Contract Shape**
+  ([#731](https://github.com/rshade/finfocus-spec/issues/731)) (spike) -
+  Verdict: GO (Option C, phased) — pass-through `UnitCost`/`SciMetric`
+  ([#766](https://github.com/rshade/finfocus-spec/issues/766)) and price-free
+  `UnitMetricSourceService` ([#767](https://github.com/rshade/finfocus-spec/issues/767)) (`v0.8.5`).
+  Dec 2026.
+- [x] **Multi-Language Plugin Authoring (Python SDK & TypeScript Server)**
+  ([#732](https://github.com/rshade/finfocus-spec/issues/732)) (spike) -
+  Verdict: GO (staged) — Go TCP conformance runner
+  ([#762](https://github.com/rshade/finfocus-spec/issues/762)), TS `servePlugin`
+  ([#763](https://github.com/rshade/finfocus-spec/issues/763)), and thin Python wedge
+  ([#764](https://github.com/rshade/finfocus-spec/issues/764)) (`v0.8.4`). Dec 2026.
+- [x] **Stateless CostEvent Contract for Budget and Runaway-Spend Guardrails**
+  ([#733](https://github.com/rshade/finfocus-spec/issues/733)) (spike) -
+  Verdict: GO (Option A) — read-only cursor-polled `CostEventSourceService.ListCostEvents`.
+  Successor: [#761](https://github.com/rshade/finfocus-spec/issues/761) (`v0.8.3`). Dec 2026.
 - [x] **Where Support-Lifecycle Data Lives**
   ([#691](https://github.com/rshade/finfocus-spec/issues/691)) (spike) -
   Verdict: one design spec for [#692](https://github.com/rshade/finfocus-spec/issues/692),
@@ -150,18 +174,19 @@ centered around the FinOps Foundation's FOCUS standard.
   ([#221](https://github.com/rshade/finfocus-spec/issues/221)) -
   Implemented dedicated BatchCost RPC for multi-resource cost queries. Feb 2026.
 
-### Proposed for Discussion (Discovery)
-
-- [ ] **Signed Page Tokens for v2.0**
-  ([#370](https://github.com/rshade/finfocus-spec/issues/370)) (spike, timebox 2h) -
-  Research HMAC-signed tokens to prevent token manipulation in pagination.
-
 ---
 
 ## Completed Milestones
 
 ### Q4 2026
 
+- [x] #742 `jsonld`: Schema.org JSON-LD serializers for Carbon, Recommendation, and AllocationRow. Closed 2026-12-15. [M]
+- [x] #739 `ts-sdk`: Wire remaining 8 services into RESTGateway and add credential/trace helpers. Closed 2026-12-15. [M]
+- [x] #737 `pluginsdk`: Add manifest, info, and validate-config subcommands to pluginsdk.Run. Closed 2026-12-15. [S]
+- [x] #735 `pluginsdk`: Unify Go client wrappers across all plugin services and iterators. Closed 2026-12-15. [M]
+- [x] #726 `testing`: Opt-in conformance check that manifest spec_version matches GetPluginInfo. Closed 2026-12-15. [S]
+- [x] #725 `proto`: Impact-only actual-cost results and provenance on ImpactMetric. Closed 2026-12-15. [M]
+- [x] #564 `ci`: Release and publish workflows mutable action tags follow-up. Closed 2026-12-15. [S]
 - [x] #714 `proto`: Anomaly overspend reported apart from summary savings. Closed 2026-12-14. [M]
 - [x] #708 `proto`: Current and projected impact metrics on RecommendationImpact. Closed 2026-12-14. [S]
 - [x] #707 `proto`: PolicySourceService for plugin-supplied policy rule outcomes. Closed 2026-12-14. [M]
