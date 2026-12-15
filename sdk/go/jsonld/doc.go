@@ -1,7 +1,10 @@
-// Package jsonld provides JSON-LD 1.1 serialization for FOCUS cost data.
+// Package jsonld provides JSON-LD 1.1 serialization for FOCUS data.
 //
-// This package transforms protobuf messages (FocusCostRecord, ContractCommitment) into
-// JSON-LD format with Schema.org vocabulary mappings and custom FOCUS namespace support.
+// This package transforms protobuf messages into JSON-LD with Schema.org vocabulary mappings
+// and a FOCUS namespace. Billing datasets are FocusCostRecord, ContractCommitment,
+// BillingPeriod, and InvoiceDetail. The same serializer writes CarbonEmissionRecord,
+// Recommendation, and AllocationRow. Free-form recommendation and allocation text is hashed
+// unless WithRawPersonalFields is set. That option does not reveal requester details.
 //
 // # Basic Usage
 //
@@ -25,12 +28,18 @@
 //	serializer := jsonld.NewSerializer()
 //	err := serializer.SerializeStream(recordChannel, writer)
 //
+// Carbon, recommendation, and allocation batches can also be written as NDJSON, one compact
+// JSON object per line (WriteCarbonEmissionNDJSON and the matching recommendation and
+// allocation methods). PrettyPrint is compacted for NDJSON and is left unchanged for Serialize.
+//
 // # Performance
 //
 // This package is optimized for high-throughput serialization:
 //   - Single record: ~15.3µs for fully-populated FocusCostRecord
 //   - Batch: ~182ms for 10,000 records
 //   - Streaming: ~197ms for 10,000 records with bounded memory usage
+//
+// Carbon, recommendation, and allocation benchmarks are in README.md. JSON encoding allocates.
 //
 // # JSON-LD 1.1 Compliance
 //

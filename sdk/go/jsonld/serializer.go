@@ -45,6 +45,9 @@ type SerializerOptions struct {
 	// value) instead. The hash is a pseudonym, not anonymization: anyone holding a
 	// candidate value can compute and match it.
 	IncludeRawRequesterDetails bool
+	// IncludeRawPersonalFields writes free-form recommendation and allocation text
+	// in the clear. False hashes those values. See WithRawPersonalFields.
+	IncludeRawPersonalFields bool
 }
 
 // DefaultSerializerOptions returns sensible defaults for serialization.
@@ -312,7 +315,7 @@ func (s *Serializer) SerializeCommitment(record *pbc.ContractCommitment) ([]byte
 	doc := make(map[string]interface{})
 
 	// Add @context
-	doc["@context"] = s.context.Build()
+	doc[jsonContextKey] = s.context.Build()
 
 	// Add @type with namespace prefix for proper RDF semantics
 	doc[JSONLDTypeKey] = ContractCommitmentType
@@ -399,9 +402,9 @@ func (s *Serializer) SerializeBillingPeriod(record *pbc.BillingPeriod) ([]byte, 
 		return nil, nilRecordError("provide a valid BillingPeriod")
 	}
 	doc := map[string]interface{}{
-		"@context":    s.context.Build(),
-		JSONLDTypeKey: BillingPeriodType,
-		JSONLDIDKey:   billingPeriodDocumentID(record),
+		jsonContextKey: s.context.Build(),
+		JSONLDTypeKey:  BillingPeriodType,
+		JSONLDIDKey:    billingPeriodDocumentID(record),
 	}
 	if err := s.serializeBillingPeriodFields(doc, record); err != nil {
 		return nil, err
@@ -428,9 +431,9 @@ func (s *Serializer) SerializeInvoiceDetail(record *pbc.InvoiceDetail) ([]byte, 
 		return nil, nilRecordError("provide a valid InvoiceDetail")
 	}
 	doc := map[string]interface{}{
-		"@context":    s.context.Build(),
-		JSONLDTypeKey: InvoiceDetailType,
-		JSONLDIDKey:   invoiceDetailDocumentID(record),
+		jsonContextKey: s.context.Build(),
+		JSONLDTypeKey:  InvoiceDetailType,
+		JSONLDIDKey:    invoiceDetailDocumentID(record),
 	}
 	if err := s.serializeInvoiceDetailFields(doc, record); err != nil {
 		return nil, err
@@ -499,7 +502,7 @@ func (s *Serializer) Serialize(record *pbc.FocusCostRecord) ([]byte, error) {
 	doc := make(map[string]interface{})
 
 	// Add @context
-	doc["@context"] = s.context.Build()
+	doc[jsonContextKey] = s.context.Build()
 
 	// Add @type with namespace prefix for proper RDF semantics
 	doc[JSONLDTypeKey] = FocusCostRecordType
@@ -727,7 +730,7 @@ func (s *Serializer) addCostField(doc map[string]interface{}, name string, value
 	if currency != "" {
 		doc[name] = map[string]interface{}{
 			JSONLDTypeKey: "schema:MonetaryAmount",
-			"value":       value,
+			jsonValueKey:  value,
 			"currency":    currency,
 		}
 	} else {

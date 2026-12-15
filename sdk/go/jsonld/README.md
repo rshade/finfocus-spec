@@ -9,6 +9,7 @@ integration with Schema.org vocabulary mapping.
 - **Schema.org Integration** - MonetaryAmount, DateTime, and PropertyValue type mappings
 - **FOCUS Vocabulary** - Custom namespace for FinOps-specific fields
 - **Streaming Support** - Bounded memory for large datasets (10,000+ records)
+- **Carbon, recommendations, and allocation rows** - Same context and privacy defaults, plus NDJSON
 - **Customizable Context** - Enterprise ontology integration
 - **Minimal Dependencies** - Only protobuf required, no JSON-LD libraries
 
@@ -105,6 +106,7 @@ serializer := jsonld.NewSerializer(
 | `WithUserIDField(field)` | none | Field to use as @id |
 | `WithIDPrefix(prefix)` | `urn:focus:cost:` | Prefix for generated IDs |
 | `WithRawRequesterDetails(bool)` | `false` | Write FOCUS 1.5 `requesterDetails` as is instead of its hash |
+| `WithRawPersonalFields(bool)` | `false` | Write recommendation and allocation free-form text in the clear |
 
 ### Requester Details
 
@@ -117,6 +119,25 @@ it and match. Pass `WithRawRequesterDetails(true)` only when the output's reader
 `allocatedServiceName`, `principalId`, and `credentialId` are written as plain strings.
 Invalid UTF-8 in the value fails serialization in both modes, as for any other string column.
 With `WithOmitEmpty(false)`, an empty value writes `"requesterDetails": ""` and no hash.
+
+### Personal fields on recommendations and allocations
+
+Free-form text that can name a person or hold a secret uses the same `sha256:` digest as
+`requesterDetailsHash`. Hashed by default:
+
+- `Recommendation.description` and each `reasoning` entry
+- recommendation `metadata` values, resource tag values, anomaly dimension values, and modify-action
+  config values
+- `AllocationRow.note`
+
+Keys stay in the clear. Empty values are omitted. Invalid UTF-8 fails before hashing.
+`WithRawPersonalFields(true)` writes those values as is. It does not reveal FOCUS
+`requesterDetails`; that option still follows `WithRawRequesterDetails` only.
+
+Identity fields stay in the clear: record ids, account ids, resource ids and names, providers,
+regions, services, SKUs, anomaly category strings (`anomalyType`, `metric`, `deviationUnit`,
+`detectionMethod`), and the allocation `subject`, including `kind`. The subject is the row
+identity. Do not put personal data in it. FOCUS cost-record tags stay raw.
 
 ## Output Format
 
@@ -162,6 +183,55 @@ if err != nil {
 fmt.Println(string(output))
 ```
 
+### CarbonEmissionRecord
+
+`SerializeCarbonEmission` writes `@type` `focus:CarbonEmissionRecord`. A set value, including an
+explicit zero, is `schema:QuantitativeValue` under `emissions`. An unset value is omitted, so the
+serializer does not invent a zero. The document has no billed cost and no resource id, and it does
+not link a carbon row to a cost row. An empty id is a hash of provider, source, account, region,
+service, period, method, and scope. Model version, the measured value, the unit, and
+`retrieved_at` are not part of that hash. See
+[carbon_emission.jsonld](../../../examples/jsonld/carbon_emission.jsonld).
+
+### Recommendation
+
+`SerializeRecommendation` writes `@type` `focus:Recommendation`, a nested resource, one `action`
+object for the set oneof arm, and `focus:RecommendationImpact`. Money fields are
+`schema:MonetaryAmount` when a currency is set. A negative `estimatedSavings` is kept. Impact
+metrics are `schema:QuantitativeValue` lists. `impactMetricDeltas` holds projected minus current
+for a kind that appears on both lists with the same unit and finite values. The first entry of a
+kind wins. A one-sided kind, a unit mismatch, or a non-finite value produces no delta, and a
+missing side is never treated as zero. The delta is not added to any money field. See
+[recommendation.jsonld](../../../examples/jsonld/recommendation.jsonld).
+
+### AllocationRow
+
+`SerializeAllocationRow` always writes `cpuCost`, `memCost`, and `totalCost`, including zero,
+because a zero share is a reported amount. With a currency they are `schema:MonetaryAmount`. The
+`subject` is written in the clear. The `@id` hashes the sorted subject, currency, allocated method
+id, and allocated resource id. Costs and the note are not part of the id. See
+[allocation_row.jsonld](../../../examples/jsonld/allocation_row.jsonld).
+
+### NDJSON
+
+`WriteCarbonEmissionNDJSON`, `WriteRecommendationNDJSON`, and `WriteAllocationRowNDJSON` (and the
+matching `Stream*` methods) write one compact JSON object and a newline per record.
+`WithPrettyPrint` still indents `Serialize*` output; NDJSON compacts that output and does not
+change the serializer. A nil channel or a nil slice writes nothing. A record that fails
+serialization, or that exceeds `MaxRecordSize`, is a `StreamError` and is not counted. Exceeding
+`MaxRecords` returns `ErrMaxRecordsExceeded` after the lines already written. A writer error stops
+the stream, sets `CorruptedOnCancel`, and returns. Cancelling between records does not set
+`CorruptedOnCancel`: completed lines are valid NDJSON. `ValidateOutputNDJSON` checks those lines
+only when `CorruptedOnCancel` is set. See
+[carbon_emissions.ndjson](../../../examples/jsonld/carbon_emissions.ndjson).
+
+```go
+result, err := serializer.WriteCarbonEmissionNDJSON(context.Background(), records, &buf)
+if err != nil {
+    log.Fatal(err)
+}
+```
+
 ## Performance
 
 | Operation | Records | Time | Allocations |
@@ -171,6 +241,18 @@ fmt.Println(string(output))
 | Batch | 1,000 | ~18ms | ~134K |
 | Batch | 10,000 | ~182ms | ~1.3M |
 | Streaming | 10,000 | ~197ms | ~1.3M |
+
+The figures above are for `FocusCostRecord`. One run on an AMD Ryzen AI 7 PRO 350, JSON encoding
+included, for the record types added with carbon, recommendation, and allocation support:
+
+| Benchmark | Time | Memory | Allocs |
+|-----------|------|--------|--------|
+| `BenchmarkSerializeCarbonEmission` | 6289 ns/op | 2611 B/op | 45 allocs/op |
+| `BenchmarkSerializeRecommendation` | 28188 ns/op | 9977 B/op | 132 allocs/op |
+| `BenchmarkSerializeAllocationRow` | 12770 ns/op | 4610 B/op | 73 allocs/op |
+| `BenchmarkWriteCarbonEmissionNDJSON_32` | 294171 ns/op | 94241 B/op | 937 allocs/op |
+
+These serializers allocate. Do not read the table as a zero-allocation claim.
 
 Run benchmarks:
 
@@ -183,6 +265,8 @@ go test -bench=. -benchmem ./sdk/go/jsonld/...
 | FOCUS Field | Schema.org Type |
 |-------------|-----------------|
 | billed_cost, list_cost, effective_cost | MonetaryAmount |
+| cpu_cost, mem_cost, total_cost, estimated_savings, current_cost, projected_cost | MonetaryAmount |
+| carbon value, impact metrics, impact-metric deltas | QuantitativeValue |
 | charge_period_start, charge_period_end | DateTime (ISO 8601) |
 | service_name | Service.name |
 | resource_name | Thing.name |
@@ -252,6 +336,8 @@ if err != nil {
 - `IsOutputValid()` - Returns `false` if context cancellation may have corrupted the output
 - `ValidateOutputJSON(data []byte) error` - Checks if the buffer contains parseable JSON
   when `CorruptedOnCancel` is true; does **not** guarantee serialization completed successfully
+- `ValidateOutputNDJSON(data []byte) error` - When `CorruptedOnCancel` is true, checks that each
+  non-empty NDJSON line is one JSON value. A cancel between records does not set that flag
 
 **Best Practices**:
 
