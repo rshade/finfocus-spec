@@ -276,6 +276,11 @@ func ValidateActualCostResult(result *pbc.ActualCostResult) error {
 		return errors.New("timestamp is required")
 	}
 
+	if result.GetCostNotReported() || len(result.GetImpactMetrics()) != 0 {
+		if err := ValidateActualCostImpact(result); err != nil {
+			return err
+		}
+	}
 	if result.GetCost() < 0 {
 		return fmt.Errorf("cost cannot be negative: %f", result.GetCost())
 	}

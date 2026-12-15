@@ -221,6 +221,10 @@ async function pluginPrices(client: CostSourceClient, resource: ResourceDescript
 
 ### Actual Cost Provenance
 
+Skip rows where `isImpactOnly(result)` is true when totaling money. Use
+`impactMetricProvenance(metric)` to read an observation’s origin, defaulting to UNSPECIFIED.
+See [impact-only results](../../docs/impact-only.md) for comparison rules.
+
 Each `ActualCostResult` can say who produced its cost: `CostProvenance.BILLED` (read from the provider's
 billing data) or `CostProvenance.ESTIMATED` (computed by the plugin). Rank results for one resource as
 billed, then unspecified, then estimated, with plugin priority breaking ties; an estimate lets the host

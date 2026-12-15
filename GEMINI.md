@@ -60,6 +60,9 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 614-impact-only added ActualCostResult.cost_not_reported (11) and ImpactMetric.provenance (4),
+  ValidateActualCostImpact, MockPlugin.ImpactOnly and SDK readers (issue 725).
+
 - 612-focus-15-cost-usage-columns: Added the FOCUS 1.5 Cost and Usage columns allocated_service_name (69),
   principal_id (70), credential_id (71), and requester_details (72) to FocusCostRecord (73 to 80 stay held), with
   builder setters, ErrAllocatedServiceNameWithoutMethod, ErrRequesterDetailsMissing, ErrInvalidRequesterDetails,

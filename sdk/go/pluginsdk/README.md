@@ -2280,6 +2280,10 @@ of using a fallback hint. Hints are for "no data" scenarios, not system failures
 
 ### Actual Cost Provenance
 
+Check `result.GetCostNotReported()` before adding money. `ImpactMetricProvenance(metric)` returns
+unspecified for nil or unknown origins. `ValidateActualCostImpact` checks the marker and metric origins.
+See [impact-only results](../../../docs/impact-only.md) for comparison rules.
+
 `ActualCostResult.provenance` says who produced a result's cost: `COST_PROVENANCE_BILLED` for a number
 read from the provider's billing data (an open billing period included), `COST_PROVENANCE_ESTIMATED` for
 one the plugin computed, such as list price times runtime. Unset means `COST_PROVENANCE_UNSPECIFIED`, the

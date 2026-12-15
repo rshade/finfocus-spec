@@ -197,6 +197,9 @@ type MockPlugin struct {
 	// leaves results unmarked, so they report COST_PROVENANCE_UNSPECIFIED.
 	ActualCostProvenance pbc.CostProvenance
 
+	// ImpactOnly emits estimated carbon observations without monetary cost.
+	ImpactOnly bool
+
 	// ProjectedCostExpiresAtDuration configures the expires_at hint for projected
 	// cost responses. Same semantics as ExpiresAtDuration: zero means unset,
 	// positive means future expiration, negative means immediately stale.
@@ -1179,7 +1182,16 @@ func (m *MockPlugin) GetActualCost(
 		}
 
 		// A FOCUS record needs a billing account id; never invent one when the caller sent none.
-		if req.GetBillingAccountId() != "" {
+		if m.ImpactOnly {
+			result.CostNotReported = true
+			result.Cost = 0
+			result.Provenance = pbc.CostProvenance_COST_PROVENANCE_UNSPECIFIED
+			kind := pbc.MetricKind_METRIC_KIND_CARBON_FOOTPRINT
+			result.ImpactMetrics = []*pbc.ImpactMetric{{
+				Kind: kind, Unit: CanonicalImpactMetricUnit(kind), Value: 1,
+				Provenance: pbc.CostProvenance_COST_PROVENANCE_ESTIMATED,
+			}}
+		} else if req.GetBillingAccountId() != "" {
 			result.FocusRecord = m.mockActualCostFocusRecord(req, result, timestamp)
 		}
 

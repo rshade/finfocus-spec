@@ -1065,7 +1065,11 @@ type ImpactMetric struct {
 	// value is the numeric measurement
 	Value float64 `protobuf:"fixed64,2,opt,name=value,proto3" json:"value,omitempty"`
 	// unit is the measurement unit (e.g., "gCO2e", "kWh", "L")
-	Unit          string `protobuf:"bytes,3,opt,name=unit,proto3" json:"unit,omitempty"`
+	Unit string `protobuf:"bytes,3,opt,name=unit,proto3" json:"unit,omitempty"`
+	// provenance describes this observation independently of monetary cost.
+	// Compare BILLED above UNSPECIFIED above ESTIMATED only within the same
+	// scope, time window, kind and unit.
+	Provenance    CostProvenance `protobuf:"varint,4,opt,name=provenance,proto3,enum=finfocus.v1.CostProvenance" json:"provenance,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1119,6 +1123,13 @@ func (x *ImpactMetric) GetUnit() string {
 		return x.Unit
 	}
 	return ""
+}
+
+func (x *ImpactMetric) GetProvenance() CostProvenance {
+	if x != nil {
+		return x.Provenance
+	}
+	return CostProvenance_COST_PROVENANCE_UNSPECIFIED
 }
 
 // SupportsRequest contains the resource descriptor to check support for, and
@@ -2951,9 +2962,13 @@ type ActualCostResult struct {
 	//
 	// Plugins that read the provider's billing data set BILLED. Plugins that
 	// compute cost from list prices set ESTIMATED.
-	Provenance    CostProvenance `protobuf:"varint,10,opt,name=provenance,proto3,enum=finfocus.v1.CostProvenance" json:"provenance,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Provenance CostProvenance `protobuf:"varint,10,opt,name=provenance,proto3,enum=finfocus.v1.CostProvenance" json:"provenance,omitempty"`
+	// cost_not_reported marks an impact-only row. Hosts MUST exclude it from
+	// money totals. When true, cost MUST be zero and impact_metrics nonempty.
+	// When false, zero is a reported cost.
+	CostNotReported bool `protobuf:"varint,11,opt,name=cost_not_reported,json=costNotReported,proto3" json:"cost_not_reported,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ActualCostResult) Reset() {
@@ -3054,6 +3069,13 @@ func (x *ActualCostResult) GetProvenance() CostProvenance {
 		return x.Provenance
 	}
 	return CostProvenance_COST_PROVENANCE_UNSPECIFIED
+}
+
+func (x *ActualCostResult) GetCostNotReported() bool {
+	if x != nil {
+		return x.CostNotReported
+	}
+	return false
 }
 
 // UsageMetricHint provides guidance on usage metrics for cost calculation.
@@ -8472,11 +8494,14 @@ const file_finfocus_v1_costsource_proto_rawDesc = "" +
 	"\x1cfinfocus/v1/costsource.proto\x12\vfinfocus.v1\x1a\x18finfocus/v1/carbon.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x17finfocus/v1/focus.proto\x1a\x18finfocus/v1/budget.proto\x1a\x17finfocus/v1/enums.proto\x1a\x1afinfocus/v1/registry.proto\"\r\n" +
 	"\vNameRequest\"\"\n" +
 	"\fNameResponse\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"e\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"\xa2\x01\n" +
 	"\fImpactMetric\x12+\n" +
 	"\x04kind\x18\x01 \x01(\x0e2\x17.finfocus.v1.MetricKindR\x04kind\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\x01R\x05value\x12\x12\n" +
-	"\x04unit\x18\x03 \x01(\tR\x04unit\"\x8d\x01\n" +
+	"\x04unit\x18\x03 \x01(\tR\x04unit\x12;\n" +
+	"\n" +
+	"provenance\x18\x04 \x01(\x0e2\x1b.finfocus.v1.CostProvenanceR\n" +
+	"provenance\"\x8d\x01\n" +
 	"\x0fSupportsRequest\x12;\n" +
 	"\bresource\x18\x01 \x01(\v2\x1f.finfocus.v1.ResourceDescriptorR\bresource\x12=\n" +
 	"\n" +
@@ -8616,7 +8641,7 @@ const file_finfocus_v1_costsource_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x19\n" +
 	"\x17_utilization_percentageB\x0e\n" +
-	"\f_growth_rate\"\xe9\x03\n" +
+	"\f_growth_rate\"\x95\x04\n" +
 	"\x10ActualCostResult\x128\n" +
 	"\ttimestamp\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\ttimestamp\x12\x12\n" +
 	"\x04cost\x18\x02 \x01(\x01R\x04cost\x12!\n" +
@@ -8632,7 +8657,8 @@ const file_finfocus_v1_costsource_proto_rawDesc = "" +
 	"\n" +
 	"provenance\x18\n" +
 	" \x01(\x0e2\x1b.finfocus.v1.CostProvenanceR\n" +
-	"provenance\"=\n" +
+	"provenance\x12*\n" +
+	"\x11cost_not_reported\x18\v \x01(\bR\x0fcostNotReported\"=\n" +
 	"\x0fUsageMetricHint\x12\x16\n" +
 	"\x06metric\x18\x01 \x01(\tR\x06metric\x12\x12\n" +
 	"\x04unit\x18\x02 \x01(\tR\x04unit\"\xe5\x04\n" +
@@ -9419,218 +9445,219 @@ var file_finfocus_v1_costsource_proto_goTypes = []any{
 }
 var file_finfocus_v1_costsource_proto_depIdxs = []int32{
 	0,   // 0: finfocus.v1.ImpactMetric.kind:type_name -> finfocus.v1.MetricKind
-	29,  // 1: finfocus.v1.SupportsRequest.resource:type_name -> finfocus.v1.ResourceDescriptor
-	117, // 2: finfocus.v1.SupportsRequest.capability:type_name -> finfocus.v1.PluginCapability
-	89,  // 3: finfocus.v1.SupportsResponse.capabilities:type_name -> finfocus.v1.SupportsResponse.CapabilitiesEntry
-	0,   // 4: finfocus.v1.SupportsResponse.supported_metrics:type_name -> finfocus.v1.MetricKind
-	117, // 5: finfocus.v1.SupportsResponse.capabilities_enum:type_name -> finfocus.v1.PluginCapability
-	118, // 6: finfocus.v1.GetActualCostRequest.start:type_name -> google.protobuf.Timestamp
-	118, // 7: finfocus.v1.GetActualCostRequest.end:type_name -> google.protobuf.Timestamp
-	90,  // 8: finfocus.v1.GetActualCostRequest.tags:type_name -> finfocus.v1.GetActualCostRequest.TagsEntry
-	29,  // 9: finfocus.v1.GetActualCostRequest.resource:type_name -> finfocus.v1.ResourceDescriptor
-	30,  // 10: finfocus.v1.GetActualCostResponse.results:type_name -> finfocus.v1.ActualCostResult
-	1,   // 11: finfocus.v1.GetActualCostResponse.fallback_hint:type_name -> finfocus.v1.FallbackHint
-	79,  // 12: finfocus.v1.GetActualCostResponse.dry_run_result:type_name -> finfocus.v1.DryRunResponse
-	29,  // 13: finfocus.v1.GetProjectedCostRequest.resource:type_name -> finfocus.v1.ResourceDescriptor
-	119, // 14: finfocus.v1.GetProjectedCostRequest.growth_type:type_name -> finfocus.v1.GrowthType
-	120, // 15: finfocus.v1.GetProjectedCostRequest.usage_profile:type_name -> finfocus.v1.UsageProfile
-	17,  // 16: finfocus.v1.GetProjectedCostResponse.impact_metrics:type_name -> finfocus.v1.ImpactMetric
-	119, // 17: finfocus.v1.GetProjectedCostResponse.growth_type:type_name -> finfocus.v1.GrowthType
-	79,  // 18: finfocus.v1.GetProjectedCostResponse.dry_run_result:type_name -> finfocus.v1.DryRunResponse
-	121, // 19: finfocus.v1.GetProjectedCostResponse.pricing_category:type_name -> finfocus.v1.FocusPricingCategory
-	118, // 20: finfocus.v1.GetProjectedCostResponse.expires_at:type_name -> google.protobuf.Timestamp
-	91,  // 21: finfocus.v1.GetProjectedCostResponse.metadata:type_name -> finfocus.v1.GetProjectedCostResponse.MetadataEntry
-	92,  // 22: finfocus.v1.GetProjectedCostResponse.cost_breakdown:type_name -> finfocus.v1.GetProjectedCostResponse.CostBreakdownEntry
-	24,  // 23: finfocus.v1.GetProjectedCostResponse.price_options:type_name -> finfocus.v1.PriceOption
-	25,  // 24: finfocus.v1.GetProjectedCostResponse.region_prices:type_name -> finfocus.v1.RegionPrice
-	55,  // 25: finfocus.v1.GetProjectedCostResponse.support_lifecycle:type_name -> finfocus.v1.SupportLifecycle
-	122, // 26: finfocus.v1.GetProjectedCostResponse.license_model:type_name -> finfocus.v1.LicenseModel
-	121, // 27: finfocus.v1.PriceOption.category:type_name -> finfocus.v1.FocusPricingCategory
-	29,  // 28: finfocus.v1.GetPricingSpecRequest.resource:type_name -> finfocus.v1.ResourceDescriptor
-	32,  // 29: finfocus.v1.GetPricingSpecResponse.spec:type_name -> finfocus.v1.PricingSpec
-	123, // 30: finfocus.v1.LineageNode.type:type_name -> finfocus.v1.LineageNodeType
-	28,  // 31: finfocus.v1.LineageNode.parent:type_name -> finfocus.v1.LineageNode
-	93,  // 32: finfocus.v1.LineageNode.metadata:type_name -> finfocus.v1.LineageNode.MetadataEntry
-	94,  // 33: finfocus.v1.ResourceDescriptor.tags:type_name -> finfocus.v1.ResourceDescriptor.TagsEntry
-	119, // 34: finfocus.v1.ResourceDescriptor.growth_type:type_name -> finfocus.v1.GrowthType
-	28,  // 35: finfocus.v1.ResourceDescriptor.lineage:type_name -> finfocus.v1.LineageNode
-	124, // 36: finfocus.v1.ResourceDescriptor.attributes:type_name -> google.protobuf.Struct
-	118, // 37: finfocus.v1.ActualCostResult.timestamp:type_name -> google.protobuf.Timestamp
-	125, // 38: finfocus.v1.ActualCostResult.focus_record:type_name -> finfocus.v1.FocusCostRecord
-	17,  // 39: finfocus.v1.ActualCostResult.impact_metrics:type_name -> finfocus.v1.ImpactMetric
-	118, // 40: finfocus.v1.ActualCostResult.expires_at:type_name -> google.protobuf.Timestamp
-	28,  // 41: finfocus.v1.ActualCostResult.lineage:type_name -> finfocus.v1.LineageNode
-	2,   // 42: finfocus.v1.ActualCostResult.provenance:type_name -> finfocus.v1.CostProvenance
-	31,  // 43: finfocus.v1.PricingSpec.metric_hints:type_name -> finfocus.v1.UsageMetricHint
-	95,  // 44: finfocus.v1.PricingSpec.plugin_metadata:type_name -> finfocus.v1.PricingSpec.PluginMetadataEntry
-	33,  // 45: finfocus.v1.PricingSpec.pricing_tiers:type_name -> finfocus.v1.PricingTier
-	4,   // 46: finfocus.v1.ErrorDetail.code:type_name -> finfocus.v1.ErrorCode
-	3,   // 47: finfocus.v1.ErrorDetail.category:type_name -> finfocus.v1.ErrorCategory
-	96,  // 48: finfocus.v1.ErrorDetail.details:type_name -> finfocus.v1.ErrorDetail.DetailsEntry
-	118, // 49: finfocus.v1.ErrorDetail.timestamp:type_name -> google.protobuf.Timestamp
-	14,  // 50: finfocus.v1.HealthCheckResponse.status:type_name -> finfocus.v1.HealthCheckResponse.Status
-	118, // 51: finfocus.v1.HealthCheckResponse.last_check_time:type_name -> google.protobuf.Timestamp
-	39,  // 52: finfocus.v1.GetMetricsResponse.metrics:type_name -> finfocus.v1.Metric
-	118, // 53: finfocus.v1.GetMetricsResponse.timestamp:type_name -> google.protobuf.Timestamp
-	5,   // 54: finfocus.v1.Metric.type:type_name -> finfocus.v1.MetricType
-	40,  // 55: finfocus.v1.Metric.samples:type_name -> finfocus.v1.MetricSample
-	97,  // 56: finfocus.v1.MetricSample.labels:type_name -> finfocus.v1.MetricSample.LabelsEntry
-	118, // 57: finfocus.v1.MetricSample.timestamp:type_name -> google.protobuf.Timestamp
-	44,  // 58: finfocus.v1.GetServiceLevelIndicatorsRequest.time_range:type_name -> finfocus.v1.TimeRange
-	43,  // 59: finfocus.v1.GetServiceLevelIndicatorsResponse.slis:type_name -> finfocus.v1.ServiceLevelIndicator
-	118, // 60: finfocus.v1.GetServiceLevelIndicatorsResponse.measurement_time:type_name -> google.protobuf.Timestamp
-	6,   // 61: finfocus.v1.ServiceLevelIndicator.status:type_name -> finfocus.v1.SLIStatus
-	118, // 62: finfocus.v1.TimeRange.start:type_name -> google.protobuf.Timestamp
-	118, // 63: finfocus.v1.TimeRange.end:type_name -> google.protobuf.Timestamp
-	118, // 64: finfocus.v1.LogEntry.timestamp:type_name -> google.protobuf.Timestamp
-	98,  // 65: finfocus.v1.LogEntry.fields:type_name -> finfocus.v1.LogEntry.FieldsEntry
-	47,  // 66: finfocus.v1.LogEntry.error_details:type_name -> finfocus.v1.ErrorDetails
-	124, // 67: finfocus.v1.EstimateCostRequest.attributes:type_name -> google.protobuf.Struct
-	121, // 68: finfocus.v1.EstimateCostResponse.pricing_category:type_name -> finfocus.v1.FocusPricingCategory
-	118, // 69: finfocus.v1.EstimateCostResponse.expires_at:type_name -> google.protobuf.Timestamp
-	24,  // 70: finfocus.v1.EstimateCostResponse.price_options:type_name -> finfocus.v1.PriceOption
-	25,  // 71: finfocus.v1.EstimateCostResponse.region_prices:type_name -> finfocus.v1.RegionPrice
-	55,  // 72: finfocus.v1.EstimateCostResponse.support_lifecycle:type_name -> finfocus.v1.SupportLifecycle
-	122, // 73: finfocus.v1.EstimateCostResponse.license_model:type_name -> finfocus.v1.LicenseModel
-	52,  // 74: finfocus.v1.GetRecommendationsRequest.filter:type_name -> finfocus.v1.RecommendationFilter
-	29,  // 75: finfocus.v1.GetRecommendationsRequest.target_resources:type_name -> finfocus.v1.ResourceDescriptor
-	120, // 76: finfocus.v1.GetRecommendationsRequest.usage_profile:type_name -> finfocus.v1.UsageProfile
-	53,  // 77: finfocus.v1.GetRecommendationsResponse.recommendations:type_name -> finfocus.v1.Recommendation
-	68,  // 78: finfocus.v1.GetRecommendationsResponse.summary:type_name -> finfocus.v1.RecommendationSummary
-	7,   // 79: finfocus.v1.RecommendationFilter.category:type_name -> finfocus.v1.RecommendationCategory
-	8,   // 80: finfocus.v1.RecommendationFilter.action_type:type_name -> finfocus.v1.RecommendationActionType
-	99,  // 81: finfocus.v1.RecommendationFilter.tags:type_name -> finfocus.v1.RecommendationFilter.TagsEntry
-	9,   // 82: finfocus.v1.RecommendationFilter.priority:type_name -> finfocus.v1.RecommendationPriority
-	10,  // 83: finfocus.v1.RecommendationFilter.sort_by:type_name -> finfocus.v1.RecommendationSortBy
-	11,  // 84: finfocus.v1.RecommendationFilter.sort_order:type_name -> finfocus.v1.SortOrder
-	7,   // 85: finfocus.v1.Recommendation.category:type_name -> finfocus.v1.RecommendationCategory
-	8,   // 86: finfocus.v1.Recommendation.action_type:type_name -> finfocus.v1.RecommendationActionType
-	58,  // 87: finfocus.v1.Recommendation.resource:type_name -> finfocus.v1.ResourceRecommendationInfo
-	60,  // 88: finfocus.v1.Recommendation.rightsize:type_name -> finfocus.v1.RightsizeAction
-	61,  // 89: finfocus.v1.Recommendation.terminate:type_name -> finfocus.v1.TerminateAction
-	62,  // 90: finfocus.v1.Recommendation.commitment:type_name -> finfocus.v1.CommitmentAction
-	63,  // 91: finfocus.v1.Recommendation.kubernetes:type_name -> finfocus.v1.KubernetesAction
-	65,  // 92: finfocus.v1.Recommendation.modify:type_name -> finfocus.v1.ModifyAction
-	66,  // 93: finfocus.v1.Recommendation.anomaly:type_name -> finfocus.v1.AnomalyAction
-	67,  // 94: finfocus.v1.Recommendation.impact:type_name -> finfocus.v1.RecommendationImpact
-	9,   // 95: finfocus.v1.Recommendation.priority:type_name -> finfocus.v1.RecommendationPriority
-	118, // 96: finfocus.v1.Recommendation.created_at:type_name -> google.protobuf.Timestamp
-	100, // 97: finfocus.v1.Recommendation.metadata:type_name -> finfocus.v1.Recommendation.MetadataEntry
-	126, // 98: finfocus.v1.Recommendation.primary_reason:type_name -> finfocus.v1.RecommendationReason
-	126, // 99: finfocus.v1.Recommendation.secondary_reasons:type_name -> finfocus.v1.RecommendationReason
-	121, // 100: finfocus.v1.Recommendation.pricing_category:type_name -> finfocus.v1.FocusPricingCategory
-	122, // 101: finfocus.v1.Recommendation.target_license_model:type_name -> finfocus.v1.LicenseModel
-	127, // 102: finfocus.v1.SupportPhaseWindow.phase:type_name -> finfocus.v1.SupportPhase
-	118, // 103: finfocus.v1.SupportPhaseWindow.start:type_name -> google.protobuf.Timestamp
-	118, // 104: finfocus.v1.SupportPhaseWindow.end:type_name -> google.protobuf.Timestamp
-	127, // 105: finfocus.v1.SupportLifecycle.current_phase:type_name -> finfocus.v1.SupportPhase
-	54,  // 106: finfocus.v1.SupportLifecycle.phases:type_name -> finfocus.v1.SupportPhaseWindow
-	118, // 107: finfocus.v1.SupportLifecycle.as_of:type_name -> google.protobuf.Timestamp
-	118, // 108: finfocus.v1.VulnerabilitySummary.as_of:type_name -> google.protobuf.Timestamp
-	29,  // 109: finfocus.v1.ProductLookup.resource:type_name -> finfocus.v1.ResourceDescriptor
-	101, // 110: finfocus.v1.ResourceRecommendationInfo.tags:type_name -> finfocus.v1.ResourceRecommendationInfo.TagsEntry
-	59,  // 111: finfocus.v1.ResourceRecommendationInfo.utilization:type_name -> finfocus.v1.ResourceUtilization
-	55,  // 112: finfocus.v1.ResourceRecommendationInfo.support_lifecycle:type_name -> finfocus.v1.SupportLifecycle
-	56,  // 113: finfocus.v1.ResourceRecommendationInfo.vulnerabilities:type_name -> finfocus.v1.VulnerabilitySummary
-	102, // 114: finfocus.v1.ResourceUtilization.custom_metrics:type_name -> finfocus.v1.ResourceUtilization.CustomMetricsEntry
-	59,  // 115: finfocus.v1.RightsizeAction.projected_utilization:type_name -> finfocus.v1.ResourceUtilization
-	64,  // 116: finfocus.v1.KubernetesAction.current_requests:type_name -> finfocus.v1.KubernetesResources
-	64,  // 117: finfocus.v1.KubernetesAction.recommended_requests:type_name -> finfocus.v1.KubernetesResources
-	64,  // 118: finfocus.v1.KubernetesAction.current_limits:type_name -> finfocus.v1.KubernetesResources
-	64,  // 119: finfocus.v1.KubernetesAction.recommended_limits:type_name -> finfocus.v1.KubernetesResources
-	103, // 120: finfocus.v1.ModifyAction.current_config:type_name -> finfocus.v1.ModifyAction.CurrentConfigEntry
-	104, // 121: finfocus.v1.ModifyAction.recommended_config:type_name -> finfocus.v1.ModifyAction.RecommendedConfigEntry
-	118, // 122: finfocus.v1.AnomalyAction.window_start:type_name -> google.protobuf.Timestamp
-	118, // 123: finfocus.v1.AnomalyAction.window_end:type_name -> google.protobuf.Timestamp
-	118, // 124: finfocus.v1.AnomalyAction.detected_at:type_name -> google.protobuf.Timestamp
-	105, // 125: finfocus.v1.AnomalyAction.dimensions:type_name -> finfocus.v1.AnomalyAction.DimensionsEntry
-	17,  // 126: finfocus.v1.RecommendationImpact.current_impact_metrics:type_name -> finfocus.v1.ImpactMetric
-	17,  // 127: finfocus.v1.RecommendationImpact.projected_impact_metrics:type_name -> finfocus.v1.ImpactMetric
-	106, // 128: finfocus.v1.RecommendationSummary.count_by_category:type_name -> finfocus.v1.RecommendationSummary.CountByCategoryEntry
-	107, // 129: finfocus.v1.RecommendationSummary.savings_by_category:type_name -> finfocus.v1.RecommendationSummary.SavingsByCategoryEntry
-	108, // 130: finfocus.v1.RecommendationSummary.count_by_action_type:type_name -> finfocus.v1.RecommendationSummary.CountByActionTypeEntry
-	109, // 131: finfocus.v1.RecommendationSummary.savings_by_action_type:type_name -> finfocus.v1.RecommendationSummary.SavingsByActionTypeEntry
-	12,  // 132: finfocus.v1.DismissRecommendationRequest.reason:type_name -> finfocus.v1.DismissalReason
-	118, // 133: finfocus.v1.DismissRecommendationRequest.expires_at:type_name -> google.protobuf.Timestamp
-	118, // 134: finfocus.v1.DismissRecommendationResponse.dismissed_at:type_name -> google.protobuf.Timestamp
-	118, // 135: finfocus.v1.DismissRecommendationResponse.expires_at:type_name -> google.protobuf.Timestamp
-	73,  // 136: finfocus.v1.GetRecommendationHistoryResponse.events:type_name -> finfocus.v1.LifecycleEvent
-	118, // 137: finfocus.v1.LifecycleEvent.timestamp:type_name -> google.protobuf.Timestamp
-	118, // 138: finfocus.v1.LifecycleEvent.expires_at:type_name -> google.protobuf.Timestamp
-	13,  // 139: finfocus.v1.PluginSetting.type:type_name -> finfocus.v1.PluginSettingType
-	110, // 140: finfocus.v1.GetPluginInfoResponse.metadata:type_name -> finfocus.v1.GetPluginInfoResponse.MetadataEntry
-	117, // 141: finfocus.v1.GetPluginInfoResponse.capabilities:type_name -> finfocus.v1.PluginCapability
-	75,  // 142: finfocus.v1.GetPluginInfoResponse.settings:type_name -> finfocus.v1.PluginSetting
-	111, // 143: finfocus.v1.GetPluginInfoResponse.supported_resources:type_name -> finfocus.v1.GetPluginInfoResponse.SupportedResourcesEntry
-	112, // 144: finfocus.v1.GetPluginInfoResponse.supported_lifecycle:type_name -> finfocus.v1.GetPluginInfoResponse.SupportedLifecycleEntry
-	113, // 145: finfocus.v1.GetPluginInfoResponse.supported_vulnerabilities:type_name -> finfocus.v1.GetPluginInfoResponse.SupportedVulnerabilitiesEntry
-	128, // 146: finfocus.v1.FieldMapping.support_status:type_name -> finfocus.v1.FieldSupportStatus
-	29,  // 147: finfocus.v1.DryRunRequest.resource:type_name -> finfocus.v1.ResourceDescriptor
-	114, // 148: finfocus.v1.DryRunRequest.simulation_parameters:type_name -> finfocus.v1.DryRunRequest.SimulationParametersEntry
-	77,  // 149: finfocus.v1.DryRunResponse.field_mappings:type_name -> finfocus.v1.FieldMapping
-	29,  // 150: finfocus.v1.BatchCostRequest.resources:type_name -> finfocus.v1.ResourceDescriptor
-	129, // 151: finfocus.v1.BatchCostRequest.query_type:type_name -> finfocus.v1.CostQueryType
-	118, // 152: finfocus.v1.BatchCostRequest.start:type_name -> google.protobuf.Timestamp
-	118, // 153: finfocus.v1.BatchCostRequest.end:type_name -> google.protobuf.Timestamp
-	82,  // 154: finfocus.v1.BatchCostResponse.results:type_name -> finfocus.v1.ResourceCostResult
-	29,  // 155: finfocus.v1.ResourceCostResult.resource:type_name -> finfocus.v1.ResourceDescriptor
-	83,  // 156: finfocus.v1.ResourceCostResult.cost_data:type_name -> finfocus.v1.CostData
-	85,  // 157: finfocus.v1.ResourceCostResult.error:type_name -> finfocus.v1.ResourceError
-	84,  // 158: finfocus.v1.CostData.actual_cost:type_name -> finfocus.v1.ActualCostData
-	23,  // 159: finfocus.v1.CostData.projected_cost:type_name -> finfocus.v1.GetProjectedCostResponse
-	49,  // 160: finfocus.v1.CostData.estimate:type_name -> finfocus.v1.EstimateCostResponse
-	79,  // 161: finfocus.v1.CostData.dry_run_result:type_name -> finfocus.v1.DryRunResponse
-	30,  // 162: finfocus.v1.ActualCostData.results:type_name -> finfocus.v1.ActualCostResult
-	1,   // 163: finfocus.v1.ActualCostData.fallback_hint:type_name -> finfocus.v1.FallbackHint
-	130, // 164: finfocus.v1.ResolveResourceTypesRequest.source_format:type_name -> finfocus.v1.SourceFormat
-	115, // 165: finfocus.v1.ResolveResourceTypesResponse.mappings:type_name -> finfocus.v1.ResolveResourceTypesResponse.MappingsEntry
-	118, // 166: finfocus.v1.ResolveResourceTypesResponse.expires_at:type_name -> google.protobuf.Timestamp
-	116, // 167: finfocus.v1.ResourceTypeMapping.property_mappings:type_name -> finfocus.v1.ResourceTypeMapping.PropertyMappingsEntry
-	131, // 168: finfocus.v1.GetPluginInfoResponse.SupportedResourcesEntry.value:type_name -> finfocus.v1.ProviderResources
-	131, // 169: finfocus.v1.GetPluginInfoResponse.SupportedLifecycleEntry.value:type_name -> finfocus.v1.ProviderResources
-	131, // 170: finfocus.v1.GetPluginInfoResponse.SupportedVulnerabilitiesEntry.value:type_name -> finfocus.v1.ProviderResources
-	88,  // 171: finfocus.v1.ResolveResourceTypesResponse.MappingsEntry.value:type_name -> finfocus.v1.ResourceTypeMapping
-	132, // 172: finfocus.v1.CostSourceService.GetCarbonEmissions:input_type -> finfocus.v1.GetCarbonEmissionsRequest
-	15,  // 173: finfocus.v1.CostSourceService.Name:input_type -> finfocus.v1.NameRequest
-	18,  // 174: finfocus.v1.CostSourceService.Supports:input_type -> finfocus.v1.SupportsRequest
-	20,  // 175: finfocus.v1.CostSourceService.GetActualCost:input_type -> finfocus.v1.GetActualCostRequest
-	22,  // 176: finfocus.v1.CostSourceService.GetProjectedCost:input_type -> finfocus.v1.GetProjectedCostRequest
-	26,  // 177: finfocus.v1.CostSourceService.GetPricingSpec:input_type -> finfocus.v1.GetPricingSpecRequest
-	48,  // 178: finfocus.v1.CostSourceService.EstimateCost:input_type -> finfocus.v1.EstimateCostRequest
-	50,  // 179: finfocus.v1.CostSourceService.GetRecommendations:input_type -> finfocus.v1.GetRecommendationsRequest
-	69,  // 180: finfocus.v1.CostSourceService.DismissRecommendation:input_type -> finfocus.v1.DismissRecommendationRequest
-	71,  // 181: finfocus.v1.CostSourceService.GetRecommendationHistory:input_type -> finfocus.v1.GetRecommendationHistoryRequest
-	133, // 182: finfocus.v1.CostSourceService.GetBudgets:input_type -> finfocus.v1.GetBudgetsRequest
-	74,  // 183: finfocus.v1.CostSourceService.GetPluginInfo:input_type -> finfocus.v1.GetPluginInfoRequest
-	78,  // 184: finfocus.v1.CostSourceService.DryRun:input_type -> finfocus.v1.DryRunRequest
-	80,  // 185: finfocus.v1.CostSourceService.BatchCost:input_type -> finfocus.v1.BatchCostRequest
-	86,  // 186: finfocus.v1.CostSourceService.ResolveResourceTypes:input_type -> finfocus.v1.ResolveResourceTypesRequest
-	35,  // 187: finfocus.v1.ObservabilityService.HealthCheck:input_type -> finfocus.v1.HealthCheckRequest
-	37,  // 188: finfocus.v1.ObservabilityService.GetMetrics:input_type -> finfocus.v1.GetMetricsRequest
-	41,  // 189: finfocus.v1.ObservabilityService.GetServiceLevelIndicators:input_type -> finfocus.v1.GetServiceLevelIndicatorsRequest
-	134, // 190: finfocus.v1.CostSourceService.GetCarbonEmissions:output_type -> finfocus.v1.GetCarbonEmissionsResponse
-	16,  // 191: finfocus.v1.CostSourceService.Name:output_type -> finfocus.v1.NameResponse
-	19,  // 192: finfocus.v1.CostSourceService.Supports:output_type -> finfocus.v1.SupportsResponse
-	21,  // 193: finfocus.v1.CostSourceService.GetActualCost:output_type -> finfocus.v1.GetActualCostResponse
-	23,  // 194: finfocus.v1.CostSourceService.GetProjectedCost:output_type -> finfocus.v1.GetProjectedCostResponse
-	27,  // 195: finfocus.v1.CostSourceService.GetPricingSpec:output_type -> finfocus.v1.GetPricingSpecResponse
-	49,  // 196: finfocus.v1.CostSourceService.EstimateCost:output_type -> finfocus.v1.EstimateCostResponse
-	51,  // 197: finfocus.v1.CostSourceService.GetRecommendations:output_type -> finfocus.v1.GetRecommendationsResponse
-	70,  // 198: finfocus.v1.CostSourceService.DismissRecommendation:output_type -> finfocus.v1.DismissRecommendationResponse
-	72,  // 199: finfocus.v1.CostSourceService.GetRecommendationHistory:output_type -> finfocus.v1.GetRecommendationHistoryResponse
-	135, // 200: finfocus.v1.CostSourceService.GetBudgets:output_type -> finfocus.v1.GetBudgetsResponse
-	76,  // 201: finfocus.v1.CostSourceService.GetPluginInfo:output_type -> finfocus.v1.GetPluginInfoResponse
-	79,  // 202: finfocus.v1.CostSourceService.DryRun:output_type -> finfocus.v1.DryRunResponse
-	81,  // 203: finfocus.v1.CostSourceService.BatchCost:output_type -> finfocus.v1.BatchCostResponse
-	87,  // 204: finfocus.v1.CostSourceService.ResolveResourceTypes:output_type -> finfocus.v1.ResolveResourceTypesResponse
-	36,  // 205: finfocus.v1.ObservabilityService.HealthCheck:output_type -> finfocus.v1.HealthCheckResponse
-	38,  // 206: finfocus.v1.ObservabilityService.GetMetrics:output_type -> finfocus.v1.GetMetricsResponse
-	42,  // 207: finfocus.v1.ObservabilityService.GetServiceLevelIndicators:output_type -> finfocus.v1.GetServiceLevelIndicatorsResponse
-	190, // [190:208] is the sub-list for method output_type
-	172, // [172:190] is the sub-list for method input_type
-	172, // [172:172] is the sub-list for extension type_name
-	172, // [172:172] is the sub-list for extension extendee
-	0,   // [0:172] is the sub-list for field type_name
+	2,   // 1: finfocus.v1.ImpactMetric.provenance:type_name -> finfocus.v1.CostProvenance
+	29,  // 2: finfocus.v1.SupportsRequest.resource:type_name -> finfocus.v1.ResourceDescriptor
+	117, // 3: finfocus.v1.SupportsRequest.capability:type_name -> finfocus.v1.PluginCapability
+	89,  // 4: finfocus.v1.SupportsResponse.capabilities:type_name -> finfocus.v1.SupportsResponse.CapabilitiesEntry
+	0,   // 5: finfocus.v1.SupportsResponse.supported_metrics:type_name -> finfocus.v1.MetricKind
+	117, // 6: finfocus.v1.SupportsResponse.capabilities_enum:type_name -> finfocus.v1.PluginCapability
+	118, // 7: finfocus.v1.GetActualCostRequest.start:type_name -> google.protobuf.Timestamp
+	118, // 8: finfocus.v1.GetActualCostRequest.end:type_name -> google.protobuf.Timestamp
+	90,  // 9: finfocus.v1.GetActualCostRequest.tags:type_name -> finfocus.v1.GetActualCostRequest.TagsEntry
+	29,  // 10: finfocus.v1.GetActualCostRequest.resource:type_name -> finfocus.v1.ResourceDescriptor
+	30,  // 11: finfocus.v1.GetActualCostResponse.results:type_name -> finfocus.v1.ActualCostResult
+	1,   // 12: finfocus.v1.GetActualCostResponse.fallback_hint:type_name -> finfocus.v1.FallbackHint
+	79,  // 13: finfocus.v1.GetActualCostResponse.dry_run_result:type_name -> finfocus.v1.DryRunResponse
+	29,  // 14: finfocus.v1.GetProjectedCostRequest.resource:type_name -> finfocus.v1.ResourceDescriptor
+	119, // 15: finfocus.v1.GetProjectedCostRequest.growth_type:type_name -> finfocus.v1.GrowthType
+	120, // 16: finfocus.v1.GetProjectedCostRequest.usage_profile:type_name -> finfocus.v1.UsageProfile
+	17,  // 17: finfocus.v1.GetProjectedCostResponse.impact_metrics:type_name -> finfocus.v1.ImpactMetric
+	119, // 18: finfocus.v1.GetProjectedCostResponse.growth_type:type_name -> finfocus.v1.GrowthType
+	79,  // 19: finfocus.v1.GetProjectedCostResponse.dry_run_result:type_name -> finfocus.v1.DryRunResponse
+	121, // 20: finfocus.v1.GetProjectedCostResponse.pricing_category:type_name -> finfocus.v1.FocusPricingCategory
+	118, // 21: finfocus.v1.GetProjectedCostResponse.expires_at:type_name -> google.protobuf.Timestamp
+	91,  // 22: finfocus.v1.GetProjectedCostResponse.metadata:type_name -> finfocus.v1.GetProjectedCostResponse.MetadataEntry
+	92,  // 23: finfocus.v1.GetProjectedCostResponse.cost_breakdown:type_name -> finfocus.v1.GetProjectedCostResponse.CostBreakdownEntry
+	24,  // 24: finfocus.v1.GetProjectedCostResponse.price_options:type_name -> finfocus.v1.PriceOption
+	25,  // 25: finfocus.v1.GetProjectedCostResponse.region_prices:type_name -> finfocus.v1.RegionPrice
+	55,  // 26: finfocus.v1.GetProjectedCostResponse.support_lifecycle:type_name -> finfocus.v1.SupportLifecycle
+	122, // 27: finfocus.v1.GetProjectedCostResponse.license_model:type_name -> finfocus.v1.LicenseModel
+	121, // 28: finfocus.v1.PriceOption.category:type_name -> finfocus.v1.FocusPricingCategory
+	29,  // 29: finfocus.v1.GetPricingSpecRequest.resource:type_name -> finfocus.v1.ResourceDescriptor
+	32,  // 30: finfocus.v1.GetPricingSpecResponse.spec:type_name -> finfocus.v1.PricingSpec
+	123, // 31: finfocus.v1.LineageNode.type:type_name -> finfocus.v1.LineageNodeType
+	28,  // 32: finfocus.v1.LineageNode.parent:type_name -> finfocus.v1.LineageNode
+	93,  // 33: finfocus.v1.LineageNode.metadata:type_name -> finfocus.v1.LineageNode.MetadataEntry
+	94,  // 34: finfocus.v1.ResourceDescriptor.tags:type_name -> finfocus.v1.ResourceDescriptor.TagsEntry
+	119, // 35: finfocus.v1.ResourceDescriptor.growth_type:type_name -> finfocus.v1.GrowthType
+	28,  // 36: finfocus.v1.ResourceDescriptor.lineage:type_name -> finfocus.v1.LineageNode
+	124, // 37: finfocus.v1.ResourceDescriptor.attributes:type_name -> google.protobuf.Struct
+	118, // 38: finfocus.v1.ActualCostResult.timestamp:type_name -> google.protobuf.Timestamp
+	125, // 39: finfocus.v1.ActualCostResult.focus_record:type_name -> finfocus.v1.FocusCostRecord
+	17,  // 40: finfocus.v1.ActualCostResult.impact_metrics:type_name -> finfocus.v1.ImpactMetric
+	118, // 41: finfocus.v1.ActualCostResult.expires_at:type_name -> google.protobuf.Timestamp
+	28,  // 42: finfocus.v1.ActualCostResult.lineage:type_name -> finfocus.v1.LineageNode
+	2,   // 43: finfocus.v1.ActualCostResult.provenance:type_name -> finfocus.v1.CostProvenance
+	31,  // 44: finfocus.v1.PricingSpec.metric_hints:type_name -> finfocus.v1.UsageMetricHint
+	95,  // 45: finfocus.v1.PricingSpec.plugin_metadata:type_name -> finfocus.v1.PricingSpec.PluginMetadataEntry
+	33,  // 46: finfocus.v1.PricingSpec.pricing_tiers:type_name -> finfocus.v1.PricingTier
+	4,   // 47: finfocus.v1.ErrorDetail.code:type_name -> finfocus.v1.ErrorCode
+	3,   // 48: finfocus.v1.ErrorDetail.category:type_name -> finfocus.v1.ErrorCategory
+	96,  // 49: finfocus.v1.ErrorDetail.details:type_name -> finfocus.v1.ErrorDetail.DetailsEntry
+	118, // 50: finfocus.v1.ErrorDetail.timestamp:type_name -> google.protobuf.Timestamp
+	14,  // 51: finfocus.v1.HealthCheckResponse.status:type_name -> finfocus.v1.HealthCheckResponse.Status
+	118, // 52: finfocus.v1.HealthCheckResponse.last_check_time:type_name -> google.protobuf.Timestamp
+	39,  // 53: finfocus.v1.GetMetricsResponse.metrics:type_name -> finfocus.v1.Metric
+	118, // 54: finfocus.v1.GetMetricsResponse.timestamp:type_name -> google.protobuf.Timestamp
+	5,   // 55: finfocus.v1.Metric.type:type_name -> finfocus.v1.MetricType
+	40,  // 56: finfocus.v1.Metric.samples:type_name -> finfocus.v1.MetricSample
+	97,  // 57: finfocus.v1.MetricSample.labels:type_name -> finfocus.v1.MetricSample.LabelsEntry
+	118, // 58: finfocus.v1.MetricSample.timestamp:type_name -> google.protobuf.Timestamp
+	44,  // 59: finfocus.v1.GetServiceLevelIndicatorsRequest.time_range:type_name -> finfocus.v1.TimeRange
+	43,  // 60: finfocus.v1.GetServiceLevelIndicatorsResponse.slis:type_name -> finfocus.v1.ServiceLevelIndicator
+	118, // 61: finfocus.v1.GetServiceLevelIndicatorsResponse.measurement_time:type_name -> google.protobuf.Timestamp
+	6,   // 62: finfocus.v1.ServiceLevelIndicator.status:type_name -> finfocus.v1.SLIStatus
+	118, // 63: finfocus.v1.TimeRange.start:type_name -> google.protobuf.Timestamp
+	118, // 64: finfocus.v1.TimeRange.end:type_name -> google.protobuf.Timestamp
+	118, // 65: finfocus.v1.LogEntry.timestamp:type_name -> google.protobuf.Timestamp
+	98,  // 66: finfocus.v1.LogEntry.fields:type_name -> finfocus.v1.LogEntry.FieldsEntry
+	47,  // 67: finfocus.v1.LogEntry.error_details:type_name -> finfocus.v1.ErrorDetails
+	124, // 68: finfocus.v1.EstimateCostRequest.attributes:type_name -> google.protobuf.Struct
+	121, // 69: finfocus.v1.EstimateCostResponse.pricing_category:type_name -> finfocus.v1.FocusPricingCategory
+	118, // 70: finfocus.v1.EstimateCostResponse.expires_at:type_name -> google.protobuf.Timestamp
+	24,  // 71: finfocus.v1.EstimateCostResponse.price_options:type_name -> finfocus.v1.PriceOption
+	25,  // 72: finfocus.v1.EstimateCostResponse.region_prices:type_name -> finfocus.v1.RegionPrice
+	55,  // 73: finfocus.v1.EstimateCostResponse.support_lifecycle:type_name -> finfocus.v1.SupportLifecycle
+	122, // 74: finfocus.v1.EstimateCostResponse.license_model:type_name -> finfocus.v1.LicenseModel
+	52,  // 75: finfocus.v1.GetRecommendationsRequest.filter:type_name -> finfocus.v1.RecommendationFilter
+	29,  // 76: finfocus.v1.GetRecommendationsRequest.target_resources:type_name -> finfocus.v1.ResourceDescriptor
+	120, // 77: finfocus.v1.GetRecommendationsRequest.usage_profile:type_name -> finfocus.v1.UsageProfile
+	53,  // 78: finfocus.v1.GetRecommendationsResponse.recommendations:type_name -> finfocus.v1.Recommendation
+	68,  // 79: finfocus.v1.GetRecommendationsResponse.summary:type_name -> finfocus.v1.RecommendationSummary
+	7,   // 80: finfocus.v1.RecommendationFilter.category:type_name -> finfocus.v1.RecommendationCategory
+	8,   // 81: finfocus.v1.RecommendationFilter.action_type:type_name -> finfocus.v1.RecommendationActionType
+	99,  // 82: finfocus.v1.RecommendationFilter.tags:type_name -> finfocus.v1.RecommendationFilter.TagsEntry
+	9,   // 83: finfocus.v1.RecommendationFilter.priority:type_name -> finfocus.v1.RecommendationPriority
+	10,  // 84: finfocus.v1.RecommendationFilter.sort_by:type_name -> finfocus.v1.RecommendationSortBy
+	11,  // 85: finfocus.v1.RecommendationFilter.sort_order:type_name -> finfocus.v1.SortOrder
+	7,   // 86: finfocus.v1.Recommendation.category:type_name -> finfocus.v1.RecommendationCategory
+	8,   // 87: finfocus.v1.Recommendation.action_type:type_name -> finfocus.v1.RecommendationActionType
+	58,  // 88: finfocus.v1.Recommendation.resource:type_name -> finfocus.v1.ResourceRecommendationInfo
+	60,  // 89: finfocus.v1.Recommendation.rightsize:type_name -> finfocus.v1.RightsizeAction
+	61,  // 90: finfocus.v1.Recommendation.terminate:type_name -> finfocus.v1.TerminateAction
+	62,  // 91: finfocus.v1.Recommendation.commitment:type_name -> finfocus.v1.CommitmentAction
+	63,  // 92: finfocus.v1.Recommendation.kubernetes:type_name -> finfocus.v1.KubernetesAction
+	65,  // 93: finfocus.v1.Recommendation.modify:type_name -> finfocus.v1.ModifyAction
+	66,  // 94: finfocus.v1.Recommendation.anomaly:type_name -> finfocus.v1.AnomalyAction
+	67,  // 95: finfocus.v1.Recommendation.impact:type_name -> finfocus.v1.RecommendationImpact
+	9,   // 96: finfocus.v1.Recommendation.priority:type_name -> finfocus.v1.RecommendationPriority
+	118, // 97: finfocus.v1.Recommendation.created_at:type_name -> google.protobuf.Timestamp
+	100, // 98: finfocus.v1.Recommendation.metadata:type_name -> finfocus.v1.Recommendation.MetadataEntry
+	126, // 99: finfocus.v1.Recommendation.primary_reason:type_name -> finfocus.v1.RecommendationReason
+	126, // 100: finfocus.v1.Recommendation.secondary_reasons:type_name -> finfocus.v1.RecommendationReason
+	121, // 101: finfocus.v1.Recommendation.pricing_category:type_name -> finfocus.v1.FocusPricingCategory
+	122, // 102: finfocus.v1.Recommendation.target_license_model:type_name -> finfocus.v1.LicenseModel
+	127, // 103: finfocus.v1.SupportPhaseWindow.phase:type_name -> finfocus.v1.SupportPhase
+	118, // 104: finfocus.v1.SupportPhaseWindow.start:type_name -> google.protobuf.Timestamp
+	118, // 105: finfocus.v1.SupportPhaseWindow.end:type_name -> google.protobuf.Timestamp
+	127, // 106: finfocus.v1.SupportLifecycle.current_phase:type_name -> finfocus.v1.SupportPhase
+	54,  // 107: finfocus.v1.SupportLifecycle.phases:type_name -> finfocus.v1.SupportPhaseWindow
+	118, // 108: finfocus.v1.SupportLifecycle.as_of:type_name -> google.protobuf.Timestamp
+	118, // 109: finfocus.v1.VulnerabilitySummary.as_of:type_name -> google.protobuf.Timestamp
+	29,  // 110: finfocus.v1.ProductLookup.resource:type_name -> finfocus.v1.ResourceDescriptor
+	101, // 111: finfocus.v1.ResourceRecommendationInfo.tags:type_name -> finfocus.v1.ResourceRecommendationInfo.TagsEntry
+	59,  // 112: finfocus.v1.ResourceRecommendationInfo.utilization:type_name -> finfocus.v1.ResourceUtilization
+	55,  // 113: finfocus.v1.ResourceRecommendationInfo.support_lifecycle:type_name -> finfocus.v1.SupportLifecycle
+	56,  // 114: finfocus.v1.ResourceRecommendationInfo.vulnerabilities:type_name -> finfocus.v1.VulnerabilitySummary
+	102, // 115: finfocus.v1.ResourceUtilization.custom_metrics:type_name -> finfocus.v1.ResourceUtilization.CustomMetricsEntry
+	59,  // 116: finfocus.v1.RightsizeAction.projected_utilization:type_name -> finfocus.v1.ResourceUtilization
+	64,  // 117: finfocus.v1.KubernetesAction.current_requests:type_name -> finfocus.v1.KubernetesResources
+	64,  // 118: finfocus.v1.KubernetesAction.recommended_requests:type_name -> finfocus.v1.KubernetesResources
+	64,  // 119: finfocus.v1.KubernetesAction.current_limits:type_name -> finfocus.v1.KubernetesResources
+	64,  // 120: finfocus.v1.KubernetesAction.recommended_limits:type_name -> finfocus.v1.KubernetesResources
+	103, // 121: finfocus.v1.ModifyAction.current_config:type_name -> finfocus.v1.ModifyAction.CurrentConfigEntry
+	104, // 122: finfocus.v1.ModifyAction.recommended_config:type_name -> finfocus.v1.ModifyAction.RecommendedConfigEntry
+	118, // 123: finfocus.v1.AnomalyAction.window_start:type_name -> google.protobuf.Timestamp
+	118, // 124: finfocus.v1.AnomalyAction.window_end:type_name -> google.protobuf.Timestamp
+	118, // 125: finfocus.v1.AnomalyAction.detected_at:type_name -> google.protobuf.Timestamp
+	105, // 126: finfocus.v1.AnomalyAction.dimensions:type_name -> finfocus.v1.AnomalyAction.DimensionsEntry
+	17,  // 127: finfocus.v1.RecommendationImpact.current_impact_metrics:type_name -> finfocus.v1.ImpactMetric
+	17,  // 128: finfocus.v1.RecommendationImpact.projected_impact_metrics:type_name -> finfocus.v1.ImpactMetric
+	106, // 129: finfocus.v1.RecommendationSummary.count_by_category:type_name -> finfocus.v1.RecommendationSummary.CountByCategoryEntry
+	107, // 130: finfocus.v1.RecommendationSummary.savings_by_category:type_name -> finfocus.v1.RecommendationSummary.SavingsByCategoryEntry
+	108, // 131: finfocus.v1.RecommendationSummary.count_by_action_type:type_name -> finfocus.v1.RecommendationSummary.CountByActionTypeEntry
+	109, // 132: finfocus.v1.RecommendationSummary.savings_by_action_type:type_name -> finfocus.v1.RecommendationSummary.SavingsByActionTypeEntry
+	12,  // 133: finfocus.v1.DismissRecommendationRequest.reason:type_name -> finfocus.v1.DismissalReason
+	118, // 134: finfocus.v1.DismissRecommendationRequest.expires_at:type_name -> google.protobuf.Timestamp
+	118, // 135: finfocus.v1.DismissRecommendationResponse.dismissed_at:type_name -> google.protobuf.Timestamp
+	118, // 136: finfocus.v1.DismissRecommendationResponse.expires_at:type_name -> google.protobuf.Timestamp
+	73,  // 137: finfocus.v1.GetRecommendationHistoryResponse.events:type_name -> finfocus.v1.LifecycleEvent
+	118, // 138: finfocus.v1.LifecycleEvent.timestamp:type_name -> google.protobuf.Timestamp
+	118, // 139: finfocus.v1.LifecycleEvent.expires_at:type_name -> google.protobuf.Timestamp
+	13,  // 140: finfocus.v1.PluginSetting.type:type_name -> finfocus.v1.PluginSettingType
+	110, // 141: finfocus.v1.GetPluginInfoResponse.metadata:type_name -> finfocus.v1.GetPluginInfoResponse.MetadataEntry
+	117, // 142: finfocus.v1.GetPluginInfoResponse.capabilities:type_name -> finfocus.v1.PluginCapability
+	75,  // 143: finfocus.v1.GetPluginInfoResponse.settings:type_name -> finfocus.v1.PluginSetting
+	111, // 144: finfocus.v1.GetPluginInfoResponse.supported_resources:type_name -> finfocus.v1.GetPluginInfoResponse.SupportedResourcesEntry
+	112, // 145: finfocus.v1.GetPluginInfoResponse.supported_lifecycle:type_name -> finfocus.v1.GetPluginInfoResponse.SupportedLifecycleEntry
+	113, // 146: finfocus.v1.GetPluginInfoResponse.supported_vulnerabilities:type_name -> finfocus.v1.GetPluginInfoResponse.SupportedVulnerabilitiesEntry
+	128, // 147: finfocus.v1.FieldMapping.support_status:type_name -> finfocus.v1.FieldSupportStatus
+	29,  // 148: finfocus.v1.DryRunRequest.resource:type_name -> finfocus.v1.ResourceDescriptor
+	114, // 149: finfocus.v1.DryRunRequest.simulation_parameters:type_name -> finfocus.v1.DryRunRequest.SimulationParametersEntry
+	77,  // 150: finfocus.v1.DryRunResponse.field_mappings:type_name -> finfocus.v1.FieldMapping
+	29,  // 151: finfocus.v1.BatchCostRequest.resources:type_name -> finfocus.v1.ResourceDescriptor
+	129, // 152: finfocus.v1.BatchCostRequest.query_type:type_name -> finfocus.v1.CostQueryType
+	118, // 153: finfocus.v1.BatchCostRequest.start:type_name -> google.protobuf.Timestamp
+	118, // 154: finfocus.v1.BatchCostRequest.end:type_name -> google.protobuf.Timestamp
+	82,  // 155: finfocus.v1.BatchCostResponse.results:type_name -> finfocus.v1.ResourceCostResult
+	29,  // 156: finfocus.v1.ResourceCostResult.resource:type_name -> finfocus.v1.ResourceDescriptor
+	83,  // 157: finfocus.v1.ResourceCostResult.cost_data:type_name -> finfocus.v1.CostData
+	85,  // 158: finfocus.v1.ResourceCostResult.error:type_name -> finfocus.v1.ResourceError
+	84,  // 159: finfocus.v1.CostData.actual_cost:type_name -> finfocus.v1.ActualCostData
+	23,  // 160: finfocus.v1.CostData.projected_cost:type_name -> finfocus.v1.GetProjectedCostResponse
+	49,  // 161: finfocus.v1.CostData.estimate:type_name -> finfocus.v1.EstimateCostResponse
+	79,  // 162: finfocus.v1.CostData.dry_run_result:type_name -> finfocus.v1.DryRunResponse
+	30,  // 163: finfocus.v1.ActualCostData.results:type_name -> finfocus.v1.ActualCostResult
+	1,   // 164: finfocus.v1.ActualCostData.fallback_hint:type_name -> finfocus.v1.FallbackHint
+	130, // 165: finfocus.v1.ResolveResourceTypesRequest.source_format:type_name -> finfocus.v1.SourceFormat
+	115, // 166: finfocus.v1.ResolveResourceTypesResponse.mappings:type_name -> finfocus.v1.ResolveResourceTypesResponse.MappingsEntry
+	118, // 167: finfocus.v1.ResolveResourceTypesResponse.expires_at:type_name -> google.protobuf.Timestamp
+	116, // 168: finfocus.v1.ResourceTypeMapping.property_mappings:type_name -> finfocus.v1.ResourceTypeMapping.PropertyMappingsEntry
+	131, // 169: finfocus.v1.GetPluginInfoResponse.SupportedResourcesEntry.value:type_name -> finfocus.v1.ProviderResources
+	131, // 170: finfocus.v1.GetPluginInfoResponse.SupportedLifecycleEntry.value:type_name -> finfocus.v1.ProviderResources
+	131, // 171: finfocus.v1.GetPluginInfoResponse.SupportedVulnerabilitiesEntry.value:type_name -> finfocus.v1.ProviderResources
+	88,  // 172: finfocus.v1.ResolveResourceTypesResponse.MappingsEntry.value:type_name -> finfocus.v1.ResourceTypeMapping
+	132, // 173: finfocus.v1.CostSourceService.GetCarbonEmissions:input_type -> finfocus.v1.GetCarbonEmissionsRequest
+	15,  // 174: finfocus.v1.CostSourceService.Name:input_type -> finfocus.v1.NameRequest
+	18,  // 175: finfocus.v1.CostSourceService.Supports:input_type -> finfocus.v1.SupportsRequest
+	20,  // 176: finfocus.v1.CostSourceService.GetActualCost:input_type -> finfocus.v1.GetActualCostRequest
+	22,  // 177: finfocus.v1.CostSourceService.GetProjectedCost:input_type -> finfocus.v1.GetProjectedCostRequest
+	26,  // 178: finfocus.v1.CostSourceService.GetPricingSpec:input_type -> finfocus.v1.GetPricingSpecRequest
+	48,  // 179: finfocus.v1.CostSourceService.EstimateCost:input_type -> finfocus.v1.EstimateCostRequest
+	50,  // 180: finfocus.v1.CostSourceService.GetRecommendations:input_type -> finfocus.v1.GetRecommendationsRequest
+	69,  // 181: finfocus.v1.CostSourceService.DismissRecommendation:input_type -> finfocus.v1.DismissRecommendationRequest
+	71,  // 182: finfocus.v1.CostSourceService.GetRecommendationHistory:input_type -> finfocus.v1.GetRecommendationHistoryRequest
+	133, // 183: finfocus.v1.CostSourceService.GetBudgets:input_type -> finfocus.v1.GetBudgetsRequest
+	74,  // 184: finfocus.v1.CostSourceService.GetPluginInfo:input_type -> finfocus.v1.GetPluginInfoRequest
+	78,  // 185: finfocus.v1.CostSourceService.DryRun:input_type -> finfocus.v1.DryRunRequest
+	80,  // 186: finfocus.v1.CostSourceService.BatchCost:input_type -> finfocus.v1.BatchCostRequest
+	86,  // 187: finfocus.v1.CostSourceService.ResolveResourceTypes:input_type -> finfocus.v1.ResolveResourceTypesRequest
+	35,  // 188: finfocus.v1.ObservabilityService.HealthCheck:input_type -> finfocus.v1.HealthCheckRequest
+	37,  // 189: finfocus.v1.ObservabilityService.GetMetrics:input_type -> finfocus.v1.GetMetricsRequest
+	41,  // 190: finfocus.v1.ObservabilityService.GetServiceLevelIndicators:input_type -> finfocus.v1.GetServiceLevelIndicatorsRequest
+	134, // 191: finfocus.v1.CostSourceService.GetCarbonEmissions:output_type -> finfocus.v1.GetCarbonEmissionsResponse
+	16,  // 192: finfocus.v1.CostSourceService.Name:output_type -> finfocus.v1.NameResponse
+	19,  // 193: finfocus.v1.CostSourceService.Supports:output_type -> finfocus.v1.SupportsResponse
+	21,  // 194: finfocus.v1.CostSourceService.GetActualCost:output_type -> finfocus.v1.GetActualCostResponse
+	23,  // 195: finfocus.v1.CostSourceService.GetProjectedCost:output_type -> finfocus.v1.GetProjectedCostResponse
+	27,  // 196: finfocus.v1.CostSourceService.GetPricingSpec:output_type -> finfocus.v1.GetPricingSpecResponse
+	49,  // 197: finfocus.v1.CostSourceService.EstimateCost:output_type -> finfocus.v1.EstimateCostResponse
+	51,  // 198: finfocus.v1.CostSourceService.GetRecommendations:output_type -> finfocus.v1.GetRecommendationsResponse
+	70,  // 199: finfocus.v1.CostSourceService.DismissRecommendation:output_type -> finfocus.v1.DismissRecommendationResponse
+	72,  // 200: finfocus.v1.CostSourceService.GetRecommendationHistory:output_type -> finfocus.v1.GetRecommendationHistoryResponse
+	135, // 201: finfocus.v1.CostSourceService.GetBudgets:output_type -> finfocus.v1.GetBudgetsResponse
+	76,  // 202: finfocus.v1.CostSourceService.GetPluginInfo:output_type -> finfocus.v1.GetPluginInfoResponse
+	79,  // 203: finfocus.v1.CostSourceService.DryRun:output_type -> finfocus.v1.DryRunResponse
+	81,  // 204: finfocus.v1.CostSourceService.BatchCost:output_type -> finfocus.v1.BatchCostResponse
+	87,  // 205: finfocus.v1.CostSourceService.ResolveResourceTypes:output_type -> finfocus.v1.ResolveResourceTypesResponse
+	36,  // 206: finfocus.v1.ObservabilityService.HealthCheck:output_type -> finfocus.v1.HealthCheckResponse
+	38,  // 207: finfocus.v1.ObservabilityService.GetMetrics:output_type -> finfocus.v1.GetMetricsResponse
+	42,  // 208: finfocus.v1.ObservabilityService.GetServiceLevelIndicators:output_type -> finfocus.v1.GetServiceLevelIndicatorsResponse
+	191, // [191:209] is the sub-list for method output_type
+	173, // [173:191] is the sub-list for method input_type
+	173, // [173:173] is the sub-list for extension type_name
+	173, // [173:173] is the sub-list for extension extendee
+	0,   // [0:173] is the sub-list for field type_name
 }
 
 func init() { file_finfocus_v1_costsource_proto_init() }

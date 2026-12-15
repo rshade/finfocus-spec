@@ -732,7 +732,7 @@ func RPCCorrectnessTests() []ConformanceSuiteTest {
 func actualCostProvenanceTest() ConformanceSuiteTest {
 	return ConformanceSuiteTest{
 		Name:        "RPCCorrectness_GetActualCostProvenance",
-		Description: "Validates every actual-cost result's provenance is a defined value, on every page",
+		Description: "Checks actual-cost markers and monetary and metric provenance on every page",
 		Category:    CategoryRPCCorrectness,
 		MinLevel:    ConformanceLevelStandard,
 		TestFunc: withCapability(

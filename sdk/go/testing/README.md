@@ -551,6 +551,11 @@ plugin.AdvertisedResourceTypes = map[string][]string{"custom": {"custom:widget:*
 
 ### Cost Provenance Helpers
 
+Set `MockPlugin.ImpactOnly = true` to emit estimated carbon observations with zero cost.
+The Standard provenance check runs `ValidateActualCostImpact` on each page. Marked rows require
+zero cost and at least one observation.
+See [impact-only results](../../../docs/impact-only.md) for comparison rules.
+
 `ValidateCostProvenance(p)` is the rule behind both actual-cost response validators and the
 `RPCCorrectness_GetActualCostProvenance` check: it accepts `COST_PROVENANCE_UNSPECIFIED`, `BILLED`, and
 `ESTIMATED`, and otherwise returns an error wrapping `ErrInvalidCostProvenance` that names the number.

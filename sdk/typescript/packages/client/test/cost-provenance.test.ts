@@ -16,10 +16,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { create } from '@bufbuild/protobuf';
 import {
   ActualCostResultSchema,
+  ImpactMetricSchema,
   CostProvenance,
 } from '../src/generated/finfocus/v1/costsource_pb.js';
 import {
   actualCostProvenance,
+  impactMetricProvenance,
+  isImpactOnly,
   isValidCostProvenance,
   resetUnknownCostProvenanceWarnings,
 } from '../src/utils/cost-provenance.js';
@@ -82,4 +85,15 @@ describe('actualCostProvenance', () => {
     expect(messages.filter((m) => m.startsWith('Unknown actual cost provenance'))).toHaveLength(64);
     expect(messages.filter((m) => m.startsWith('Too many unknown actual cost provenance'))).toHaveLength(1);
   });
+});
+
+it('distinguishes unreported money from a reported zero', () => {
+  expect(isImpactOnly(undefined)).toBe(false);
+  expect(isImpactOnly(create(ActualCostResultSchema))).toBe(false);
+  expect(isImpactOnly(create(ActualCostResultSchema, { costNotReported: true }))).toBe(true);
+  expect(impactMetricProvenance(undefined)).toBe(CostProvenance.UNSPECIFIED);
+  const metric = create(ImpactMetricSchema, { provenance: CostProvenance.BILLED });
+  expect(impactMetricProvenance(metric)).toBe(CostProvenance.BILLED);
+  metric.provenance = 99 as CostProvenance;
+  expect(impactMetricProvenance(metric)).toBe(CostProvenance.UNSPECIFIED);
 });

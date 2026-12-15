@@ -47,3 +47,23 @@ func ValidateCostProvenance(p pbc.CostProvenance) error {
 	}
 	return fmt.Errorf("%w %d", ErrInvalidCostProvenance, int32(p))
 }
+
+// ErrInvalidImpactOnly reports an inconsistent impact-only marker or absent observation.
+var ErrInvalidImpactOnly = errors.New("invalid impact-only result")
+
+// ValidateActualCostImpact checks the marker and each observation's provenance.
+func ValidateActualCostImpact(result *pbc.ActualCostResult) error {
+	metrics := result.GetImpactMetrics()
+	if result.GetCostNotReported() && (result.GetCost() != 0 || len(metrics) == 0) {
+		return fmt.Errorf("%w: cost_not_reported requires zero cost and impact_metrics", ErrInvalidImpactOnly)
+	}
+	for i, metric := range metrics {
+		if metric == nil {
+			return fmt.Errorf("%w: impact_metrics[%d] is nil", ErrInvalidImpactOnly, i)
+		}
+		if err := ValidateCostProvenance(metric.GetProvenance()); err != nil {
+			return fmt.Errorf("impact_metrics[%d].provenance: %w", i, err)
+		}
+	}
+	return nil
+}

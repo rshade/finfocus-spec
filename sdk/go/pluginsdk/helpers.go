@@ -293,6 +293,9 @@ func ValidateActualCostResponse(resp *pbc.GetActualCostResponse) error {
 		if result == nil {
 			return fmt.Errorf("results[%d] cannot be nil", i)
 		}
+		if err := validateResultImpact(i, result); err != nil {
+			return err
+		}
 		if result.GetCost() < 0 {
 			return fmt.Errorf("results[%d].cost cannot be negative: %f", i, result.GetCost())
 		}
@@ -312,6 +315,16 @@ func ValidateActualCostResponse(resp *pbc.GetActualCostResponse) error {
 		}
 	}
 
+	return nil
+}
+
+func validateResultImpact(i int, result *pbc.ActualCostResult) error {
+	if !result.GetCostNotReported() && len(result.GetImpactMetrics()) == 0 {
+		return nil
+	}
+	if err := ValidateActualCostImpact(result); err != nil {
+		return fmt.Errorf("results[%d]: %w", i, err)
+	}
 	return nil
 }
 
