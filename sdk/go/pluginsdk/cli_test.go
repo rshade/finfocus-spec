@@ -88,6 +88,10 @@ func TestIsCLIInvocation(t *testing.T) {
 		{name: "version flag is CLI", args: []string{"--version"}, want: true},
 		{name: "serve help is CLI", args: []string{"serve", "--help"}, want: true},
 		{name: "dry-run subcommand is CLI", args: []string{"dry-run"}, want: true},
+		{name: "manifest subcommand is CLI", args: []string{"manifest"}, want: true},
+		{name: "info subcommand is CLI", args: []string{"info"}, want: true},
+		{name: "validate-config subcommand is CLI", args: []string{"validate-config"}, want: true},
+		{name: "manifest flag before serve is CLI", args: []string{"--author", "Ada", "serve"}, want: true},
 		{name: "schema command is CLI", args: []string{"__schema"}, want: true},
 		{name: "format flag is CLI", args: []string{"--format=json"}, want: true},
 		{name: "global dry-run flag is CLI", args: []string{"--dry-run"}, want: true},
@@ -100,6 +104,20 @@ func TestIsCLIInvocation(t *testing.T) {
 			assert.Equal(t, tt.want, isCLIInvocation(tt.args))
 		})
 	}
+}
+
+func TestManifestOptionalFlagsTakeValues(t *testing.T) {
+	t.Parallel()
+
+	args := []string{
+		"--license", "Apache-2.0",
+		"--homepage", "https://example.com",
+		"--repository", "https://example.com/repo",
+		"serve",
+	}
+	assert.Equal(t, cliCommandServe, firstPositional(args))
+	assert.True(t, isCLIInvocation(args))
+	assert.True(t, isCLIInvocation([]string{cliCommandServe, "--homepage", "https://example.com"}))
 }
 
 func TestParseHandshakeArgs(t *testing.T) {
@@ -143,6 +161,9 @@ func TestRunHelp(t *testing.T) {
 	assert.Contains(t, stdout.String(), "Usage:")
 	assert.Contains(t, stdout.String(), "dry-run")
 	assert.Contains(t, stdout.String(), "serve")
+	assert.Contains(t, stdout.String(), "manifest")
+	assert.Contains(t, stdout.String(), "info")
+	assert.Contains(t, stdout.String(), "validate-config")
 	assert.NotContains(t, stdout.String(), "PORT=")
 	assert.NotContains(t, stdout.String(), `"error_code"`)
 }
@@ -362,6 +383,8 @@ func TestPluginCommandSchema(t *testing.T) {
 	require.Equal(t, ax.ExitSuccess, result.ExitCode, "stderr=%s", result.Stderr)
 	assert.Contains(t, string(result.Stdout), "dry-run")
 	assert.Contains(t, string(result.Stdout), "serve")
+	assert.Contains(t, string(result.Stdout), "manifest")
+	assert.Contains(t, string(result.Stdout), "validate-config")
 }
 
 func TestRunNilPlugin(t *testing.T) {
