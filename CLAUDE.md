@@ -1551,6 +1551,11 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
 
 ## Recent Changes
 
+- 621-plan-formats maps terraform_plan, opentofu_plan, and cloudformation_changeset
+  onto the existing ParseAction values. Both replacement orders and plan identities
+  are shared by the Go and TypeScript helpers. Declared template results keep today's
+  rules. The shared parser conformance suite is unchanged (issue 741).
+
 - 620-conformance added Standard checks for DryRun, BatchCost, ResolveResourceTypes,
   GetCarbonEmissions, DismissRecommendation, and GetRecommendationHistory. Dry run,
   dismiss, and historical carbon follow the advertised capability. Batch cost and type

@@ -89,11 +89,13 @@ including skipped sources, and repeated unknown paths are rejected with the fixt
 ParsedResource.action (field 4, enum ParseAction) is an optional hint for plan-style inputs that report a change per
 resource: CREATE, UPDATE, DELETE, REPLACE or NO_CHANGE. UNSPECIFIED (zero, the default) means the parser reports a
 declared resource with no action. Parsers of declared templates, such as CloudFormation templates, Helm and
-Kustomize, leave it unset. A future plugin that parses a plan-like artifact, for example a change set, can report it.
-A host-side parser for plan-style inputs can use the same result shape.
+Kustomize, leave it unset. Canonical plan formats and how they set this field are defined in
+[Plan formats](plan-formats.md). A host-side parser for plan-style inputs uses the same result shape.
 
-Hosts must not require the field. Unlike warning severity, zero is valid here, but unknown numbers are invalid in the
-same way: shared response validation rejects a ParsedResource whose action is not one of the six defined values.
+Hosts must not require the field on a declared template. Unlike warning severity, zero is valid for those results,
+but unknown numbers are invalid in the same way: shared response validation rejects a ParsedResource whose action
+is not one of the six defined values. When format is `terraform_plan`, `opentofu_plan`, or
+`cloudformation_changeset`, each returned resource must name one of the other five values.
 The field carries no pricing meaning by itself. Parsing still never calculates prices, and how a host prices a
 DELETE, REPLACE or NO_CHANGE resource is the host's concern. Existing consumers are unaffected: the field and enum
 are additive, and an absent field decodes as UNSPECIFIED.

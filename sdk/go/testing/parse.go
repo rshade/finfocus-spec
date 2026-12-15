@@ -201,10 +201,17 @@ func ValidateParseResponse(req *pbc.ParseRequest, resp *pbc.ParseResponse) error
 	if err := validateParseWarnings(resp.GetWarnings()); err != nil {
 		return err
 	}
+	return validateParseResponseTail(req, resp)
+}
+
+func validateParseResponseTail(req *pbc.ParseRequest, resp *pbc.ParseResponse) error {
 	if expiry := resp.GetExpiresAt(); expiry != nil {
 		if err := expiry.CheckValid(); err != nil {
 			return fmt.Errorf("%w: expires_at: %w", ErrInvalidParseResponse, err)
 		}
+	}
+	if IsCanonicalPlanFormat(req.GetFormat()) {
+		return validatePlanResources(req.GetFormat(), resp.GetResources())
 	}
 	return nil
 }

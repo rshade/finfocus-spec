@@ -71,6 +71,10 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - CVSS v3 band counts, where unset means unknown and zero means none known
   - Batches, coverage, and the scorer input
 
+- **[Plan formats](plan-formats.md)** - Terraform Plan JSON, OpenTofu, and CloudFormation change sets
+  - Canonical format names, source identities, and `ParseAction` mapping
+  - Unchanged and unknown properties, and declared-template compatibility
+
 - **[Policy Source](policy-source.md)** - `PolicySourceService.EvaluatePolicies`
   - Write a plugin that reports pass, fail, or not applicable for your own rules
   - The result contract, resource inputs, and conformance

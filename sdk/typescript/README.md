@@ -1275,3 +1275,6 @@ base64 expands content.
 
 See [cost parsing](../../docs/cost-parse.md) for options, parser-only discovery, partial results, selection and
 caching guidance. Vendor parsing belongs to plugins; Terraform and Pulumi ingestion remain core-native.
+Plan helpers (`isCanonicalPlanFormat`, `mapPlanChange`, `validPlanSourceId`, `validatePlanResources`) classify
+Terraform, OpenTofu, and CloudFormation change tokens. They do not parse plan documents.
+See [plan formats](../../docs/plan-formats.md).
