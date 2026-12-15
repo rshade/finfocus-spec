@@ -1183,6 +1183,108 @@ func TestValidateCostBreakdown(t *testing.T) {
 	}
 }
 
+func estimateBreakdown(total float64, breakdown map[string]float64) *pbc.EstimateCostResponse {
+	return &pbc.EstimateCostResponse{
+		Currency:      "USD",
+		CostMonthly:   total,
+		CostBreakdown: breakdown,
+	}
+}
+
+// TestValidateEstimateCostBreakdown applies the shared breakdown rule to
+// cost_monthly. Estimate responses have no dry-run result.
+func TestValidateEstimateCostBreakdown(t *testing.T) {
+	t.Parallel()
+
+	tests := []struct {
+		name         string
+		resp         *pbc.EstimateCostResponse
+		wantErr      error
+		wantContains []string
+	}{
+		{
+			name: "matches_cost_monthly",
+			resp: estimateBreakdown(8.392, map[string]float64{"compute": 7.592, "root_volume": 0.80}),
+		},
+		{
+			name: "empty_is_valid",
+			resp: estimateBreakdown(8, nil),
+		},
+		{
+			name: "zero_total_within_absolute_tolerance",
+			resp: estimateBreakdown(0, map[string]float64{"compute": 0.005}),
+		},
+		{
+			name: "not_compared_with_price_options",
+			resp: func() *pbc.EstimateCostResponse {
+				resp := estimateBreakdown(8, map[string]float64{"compute": 8})
+				resp.PriceOptions = []*pbc.PriceOption{{
+					UnitPrice: 1, MonthlyCost: 1, UpfrontCost: 0, SavingsFraction: 0.5,
+				}}
+				return resp
+			}(),
+		},
+		{
+			name:         "sum_mismatch",
+			resp:         estimateBreakdown(8.392, map[string]float64{"compute": 8.0, "root_volume": 1.0}),
+			wantErr:      pluginsdk.ErrCostBreakdownSumMismatch,
+			wantContains: []string{"EstimateCostResponse", "sum 9", "cost_monthly 8.392"},
+		},
+		{
+			name:    "negative_value",
+			resp:    estimateBreakdown(0, map[string]float64{"compute": -1}),
+			wantErr: pluginsdk.ErrCostBreakdownInvalidValue,
+		},
+		{
+			name:    "nan_value",
+			resp:    estimateBreakdown(8, map[string]float64{"compute": math.NaN()}),
+			wantErr: pluginsdk.ErrCostBreakdownInvalidValue,
+		},
+		{
+			name:    "too_many_entries",
+			resp:    estimateBreakdown(33, uniformCostBreakdown(33, 8)),
+			wantErr: pluginsdk.ErrCostBreakdownTooManyEntries,
+		},
+		{
+			name:    "invalid_key",
+			resp:    estimateBreakdown(1, map[string]float64{"RootVolume": 1}),
+			wantErr: pluginsdk.ErrCostBreakdownInvalidKey,
+		},
+		{
+			name:    "nan_total",
+			resp:    estimateBreakdown(math.NaN(), map[string]float64{"compute": 1}),
+			wantErr: pluginsdk.ErrCostBreakdownSumMismatch,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			err := pluginsdk.ValidateEstimateCostResponse(tt.resp)
+			if tt.wantErr == nil {
+				require.NoError(t, err)
+				return
+			}
+			require.ErrorIs(t, err, tt.wantErr)
+			for _, s := range tt.wantContains {
+				assert.Contains(t, err.Error(), s)
+			}
+		})
+	}
+}
+
+// TestValidateEstimateCostResponse_CostBreakdownZeroAlloc guards a valid
+// estimate breakdown staying allocation-free.
+func TestValidateEstimateCostResponse_CostBreakdownZeroAlloc(t *testing.T) {
+	resp := estimateBreakdown(32, uniformCostBreakdown(32, 64))
+	require.NoError(t, pluginsdk.ValidateEstimateCostResponse(resp))
+
+	allocs := testing.AllocsPerRun(100, func() {
+		_ = pluginsdk.ValidateEstimateCostResponse(resp)
+	})
+	assert.Zero(t, allocs)
+}
+
 // TestValidateGetProjectedCostResponse_CostBreakdownZeroAlloc guards SC-004:
 // validating a full, valid breakdown must not allocate.
 func TestValidateGetProjectedCostResponse_CostBreakdownZeroAlloc(t *testing.T) {

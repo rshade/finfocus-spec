@@ -2487,18 +2487,21 @@ plugins that never set it stay valid.
 
 ### Rules
 
-`ValidateGetProjectedCostResponse` enforces these rules as hard errors:
+`ValidateGetProjectedCostResponse` and `ValidateEstimateCostResponse` enforce these rules as hard
+errors. Both call the same rule. Projected responses compare the sum with `cost_per_month`.
+Estimate responses compare it with `cost_monthly`.
 
 | Rule | Constraint | Error |
 |------|------------|-------|
 | Entry count | At most 32 entries | `ErrCostBreakdownTooManyEntries` |
 | Key format | 1-64 bytes, lowercase snake_case: `[a-z][a-z0-9_]*` | `ErrCostBreakdownInvalidKey` |
 | Values | Finite and `>= 0`, with discounts already applied | `ErrCostBreakdownInvalidValue` |
-| Sum | Within `max(0.01, 0.001 × cost_per_month)` of `cost_per_month` | `ErrCostBreakdownSumMismatch` |
-| Dry run | Empty when `dry_run_result` is set | `ErrCostBreakdownWithDryRun` |
+| Sum | Within `max(0.01, 0.001 × total)` of the monthly total | `ErrCostBreakdownSumMismatch` |
+| Dry run | Empty when `dry_run_result` is set on a projected response | `ErrCostBreakdownWithDryRun` |
 
-Values are monthly costs in the response `currency`, on the same basis as `cost_per_month`. There
-is no per-component currency.
+`EstimateCostResponse` has no dry-run result, so that exclusion does not apply to estimates.
+Values are monthly costs in the response `currency`, on the same basis as the monthly total. There
+is no per-component currency. The map is not checked against `price_options`.
 
 ### Recommended Component Names
 
@@ -2542,6 +2545,24 @@ if errors.Is(err, pluginsdk.ErrCostBreakdownSumMismatch) {
 ```
 
 `billing_detail` is unchanged. Plugins may keep describing components there for human readers.
+
+### Estimate cost breakdown
+
+Use `WithEstimateCostBreakdown`. It copies the map and does not validate. The sum is compared with
+`cost_monthly`. There is no dry-run exclusion on this message.
+
+```go
+resp := pluginsdk.NewEstimateCostResponse(
+    pluginsdk.WithEstimateCost("USD", 8.392),
+    pluginsdk.WithEstimateCostBreakdown(map[string]float64{
+        "compute":     7.592,
+        "root_volume": 0.80,
+    }),
+)
+if err := pluginsdk.ValidateEstimateCostResponse(resp); err != nil {
+    return nil, status.Errorf(codes.Internal, "invalid response: %v", err)
+}
+```
 
 ## Price Option Helpers (price_options)
 

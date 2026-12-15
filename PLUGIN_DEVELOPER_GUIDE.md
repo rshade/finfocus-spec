@@ -491,9 +491,10 @@ message GetProjectedCostResponse {
 - `cost_per_month` should assume 30.44 days (365.25/12)
 - Include billing context in `billing_detail`
 - To report component costs (for example, compute plus a root volume), set `cost_breakdown`
-  (field 15) instead of encoding them in `billing_detail` for machines to parse. `billing_detail`
-  can still describe them for human readers. See
-  [Cost Breakdown Helpers](sdk/go/pluginsdk/README.md#cost-breakdown-helpers-cost_breakdown)
+  (field 15 on `GetProjectedCostResponse`, field 16 on `EstimateCostResponse`) instead of encoding
+  them in `billing_detail` for machines to parse. `billing_detail` can still describe them for
+  human readers. An estimate compares the sum with `cost_monthly` and has no dry-run exclusion.
+  See [Cost Breakdown Helpers](sdk/go/pluginsdk/README.md#cost-breakdown-helpers-cost_breakdown)
 - To report other purchase options for the same resource (on-demand, reservation, savings plan),
   set `price_options` (field 16; field 6 on `EstimateCostResponse`). The list is advisory and is
   never summed into `cost_per_month`. See
@@ -583,6 +584,10 @@ message EstimateCostResponse {
 - The method must be **idempotent** - identical inputs always produce identical outputs
 - Response time should be **<500ms** for standard resource types
 - Monthly cost assumes **730 hours/month** for hourly-billed resources
+- To split `cost_monthly` into components, set `cost_breakdown` (field 16). It uses the same
+  component rules as `GetProjectedCostResponse.cost_breakdown`, compared with `cost_monthly`.
+  This response has no dry-run result. See
+  [Cost Breakdown Helpers](sdk/go/pluginsdk/README.md#estimate-cost-breakdown)
 - Return `InvalidArgument` for invalid resource_type format
 - Return `NotFound` for unsupported resource types
 
@@ -600,7 +605,7 @@ These two RPCs serve different use cases. Understanding when to use each is impo
 | Aspect            | GetProjectedCost                                   | EstimateCost                                |
 | ----------------- | -------------------------------------------------- | ------------------------------------------- |
 | **Input**         | `ResourceDescriptor` (provider, type, SKU, region, attributes `Struct`) | Pulumi resource type + attributes `Struct`  |
-| **Output**        | Unit price, monthly cost, billing detail           | Monthly cost only                           |
+| **Output**        | Unit price, monthly cost, billing detail           | Monthly cost, optional component breakdown  |
 | **Use Case**      | Generic cost projection for any resource           | Pre-deployment "what-if" analysis           |
 | **Resource ID**   | Generic format per provider                        | Pulumi format (`aws:ec2/instance:Instance`) |
 | **Idempotency**   | Not specified                                      | Guaranteed deterministic                    |

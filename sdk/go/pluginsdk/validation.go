@@ -96,20 +96,21 @@ var (
 	ErrMetadataValueControlChar = errors.New("metadata value contains control character")
 )
 
-// Validation error messages for cost_breakdown constraints.
+// Cost breakdown errors are shared with the conformance suite, so plugin
+// self-validation and conformance report the same sentinels.
 var (
 	// ErrCostBreakdownTooManyEntries is returned when cost_breakdown exceeds 32 entries.
-	ErrCostBreakdownTooManyEntries = errors.New("cost_breakdown has too many entries")
+	ErrCostBreakdownTooManyEntries = plugintesting.ErrCostBreakdownTooManyEntries
 	// ErrCostBreakdownInvalidKey is returned when a component name is not 1-64 bytes
 	// of lowercase snake_case ([a-z][a-z0-9_]*).
-	ErrCostBreakdownInvalidKey = errors.New("cost_breakdown key is invalid")
+	ErrCostBreakdownInvalidKey = plugintesting.ErrCostBreakdownInvalidKey
 	// ErrCostBreakdownInvalidValue is returned when a component value is NaN, infinite, or negative.
-	ErrCostBreakdownInvalidValue = errors.New("cost_breakdown value is invalid")
-	// ErrCostBreakdownSumMismatch is returned when the components do not sum to
-	// cost_per_month within max(0.01, 0.001 * cost_per_month).
-	ErrCostBreakdownSumMismatch = errors.New("cost_breakdown does not sum to cost_per_month")
+	ErrCostBreakdownInvalidValue = plugintesting.ErrCostBreakdownInvalidValue
+	// ErrCostBreakdownSumMismatch is returned when the components do not sum to the
+	// parent monthly total within max(0.01, 0.001 * total).
+	ErrCostBreakdownSumMismatch = plugintesting.ErrCostBreakdownSumMismatch
 	// ErrCostBreakdownWithDryRun is returned when cost_breakdown is set alongside dry_run_result.
-	ErrCostBreakdownWithDryRun = errors.New("cost_breakdown must be empty for dry-run responses")
+	ErrCostBreakdownWithDryRun = plugintesting.ErrCostBreakdownWithDryRun
 
 	// ErrPriceOptionNil is returned when a price_options entry is nil.
 	ErrPriceOptionNil = errors.New("price_options entry is nil")
@@ -157,18 +158,6 @@ const (
 	// 1024 bytes allows structured values (comma-separated lists, short JSON)
 	// while keeping total response size bounded (32 * 1024 = 32 KiB worst case).
 	maxMetadataValueLen = 1024
-)
-
-// Cost breakdown validation limits.
-const (
-	// maxCostBreakdownEntries matches the metadata entry limit.
-	maxCostBreakdownEntries = maxMetadataEntries
-	// maxCostBreakdownKeyLen matches the metadata key length limit.
-	maxCostBreakdownKeyLen = maxMetadataKeyLen
-	// costBreakdownAbsTolerance absorbs per-component rounding to cents on small totals.
-	costBreakdownAbsTolerance = 0.01
-	// costBreakdownRelTolerance (0.1%) absorbs float and upstream rounding on large totals.
-	costBreakdownRelTolerance = 0.001
 )
 
 // ValidateProjectedCostRequest validates a GetProjectedCostRequest for required fields.
@@ -578,9 +567,12 @@ func validatePredictionInterval(
 //  1. Response nil check
 //  2. Spot risk score validation (structural + semantic)
 //  3. On-demand equivalent validation (if present): finite, non-negative, DYNAMIC only
-//  4. price_options validation (if set): no nil entries, finite non-negative
-//     prices, finite savings_fraction. Never compared to cost_monthly.
-//  5. region_prices rows (if set): region present, finite non-negative prices, ISO 4217 currency.
+//  4. cost_breakdown validation (if set): entry count, key format, finite
+//     non-negative values, sum matches cost_monthly within tolerance.
+//     Estimate responses have no dry-run result.
+//  5. price_options validation (if set): no nil entries, finite non-negative
+//     prices, finite savings_fraction. Never compared to cost_monthly or cost_breakdown.
+//  6. region_prices rows (if set): region present, finite non-negative prices, ISO 4217 currency.
 //     The rows are advisory and never summed into cost_monthly.
 //
 // Semantic rule enforced: spot_interruption_risk_score must only be non-zero
@@ -601,6 +593,13 @@ func ValidateEstimateCostResponse(resp *pbc.EstimateCostResponse) error {
 	}
 	if err := validateOnDemandEquivalent(resp.OnDemandEquivalentMonthlyCost, resp.GetPricingCategory()); err != nil {
 		return err
+	}
+
+	// Guarding here keeps the common no-breakdown path free of a non-inlined call.
+	if breakdown := resp.GetCostBreakdown(); len(breakdown) > 0 {
+		if err := validateEstimateCostBreakdown(resp); err != nil {
+			return err
+		}
 	}
 
 	if len(resp.GetPriceOptions()) > 0 {
@@ -709,8 +708,8 @@ func ValidateGetProjectedCostResponse(resp *pbc.GetProjectedCostResponse) error 
 
 	// Guarding here keeps the common no-breakdown path free of a non-inlined call.
 	if breakdown := resp.GetCostBreakdown(); len(breakdown) > 0 {
-		if err := validateCostBreakdown(breakdown, costPerMonth, resp.GetDryRunResult() != nil); err != nil {
-			return fmt.Errorf("GetProjectedCostResponse: %w", err)
+		if err := validateProjectedCostBreakdown(resp); err != nil {
+			return err
 		}
 	}
 
@@ -853,35 +852,23 @@ func validateMetadataEntry(k, v string) error {
 	return nil
 }
 
-// validateCostBreakdown validates cost_breakdown against costPerMonth, which the
-// caller has already checked is finite and non-negative. Entries are checked
-// before the sum, so a NaN component reports ErrCostBreakdownInvalidValue rather
-// than a sum mismatch. If multiple entries are invalid, the reported entry is
-// non-deterministic due to Go map iteration order.
-func validateCostBreakdown(breakdown map[string]float64, costPerMonth float64, isDryRun bool) error {
-	if len(breakdown) == 0 {
-		return nil
+// validateProjectedCostBreakdown and validateEstimateCostBreakdown hold the
+// fmt.Errorf wrap for cost_breakdown. Wrapping inline in the public validators
+// grows their stack frames. The shared rule lives in plugintesting.
+func validateProjectedCostBreakdown(resp *pbc.GetProjectedCostResponse) error {
+	if err := plugintesting.ValidateCostBreakdown(
+		resp.GetCostBreakdown(), resp.GetCostPerMonth(), "cost_per_month", resp.GetDryRunResult() != nil,
+	); err != nil {
+		return fmt.Errorf("GetProjectedCostResponse: %w", err)
 	}
-	if isDryRun {
-		return ErrCostBreakdownWithDryRun
-	}
-	if len(breakdown) > maxCostBreakdownEntries {
-		return fmt.Errorf("%w: got %d, max %d",
-			ErrCostBreakdownTooManyEntries, len(breakdown), maxCostBreakdownEntries)
-	}
+	return nil
+}
 
-	var sum float64
-	for k, v := range breakdown {
-		if err := validateCostBreakdownEntry(k, v); err != nil {
-			return err
-		}
-		sum += v
-	}
-
-	tol := max(costBreakdownAbsTolerance, costBreakdownRelTolerance*costPerMonth)
-	if math.Abs(sum-costPerMonth) > tol {
-		return fmt.Errorf("%w: sum %g, cost_per_month %g, tolerance %g",
-			ErrCostBreakdownSumMismatch, sum, costPerMonth, tol)
+func validateEstimateCostBreakdown(resp *pbc.EstimateCostResponse) error {
+	if err := plugintesting.ValidateCostBreakdown(
+		resp.GetCostBreakdown(), resp.GetCostMonthly(), "cost_monthly", false,
+	); err != nil {
+		return fmt.Errorf("EstimateCostResponse: %w", err)
 	}
 	return nil
 }
@@ -986,38 +973,6 @@ func checkPriceOptionAmount(i int, field string, v float64) error {
 	if math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
 		return fmt.Errorf("%w: price_options[%d].%s %v must be finite and non-negative",
 			ErrPriceOptionInvalidValue, i, field, v)
-	}
-	return nil
-}
-
-// validateCostBreakdownEntry validates one component name and its monthly cost.
-func validateCostBreakdownEntry(k string, v float64) error {
-	if err := validateCostBreakdownKey(k); err != nil {
-		return err
-	}
-	if math.IsNaN(v) || math.IsInf(v, 0) || v < 0 {
-		return fmt.Errorf("%w: key %q value %v must be finite and non-negative",
-			ErrCostBreakdownInvalidValue, k, v)
-	}
-	return nil
-}
-
-// validateCostBreakdownKey checks that k is 1-64 bytes of lowercase snake_case:
-// a first byte in a-z, then bytes in a-z, 0-9, or '_'.
-func validateCostBreakdownKey(k string) error {
-	if len(k) == 0 || len(k) > maxCostBreakdownKeyLen {
-		return fmt.Errorf("%w: key %q is %d bytes, want 1-%d",
-			ErrCostBreakdownInvalidKey, k, len(k), maxCostBreakdownKeyLen)
-	}
-	if k[0] < 'a' || k[0] > 'z' {
-		return fmt.Errorf("%w: key %q byte 0 must be a-z", ErrCostBreakdownInvalidKey, k)
-	}
-	for i := 1; i < len(k); i++ {
-		c := k[i]
-		if (c < 'a' || c > 'z') && (c < '0' || c > '9') && c != '_' {
-			return fmt.Errorf("%w: key %q byte %d (0x%02X) must be a-z, 0-9, or _",
-				ErrCostBreakdownInvalidKey, k, i, c)
-		}
 	}
 	return nil
 }

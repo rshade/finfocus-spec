@@ -207,6 +207,186 @@ func TestCostBreakdownWireCompat(t *testing.T) {
 	})
 }
 
+// TestEstimateCostBreakdown verifies that a mock configured with breakdown
+// weights returns components scaled to cost_monthly over gRPC.
+func TestEstimateCostBreakdown(t *testing.T) {
+	plugin := plugintesting.NewMockPlugin()
+	plugin.EstimateCostBreakdown = map[string]float64{"compute": 3, "root_volume": 1}
+
+	harness := plugintesting.NewTestHarness(plugin)
+	harness.Start(t)
+	defer harness.Stop()
+
+	resp, err := harness.Client().EstimateCost(context.Background(), estimateRequest())
+	require.NoError(t, err)
+	require.Positive(t, resp.GetCostMonthly())
+
+	breakdown := resp.GetCostBreakdown()
+	require.Len(t, breakdown, 2)
+	assert.InDelta(t, 3.0, breakdown["compute"]/breakdown["root_volume"], 1e-9)
+	assert.InDelta(t, resp.GetCostMonthly(), breakdown["compute"]+breakdown["root_volume"], 1e-9)
+	require.NoError(t, pluginsdk.ValidateEstimateCostResponse(resp))
+	require.NoError(t, plugintesting.ValidateEstimateCostResponse(resp))
+}
+
+// TestEstimateCostBreakdown_Nil verifies that a mock without breakdown weights
+// returns an empty breakdown.
+func TestEstimateCostBreakdown_Nil(t *testing.T) {
+	harness := plugintesting.NewTestHarness(plugintesting.NewMockPlugin())
+	harness.Start(t)
+	defer harness.Stop()
+
+	resp, err := harness.Client().EstimateCost(context.Background(), estimateRequest())
+	require.NoError(t, err)
+	assert.Empty(t, resp.GetCostBreakdown())
+	require.NoError(t, plugintesting.ValidateEstimateCostResponse(resp))
+}
+
+// TestEstimateCostBreakdown_InvalidWeights verifies that weights no scaling can
+// make valid are reported as a FailedPrecondition configuration error.
+func TestEstimateCostBreakdown_InvalidWeights(t *testing.T) {
+	plugin := plugintesting.NewMockPlugin()
+	plugin.EstimateCostBreakdown = map[string]float64{"compute": 0}
+
+	_, err := plugin.EstimateCost(context.Background(), estimateRequest())
+	require.Error(t, err)
+	assert.Equal(t, codes.FailedPrecondition, status.Code(err))
+	assert.Contains(t, err.Error(), "EstimateCostBreakdown")
+}
+
+// TestEstimateCostBreakdown_Copy verifies that a caller mutating the returned
+// map does not change the next response.
+func TestEstimateCostBreakdown_Copy(t *testing.T) {
+	plugin := plugintesting.NewMockPlugin()
+	plugin.EstimateCostBreakdown = map[string]float64{"compute": 1}
+
+	first, err := plugin.EstimateCost(context.Background(), estimateRequest())
+	require.NoError(t, err)
+	first.CostBreakdown["compute"] = -1
+
+	second, err := plugin.EstimateCost(context.Background(), estimateRequest())
+	require.NoError(t, err)
+	assert.Positive(t, second.GetCostBreakdown()["compute"])
+	require.NoError(t, pluginsdk.ValidateEstimateCostResponse(second))
+}
+
+// TestBatchEstimateCostBreakdown verifies that the batch path carries the
+// breakdown inside CostData.estimate.
+func TestBatchEstimateCostBreakdown(t *testing.T) {
+	plugin := plugintesting.NewMockPlugin()
+	plugin.EstimateCostBreakdown = map[string]float64{"compute": 3, "root_volume": 1}
+
+	harness := plugintesting.NewTestHarness(plugin)
+	harness.Start(t)
+	defer harness.Stop()
+
+	resp, err := harness.Client().BatchCost(context.Background(), &pbc.BatchCostRequest{
+		QueryType: pbc.CostQueryType_COST_QUERY_TYPE_ESTIMATE,
+		Resources: []*pbc.ResourceDescriptor{
+			plugintesting.CreateResourceDescriptor("aws", "ec2", "t3.micro", "us-east-1"),
+		},
+	})
+	require.NoError(t, err)
+	require.Len(t, resp.GetResults(), 1)
+
+	estimate := resp.GetResults()[0].GetCostData().GetEstimate()
+	require.NotNil(t, estimate)
+	require.Len(t, estimate.GetCostBreakdown(), 2)
+	require.NoError(t, pluginsdk.ValidateEstimateCostResponse(estimate))
+	require.NoError(t, plugintesting.ValidateEstimateCostResponse(estimate))
+}
+
+// TestEstimateCostBreakdownWireCompat verifies that an empty breakdown adds no
+// field 16 bytes, and that a populated breakdown round-trips.
+func TestEstimateCostBreakdownWireCompat(t *testing.T) {
+	const fieldNumber = 16
+
+	t.Run("EmptyBreakdownOmitsField", func(t *testing.T) {
+		for _, breakdown := range []map[string]float64{nil, {}} {
+			data, err := proto.Marshal(&pbc.EstimateCostResponse{
+				Currency:      "USD",
+				CostMonthly:   8.0,
+				CostBreakdown: breakdown,
+			})
+			require.NoError(t, err)
+
+			for b := data; len(b) > 0; {
+				num, _, n := protowire.ConsumeField(b)
+				require.GreaterOrEqual(t, n, 0, "malformed wire data")
+				assert.NotEqual(t, protowire.Number(fieldNumber), num)
+				b = b[n:]
+			}
+		}
+	})
+
+	t.Run("PopulatedBreakdownRoundTrips", func(t *testing.T) {
+		original := &pbc.EstimateCostResponse{
+			Currency:      "USD",
+			CostMonthly:   8.392,
+			CostBreakdown: map[string]float64{"compute": 7.592, "root_volume": 0.80},
+		}
+		data, err := proto.Marshal(original)
+		require.NoError(t, err)
+
+		decoded := &pbc.EstimateCostResponse{}
+		require.NoError(t, proto.Unmarshal(data, decoded))
+		assert.True(t, proto.Equal(original, decoded))
+	})
+}
+
+// TestValidateCostBreakdownShared locks the rule the projected and estimate
+// validators both call: dry-run rejection stays on the shared function, and an
+// estimate total is named cost_monthly.
+func TestValidateCostBreakdownShared(t *testing.T) {
+	err := plugintesting.ValidateCostBreakdown(
+		map[string]float64{"compute": 1}, 1, "cost_per_month", true,
+	)
+	require.ErrorIs(t, err, plugintesting.ErrCostBreakdownWithDryRun)
+
+	require.NoError(t, plugintesting.ValidateCostBreakdown(nil, 1, "cost_per_month", true))
+
+	err = plugintesting.ValidateCostBreakdown(
+		map[string]float64{"compute": 2}, 1, "cost_monthly", false,
+	)
+	require.ErrorIs(t, err, plugintesting.ErrCostBreakdownSumMismatch)
+	assert.Contains(t, err.Error(), "cost_monthly 1")
+
+	valid := map[string]float64{"compute": 7.592, "root_volume": 0.80}
+	require.NoError(t, plugintesting.ValidateCostBreakdown(valid, 8.392, "cost_monthly", false))
+	allocs := testing.AllocsPerRun(100, func() {
+		_ = plugintesting.ValidateCostBreakdown(valid, 8.392, "cost_monthly", false)
+	})
+	assert.Zero(t, allocs)
+}
+
+// TestHarnessEstimateCostBreakdown applies the shared rule inside the
+// conformance validator. A negative monthly total keeps the existing harness
+// error, which is reported before the component sum.
+func TestHarnessEstimateCostBreakdown(t *testing.T) {
+	err := plugintesting.ValidateEstimateCostResponse(&pbc.EstimateCostResponse{
+		Currency:      "USD",
+		CostMonthly:   10,
+		CostBreakdown: map[string]float64{"compute": 12},
+	})
+	require.ErrorIs(t, err, plugintesting.ErrCostBreakdownSumMismatch)
+	assert.Contains(t, err.Error(), "cost_monthly")
+
+	require.NoError(t, plugintesting.ValidateEstimateCostResponse(&pbc.EstimateCostResponse{
+		Currency:      "USD",
+		CostMonthly:   10,
+		CostBreakdown: map[string]float64{"compute": 6, "storage": 4},
+	}))
+
+	err = plugintesting.ValidateEstimateCostResponse(&pbc.EstimateCostResponse{
+		Currency:      "USD",
+		CostMonthly:   -1,
+		CostBreakdown: map[string]float64{"compute": 0},
+	})
+	require.Error(t, err)
+	require.NotErrorIs(t, err, plugintesting.ErrCostBreakdownSumMismatch)
+	assert.Contains(t, err.Error(), "cannot be negative")
+}
+
 // BenchmarkMockGetProjectedCost_CostBreakdown measures the mock's breakdown
 // weight scaling by calling GetProjectedCost directly, without gRPC overhead.
 func BenchmarkMockGetProjectedCost_CostBreakdown(b *testing.B) {

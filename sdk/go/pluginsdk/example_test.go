@@ -551,6 +551,29 @@ func ExampleDecodePolicy() {
 	// invalid allocation policy: unknown field "node_split.cpu"
 }
 
+// ExampleWithEstimateCostBreakdown reports an estimate's compute and root volume
+// as separate components of cost_monthly, then validates the response.
+func ExampleWithEstimateCostBreakdown() {
+	resp := pluginsdk.NewEstimateCostResponse(
+		pluginsdk.WithEstimateCost("USD", 8.392),
+		pluginsdk.WithEstimateCostBreakdown(map[string]float64{
+			"compute":     7.592,
+			"root_volume": 0.80,
+		}),
+	)
+
+	breakdown := resp.GetCostBreakdown()
+	for _, name := range slices.Sorted(maps.Keys(breakdown)) {
+		fmt.Printf("%s: %.3f %s\n", name, breakdown[name], resp.GetCurrency())
+	}
+	fmt.Println("valid:", pluginsdk.ValidateEstimateCostResponse(resp))
+
+	// Output:
+	// compute: 7.592 USD
+	// root_volume: 0.800 USD
+	// valid: <nil>
+}
+
 // ExampleWithProjectedCostBreakdown reports an EC2 instance's compute and root
 // volume as separate components of cost_per_month, then validates the response.
 func ExampleWithProjectedCostBreakdown() {

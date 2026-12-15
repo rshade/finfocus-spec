@@ -1492,14 +1492,10 @@ message EstimateCostRequest {
 // EstimateCostResponse contains the estimated monthly cost for a resource
 // based on the provided configuration.
 //
-// Future versions may add an optional cost breakdown (e.g., compute vs storage).
-// It MUST follow the rules of GetProjectedCostResponse.cost_breakdown
-// (key format, non-negative values, sum tolerance) for consistency, and it
-// MUST use field 16 or later: field 6 is price_options, field 7 is
-// region_prices, field 8 is on_demand_equivalent_monthly_cost, and fields 9 to
-// 15 are the support lifecycle and license fields.
-// A cost breakdown splits cost_monthly into components; price_options lists
-// other prices. They are different fields.
+// cost_breakdown (field 16) splits cost_monthly into components. It follows
+// the rules of GetProjectedCostResponse.cost_breakdown (key format,
+// non-negative values, sum tolerance) and compares the sum with cost_monthly.
+// price_options lists other prices. The two fields are not compared.
 message EstimateCostResponse {
   // The currency of the cost, as an ISO 4217 currency code.
   // Typically "USD" but depends on the plugin's pricing source.
@@ -1588,6 +1584,27 @@ message EstimateCostResponse {
   string license_product = 13;
   string license_edition = 14;
   string license_publisher = 15;
+
+  // cost_breakdown reports the monthly cost of each named component that makes
+  // up cost_monthly (for example, compute plus a root volume).
+  //
+  // Semantics match GetProjectedCostResponse.cost_breakdown, with cost_monthly
+  // in place of cost_per_month:
+  //   - Empty map: no breakdown available. This does NOT mean zero cost.
+  //   - Values are monthly costs in currency, on the same basis as cost_monthly.
+  //   - When non-empty, values sum to cost_monthly within
+  //     max(0.01, 0.001 * cost_monthly).
+  //   - Discounts and credits are already applied. There are no negative entries.
+  //   - At most 32 entries. Keys are 1-64 bytes of lowercase snake_case
+  //     ([a-z][a-z0-9_]*). Values are finite and non-negative.
+  //
+  // This message has no dry-run result. The dry-run exclusion on
+  // GetProjectedCostResponse.cost_breakdown does not apply here.
+  //
+  // price_options lists other prices and is not checked against this map.
+  //
+  // Backward compatibility: empty when unset. Older consumers skip the field.
+  map<string, double> cost_breakdown = 16;
 }
 
 // =============================================================================

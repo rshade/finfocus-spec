@@ -2866,6 +2866,44 @@ func TestWithProjectedCostBreakdown(t *testing.T) {
 	})
 }
 
+// TestWithEstimateCostBreakdown tests the estimate cost_breakdown option: population,
+// nil/empty handling, and copy semantics.
+func TestWithEstimateCostBreakdown(t *testing.T) {
+	t.Parallel()
+
+	ec2 := func() map[string]float64 {
+		return map[string]float64{"compute": 7.592, "root_volume": 0.80}
+	}
+
+	t.Run("ec2_example", func(t *testing.T) {
+		t.Parallel()
+		resp := pluginsdk.NewEstimateCostResponse(
+			pluginsdk.WithEstimateCost("USD", 8.392),
+			pluginsdk.WithEstimateCostBreakdown(ec2()),
+		)
+		assert.Equal(t, ec2(), resp.GetCostBreakdown())
+		assert.InDelta(t, 8.392, resp.GetCostMonthly(), 0)
+		require.NoError(t, pluginsdk.ValidateEstimateCostResponse(resp))
+	})
+
+	t.Run("nil_and_empty_leave_field_empty", func(t *testing.T) {
+		t.Parallel()
+		for _, breakdown := range []map[string]float64{nil, {}} {
+			resp := pluginsdk.NewEstimateCostResponse(pluginsdk.WithEstimateCostBreakdown(breakdown))
+			assert.Empty(t, resp.GetCostBreakdown())
+		}
+	})
+
+	t.Run("copies_input_map", func(t *testing.T) {
+		t.Parallel()
+		input := ec2()
+		resp := pluginsdk.NewEstimateCostResponse(pluginsdk.WithEstimateCostBreakdown(input))
+		input["compute"] = 100
+		input["network"] = 1
+		assert.Equal(t, ec2(), resp.GetCostBreakdown())
+	})
+}
+
 // reservationOption returns a 1-year reservation for a 0.096/hour Consumption price.
 func reservationOption() *pbc.PriceOption {
 	return &pbc.PriceOption{

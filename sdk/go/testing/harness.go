@@ -431,6 +431,12 @@ func ValidateEstimateCostResponse(response *pbc.EstimateCostResponse) error {
 		return fmt.Errorf("cost_monthly cannot be negative: %f", response.GetCostMonthly())
 	}
 
+	if breakdown := response.GetCostBreakdown(); len(breakdown) > 0 {
+		if err := ValidateCostBreakdown(breakdown, response.GetCostMonthly(), "cost_monthly", false); err != nil {
+			return err
+		}
+	}
+
 	if rows := response.GetRegionPrices(); len(rows) > 0 {
 		if err := ValidateRegionPrices(rows); err != nil {
 			return err
