@@ -157,16 +157,23 @@ them (`aws`, `azure`, `gcp`, `kubernetes`, `custom`) and must also appear in `pr
 `providers` is empty or `*`. An entry is compared with the descriptor's `resource_type` exactly as
 the host sends it, so list every form your `Supports` accepts. `*` matches any run of characters,
 including `/` and `:`; `?` matches one character; matching is case-sensitive and covers the whole
-type. `billing_modes` and `regions` must be empty here.
+type.
 
-The list is a hint. A host skips the plugin for a resource only when the list has a key for the
-resource's cloud and no entry matches; otherwise it calls `Supports`, whose answer is final. Leave
-a cloud out to give no hint for it. Do not list a type that `Supports` declines in every region and
-for every SKU, and do not leave out a type it accepts: the host would skip the plugin and the cost
-would go missing. The Standard check `RPCCorrectness_SupportedResourcesMatchSupports` catches the
-second mistake for the sample resource. A malformed list fails `Serve` before listen, a provider
-that returns one gets `codes.Internal` and the message `plugin reported invalid supported
-resources`, and the list never appears in the legacy metadata map.
+Optional `billing_modes` and `regions` narrow that hint. Billing modes are the manifest names,
+matched exactly (`per_hour`, `spot`). Regions are 2 to 30 characters, matched exactly and
+case-sensitively. Neither field uses `*` or `?`. Leave a list empty to give no hint for that
+dimension. A host that omits the region or the billing mode still asks `Supports`. Set one
+dimension with `pluginsdk.WithSupportedBillingModes` or `pluginsdk.WithSupportedRegions`.
+
+The list is a hint. A host skips the plugin only when the list has a key for the resource's cloud
+and the type misses, or a non-empty region or billing-mode list excludes the value the host asked
+about. Otherwise it calls `Supports`, whose answer is final. Leave a cloud out to give no hint for
+it. Do not list a type, region, or billing mode that `Supports` declines for every other dimension,
+and do not leave out one it accepts: the host would skip the plugin and the cost would go missing.
+The Standard check `RPCCorrectness_SupportedResourcesMatchSupports` catches a hidden type or region
+for the sample resource. It judges billing modes only when the suite supplies one. A malformed list
+fails `Serve` before listen, a provider that returns one gets `codes.Internal` and the message
+`plugin reported invalid supported resources`, and the list never appears in the legacy metadata map.
 
 ```go
 info := pluginsdk.NewPluginInfo("widget-pricer", "v1.0.0",
@@ -1652,7 +1659,9 @@ and the plugin reports it in `GetPluginInfoResponse`:
 | `supported_lifecycle` | 9 | `pluginsdk.WithSupportedLifecycle` (lifecycle source) |
 | `supported_vulnerabilities` | 10 | `pluginsdk.WithSupportedVulnerabilities` (vulnerability source) |
 
-The entry format is the same for all three. A host skips a source only when the map has a key for the
+The resource-type format is the same for all three. On `supported_lifecycle` and
+`supported_vulnerabilities`, `billing_modes` and `regions` must be empty. On `supported_resources`
+those lists are optional exact filters. A host skips a source only when the map has a key for the
 resource's provider and no entry matches its resource type (`pluginsdk.AdvertisesLifecycle` and
 `AdvertisesVulnerabilities`). A missing map or a missing key means the host asks the source. The license
 entitlement service has no coverage map, because it is not resource-scoped.

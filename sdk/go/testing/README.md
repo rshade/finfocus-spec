@@ -1072,9 +1072,12 @@ The conformance suite provides multi-level validation across four test categorie
 - `RPCCorrectness_SupportedResourcesMatchSupports` - Reads `supported_resources` from the harness's one
   `GetPluginInfo` call (Standard). It fails on a malformed list (`ErrInvalidSupportedResources`), on a
   Supports error, and when the list has a key for the sample resource's cloud, Supports (any capability)
-  accepts the sample, and no entry matches its type (`ErrSupportedResourcesHideType`). It passes when plugin
-  info is unimplemented, there is no list or no key for that cloud, or Supports declines the sample. A listed
-  type that Supports always declines cannot be found by one probe and is not checked.
+  accepts the sample, and no entry matches its type (`ErrSupportedResourcesHideType`) or a non-empty region
+  list excludes the sample region (`ErrSupportedResourcesHideRegion`). A non-empty billing-mode list is
+  judged only when `WithBillingMode` supplies a mode (`ErrSupportedResourcesHideBillingMode`); an empty
+  mode does not. It passes when plugin info is unimplemented, there is no list or no key for that cloud,
+  or Supports declines the sample. A listed type that Supports always declines cannot be found by one
+  probe and is not checked.
 - `RPCCorrectness_GetRecommendations_Pagination` - Pagination token handling
 - `RPCCorrectness_GetRecommendations_Filtering` - Filter criteria validation
 - `RPCCorrectness_GetRecommendations_ActionDetails` - Action type details

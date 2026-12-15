@@ -101,6 +101,7 @@ type TestHarness struct {
 	sampleResource      *pbc.ResourceDescriptor
 	expectedName        string
 	manifestSpecVersion string
+	billingModeHint     string
 	capabilities        capabilityProfile
 }
 

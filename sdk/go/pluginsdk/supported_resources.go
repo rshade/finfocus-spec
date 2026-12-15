@@ -45,16 +45,46 @@ func WithSupportedResources(resources map[string]*pbc.ProviderResources) PluginI
 // to any already set for it. The patterns are copied.
 func WithSupportedResourceTypes(provider string, patterns ...string) PluginInfoOption {
 	return func(info *PluginInfo) {
-		if info.SupportedResources == nil {
-			info.SupportedResources = make(map[string]*pbc.ProviderResources)
-		}
-		entry := info.SupportedResources[provider]
-		if entry == nil {
-			entry = &pbc.ProviderResources{}
-			info.SupportedResources[provider] = entry
-		}
+		entry := ensureSupportedEntry(info, provider)
 		entry.ResourceTypes = append(entry.ResourceTypes, patterns...)
 	}
+}
+
+// WithSupportedBillingModes replaces the billing modes advertised for one cloud.
+// An empty list clears that dimension, which is no hint. The modes are copied.
+func WithSupportedBillingModes(provider string, modes ...string) PluginInfoOption {
+	return func(info *PluginInfo) {
+		ensureSupportedEntry(info, provider).BillingModes = copyFilter(modes)
+	}
+}
+
+// WithSupportedRegions replaces the regions advertised for one cloud. An empty
+// list clears that dimension, which is no hint. The regions are copied.
+func WithSupportedRegions(provider string, regions ...string) PluginInfoOption {
+	return func(info *PluginInfo) {
+		ensureSupportedEntry(info, provider).Regions = copyFilter(regions)
+	}
+}
+
+func ensureSupportedEntry(info *PluginInfo, provider string) *pbc.ProviderResources {
+	if info.SupportedResources == nil {
+		info.SupportedResources = make(map[string]*pbc.ProviderResources)
+	}
+	entry := info.SupportedResources[provider]
+	if entry == nil {
+		entry = &pbc.ProviderResources{}
+		info.SupportedResources[provider] = entry
+	}
+	return entry
+}
+
+// copyFilter copies values and returns nil for an empty list, so a cleared
+// dimension stays absent rather than an empty hint.
+func copyFilter(values []string) []string {
+	if len(values) == 0 {
+		return nil
+	}
+	return append([]string(nil), values...)
 }
 
 // MatchResourceTypePattern reports whether resourceType matches a
@@ -71,6 +101,22 @@ func MatchResourceTypePattern(pattern, resourceType string) bool {
 // stays final either way. It does not validate the list and does not allocate.
 func AdvertisesResourceType(info *pbc.GetPluginInfoResponse, provider, resourceType string) bool {
 	return advertisesCoverage(info.GetSupportedResources(), provider, resourceType)
+}
+
+// AdvertisesResource reports whether a host should ask this plugin's Supports about
+// a resource, including optional region and billing-mode filters. It is true when
+// info is nil, lists no supported resources, or has no key for provider. It is false
+// when the cloud is listed and no resource type matches, or the request names a
+// region or billing mode that a non-empty list excludes. An empty region or
+// billingMode does not exclude the plugin. Supports stays final. It delegates to
+// plugintesting.AdvertisesSupportedResource and does not allocate.
+// AdvertisesResourceType ignores both dimensions.
+func AdvertisesResource(
+	info *pbc.GetPluginInfoResponse, provider, resourceType, region, billingMode string,
+) bool {
+	return plugintesting.AdvertisesSupportedResource(
+		info.GetSupportedResources(), provider, resourceType, region, billingMode,
+	)
 }
 
 // WithSupportedLifecycle sets the resource types the plugin's lifecycle source covers,

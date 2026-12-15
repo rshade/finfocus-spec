@@ -7413,17 +7413,23 @@ type GetPluginInfoResponse struct {
 	// An empty list means the plugin advertises no settings.
 	// Entries are not copied into metadata. Secret values do not belong in metadata.
 	Settings []*PluginSetting `protobuf:"bytes,7,rep,name=settings,proto3" json:"settings,omitempty"`
-	// supported_resources lists, per cloud, the resource types this plugin prices.
+	// supported_resources lists, per cloud, the resource types this plugin prices,
+	// and optionally the billing modes and regions it prices them in.
 	// It is a pre-filter hint for hosts; Supports stays the authority.
 	//
 	// Keys are clouds, as in ResourceDescriptor.provider ("aws", "azure", "gcp",
 	// "kubernetes", "custom"). When providers is non-empty and has no "*", every
 	// key must also be in providers.
 	//
-	// A host may skip this plugin for a resource only when this map has a key for
-	// the resource's provider and no resource_types entry matches its
-	// resource_type. Otherwise the host calls Supports, whose answer is final. An
-	// empty map, or a missing key for a cloud, means no hint for that cloud.
+	// A host may skip this plugin only when this map has a key for the resource's
+	// provider and any of these holds: no resource_types entry matches its
+	// resource_type; regions is non-empty, the request names a region, and that
+	// region is not listed; or billing_modes is non-empty, the request names a
+	// billing mode, and that mode is not listed. An empty map, or a missing key,
+	// means no hint for that cloud. An empty regions list or an empty
+	// billing_modes list means no hint for that dimension. A request that omits
+	// the region or the billing mode does not fail that dimension. Otherwise the
+	// host calls Supports, whose answer is final.
 	//
 	// Each resource_types entry is matched against ResourceDescriptor.resource_type
 	// exactly as the host sends it, so list every form Supports accepts (for
@@ -7431,18 +7437,26 @@ type GetPluginInfoResponse struct {
 	// characters, including "/" and ":"; "?" matches one character; there are no
 	// classes or escapes. Entries are 1-256 characters from [A-Za-z0-9_:/*?-],
 	// starting with a letter, "*", or "?"; 1-1024 unique entries per key.
-	// billing_modes and regions must be empty here; they are reserved.
 	//
-	// Do not list a type that Supports declines in every region and for every SKU.
-	// The list is not copied into metadata.
+	// billing_modes entries are manifest billing modes, matched exactly, with at
+	// most one of each (for example "per_hour" or "spot"). regions entries are
+	// 2-30 characters, matched exactly and case-sensitively, with 1-1024 unique
+	// entries. Neither field uses "*" or "?".
+	//
+	// Do not list a type, region, or billing mode that Supports declines for every
+	// other dimension, and do not omit one Supports accepts when the request names
+	// it. The list is not copied into metadata.
 	SupportedResources map[string]*ProviderResources `protobuf:"bytes,8,rep,name=supported_resources,json=supportedResources,proto3" json:"supported_resources,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// supported_lifecycle lists, per cloud, the resource types a plugin that
-	// implements SupportLifecycleSourceService covers. Same entry rules as
-	// supported_resources, except keys need not be in providers. A host may skip
-	// the source only when this map has a key for the resource's provider and no
-	// entry matches. An empty map, or a missing key, means no hint.
+	// implements SupportLifecycleSourceService covers. Resource type entries follow
+	// the supported_resources rules. Keys need not be in providers. billing_modes
+	// and regions must be empty. A host may skip the source only when this map has
+	// a key for the resource's provider and no entry matches. An empty map, or a
+	// missing key, means no hint.
 	SupportedLifecycle map[string]*ProviderResources `protobuf:"bytes,9,rep,name=supported_lifecycle,json=supportedLifecycle,proto3" json:"supported_lifecycle,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// supported_vulnerabilities is the same for VulnerabilitySourceService.
+	// supported_vulnerabilities is the same kind of list for
+	// VulnerabilitySourceService. Resource type entries follow supported_resources.
+	// billing_modes and regions must be empty.
 	SupportedVulnerabilities map[string]*ProviderResources `protobuf:"bytes,10,rep,name=supported_vulnerabilities,json=supportedVulnerabilities,proto3" json:"supported_vulnerabilities,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields            protoimpl.UnknownFields
 	sizeCache                protoimpl.SizeCache

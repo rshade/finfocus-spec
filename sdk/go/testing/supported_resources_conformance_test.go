@@ -72,15 +72,34 @@ func supportedResourcesCheck(t *testing.T) plugintesting.ConformanceSuiteTest {
 
 func runSupportedResourcesCheck(t *testing.T, impl pbc.CostSourceServiceServer) plugintesting.TestResult {
 	t.Helper()
-	harness := plugintesting.NewTestHarness(impl)
-	harness.Start(t)
-	defer harness.Stop()
-	plugintesting.SetSampleResourceForTest(harness, &pbc.ResourceDescriptor{
+	return runSupportedResourcesCheckFor(t, impl, &pbc.ResourceDescriptor{
 		Provider:     customProvider,
 		ResourceType: widgetType,
 		Region:       "custom-region-1",
-	})
+	}, "")
+}
+
+func runSupportedResourcesCheckFor(
+	t *testing.T, impl pbc.CostSourceServiceServer, resource *pbc.ResourceDescriptor, billingMode string,
+) plugintesting.TestResult {
+	t.Helper()
+	harness := plugintesting.NewTestHarness(impl)
+	harness.Start(t)
+	defer harness.Stop()
+	plugintesting.SetSampleResourceForTest(harness, resource)
+	plugintesting.SetBillingModeHintForTest(harness, billingMode)
 	return supportedResourcesCheck(t).TestFunc(harness)
+}
+
+func widgetWithFilters(modes, regions []string) *plugintesting.MockPlugin {
+	mock := newWidgetMock(map[string][]string{customProvider: {"custom:widget:*"}})
+	if modes != nil {
+		mock.AdvertisedBillingModes = map[string][]string{customProvider: modes}
+	}
+	if regions != nil {
+		mock.AdvertisedRegions = map[string][]string{customProvider: regions}
+	}
+	return mock
 }
 
 func TestSupportedResourcesMatchSupports(t *testing.T) {
@@ -163,6 +182,110 @@ func TestSupportedResourcesMatchSupports(t *testing.T) {
 		assert.True(t, result.Success, "%v: %s", result.Error, result.Details)
 		assert.Equal(t, int32(1), plugin.calls.Load())
 	})
+
+	t.Run("listed region passes", func(t *testing.T) {
+		result := runSupportedResourcesCheck(t, widgetWithFilters(nil, []string{"custom-region-1", "other-region"}))
+		assert.True(t, result.Success, "%v: %s", result.Error, result.Details)
+	})
+
+	t.Run("excluded region fails", func(t *testing.T) {
+		result := runSupportedResourcesCheck(t, widgetWithFilters(nil, []string{"other-region"}))
+		require.False(t, result.Success)
+		require.ErrorIs(t, result.Error, plugintesting.ErrSupportedResourcesHideRegion)
+	})
+
+	t.Run("empty regions pass", func(t *testing.T) {
+		result := runSupportedResourcesCheck(t, widgetWithFilters(nil, []string{}))
+		assert.True(t, result.Success, "%v: %s", result.Error, result.Details)
+	})
+
+	t.Run("omitted sample region passes", func(t *testing.T) {
+		result := runSupportedResourcesCheckFor(t, widgetWithFilters(nil, []string{"other-region"}),
+			&pbc.ResourceDescriptor{Provider: customProvider, ResourceType: widgetType}, "")
+		assert.True(t, result.Success, "%v: %s", result.Error, result.Details)
+	})
+
+	t.Run("listed billing mode passes", func(t *testing.T) {
+		result := runSupportedResourcesCheckFor(t, widgetWithFilters([]string{"per_hour"}, nil),
+			sampleWidget(), "per_hour")
+		assert.True(t, result.Success, "%v: %s", result.Error, result.Details)
+	})
+
+	t.Run("excluded billing mode fails", func(t *testing.T) {
+		result := runSupportedResourcesCheckFor(t, widgetWithFilters([]string{"spot"}, nil),
+			sampleWidget(), "per_hour")
+		require.False(t, result.Success)
+		require.ErrorIs(t, result.Error, plugintesting.ErrSupportedResourcesHideBillingMode)
+	})
+
+	t.Run("omitted billing mode passes", func(t *testing.T) {
+		result := runSupportedResourcesCheck(t, widgetWithFilters([]string{"spot"}, nil))
+		assert.True(t, result.Success, "%v: %s", result.Error, result.Details)
+	})
+
+	t.Run("empty billing modes pass", func(t *testing.T) {
+		result := runSupportedResourcesCheckFor(t, widgetWithFilters([]string{}, nil), sampleWidget(), "per_hour")
+		assert.True(t, result.Success, "%v: %s", result.Error, result.Details)
+	})
+
+	t.Run("invalid billing mode fails", func(t *testing.T) {
+		result := runSupportedResourcesCheck(t, widgetWithFilters([]string{"hourly"}, nil))
+		require.False(t, result.Success)
+		require.ErrorIs(t, result.Error, plugintesting.ErrInvalidSupportedResources)
+	})
+
+	t.Run("type hide wins over a region hide", func(t *testing.T) {
+		mock := newWidgetMock(map[string][]string{customProvider: {"custom:gadget:*"}})
+		mock.AdvertisedRegions = map[string][]string{customProvider: {"other-region"}}
+		result := runSupportedResourcesCheck(t, mock)
+		require.False(t, result.Success)
+		require.ErrorIs(t, result.Error, plugintesting.ErrSupportedResourcesHideType)
+	})
+}
+
+func sampleWidget() *pbc.ResourceDescriptor {
+	return &pbc.ResourceDescriptor{
+		Provider: customProvider, ResourceType: widgetType, Region: "custom-region-1",
+	}
+}
+
+func TestWithBillingModeReachesTheCheck(t *testing.T) {
+	resource := sampleWidget()
+	for _, run := range []struct {
+		name string
+		call func(impl pbc.CostSourceServiceServer, suite *plugintesting.ConformanceSuite) error
+	}{
+		{"run", func(impl pbc.CostSourceServiceServer, suite *plugintesting.ConformanceSuite) error {
+			result, err := suite.Run(impl)
+			if err != nil {
+				return err
+			}
+			require.False(t, result.Passed())
+			require.ErrorIs(t, result.Categories[plugintesting.CategoryRPCCorrectness].Results[0].Error,
+				plugintesting.ErrSupportedResourcesHideBillingMode)
+			return nil
+		}},
+		{"category", func(impl pbc.CostSourceServiceServer, suite *plugintesting.ConformanceSuite) error {
+			result, err := suite.RunCategory(impl, plugintesting.CategoryRPCCorrectness)
+			if err != nil {
+				return err
+			}
+			require.Len(t, result.Results, 1)
+			require.ErrorIs(t, result.Results[0].Error, plugintesting.ErrSupportedResourcesHideBillingMode)
+			return nil
+		}},
+	} {
+		t.Run(run.name, func(t *testing.T) {
+			suite := plugintesting.NewConformanceSuiteWithConfig(plugintesting.SuiteConfig{
+				TargetLevel:    plugintesting.ConformanceLevelStandard,
+				SampleResource: resource,
+				BillingMode:    "per_hour",
+			})
+			suite.AddTest(supportedResourcesCheck(t))
+			mock := widgetWithFilters([]string{"spot"}, nil)
+			require.NoError(t, run.call(mock, suite))
+		})
+	}
 }
 
 func TestSupportedResourcesCheckRegistered(t *testing.T) {

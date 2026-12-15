@@ -116,6 +116,11 @@ type SuiteConfig struct {
 	// spec_version must name that same version. A single leading "v" is ignored.
 	// Default: "", meaning the check is not registered.
 	ManifestSpecVersion string
+
+	// BillingMode is an explicit billing mode the supported_resources check compares
+	// with an advertised billing_modes list. Empty means the run has no mode, and
+	// the check does not judge billing modes.
+	BillingMode string
 }
 
 // DefaultSampleResource returns a new copy of the descriptor the suite sends when
@@ -148,6 +153,15 @@ func WithSampleResource(r *pbc.ResourceDescriptor) ConformanceOption {
 func WithExpectedName(name string) ConformanceOption {
 	return func(c *SuiteConfig) {
 		c.ExpectedName = name
+	}
+}
+
+// WithBillingMode supplies the billing mode RPCCorrectness_SupportedResourcesMatchSupports
+// compares with an advertised billing_modes list. An empty mode restores the default,
+// in which that list is not judged. The sample resource has no billing mode of its own.
+func WithBillingMode(mode string) ConformanceOption {
+	return func(c *SuiteConfig) {
+		c.BillingMode = mode
 	}
 }
 
@@ -353,6 +367,7 @@ func (s *ConformanceSuite) Run(impl pbc.CostSourceServiceServer) (*ConformanceRe
 	harness.sampleResource = sample
 	harness.expectedName = s.config.ExpectedName
 	harness.manifestSpecVersion = s.config.ManifestSpecVersion
+	harness.billingModeHint = s.config.BillingMode
 	defer harness.Stop()
 
 	conn, err := harness.createClientConnection()
@@ -441,6 +456,7 @@ func (s *ConformanceSuite) RunCategory(
 	harness.sampleResource = sample
 	harness.expectedName = s.config.ExpectedName
 	harness.manifestSpecVersion = s.config.ManifestSpecVersion
+	harness.billingModeHint = s.config.BillingMode
 	defer harness.Stop()
 
 	conn, err := harness.createClientConnection()

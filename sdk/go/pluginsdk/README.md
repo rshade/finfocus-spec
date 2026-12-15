@@ -614,18 +614,22 @@ info := pluginsdk.NewPluginInfo("jev", "v1.0.0",
 
 ### Supported Resources
 
-`WithSupportedResourceTypes(provider, patterns...)` appends resource-type patterns for one cloud;
-`WithSupportedResources(map)` sets the whole map. Both copy what they are given. The host reads
-`GetPluginInfoResponse.supported_resources` as a pre-filter hint: it skips the plugin for a
-resource only when the map has a key for the resource's cloud and no entry matches, and calls
-`Supports` otherwise. `Supports` stays final. Entries match the descriptor's `resource_type` as
-sent; `*` matches any run including `/` and `:`, `?` matches one character. `PluginInfo.Validate`
-rejects a malformed list with `ErrInvalidSupportedResources` (unknown or unlisted cloud, a cloud
-with no entries or more than `MaxSupportedResourceTypes`, an empty, long, duplicate, or
-out-of-charset entry, or any billing mode or region), and `Serve` returns that error before it
-listens. A `PluginInfoProvider` that returns a malformed list fails the RPC with `codes.Internal`
-and the message `plugin reported invalid supported resources`. The list is never copied into
-`Metadata`.
+`WithSupportedResourceTypes(provider, patterns...)` appends resource-type patterns for one cloud.
+`WithSupportedBillingModes` and `WithSupportedRegions` replace that one dimension; an empty list
+clears it. `WithSupportedResources(map)` sets the whole map. Each option copies what it is given.
+The host reads `GetPluginInfoResponse.supported_resources` as a pre-filter hint. It skips the
+plugin only when the map has a key for the resource's cloud and the type misses, or a non-empty
+`regions` or `billing_modes` list excludes the region or billing mode the host asked about. An
+omitted region or billing mode does not exclude the plugin, and an empty list is no hint for that
+dimension. `Supports` stays final. Resource types match the descriptor's `resource_type` as sent;
+`*` matches any run including `/` and `:`, `?` matches one character. Regions and billing modes
+match exactly, with no globs. `PluginInfo.Validate` rejects a malformed list with
+`ErrInvalidSupportedResources` (unknown or unlisted cloud, a cloud with no entries or more than
+`MaxSupportedResourceTypes`, an empty, long, duplicate, or out-of-charset type, a billing mode that
+is not a manifest mode, or a region outside 2 to 30 characters), and `Serve` returns that error
+before it listens. A `PluginInfoProvider` that returns a malformed list fails the RPC with
+`codes.Internal` and the message `plugin reported invalid supported resources`. The list is never
+copied into `Metadata`.
 
 ```go
 info := pluginsdk.NewPluginInfo("widget-pricer", "v1.0.0",
@@ -634,7 +638,17 @@ info := pluginsdk.NewPluginInfo("widget-pricer", "v1.0.0",
 )
 ```
 
-A host decides whether to ask a plugin with `AdvertisesResourceType`, which does not allocate:
+A host that knows the region or billing mode uses `AdvertisesResource`. `AdvertisesResourceType`
+ignores both dimensions. Neither helper allocates:
+
+```go
+if !pluginsdk.AdvertisesResource(info, resource.GetProvider(), resource.GetResourceType(),
+    resource.GetRegion(), billingMode) {
+    return false, nil // The plugin lists this cloud and a filter excludes the request.
+}
+```
+
+`AdvertisesResourceType` remains the type-only decision:
 
 ```go
 func pluginPrices(
@@ -1415,8 +1429,10 @@ conformance suite enforce the same rule.
 | Source validators | `ValidateProductLookup`, `ValidateGetSupportLifecyclesRequest`, `ValidateGetSupportLifecyclesResponse`, `ValidateSourceSupportLifecycle`, `ValidateGetLicenseEntitlementsRequest`, `ValidateGetLicenseEntitlementsResponse`, `ValidateGetVulnerabilitiesRequest`, `ValidateGetVulnerabilitiesResponse`, `ValidateVulnerabilitySummary` |
 | Coverage | `WithSupportedLifecycle`, `WithSupportedVulnerabilities`, `AdvertisesLifecycle`, `AdvertisesVulnerabilities` |
 
-Coverage maps follow the `supported_resources` rules. A host skips a source for a resource only when the map has a
-key for its provider and no entry matches its type. A missing map or key means the host asks the source.
+Coverage maps follow the `supported_resources` resource-type rules. `billing_modes` and `regions`
+must be empty on the lifecycle and vulnerability maps. A host skips a source for a resource only
+when the map has a key for its provider and no entry matches its type. A missing map or key means
+the host asks the source.
 
 A source-only plugin should set `PluginInfo.Capabilities` explicitly. Inference also adds the four pricing
 capabilities, and `Serve` logs a warning otherwise.
