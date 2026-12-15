@@ -1,0 +1,33 @@
+{
+  "@context": {
+    "focus": "https://focus.finops.org/v1#",
+    "schema": "https://schema.org/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@id": "urn:focus:allocation:f4ba3aef26946ef3dd026d7a7c5f50ca68a64e88d3140be29b112320982fbae0",
+  "@type": "focus:AllocationRow",
+  "allocatedMethodId": "cpu-share",
+  "allocatedResourceId": "node-a",
+  "cpuCost": {
+    "@type": "schema:MonetaryAmount",
+    "currency": "USD",
+    "value": 0
+  },
+  "currency": "USD",
+  "memCost": {
+    "@type": "schema:MonetaryAmount",
+    "currency": "USD",
+    "value": 0
+  },
+  "note": "sha256:b0f82853496cc354afabb32a3ac5c5d24afea6e45b145eef0c41b9314b7f6700",
+  "subject": {
+    "kind": "__idle__",
+    "namespace": "payments",
+    "node": "node-a"
+  },
+  "totalCost": {
+    "@type": "schema:MonetaryAmount",
+    "currency": "USD",
+    "value": 0
+  }
+}

@@ -10,6 +10,10 @@ const (
 	JSONLDTypeKey = "@type"
 	JSONLDIDKey   = "@id"
 
+	jsonContextKey               = "@context"
+	jsonValueKey                 = "value"
+	streamErrSerializationFailed = "serialization failed"
+
 	// FocusNamespace is the base IRI for FOCUS vocabulary terms.
 	FocusNamespace = "https://focus.finops.org/v1#"
 
@@ -18,6 +22,20 @@ const (
 	ContractCommitmentType = "focus:ContractCommitment"
 	BillingPeriodType      = "focus:BillingPeriod"
 	InvoiceDetailType      = "focus:InvoiceDetail"
+
+	// Record types outside the FOCUS billing datasets.
+	CarbonEmissionRecordType   = "focus:CarbonEmissionRecord"
+	RecommendationType         = "focus:Recommendation"
+	AllocationRowType          = "focus:AllocationRow"
+	ResourceRecommendationType = "focus:ResourceRecommendationInfo"
+	RecommendationImpactType   = "focus:RecommendationImpact"
+	SupportLifecycleType       = "focus:SupportLifecycle"
+	RightsizeActionType        = "focus:RightsizeAction"
+	TerminateActionType        = "focus:TerminateAction"
+	CommitmentActionType       = "focus:CommitmentAction"
+	KubernetesActionType       = "focus:KubernetesAction"
+	ModifyActionType           = "focus:ModifyAction"
+	AnomalyActionType          = "focus:AnomalyAction"
 
 	// Identity fields.
 	BillingAccountID   = "focus:billingAccountId"

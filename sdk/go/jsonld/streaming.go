@@ -233,7 +233,7 @@ func (s *Serializer) SerializeStream(
 			if err != nil {
 				result.Errors = append(result.Errors, &StreamError{
 					Index:   index,
-					Message: "serialization failed",
+					Message: streamErrSerializationFailed,
 					Err:     err,
 				})
 				putBuffer(buf)

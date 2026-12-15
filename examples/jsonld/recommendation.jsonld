@@ -1,0 +1,94 @@
+{
+  "@context": {
+    "focus": "https://focus.finops.org/v1#",
+    "schema": "https://schema.org/",
+    "xsd": "http://www.w3.org/2001/XMLSchema#"
+  },
+  "@id": "urn:focus:recommendation:rec-1",
+  "@type": "focus:Recommendation",
+  "action": {
+    "@type": "focus:AnomalyAction",
+    "anomalyType": "cost spike",
+    "dimensions": {
+      "account": "sha256:4559d94671eabee39c1252795b55d8e8a4b17a4a06a3b114186410135db14cc0"
+    },
+    "expectedCost": 10,
+    "metric": "BilledCost",
+    "observedCost": 22.5
+  },
+  "actionType": "RECOMMENDATION_ACTION_TYPE_INVESTIGATE",
+  "category": "RECOMMENDATION_CATEGORY_ANOMALY",
+  "description": "sha256:6bb3186e11fe1b7daa6f3b0b354130f8dabb4dc112059fccf826700e306bb1ed",
+  "impact": {
+    "@type": "focus:RecommendationImpact",
+    "currency": "USD",
+    "currentCost": {
+      "@type": "schema:MonetaryAmount",
+      "currency": "USD",
+      "value": 22.5
+    },
+    "currentImpactMetrics": [
+      {
+        "@type": "schema:QuantitativeValue",
+        "kind": "METRIC_KIND_CARBON_FOOTPRINT",
+        "provenance": "COST_PROVENANCE_BILLED",
+        "unitText": "gCO2e",
+        "value": 100
+      },
+      {
+        "@type": "schema:QuantitativeValue",
+        "kind": "METRIC_KIND_WATER_USAGE",
+        "unitText": "L",
+        "value": 2
+      }
+    ],
+    "estimatedSavings": {
+      "@type": "schema:MonetaryAmount",
+      "currency": "USD",
+      "value": -12.5
+    },
+    "impactMetricDeltas": [
+      {
+        "@type": "schema:QuantitativeValue",
+        "currentProvenance": "COST_PROVENANCE_BILLED",
+        "currentValue": 100,
+        "kind": "METRIC_KIND_CARBON_FOOTPRINT",
+        "projectedValue": 80,
+        "unitText": "gCO2e",
+        "value": -20
+      }
+    ],
+    "projectedCost": {
+      "@type": "schema:MonetaryAmount",
+      "currency": "USD",
+      "value": 10
+    },
+    "projectedImpactMetrics": [
+      {
+        "@type": "schema:QuantitativeValue",
+        "kind": "METRIC_KIND_CARBON_FOOTPRINT",
+        "unitText": "gCO2e",
+        "value": 80
+      },
+      {
+        "@type": "schema:QuantitativeValue",
+        "kind": "METRIC_KIND_ENERGY_CONSUMPTION",
+        "unitText": "kWh",
+        "value": 3
+      }
+    ]
+  },
+  "reasoning": [
+    "sha256:798552d3924a30ba1defcdd9c1619ec2faaabe3b3e345806ca9458033b535b7b"
+  ],
+  "resource": {
+    "@type": "focus:ResourceRecommendationInfo",
+    "id": "res-1",
+    "name": "api",
+    "provider": "example",
+    "tags": {
+      "owner": "sha256:fdee430d40bd57deeac186cd9790033d0f06f909a8806e7ce6e717ab7c7d5029"
+    }
+  },
+  "source": "example"
+}

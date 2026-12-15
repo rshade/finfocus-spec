@@ -46,6 +46,11 @@
 
 ## Recent Changes
 
+- 617-jsonld-records added JSON-LD serializers for CarbonEmissionRecord, Recommendation,
+  and AllocationRow, plus NDJSON lines, hashed personal text by default
+  (WithRawPersonalFields restores it), and impact-metric deltas (projected minus current
+  when both sides share a unit and are finite). Zero allocation costs are written (issue 742).
+
 - 615-manifest-version added opt-in Basic check RPCCorrectness_SpecVersionMatchesManifest,
   comparing a supplied manifest spec version with the GetPluginInfo snapshot, and
   pluginsdk.CheckManifestSpecVersion against the SDK version. One leading v is ignored (issue 726).
