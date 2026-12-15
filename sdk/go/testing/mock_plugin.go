@@ -112,7 +112,7 @@ const (
 // Fields that must be set before Start() include: ShouldError* flags, *Delay durations,
 // FallbackHint, ExpiresAtDuration, ActualCostProvenance, ProjectedCostExpiresAtDuration, ProjectedCostBreakdown,
 // ProjectedCostPriceOptions, RegionPrices, OnDemandEquivalentMonthlyCost, EstimateCostExpiresAtDuration,
-// EstimateCostPriceOptions, MockBudgets,
+// EstimateCostPriceOptions, EstimateCostBreakdown, MockBudgets,
 // DryRun* fields, PricingCategory/SpotRiskScore fields, and RecommendationsConfig.
 //
 // The recommended pattern is:
@@ -253,6 +253,13 @@ type MockPlugin struct {
 	// EstimateCostPriceOptions configures price_options on EstimateCost
 	// responses, with the same semantics as ProjectedCostPriceOptions.
 	EstimateCostPriceOptions []*pbc.PriceOption
+
+	// EstimateCostBreakdown configures cost_breakdown on EstimateCost responses.
+	// Values are weights: they are scaled so they sum to the computed
+	// cost_monthly, so responses pass ValidateEstimateCostResponse. Weights must
+	// be finite and non-negative with a positive sum; otherwise EstimateCost
+	// returns codes.FailedPrecondition. Nil means no breakdown.
+	EstimateCostBreakdown map[string]float64
 
 	// FallbackHint configuration for GetActualCost responses.
 	// Thread Safety: This field must be set before the plugin begins serving
@@ -2505,8 +2512,27 @@ func (m *MockPlugin) EstimateCost(
 	resp.RegionPrices = cloneRegionPrices(m.RegionPrices)
 	resp.SupportLifecycle = cloneSupportLifecycle(m.SupportLifecycle)
 	m.applyEstimateLicenseFields(resp)
+	err = m.applyEstimateCostBreakdown(resp)
+	if err != nil {
+		return nil, err
+	}
 
 	return resp, nil
+}
+
+// applyEstimateCostBreakdown scales configured weights onto resp. An empty
+// configuration leaves cost_breakdown unset. Invalid weights are a precondition
+// failure, matching ProjectedCostBreakdown.
+func (m *MockPlugin) applyEstimateCostBreakdown(resp *pbc.EstimateCostResponse) error {
+	if len(m.EstimateCostBreakdown) == 0 {
+		return nil
+	}
+	breakdown, err := scaleCostBreakdown(m.EstimateCostBreakdown, resp.GetCostMonthly())
+	if err != nil {
+		return status.Errorf(codes.FailedPrecondition, "mock EstimateCostBreakdown: %v", err)
+	}
+	resp.CostBreakdown = breakdown
+	return nil
 }
 
 // =============================================================================

@@ -146,6 +146,10 @@ describe('CostSourceClient Integration', () => {
     expect(response.onDemandEquivalentMonthlyCost).toBe(0.0);
     expect(response.pricingCategory).toBe(FocusPricingCategory.DYNAMIC);
     expect(response.currency).toBe("USD");
+    expect(response.costBreakdown.compute).toBe(160.0);
+    expect(response.costBreakdown.root_volume).toBe(40.0);
+    const estimateSum = Object.values(response.costBreakdown).reduce((sum, v) => sum + v, 0);
+    expect(estimateSum).toBeCloseTo(response.costMonthly, 9);
     expectPriceOptions(response.priceOptions);
   });
 

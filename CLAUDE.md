@@ -1551,6 +1551,11 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
 
 ## Recent Changes
 
+- 622-estimate-breakdown adds EstimateCostResponse.cost_breakdown (field 16),
+  an optional component split of cost_monthly. The projected breakdown rule now
+  lives in sdk/go/testing and both estimate validators use it. Projected dry-run
+  rejection is unchanged (issue 734).
+
 - 621-plan-formats maps terraform_plan, opentofu_plan, and cloudformation_changeset
   onto the existing ParseAction values. Both replacement orders and plan identities
   are shared by the Go and TypeScript helpers. Declared template results keep today's

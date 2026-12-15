@@ -1407,6 +1407,33 @@ func WithEstimateCost(currency string, costMonthly float64) EstimateCostResponse
 	}
 }
 
+// WithEstimateCostBreakdown returns an EstimateCostResponseOption that sets
+// cost_breakdown to a copy of breakdown. A nil or empty map leaves the field empty.
+//
+// The option does not validate: the sum rule depends on cost_monthly, which
+// another option may set. Call ValidateEstimateCostResponse on the result.
+// Estimate responses have no dry-run result, so the projected dry-run exclusion
+// does not apply. The map is not compared with price_options.
+//
+// Usage:
+//
+//	resp := pluginsdk.NewEstimateCostResponse(
+//	    pluginsdk.WithEstimateCost("USD", 8.392),
+//	    pluginsdk.WithEstimateCostBreakdown(map[string]float64{
+//	        "compute":     7.592,
+//	        "root_volume": 0.80,
+//	    }),
+//	)
+func WithEstimateCostBreakdown(breakdown map[string]float64) EstimateCostResponseOption {
+	return func(resp *pbc.EstimateCostResponse) {
+		if len(breakdown) == 0 {
+			resp.CostBreakdown = nil
+			return
+		}
+		resp.CostBreakdown = maps.Clone(breakdown)
+	}
+}
+
 // WithEstimatePriceOptions is the EstimateCostResponse counterpart of
 // WithProjectedCostPriceOptions: it sets price_options to deep copies of
 // options and does not validate. savings_fraction compares monthly costs,

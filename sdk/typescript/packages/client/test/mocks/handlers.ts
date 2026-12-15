@@ -93,6 +93,7 @@ export const handlers = [
       costMonthly: 200.0,
       pricingCategory: "FOCUS_PRICING_CATEGORY_DYNAMIC",
       onDemandEquivalentMonthlyCost: 0.0,
+      costBreakdown: { compute: 160.0, root_volume: 40.0 },
       priceOptions
     });
   }),
