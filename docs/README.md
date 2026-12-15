@@ -11,6 +11,7 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
 | [Plugin Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md) | Complete guide to building cost source plugins |
 | [Observability Guide](../OBSERVABILITY_GUIDE.md) | Telemetry, health checks, and metrics implementation |
 | [SDK Documentation](../sdk/go/pluginsdk/README.md) | Go SDK reference and API documentation |
+| [Go client](go-client.md) | Host client for every plugin service, including page walks |
 
 ## Documentation by Topic
 
