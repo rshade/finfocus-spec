@@ -26,8 +26,8 @@ import (
 	plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
 )
 
-// conformanceUsageSource is run-rate only. Historical windows are declined, and an
-// unknown metric is reported in warnings rather than as a row.
+// conformanceUsageSource is run-rate only. Historical windows are declined. An
+// unknown metric produces a non-empty warning and is not returned as a row.
 type conformanceUsageSource struct{}
 
 func (conformanceUsageSource) GetStats(
@@ -64,6 +64,92 @@ func (unspecifiedUsageSource) GetStats(
 
 func TestUsageSourceConformanceReference(t *testing.T) {
 	plugintesting.RunUsageSourceConformance(t, conformanceUsageSource{})
+}
+
+// unknownMetricFixture serves a valid run-rate and declines historical windows.
+// Only a request that names not_a_metric applies the scripted mode, warning, and row.
+type unknownMetricFixture struct {
+	mode         pbc.StatsMode
+	warnings     []string
+	returnMetric bool
+}
+
+func (f unknownMetricFixture) GetStats(
+	_ context.Context, req *pbc.GetStatsRequest,
+) (*pbc.GetStatsResponse, error) {
+	if err := plugintesting.ValidateGetStatsRequest(req); err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+	if req.GetStart() != nil || req.GetEnd() != nil {
+		return nil, status.Error(codes.InvalidArgument, "historical mode is not served")
+	}
+	resp := validStatsResponse()
+	for _, metric := range req.GetMetrics() {
+		if metric != "not_a_metric" {
+			continue
+		}
+		if f.mode != pbc.StatsMode_STATS_MODE_UNSPECIFIED {
+			resp.Mode = f.mode
+		}
+		resp.Warnings = append(resp.Warnings, f.warnings...)
+		if f.returnMetric {
+			resp.Rows = append(resp.Rows, &pbc.UsageRow{
+				Subject: map[string]string{"kind": "workload", "pod": "extra"},
+				Metric:  metric,
+				Amount:  1,
+				Unit:    "core",
+			})
+		}
+	}
+	return resp, nil
+}
+
+func TestUnknownMetricScenario(t *testing.T) {
+	tests := []struct {
+		name string
+		src  unknownMetricFixture
+	}{
+		{
+			name: "returned with warning",
+			src: unknownMetricFixture{
+				warnings:     []string{`unknown metric "not_a_metric" ignored`},
+				returnMetric: true,
+			},
+		},
+		{name: "no warning", src: unknownMetricFixture{}},
+		{name: "blank warning", src: unknownMetricFixture{warnings: []string{""}}},
+		{
+			name: "historical mode",
+			src: unknownMetricFixture{
+				mode:     pbc.StatsMode_STATS_MODE_HISTORICAL,
+				warnings: []string{"unknown metric ignored"},
+			},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			results := usageScenarioResults(t, tt.src)
+			if results["unknown_metric_accepted"] == nil {
+				t.Fatal("unknown metric scenario passed")
+			}
+			if results["run_rate"] != nil {
+				t.Fatalf("run_rate: %v", results["run_rate"])
+			}
+			if results["inverted_window"] != nil {
+				t.Fatalf("inverted window: %v", results["inverted_window"])
+			}
+		})
+	}
+}
+
+func usageScenarioResults(t *testing.T, impl plugintesting.UsageStatsServer) map[string]error {
+	t.Helper()
+	harness := plugintesting.NewUsageSourceHarness(impl)
+	harness.Start(t)
+	defer harness.Stop()
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	return plugintesting.RunUsageScenariosForTest(ctx, harness.Client())
 }
 
 func TestUsageSourceConformanceUnspecifiedMode(t *testing.T) {

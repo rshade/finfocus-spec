@@ -16,6 +16,7 @@ package testing
 
 import (
 	"context"
+	"crypto/rand"
 	"errors"
 	"fmt"
 	"math"
@@ -32,8 +33,6 @@ import (
 const (
 	// disposableRecommendationID is not an id the plugin returned. History reads it.
 	disposableRecommendationID = "conformance-disposable"
-	// disposableDismissID is dismissed only as an unknown id, never as a live recommendation.
-	disposableDismissID = "conformance-disposable-dismiss"
 	// conformanceSourceType is not a vendor resource type.
 	conformanceSourceType = "conformance_instance"
 	// carbonEmissionsUnit is the only unit a carbon record may carry.
@@ -338,12 +337,22 @@ func validateCarbonRecord(record *pbc.CarbonEmissionRecord) error {
 	return nil
 }
 
+// dismissProbeID is one high-entropy id for a single dismiss call. Generate it
+// once per probe and reuse that value for the echo comparison. A fixed id can
+// equal a recommendation the plugin already serves. Run dismiss probes on an
+// isolated test plugin: a successful call may record this id, and a pass does
+// not show that the plugin's other recommendations are unchanged.
+func dismissProbeID() string {
+	return rand.Text()
+}
+
 func testDismissRecommendation(h *TestHarness) TestResult {
 	start := time.Now()
 	ctx, cancel := gapCallContext()
 	defer cancel()
+	id := dismissProbeID()
 	resp, err := h.Client().DismissRecommendation(ctx, &pbc.DismissRecommendationRequest{
-		RecommendationId: disposableDismissID,
+		RecommendationId: id,
 	})
 	if err != nil {
 		if result, done := optionalUnimplemented(
@@ -353,7 +362,7 @@ func testDismissRecommendation(h *TestHarness) TestResult {
 			return result
 		}
 		if status.Code(err) == codes.NotFound {
-			return gapResult(MethodDismissRecommendation, start, nil, "Disposable recommendation was not found")
+			return gapResult(MethodDismissRecommendation, start, nil, "Probe recommendation was not found")
 		}
 		return gapResult(MethodDismissRecommendation, start, err, "DismissRecommendation failed")
 	}
@@ -361,12 +370,12 @@ func testDismissRecommendation(h *TestHarness) TestResult {
 		return gapResult(MethodDismissRecommendation, start, errors.New("dismiss response is nil"),
 			"DismissRecommendation response is invalid")
 	}
-	if resp.GetSuccess() && resp.GetRecommendationId() != disposableDismissID {
+	if resp.GetSuccess() && resp.GetRecommendationId() != id {
 		return gapResult(MethodDismissRecommendation, start,
 			fmt.Errorf("dismiss echoed %q", resp.GetRecommendationId()),
-			"DismissRecommendation did not echo the disposable id")
+			"DismissRecommendation did not echo the probe id")
 	}
-	return gapResult(MethodDismissRecommendation, start, nil, "DismissRecommendation left live recommendations alone")
+	return gapResult(MethodDismissRecommendation, start, nil, "DismissRecommendation answered for the probe id")
 }
 
 func testGetRecommendationHistory(h *TestHarness) TestResult {

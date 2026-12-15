@@ -194,18 +194,32 @@ func usageUnknownMetric(ctx context.Context, call statsCall) error {
 	if err != nil {
 		return fmt.Errorf("unknown metric: %w", err)
 	}
+	// usage.proto ignores unknown names, reports them in warnings, and serves
+	// an empty window as run-rate. A warning does not allow the metric back.
+	if resp.GetMode() != pbc.StatsMode_STATS_MODE_RUN_RATE {
+		return fmt.Errorf("unknown metric: mode %s, want RUN_RATE", resp.GetMode())
+	}
 	if err = ValidateStatsResponse(resp); err != nil {
 		return fmt.Errorf("unknown metric: %w", err)
 	}
-	if len(resp.GetWarnings()) > 0 {
-		return nil
+	if !hasNonEmptyWarning(resp.GetWarnings()) {
+		return fmt.Errorf("unknown metric %q produced no warning", unknownUsageMetric)
 	}
 	for _, row := range resp.GetRows() {
 		if row.GetMetric() == unknownUsageMetric {
-			return fmt.Errorf("unknown metric %q was returned without a warning", unknownUsageMetric)
+			return fmt.Errorf("unknown metric %q was returned", unknownUsageMetric)
 		}
 	}
 	return nil
+}
+
+func hasNonEmptyWarning(warnings []string) bool {
+	for _, warning := range warnings {
+		if warning != "" {
+			return true
+		}
+	}
+	return false
 }
 
 func wantUsageCode(err error, want codes.Code, what string) error {

@@ -150,8 +150,20 @@ func (s *referenceUsageSource) GetStats(_ context.Context, req *pbc.GetStatsRequ
 		resp.Mode = pbc.StatsMode_STATS_MODE_HISTORICAL
 	}
 
+	skipped := map[string]struct{}{}
+	for _, metric := range req.GetMetrics() {
+		if documentedMetrics[metric] {
+			continue
+		}
+		skipped[metric] = struct{}{}
+		resp.Warnings = append(resp.Warnings, fmt.Sprintf("unknown metric %q ignored", metric))
+	}
+
 	namespace, filterNamespace := req.GetSelector()[SubjectNamespace]
 	for _, row := range fixture.GetRows() {
+		if _, skip := skipped[row.GetMetric()]; skip {
+			continue
+		}
 		subject := row.GetSubject()
 		if filterNamespace && subject[SubjectKind] == KindWorkload && subject[SubjectNamespace] != namespace {
 			continue
@@ -161,12 +173,6 @@ func (s *referenceUsageSource) GetStats(_ context.Context, req *pbc.GetStatsRequ
 			row.Unit = historicalUnits[row.GetUnit()]
 		}
 		resp.Rows = append(resp.Rows, row)
-	}
-
-	for _, metric := range req.GetMetrics() {
-		if !documentedMetrics[metric] {
-			resp.Warnings = append(resp.Warnings, fmt.Sprintf("unknown metric %q ignored", metric))
-		}
 	}
 	return resp, nil
 }

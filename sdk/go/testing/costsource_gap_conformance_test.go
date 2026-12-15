@@ -17,6 +17,7 @@ package testing_test
 import (
 	"context"
 	"slices"
+	"sync"
 	"testing"
 
 	"google.golang.org/grpc/codes"
@@ -84,6 +85,124 @@ func (p *dismissNotFoundPlugin) DismissRecommendation(
 	context.Context, *pbc.DismissRecommendationRequest,
 ) (*pbc.DismissRecommendationResponse, error) {
 	return nil, status.Error(codes.NotFound, "unknown recommendation")
+}
+
+// fixedLiveRecommendationID is the old fixed dismiss probe. A plugin that already
+// serves it must keep that recommendation when the suite probes dismiss.
+const fixedLiveRecommendationID = "conformance-disposable-dismiss"
+
+// liveRecommendationPlugin records every dismiss id. A match removes the planted
+// recommendation, which is what a fixed probe id would do.
+type liveRecommendationPlugin struct {
+	capabilityPlugin
+
+	mu            sync.Mutex
+	seen          []string
+	dismissedLive bool
+}
+
+func newLiveRecommendationPlugin(t *testing.T, serveDismiss bool) *liveRecommendationPlugin {
+	t.Helper()
+	mock := plugintesting.NewMockPlugin()
+	recs := mock.RecommendationsConfig.Recommendations
+	if len(recs) == 0 || recs[0] == nil {
+		t.Fatal("mock recommendations are empty")
+	}
+	recs[0].Id = fixedLiveRecommendationID
+	caps := servedCostCapabilities()
+	implemented := servedCostCapabilities()
+	if serveDismiss {
+		dismiss := pbc.PluginCapability_PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS
+		caps = append(caps, dismiss)
+		implemented = append(implemented, dismiss)
+	}
+	return &liveRecommendationPlugin{capabilityPlugin: capabilityPlugin{
+		MockPlugin:   mock,
+		capabilities: caps,
+		implemented:  implemented,
+	}}
+}
+
+func (p *liveRecommendationPlugin) DismissRecommendation(
+	_ context.Context, req *pbc.DismissRecommendationRequest,
+) (*pbc.DismissRecommendationResponse, error) {
+	id := req.GetRecommendationId()
+	p.mu.Lock()
+	p.seen = append(p.seen, id)
+	if id == fixedLiveRecommendationID {
+		p.dismissedLive = true
+		p.RecommendationsConfig.DismissedIDs = append(p.RecommendationsConfig.DismissedIDs, id)
+	}
+	serve := slices.Contains(p.implemented, pbc.PluginCapability_PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS)
+	p.mu.Unlock()
+	if !serve {
+		return nil, status.Error(codes.Unimplemented, "dismiss is not served")
+	}
+	return &pbc.DismissRecommendationResponse{Success: true, RecommendationId: id}, nil
+}
+
+func (p *liveRecommendationPlugin) assertProbeMissedLive(t *testing.T, wantCalls int) {
+	t.Helper()
+	p.mu.Lock()
+	seen := slices.Clone(p.seen)
+	dismissed := p.dismissedLive
+	p.mu.Unlock()
+	if dismissed {
+		t.Fatalf("dismiss probe matched live recommendation %s; ids %q", fixedLiveRecommendationID, seen)
+	}
+	if len(seen) != wantCalls {
+		t.Fatalf("dismiss calls = %d, want %d (%q)", len(seen), wantCalls, seen)
+	}
+	distinct := make(map[string]struct{}, len(seen))
+	for _, id := range seen {
+		if id == "" || id == fixedLiveRecommendationID {
+			t.Fatalf("probe id %q", id)
+		}
+		if _, ok := distinct[id]; ok {
+			t.Fatalf("probe id repeated: %s", id)
+		}
+		distinct[id] = struct{}{}
+	}
+	resp, err := p.GetRecommendations(context.Background(), &pbc.GetRecommendationsRequest{})
+	if err != nil {
+		t.Fatalf("GetRecommendations: %v", err)
+	}
+	for _, rec := range resp.GetRecommendations() {
+		if rec.GetId() == fixedLiveRecommendationID {
+			return
+		}
+	}
+	t.Fatalf("live recommendation %s is missing", fixedLiveRecommendationID)
+}
+
+func TestDismissProbeSkipsFixedRecommendation(t *testing.T) {
+	t.Run("standard", func(t *testing.T) {
+		plugin := newLiveRecommendationPlugin(t, true)
+		result, err := plugintesting.RunStandardConformance(plugin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !result.Passed() {
+			t.Fatalf("standard conformance: %s", plugintesting.FormatCategoryResults(result.Categories))
+		}
+		plugin.assertProbeMissedLive(t, 1)
+	})
+	t.Run("undeclared", func(t *testing.T) {
+		plugin := newLiveRecommendationPlugin(t, false)
+		result, err := plugintesting.RunStandardConformance(plugin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !result.Passed() {
+			t.Fatalf("undeclared dismiss: %s", plugintesting.FormatCategoryResults(result.Categories))
+		}
+		plugin.assertProbeMissedLive(t, 1)
+	})
+	t.Run("grpc_and_connect", func(t *testing.T) {
+		plugin := newLiveRecommendationPlugin(t, true)
+		plugintesting.RunConnectTransportConformance(t, plugin)
+		plugin.assertProbeMissedLive(t, 2)
+	})
 }
 
 func TestDismissDisposableNotFoundPasses(t *testing.T) {

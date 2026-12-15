@@ -16,12 +16,14 @@ package testing
 
 import (
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"testing"
 
 	connect "connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/proto"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
@@ -82,9 +84,12 @@ func (a *costConnectAdapter) GetRecommendationHistory(
 }
 
 // RunConnectTransportConformance compares Name and the six optional cost RPCs across
-// bufconn gRPC and a Connect handler on an HTTP test server. It compares status codes.
-// Dismiss and history use a different disposable id on each transport. This pass is not
-// part of RunStandardConformance: a suite check receives only the gRPC harness.
+// bufconn gRPC and a Connect handler on an HTTP test server. Each gRPC call and each
+// Connect call has its own timeout. A cancelled or expired local context fails the pass
+// even when the status codes match. Each dismiss call uses its own high-entropy id,
+// chosen once for that call. History keeps a disposable id with a transport suffix.
+// Run this pass on an isolated test plugin. It is not part of RunStandardConformance:
+// a suite check receives only the gRPC harness.
 func RunConnectTransportConformance(t *testing.T, impl pbc.CostSourceServiceServer) {
 	t.Helper()
 	if impl == nil {
@@ -113,20 +118,86 @@ func serveCostConnect(impl pbc.CostSourceServiceServer) (pbcconnect.CostSourceSe
 	return client, httpServer.Close
 }
 
+// transportObservation is one call's status and the context that call actually used.
+type transportObservation struct {
+	code   codes.Code
+	err    error
+	ctxErr error
+}
+
+// observeTransport reads ctx.Err before cancel. Cancel makes a finished call look cancelled.
+func observeTransport(
+	newCtx func() (context.Context, context.CancelFunc),
+	call func(context.Context) error,
+) transportObservation {
+	ctx, cancel := newCtx()
+	err := call(ctx)
+	ctxErr := ctx.Err()
+	cancel()
+	return transportObservation{code: rpcCode(err), err: err, ctxErr: ctxErr}
+}
+
+func observePair(
+	newCtx func() (context.Context, context.CancelFunc),
+	name string,
+	grpcCall, webCall func(context.Context) error,
+) (transportObservation, transportObservation, error) {
+	grpcObs := observeTransport(newCtx, grpcCall)
+	webObs := observeTransport(newCtx, webCall)
+	return grpcObs, webObs, transportPairError(name, grpcObs, webObs)
+}
+
+// transportPairError reports a cancelled or expired local context even when the status codes match.
+func transportPairError(name string, grpcObs, webObs transportObservation) error {
+	if grpcObs.ctxErr != nil || webObs.ctxErr != nil {
+		return fmt.Errorf("%s local context grpc=%s connect=%s",
+			name, contextText(grpcObs.ctxErr), contextText(webObs.ctxErr))
+	}
+	if grpcObs.code != webObs.code {
+		return fmt.Errorf("%s status grpc=%s connect=%s", name, grpcObs.code, webObs.code)
+	}
+	return nil
+}
+
+func contextText(err error) string {
+	if err == nil {
+		return "nil"
+	}
+	return err.Error()
+}
+
+func compareTransportCalls(
+	newCtx func() (context.Context, context.CancelFunc),
+	name string,
+	grpcCall, webCall func(context.Context) error,
+) error {
+	_, _, err := observePair(newCtx, name, grpcCall, webCall)
+	return err
+}
+
 func compareTransportName(
 	t *testing.T,
 	grpcClient pbc.CostSourceServiceClient,
 	web pbcconnect.CostSourceServiceClient,
 ) {
 	t.Helper()
-	ctx, cancel := gapCallContext()
-	defer cancel()
-	grpcResp, grpcErr := grpcClient.Name(ctx, &pbc.NameRequest{})
-	webResp, webErr := web.Name(ctx, &pbc.NameRequest{})
-	if rpcCode(grpcErr) != rpcCode(webErr) {
-		t.Fatalf("Name status grpc=%s connect=%s", rpcCode(grpcErr), rpcCode(webErr))
+	var grpcResp, webResp *pbc.NameResponse
+	grpcObs, webObs, err := observePair(gapCallContext, "Name",
+		func(ctx context.Context) error {
+			var callErr error
+			grpcResp, callErr = grpcClient.Name(ctx, &pbc.NameRequest{})
+			return callErr
+		},
+		func(ctx context.Context) error {
+			var callErr error
+			webResp, callErr = web.Name(ctx, &pbc.NameRequest{})
+			return callErr
+		},
+	)
+	if err != nil {
+		t.Fatal(err)
 	}
-	if grpcErr != nil || webErr != nil {
+	if grpcObs.err != nil || webObs.err != nil {
 		return
 	}
 	if grpcResp.GetName() == "" || grpcResp.GetName() != webResp.GetName() {
@@ -136,10 +207,11 @@ func compareTransportName(
 
 // transportCall holds one RPC on each transport. The gRPC client takes call options
 // and the Connect client does not, so the two calls stay as separate functions.
+// Each function receives the context for that one call.
 type transportCall struct {
 	name string
-	grpc func() error
-	web  func() error
+	grpc func(context.Context) error
+	web  func(context.Context) error
 }
 
 func compareTransportStatuses(
@@ -149,37 +221,32 @@ func compareTransportStatuses(
 	resource *pbc.ResourceDescriptor,
 ) {
 	t.Helper()
-	ctx, cancel := gapCallContext()
-	defer cancel()
-	for _, check := range transportCalls(ctx, grpcClient, web, resource) {
+	for _, check := range transportCalls(grpcClient, web, resource) {
 		t.Run(check.name, func(t *testing.T) {
-			grpcCode := rpcCode(check.grpc())
-			webCode := rpcCode(check.web())
-			if grpcCode != webCode {
-				t.Errorf("%s status grpc=%s connect=%s", check.name, grpcCode, webCode)
+			err := compareTransportCalls(gapCallContext, check.name, check.grpc, check.web)
+			if err != nil {
+				t.Error(err)
 			}
 		})
 	}
 }
 
 func transportCalls(
-	ctx context.Context,
 	grpcClient pbc.CostSourceServiceClient,
 	web pbcconnect.CostSourceServiceClient,
 	resource *pbc.ResourceDescriptor,
 ) []transportCall {
 	return []transportCall{
-		dryRunTransportCall(ctx, grpcClient, web, resource),
-		batchTransportCall(ctx, grpcClient, web, resource),
-		resolveTransportCall(ctx, grpcClient, web),
-		carbonTransportCall(ctx, grpcClient, web),
-		dismissTransportCall(ctx, grpcClient, web),
-		historyTransportCall(ctx, grpcClient, web),
+		dryRunTransportCall(grpcClient, web, resource),
+		batchTransportCall(grpcClient, web, resource),
+		resolveTransportCall(grpcClient, web),
+		carbonTransportCall(grpcClient, web),
+		dismissTransportCall(grpcClient, web),
+		historyTransportCall(grpcClient, web),
 	}
 }
 
 func dryRunTransportCall(
-	ctx context.Context,
 	grpcClient pbc.CostSourceServiceClient,
 	web pbcconnect.CostSourceServiceClient,
 	resource *pbc.ResourceDescriptor,
@@ -189,11 +256,11 @@ func dryRunTransportCall(
 	}
 	return transportCall{
 		name: MethodDryRun,
-		grpc: func() error {
+		grpc: func(ctx context.Context) error {
 			_, err := grpcClient.DryRun(ctx, req())
 			return err
 		},
-		web: func() error {
+		web: func(ctx context.Context) error {
 			_, err := web.DryRun(ctx, req())
 			return err
 		},
@@ -201,7 +268,6 @@ func dryRunTransportCall(
 }
 
 func batchTransportCall(
-	ctx context.Context,
 	grpcClient pbc.CostSourceServiceClient,
 	web pbcconnect.CostSourceServiceClient,
 	resource *pbc.ResourceDescriptor,
@@ -214,11 +280,11 @@ func batchTransportCall(
 	}
 	return transportCall{
 		name: MethodBatchCost,
-		grpc: func() error {
+		grpc: func(ctx context.Context) error {
 			_, err := grpcClient.BatchCost(ctx, req())
 			return err
 		},
-		web: func() error {
+		web: func(ctx context.Context) error {
 			_, err := web.BatchCost(ctx, req())
 			return err
 		},
@@ -226,7 +292,6 @@ func batchTransportCall(
 }
 
 func resolveTransportCall(
-	ctx context.Context,
 	grpcClient pbc.CostSourceServiceClient,
 	web pbcconnect.CostSourceServiceClient,
 ) transportCall {
@@ -238,11 +303,11 @@ func resolveTransportCall(
 	}
 	return transportCall{
 		name: MethodResolveResourceTypes,
-		grpc: func() error {
+		grpc: func(ctx context.Context) error {
 			_, err := grpcClient.ResolveResourceTypes(ctx, req())
 			return err
 		},
-		web: func() error {
+		web: func(ctx context.Context) error {
 			_, err := web.ResolveResourceTypes(ctx, req())
 			return err
 		},
@@ -250,17 +315,16 @@ func resolveTransportCall(
 }
 
 func carbonTransportCall(
-	ctx context.Context,
 	grpcClient pbc.CostSourceServiceClient,
 	web pbcconnect.CostSourceServiceClient,
 ) transportCall {
 	return transportCall{
 		name: MethodGetCarbonEmissions,
-		grpc: func() error {
+		grpc: func(ctx context.Context) error {
 			_, err := grpcClient.GetCarbonEmissions(ctx, carbonConformanceRequest())
 			return err
 		},
-		web: func() error {
+		web: func(ctx context.Context) error {
 			_, err := web.GetCarbonEmissions(ctx, carbonConformanceRequest())
 			return err
 		},
@@ -268,41 +332,53 @@ func carbonTransportCall(
 }
 
 func dismissTransportCall(
-	ctx context.Context,
 	grpcClient pbc.CostSourceServiceClient,
 	web pbcconnect.CostSourceServiceClient,
 ) transportCall {
 	return transportCall{
 		name: MethodDismissRecommendation,
-		grpc: func() error {
-			_, err := grpcClient.DismissRecommendation(ctx, &pbc.DismissRecommendationRequest{
-				RecommendationId: disposableDismissID + "-grpc",
+		grpc: func(ctx context.Context) error {
+			id := dismissProbeID()
+			resp, err := grpcClient.DismissRecommendation(ctx, &pbc.DismissRecommendationRequest{
+				RecommendationId: id,
 			})
-			return err
+			return dismissEchoResult(resp, id, err)
 		},
-		web: func() error {
-			_, err := web.DismissRecommendation(ctx, &pbc.DismissRecommendationRequest{
-				RecommendationId: disposableDismissID + "-connect",
+		web: func(ctx context.Context) error {
+			id := dismissProbeID()
+			resp, err := web.DismissRecommendation(ctx, &pbc.DismissRecommendationRequest{
+				RecommendationId: id,
 			})
-			return err
+			return dismissEchoResult(resp, id, err)
 		},
 	}
 }
 
+// dismissEchoResult compares the echo with the id sent on this call. A status
+// error is returned unchanged so the transport comparison still sees that code.
+func dismissEchoResult(resp *pbc.DismissRecommendationResponse, id string, err error) error {
+	if err != nil {
+		return err
+	}
+	if resp.GetSuccess() && resp.GetRecommendationId() != id {
+		return fmt.Errorf("dismiss echoed %q", resp.GetRecommendationId())
+	}
+	return nil
+}
+
 func historyTransportCall(
-	ctx context.Context,
 	grpcClient pbc.CostSourceServiceClient,
 	web pbcconnect.CostSourceServiceClient,
 ) transportCall {
 	return transportCall{
 		name: MethodGetRecommendationHistory,
-		grpc: func() error {
+		grpc: func(ctx context.Context) error {
 			_, err := grpcClient.GetRecommendationHistory(ctx, &pbc.GetRecommendationHistoryRequest{
 				RecommendationId: disposableRecommendationID + "-grpc",
 			})
 			return err
 		},
-		web: func() error {
+		web: func(ctx context.Context) error {
 			_, err := web.GetRecommendationHistory(ctx, &pbc.GetRecommendationHistoryRequest{
 				RecommendationId: disposableRecommendationID + "-connect",
 			})

@@ -235,7 +235,8 @@ The `sdk/go/testing` package ([README](../sdk/go/testing/README.md)) provides:
   Run-rate must validate. A historical window may validate as historical or return
   `InvalidArgument`. A one-sided or inverted window must return `InvalidArgument`. A selector
   still has to be a valid run-rate; the runner does not judge which rows were kept. An unknown
-  metric must be warned about or omitted.
+  metric must be a valid run-rate, carry a non-empty warning, and be absent from the rows. A
+  warning does not make a returned unknown metric valid.
 
 See [sdk/go/pluginsdk/README.md](../sdk/go/pluginsdk/README.md#usage-only-plugins) for a complete
 usage-only plugin.

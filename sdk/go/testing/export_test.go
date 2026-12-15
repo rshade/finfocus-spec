@@ -51,6 +51,17 @@ func RunUsageScenariosForTest(ctx context.Context, client pbc.UsageSourceService
 	return runUsageScenarios(ctx, grpcStats(client))
 }
 
+// CompareTransportCallsForTest runs one gRPC call and one Connect call the way the
+// Connect pass does: a new timeout for each call, and ctx.Err read before cancel.
+// A cancelled or expired context fails even when the status codes match.
+func CompareTransportCallsForTest(
+	newCtx func() (context.Context, context.CancelFunc),
+	name string,
+	grpcCall, webCall func(context.Context) error,
+) error {
+	return compareTransportCalls(newCtx, name, grpcCall, webCall)
+}
+
 // RunScorerScenariosForTest exposes the scorer conformance scenario runner,
 // so broken scorers can be asserted to fail specific scenarios without a fake
 // *testing.T.

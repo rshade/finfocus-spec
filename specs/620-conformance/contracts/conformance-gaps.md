@@ -29,8 +29,8 @@ check runs, and Unimplemented passes for an optional operation the plugin did no
 | Use | Id |
 | --- | --- |
 | History, suite | `conformance-disposable` |
-| Dismiss, suite | `conformance-disposable-dismiss` |
-| Connect pass | The same ids with `-grpc` or `-connect` appended |
+| History, Connect pass | The same id with `-grpc` or `-connect` appended |
+| Dismiss, every probe | One `crypto/rand.Text` value per call, including the undeclared probe and each transport. The value is stable for that call's echo comparison. Run on an isolated test plugin |
 
 ## Carbon limit
 

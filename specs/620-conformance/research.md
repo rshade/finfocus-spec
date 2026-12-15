@@ -37,13 +37,21 @@ plugin stores history. The server returns Unimplemented after it rejects an empt
 **Alternatives considered**: Gate history on `PLUGIN_CAPABILITY_RECOMMENDATIONS`. Rejected.
 Plugins that serve recommendations and not history would fail.
 
-## Decision: Disposable ids
+## Decision: Dismiss probe ids
 
-**Decision**: Use fixed ids `conformance-disposable` and `conformance-disposable-dismiss`. The
-Connect pass appends a transport suffix so the two calls are not the same id.
+**Decision**: History keeps the fixed id `conformance-disposable`. The Connect history calls append
+a transport suffix. Each dismiss probe calls `crypto/rand.Text` once and uses that string for the
+request and the echo comparison. The Standard check, the undeclared probe, and each of the gRPC
+and Connect transport calls gets its own id.
 
-**Rationale**: Dismissing an id from GetRecommendations mutates a plugin that honors dismiss.
-NotFound is the published answer for an unknown id.
+**Rationale**: A fixed dismiss id can equal a recommendation the plugin already serves, and the
+probe then dismisses that recommendation. A high-entropy id makes that collision negligible. The
+suite still does not show that other recommendations are unchanged, because a plugin may record
+the probe id. Run these probes on an isolated test plugin. NotFound remains the published answer
+for an unknown id.
+
+**Alternatives considered**: Read GetRecommendations and pick an id that was not returned.
+Rejected. That reads live ids and still misses an id the plugin would accept but did not list.
 
 ## Decision: Local Connect status conversion
 
@@ -76,5 +84,5 @@ answer.
 
 ## Decision: Clarify was not required
 
-The issue boundary and the server code settle gating, history, disposable ids, httptest, and
+The issue boundary and the server code settle gating, history, dismiss probe ids, httptest, and
 the import rule. No stakeholder question remained.

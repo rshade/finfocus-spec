@@ -85,6 +85,7 @@ func checkUnsupportedCapability(h *TestHarness, capability pbc.PluginCapability)
 	var err error
 	// Strict probes only. Batch cost and type resolution succeed from the SDK
 	// fallback when the capability is absent, so those checks are lenient.
+	// Dismiss sends a fresh probe id so the call does not reuse a fixed recommendation id.
 	//exhaustive:ignore
 	switch capability {
 	case pbc.PluginCapability_PLUGIN_CAPABILITY_ACTUAL_COSTS:
@@ -108,7 +109,7 @@ func checkUnsupportedCapability(h *TestHarness, capability pbc.PluginCapability)
 	case pbc.PluginCapability_PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS:
 		method = MethodDismissRecommendation
 		_, err = h.Client().DismissRecommendation(ctx, &pbc.DismissRecommendationRequest{
-			RecommendationId: disposableDismissID,
+			RecommendationId: dismissProbeID(),
 		})
 	case pbc.PluginCapability_PLUGIN_CAPABILITY_HISTORICAL_CARBON:
 		method = MethodGetCarbonEmissions

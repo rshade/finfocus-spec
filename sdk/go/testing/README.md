@@ -531,7 +531,8 @@ func TestMyUsageSource(t *testing.T) {
 transports run `run_rate`, `historical_or_declined`, `inverted_window`, `one_sided_window`,
 `selector_kept`, and `unknown_metric_accepted`. A historical window may be a valid historical
 response or `InvalidArgument`. The selector scenario does not judge filtering. An unknown metric
-passes when the call succeeds, the response validates, and the source warns or omits the metric.
+passes when the call succeeds, the mode is run-rate, the response validates, a warning is
+non-empty, and no row uses that metric. A warning does not excuse returning it.
 
 ```go
 func TestMyUsageSourceConformance(t *testing.T) {
@@ -547,7 +548,10 @@ DismissRecommendation, and GetRecommendationHistory. See
 the SDK fallback, and why history is not gated on a capability.
 
 `RunConnectTransportConformance(t, impl)` compares `Name` and those six calls across bufconn and
-Connect. It compares status codes and is separate from `RunStandardConformance`.
+Connect. It compares status codes and is separate from `RunStandardConformance`. Each call has its
+own timeout. Each dismiss call uses a fresh high-entropy id, chosen once for that call. Run dismiss
+probes on an isolated test plugin. A passing result does not inspect the plugin's other
+recommendations.
 
 ```go
 func TestMyPluginConnect(t *testing.T) {

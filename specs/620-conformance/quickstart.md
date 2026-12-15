@@ -37,7 +37,7 @@ func TestMyPluginConnect(t *testing.T) {
 ```
 
 ```bash
-go test ./sdk/go/testing/ -count=1 -timeout 120s -run TestConnectTransport
+go test ./sdk/go/testing/ -count=1 -timeout 120s -run TestRunConnectTransportConformance
 ```
 
 ## What this does not run

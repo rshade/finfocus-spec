@@ -81,8 +81,8 @@ window, a selector, and an unknown metric, over gRPC and over Connect.
 **Why this priority**: Usage is the auxiliary service that still has no runner.
 
 **Independent Test**: A source that returns a valid run-rate, rejects historical mode, and
-warns on an unknown metric passes both transports. A source that returns an unspecified mode
-fails the run-rate scenario.
+warns on an unknown metric without returning it passes both transports. A source that returns
+an unspecified mode fails the run-rate scenario.
 
 **Acceptance Scenarios**:
 
@@ -95,8 +95,9 @@ fails the run-rate scenario.
    GetStats, **Then** the status is InvalidArgument on both transports.
 4. **Given** a selector, **When** the runner calls GetStats, **Then** the answer is still a
    valid run-rate. The runner does not judge which rows were kept.
-5. **Given** an unknown metric name, **When** the call succeeds, **Then** the response is valid
-   and either carries a warning or omits that metric.
+5. **Given** an unknown metric name, **When** the call succeeds, **Then** the mode is run-rate,
+   the response is valid, at least one warning is non-empty, and no row uses that metric. A
+   warning does not make a returned unknown metric valid.
 
 ---
 
@@ -116,7 +117,8 @@ has one status code.
 1. **Given** one cost plugin, **When** the pass calls Name on both transports, **Then** both
    calls share a status code and, on success, the same non-empty name.
 2. **Given** the six operations, **When** the pass calls each one on both transports, **Then**
-   the status codes match. Dismiss and history use different disposable ids per transport.
+   the status codes match. Each dismiss call uses a fresh id, stable for that call's echo
+   comparison. History uses a different disposable id per transport.
 
 ---
 
@@ -125,7 +127,9 @@ has one status code.
 - A dry-run answer may say the resource type is unsupported. The check does not require support.
 - A dry-run field mapping that is nil fails. A status outside the defined range fails.
 - An empty carbon page is a valid "no data" answer. A record with no explicit value fails.
-- A dismiss answer with success false passes. Success true must echo the disposable id.
+- A dismiss answer with success false passes. Success true must echo the id sent on that call.
+  Run dismiss probes on an isolated test plugin. A passing result does not inspect the plugin's
+  other recommendations.
 - History events may be empty. A nil event fails. A set timestamp must be valid. Order is not
   judged.
 - A batch result may be a resource error. The error code must be non-zero. The check does not
@@ -151,8 +155,11 @@ has one status code.
   when the capability is not advertised, and MUST fail Unimplemented when it is advertised.
 - **FR-005**: Recommendation history MUST NOT require a capability. Unimplemented and NotFound
   MUST pass. Any other error MUST fail.
-- **FR-006**: Dismiss and history MUST send a non-empty id chosen by the suite. The suite MUST
-  NOT dismiss an id returned by GetRecommendations.
+- **FR-006**: History MUST send the non-empty id `conformance-disposable`. Each dismiss probe
+  MUST send a fresh high-entropy id, generated once for that call and reused for the echo
+  comparison. The suite MUST NOT take the dismiss id from GetRecommendations. Dismiss probes
+  MUST run on an isolated test plugin. A passing dismiss result does not show that the plugin's
+  other recommendations are unchanged.
 - **FR-007**: The usage runner MUST run the scenarios in User Story 2 over bufconn gRPC and
   over a Connect handler mounted on an HTTP test server. A missing status conversion MUST
   surface as a failed InvalidArgument scenario.
@@ -163,15 +170,16 @@ has one status code.
 - **FR-010**: Checks MUST send the suite sample resource where a resource is required, and MUST
   NOT hardcode a vendor resource type.
 - **FR-011**: Docs for conformance, the usage source, and the testing README MUST name the new
-  entry points. Shared agent docs and the generated changelog MUST stay unchanged.
+  entry points. Shared agent docs MUST stay unchanged except for the coordinated Recent Changes
+  entries for this feature. The generated changelog MUST stay unchanged.
 
 ### Key Entities
 
 - **Capability snapshot**: the capability list already read once from GetPluginInfo. Empty means
   legacy. The new checks read it and do not add a discovery call of their own beyond that
   snapshot.
-- **Disposable recommendation id**: an id the suite invents. It is not an id the plugin
-  returned.
+- **Disposable recommendation id**: history uses `conformance-disposable`. A dismiss probe uses
+  a fresh high-entropy id that the suite did not read from the plugin.
 - **Transport pair**: one gRPC client over bufconn and one Connect client over the HTTP test
   server, both aimed at the same implementation.
 
@@ -182,7 +190,7 @@ has one status code.
 - **SC-001**: Standard certification on the reference mock reports a passing result for each of
   the six operations, and still skips exactly two checks.
 - **SC-002**: A plugin that advertises historical carbon and does not serve it fails that one
-  result. A plugin that serves dismiss as NotFound for the disposable id passes.
+  result. A plugin that serves dismiss as NotFound for the probe id passes.
 - **SC-003**: The usage runner passes on the reference source for both transports, and the
   run-rate scenario fails when the mode is unspecified.
 - **SC-004**: The Connect pass on the reference mock reports one status code per operation and
@@ -194,6 +202,8 @@ has one status code.
 
 - The reference mock is the legacy plugin: it serves dry run, batch cost, and type resolution,
   and it returns Unimplemented for carbon, dismiss, and history.
+- Dismiss probes run on an isolated test plugin. A passing dismiss result answers the probe id
+  and does not inspect the plugin's other recommendations.
 - A resource-level batch error is a successful RPC. The check judges the envelope only.
 - Historical mode is optional for a usage source. InvalidArgument is the decline.
 - One Connect protocol over the HTTP test server is enough. gRPC-web is out of scope.

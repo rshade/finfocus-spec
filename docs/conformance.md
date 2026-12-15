@@ -29,15 +29,17 @@ certification skips them.
 | Check | Gate |
 | ----- | ---- |
 | `RPCCorrectness_DryRun` | Strict. Advertised dry run must answer. A published list that omits it must return Unimplemented |
-| `RPCCorrectness_DismissRecommendation` | Strict, same rule. The id is `conformance-disposable-dismiss`, which the suite invented |
+| `RPCCorrectness_DismissRecommendation` | Strict, same rule. Each probe sends a new high-entropy id from `crypto/rand.Text` |
 | `RPCCorrectness_GetCarbonEmissions` | Strict, on `PLUGIN_CAPABILITY_HISTORICAL_CARBON`. An empty page is valid |
 | `RPCCorrectness_BatchCost` | Lenient. A success is validated even when the capability is absent. Advertised Unimplemented fails |
 | `RPCCorrectness_ResolveResourceTypes` | Lenient, same rule as batch cost. The request uses the type `conformance_instance` |
 | `RPCCorrectness_GetRecommendationHistory` | Not gated. Unimplemented passes until a history capability exists. The id is `conformance-disposable` |
 
-Dismiss and history accept NotFound for those ids. The suite does not dismiss an id it read from
-GetRecommendations. A successful dismiss must echo the disposable id when `success` is true.
-`success` false passes.
+History accepts NotFound for `conformance-disposable`. Dismiss accepts NotFound for the probe id sent
+on that call. The suite does not read a dismiss id from GetRecommendations. A successful dismiss
+must echo that same id when `success` is true. `success` false passes. Run dismiss probes on an
+isolated test plugin. A passing dismiss result answers the probe id. It does not inspect the
+plugin's other recommendations, and a plugin that records dismissals can store the probe id.
 
 The carbon check requires an id, a provider, an explicit finite nonnegative `gCO2e` value, a
 resolved method and scope, and an end after start. It does not apply the one-month calendar rule
@@ -49,8 +51,11 @@ status. The check does not measure the dry-run latency budget.
 ## Connect transport
 
 `RunConnectTransportConformance` compares `Name` and those six operations over bufconn gRPC and a
-Connect handler on an HTTP test server. It compares status codes. Dismiss and history use a
-different disposable id on each transport. It is not a second Standard suite.
+Connect handler on an HTTP test server. It compares status codes. Each gRPC call and each Connect
+call has its own timeout. A cancelled or expired local context fails the pass even when the status
+codes match. Each dismiss call uses its own fresh id, chosen once for that call so an echo
+comparison uses the id that was sent. History still uses `conformance-disposable` with a transport
+suffix. Run the pass on an isolated test plugin. It is not a second Standard suite.
 
 ```go
 plugintesting.RunConnectTransportConformance(t, plugin)
