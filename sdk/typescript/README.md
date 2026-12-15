@@ -818,6 +818,36 @@ Set `httpVersion: "2"` to use HTTP/2 instead; `nodeOptions` applies to HTTP/1.1 
 - Works in AWS Lambda, Google Cloud Functions, etc.
 - No dependency on browser `fetch` API
 
+### Per-request credentials and trace ids
+
+`createNodeTransport` installs a call-header interceptor after any interceptors you pass.
+Inside `withCallHeaders`, that interceptor adds `x-finfocus-credential-<name>` and
+`x-finfocus-trace-id` when those headers are not already set. It does not log the values.
+String and JSON forms of a credential set only report how many entries are present.
+
+```typescript
+import { CostSourceClient } from "@rshade/finfocus-client";
+import { createCredentials, createNodeTransport, withCallHeaders } from "finfocus-middleware";
+
+const transport = createNodeTransport({ baseUrl: "http://127.0.0.1:8080" });
+const client = new CostSourceClient({ baseUrl: "http://127.0.0.1:8080", transport });
+const credentials = createCredentials({ token: "test-secret-value" });
+
+await withCallHeaders(
+  { credentials, traceId: "abcdef1234567890abcdef1234567890" },
+  () => client.name(),
+);
+```
+
+A name starts with a letter and contains only letters, digits, `_`, and `-`. Matching ignores
+ASCII case. A value is non-empty and uses only bytes 0x20 through 0x7E. One set holds at most
+16 entries, a name of 64 characters, a value of 4096 characters, and 16384 value characters in
+total. An empty set is rejected. A present trace id is 32 lowercase hexadecimal characters and
+is not all zeros. The empty id sends no trace header. Errors do not include the id or the secret.
+
+A Fetch `Headers` object cannot show a repeated credential header. Pass Node's `req.headers`
+when a repeated value must be rejected.
+
 ### Custom Transport
 
 Pass any Connect `Transport`. To add auth headers, logging, or retries, build one with interceptors:
@@ -1224,10 +1254,23 @@ The client honors an injected transport or uses the existing JSON Connect defaul
 is bigint and preserves positive int64 precision. Protobuf JSON maps the sample bytes to AP9B and expiresAt
 to RFC 3339 with subsecond precision.
 
-RESTGateway accepts optional costParseClient alongside costSourceClient and exposes
-POST /finfocus.v1.CostParseService/Parse only when configured. Without it the route returns 404. Connect/gRPC
-clients preserve ErrorInfo details; the existing REST envelope does not expose those details. The REST 1 MiB
-body cap and transport receive ceilings apply independently of raw input bytes; JSON base64 expands content.
+RESTGateway requires `costSourceClient` and accepts an optional client for every other
+finfocus.v1 service: cost parse, observability, plugin registry, usage, allocation,
+supplemental datasets, recommendation scoring, support lifecycle, vulnerabilities,
+license entitlements, and policy evaluation. `POST /finfocus.v1.<Service>/<Method>`
+returns 404 when that client is omitted or the method is unknown. An empty JSON object
+is a valid request body.
+
+Set `forwardCallHeaders: true` to copy a valid incoming credential set and the first valid
+trace id into the call before dispatch. The flag defaults to false, so incoming credential
+headers are ignored unless you opt in. Malformed credential headers return HTTP 400 with
+code `invalid_argument` and do not call upstream. An unusable trace id is dropped and the
+call still runs. The upstream transport must be `createNodeTransport`, or another transport
+that installs `callHeaderInterceptor`, or the copied context stays in this process.
+
+Connect and gRPC clients preserve ErrorInfo details; the REST envelope does not. The REST
+1 MiB body cap and transport receive ceilings apply independently of raw input bytes; JSON
+base64 expands content.
 
 See [cost parsing](../../docs/cost-parse.md) for options, parser-only discovery, partial results, selection and
 caching guidance. Vendor parsing belongs to plugins; Terraform and Pulumi ingestion remain core-native.
