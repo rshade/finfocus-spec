@@ -1551,6 +1551,15 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
 
 ## Recent Changes
 
+- 620-conformance added Standard checks for DryRun, BatchCost, ResolveResourceTypes,
+  GetCarbonEmissions, DismissRecommendation, and GetRecommendationHistory. Dry run,
+  dismiss, and historical carbon follow the advertised capability. Batch cost and type
+  resolution still accept the SDK fallback. History stays ungated and uses a disposable id.
+  Each dismiss probe uses a fresh high-entropy id and belongs on an isolated test plugin.
+  An unknown usage metric must be run-rate, carry a non-empty warning, and must not be
+  returned. RunUsageSourceConformance covers the usage rules over gRPC and Connect.
+  RunConnectTransportConformance compares Name and those six status codes (issue 736).
+
 - 619-plugin-commands added pluginsdk.Run subcommands manifest, info, and validate-config.
   manifest writes a schema-valid document from the binary's reported info and keeps author,
   description, and installation method explicit. License, homepage, and repository follow

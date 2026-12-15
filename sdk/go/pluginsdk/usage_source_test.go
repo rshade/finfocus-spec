@@ -284,8 +284,13 @@ func TestUsageSourceUnknownMetric(t *testing.T) {
 		Metrics: []string{MetricCPURequest, "gpu_seconds"},
 	})
 	require.NoError(t, err)
+	assert.Equal(t, pbc.StatsMode_STATS_MODE_RUN_RATE, resp.GetMode())
 	require.Len(t, resp.GetWarnings(), 1)
+	assert.NotEmpty(t, resp.GetWarnings()[0])
 	assert.Contains(t, resp.GetWarnings()[0], "gpu_seconds")
+	for _, row := range resp.GetRows() {
+		assert.NotEqual(t, "gpu_seconds", row.GetMetric())
+	}
 }
 
 // checkUsageHealth calls grpc.health.v1.Health/Check over Connect for the

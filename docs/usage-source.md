@@ -231,6 +231,12 @@ The `sdk/go/testing` package ([README](../sdk/go/testing/README.md)) provides:
   `codes.InvalidArgument`.
 - `ValidateStatsResponse`: response rules V1–V10, returning the first violation.
 - `UsageSourceHarness`: serves your `GetStats` over an in-memory connection for tests.
+- `RunUsageSourceConformance`: runs the usage scenarios over that harness and over Connect.
+  Run-rate must validate. A historical window may validate as historical or return
+  `InvalidArgument`. A one-sided or inverted window must return `InvalidArgument`. A selector
+  still has to be a valid run-rate; the runner does not judge which rows were kept. An unknown
+  metric must be a valid run-rate, carry a non-empty warning, and be absent from the rows. A
+  warning does not make a returned unknown metric valid.
 
 See [sdk/go/pluginsdk/README.md](../sdk/go/pluginsdk/README.md#usage-only-plugins) for a complete
 usage-only plugin.
