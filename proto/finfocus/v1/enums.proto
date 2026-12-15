@@ -215,6 +215,10 @@ enum PluginCapability {
   // Plugin implements PolicySourceService.EvaluatePolicies: a price-free source
   // of policy outcomes for a batch of resources.
   PLUGIN_CAPABILITY_POLICY_SOURCE = 24;
+  // Plugin implements GetRecommendationHistory. Never inferred: plugins that
+  // embed the generated unimplemented server already satisfy the RPC, the same
+  // constraint as PLUGIN_CAPABILITY_HISTORICAL_CARBON. Advertise it explicitly.
+  PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY = 25;
 }
 
 // SupportPhase is the vendor support phase of a product version.

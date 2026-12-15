@@ -384,6 +384,15 @@ resp.results.forEach((result, i) => {
 Results are index-aligned with the request. Errors arrive as `ConnectError` with the scorer's code.
 The client does not validate requests or responses.
 
+`packPolicyEvaluation` and `unpackPolicyEvaluation` move a `PolicyEvaluation` through
+`ResourceRecommendationInfo.policyEvaluation`. The field is an `Any` limited to
+`type.googleapis.com/finfocus.v1.PolicyEvaluation`, because the evaluation message cannot move into
+`costsource.proto` without a buf FILE break. `packedPolicyEvaluationError` reports a wrong type or an
+evaluation that fails the outcome rules, and does not quote rule ids. `scorerCacheHintSeconds` reads
+`ScorerInfo.validFor`: `undefined` when unset, `0` for a zero duration, and seconds otherwise.
+`PluginCapability.RECOMMENDATION_HISTORY` (25) is how a host discovers `GetRecommendationHistory`.
+The SDK does not infer it.
+
 ### SupplementalDatasetClient
 
 Calls plugins that serve `SupplementalDatasetService` and advertise

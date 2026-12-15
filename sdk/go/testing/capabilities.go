@@ -114,6 +114,11 @@ func checkUnsupportedCapability(h *TestHarness, capability pbc.PluginCapability)
 	case pbc.PluginCapability_PLUGIN_CAPABILITY_HISTORICAL_CARBON:
 		method = MethodGetCarbonEmissions
 		_, err = h.Client().GetCarbonEmissions(ctx, carbonConformanceRequest())
+	case pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY:
+		method = MethodGetRecommendationHistory
+		_, err = h.Client().GetRecommendationHistory(ctx, &pbc.GetRecommendationHistoryRequest{
+			RecommendationId: disposableRecommendationID,
+		})
 	default:
 		return TestResult{Error: fmt.Errorf("no unsupported RPC check for %s", capability)}
 	}

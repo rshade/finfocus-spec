@@ -18,12 +18,15 @@ import (
 	"math"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/anypb"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 	plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
@@ -500,6 +503,8 @@ func TestValidateScoreRecommendationsResponseScorerInfo(t *testing.T) {
 			scorer: &pbc.ScorerInfo{Name: "jev", Model: "jev-1.13.0", ProviderRequestId: "req-1"},
 		},
 		{name: "primary model without a list", scorer: &pbc.ScorerInfo{Name: "jev", Model: "jev-1.13.0"}},
+		{name: "zero cache hint", scorer: &pbc.ScorerInfo{Name: "jev", ValidFor: durationpb.New(0)}},
+		{name: "positive cache hint", scorer: &pbc.ScorerInfo{Name: "jev", ValidFor: durationpb.New(time.Hour)}},
 	}
 	for _, tt := range valid {
 		t.Run(tt.name, func(t *testing.T) {
@@ -532,12 +537,25 @@ func TestValidateScoreRecommendationsResponseScorerInfo(t *testing.T) {
 			scorer:  &pbc.ScorerInfo{Model: "embed-2", Models: []string{"jev-1.13.0", "embed-2"}},
 			wantErr: "scorer.model",
 		},
+		{
+			name:    "negative cache hint",
+			scorer:  &pbc.ScorerInfo{ValidFor: durationpb.New(-time.Second)},
+			wantErr: "scorer.valid_for",
+		},
+		{
+			name:    "cache hint with a negative nanos",
+			scorer:  &pbc.ScorerInfo{ValidFor: &durationpb.Duration{Nanos: -1}},
+			wantErr: "scorer.valid_for",
+		},
 	}
 	for _, tt := range invalid {
 		t.Run(tt.name, func(t *testing.T) {
 			err := plugintesting.ValidateScoreRecommendationsResponse(req, withScorer(tt.scorer))
 			require.ErrorIs(t, err, plugintesting.ErrInvalidScoreResponse)
 			assert.Contains(t, err.Error(), tt.wantErr)
+			if strings.Contains(tt.wantErr, "valid_for") {
+				assert.NotContains(t, err.Error(), "-1")
+			}
 		})
 	}
 }
@@ -575,7 +593,39 @@ func TestValidateScoreRecommendationsRequestWithoutSourceFields(t *testing.T) {
 	require.NoError(t, plugintesting.ValidateScoreRecommendationsRequest(scoreRequest("a", "b"), 0))
 }
 
+func TestValidateScoreRecommendationsRequestPolicyAttachment(t *testing.T) {
+	const ruleID = "rule-secret-id"
+	pass, err := plugintesting.PackPolicyEvaluation(&pbc.PolicyEvaluation{
+		Outcomes: []*pbc.PolicyRuleOutcome{{
+			RuleId: ruleID, Outcome: pbc.PolicyOutcome_POLICY_OUTCOME_PASS,
+		}},
+	})
+	require.NoError(t, err)
+	req := scoreRequest("a")
+	req.Recommendations[0].Resource = &pbc.ResourceRecommendationInfo{PolicyEvaluation: pass}
+	require.NoError(t, plugintesting.ValidateScoreRecommendationsRequest(req, 0))
+
+	fail, err := plugintesting.PackPolicyEvaluation(&pbc.PolicyEvaluation{
+		Outcomes: []*pbc.PolicyRuleOutcome{{
+			RuleId: ruleID, Outcome: pbc.PolicyOutcome_POLICY_OUTCOME_FAIL,
+		}},
+	})
+	require.NoError(t, err)
+	req.Recommendations[0].Resource.PolicyEvaluation = fail
+	err = plugintesting.ValidateScoreRecommendationsRequest(req, 0)
+	require.ErrorIs(t, err, plugintesting.ErrInvalidScoreRequest)
+	assert.Contains(t, err.Error(), "recommendations[0].resource.policy_evaluation")
+	assert.NotContains(t, err.Error(), ruleID)
+
+	req.Recommendations[0].Resource.PolicyEvaluation = &anypb.Any{
+		TypeUrl: "type.googleapis.com/finfocus.v1.ResourceError", Value: []byte(ruleID),
+	}
+	err = plugintesting.ValidateScoreRecommendationsRequest(req, 0)
+	require.ErrorIs(t, err, plugintesting.ErrInvalidScoreRequest)
+	assert.NotContains(t, err.Error(), ruleID)
+}
+
 func TestValidateScoreRecommendationsRequestAcceptsSourceFieldPaths(t *testing.T) {
-	req := omittedRequest("resource.support_lifecycle", "resource.vulnerabilities")
+	req := omittedRequest("resource.support_lifecycle", "resource.vulnerabilities", "resource.policy_evaluation")
 	require.NoError(t, plugintesting.ValidateScoreRecommendationsRequest(req, 0))
 }

@@ -1992,8 +1992,10 @@ and `actor` fields, plus `timestamp` and `expires_at` timestamps when available.
 Return an empty `GetRecommendationHistoryResponse` when there are no recorded events.
 Event order is unspecified; hosts can merge the events with local history and sort by timestamp.
 Plugins that do not implement the provider, including older plugins, return `Unimplemented`,
-so hosts can use local history alone. This RPC has no separate capability enum; hosts can list
-it in `specification.service_definition.methods` and handle `Unimplemented` when probing it.
+so hosts can use local history alone. Advertise `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY`
+(25, legacy `supports_recommendation_history`) with `WithCapabilities`. The SDK does not infer
+it: the generated unimplemented server already has the method, the same constraint as historical
+carbon. A plugin that embeds the stub and does not set the capability still answers `Unimplemented`.
 
 ### Handler Errors
 

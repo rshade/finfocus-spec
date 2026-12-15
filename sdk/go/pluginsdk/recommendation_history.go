@@ -12,6 +12,9 @@ import (
 // RecommendationHistoryProvider is an optional interface for plugins that maintain
 // server-side recommendation lifecycle history. Plugins without this interface
 // return Unimplemented, allowing hosts to fall back to local history.
+// Advertise PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY explicitly. It is never
+// inferred: plugins that embed the generated unimplemented server already have
+// this method, the same constraint as HistoricalCarbonProvider.
 type RecommendationHistoryProvider interface {
 	GetRecommendationHistory(ctx context.Context, req *pbc.GetRecommendationHistoryRequest) (
 		*pbc.GetRecommendationHistoryResponse, error)

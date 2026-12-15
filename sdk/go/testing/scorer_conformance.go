@@ -25,6 +25,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/anypb"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -163,6 +164,8 @@ func scorerScenarios() []scorerScenario {
 		{"omitted_fields_rejected", scorerCheckOmittedFieldsRejected},
 		{"unscorable_item", scorerCheckUnscorableItem},
 		{"lifecycle_and_vulnerabilities", scorerCheckLifecycleAndVulnerabilities},
+		{"policy_context_accepted", scorerCheckPolicyContextAccepted},
+		{"policy_context_rejected", scorerCheckPolicyContextRejected},
 	}
 }
 
@@ -452,6 +455,48 @@ func scorerCheckLifecycleAndVulnerabilities(ctx context.Context, client pbc.Reco
 	return nil
 }
 
+// scorerCheckPolicyContextAccepted sends one recommendation whose resource carries a
+// packed PASS evaluation. The scorer must answer it like any other recommendation.
+func scorerCheckPolicyContextAccepted(ctx context.Context, client pbc.RecommendationScorerServiceClient) error {
+	recs := scorerFixture(1)
+	packed, err := PackPolicyEvaluation(&pbc.PolicyEvaluation{
+		Outcomes: []*pbc.PolicyRuleOutcome{{
+			RuleId: "conformance-rule", Outcome: pbc.PolicyOutcome_POLICY_OUTCOME_PASS,
+		}},
+	})
+	if err != nil {
+		return err
+	}
+	recs[0].Resource.PolicyEvaluation = packed
+	if _, err = scoreValid(ctx, client, &pbc.ScoreRecommendationsRequest{Recommendations: recs}); err != nil {
+		return fmt.Errorf("a recommendation carrying a policy evaluation: %w", err)
+	}
+	return nil
+}
+
+// scorerCheckPolicyContextRejected sends a wrong Any type and a FAIL with no severity.
+// Each must be InvalidArgument. The messages are not compared.
+func scorerCheckPolicyContextRejected(ctx context.Context, client pbc.RecommendationScorerServiceClient) error {
+	wrong := scorerFixture(1)
+	wrong[0].Resource.PolicyEvaluation = &anypb.Any{TypeUrl: "type.googleapis.com/finfocus.v1.ResourceError"}
+	_, err := client.ScoreRecommendations(ctx, &pbc.ScoreRecommendationsRequest{Recommendations: wrong})
+	if err = wantInvalidArgument(err, "a policy attachment of the wrong type"); err != nil {
+		return err
+	}
+	packed, err := PackPolicyEvaluation(&pbc.PolicyEvaluation{
+		Outcomes: []*pbc.PolicyRuleOutcome{{
+			RuleId: "conformance-rule", Outcome: pbc.PolicyOutcome_POLICY_OUTCOME_FAIL,
+		}},
+	})
+	if err != nil {
+		return err
+	}
+	bad := scorerFixture(1)
+	bad[0].Resource.PolicyEvaluation = packed
+	_, err = client.ScoreRecommendations(ctx, &pbc.ScoreRecommendationsRequest{Recommendations: bad})
+	return wantInvalidArgument(err, "a FAIL policy outcome with no severity")
+}
+
 // runScorerScenarios runs every scenario against client and returns each
 // scenario's error (nil on success) keyed by subtest name.
 func runScorerScenarios(ctx context.Context, client pbc.RecommendationScorerServiceClient) map[string]error {
@@ -502,6 +547,12 @@ func runScorerScenarios(ctx context.Context, client pbc.RecommendationScorerServ
 //   - unscorable_item: a recommendation with no resource next to a normal one;
 //     scores, a per-item error, or InvalidArgument all pass, but a per-item
 //     error must follow the rules (no resource_type_unsupported)
+//   - lifecycle_and_vulnerabilities: a lifecycle and a vulnerability summary
+//     on the resource are accepted
+//   - policy_context_accepted: a packed PASS PolicyEvaluation on the resource
+//     is accepted
+//   - policy_context_rejected: a wrong Any type_url, and a FAIL with no
+//     severity, are each rejected with InvalidArgument
 func RunScorerConformance(t *testing.T, impl ScoreServer) {
 	t.Helper()
 	harness := NewScorerHarness(impl)

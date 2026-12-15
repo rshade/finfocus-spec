@@ -246,6 +246,8 @@ type CostSourceServiceClient interface {
 	// GetRecommendationHistory retrieves plugin-maintained lifecycle history for a
 	// recommendation. Hosts may merge these events with their local history.
 	// This optional RPC returns Unimplemented when server-side history is unavailable.
+	// Hosts discover it through PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY, which is
+	// never inferred: the generated unimplemented server already has the method.
 	// An empty events list means the plugin has no recorded history for the ID.
 	//
 	// Error cases:
@@ -430,6 +432,8 @@ type CostSourceServiceHandler interface {
 	// GetRecommendationHistory retrieves plugin-maintained lifecycle history for a
 	// recommendation. Hosts may merge these events with their local history.
 	// This optional RPC returns Unimplemented when server-side history is unavailable.
+	// Hosts discover it through PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY, which is
+	// never inferred: the generated unimplemented server already has the method.
 	// An empty events list means the plugin has no recorded history for the ID.
 	//
 	// Error cases:

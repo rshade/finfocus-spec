@@ -54,6 +54,8 @@ var scorerScenarioNames = []string{
 	"omitted_fields_rejected",
 	"unscorable_item",
 	"lifecycle_and_vulnerabilities",
+	"policy_context_accepted",
+	"policy_context_rejected",
 }
 
 // scoreFunc adapts a function to plugintesting.ScoreServer.
@@ -242,7 +244,7 @@ func brokenScorers() []brokenScorer {
 			impl: laxScorer{},
 			fails: []string{
 				"signal_subset", "empty_request", "duplicate_ids", "oversize_batch", "unspecified_signal",
-				"omitted_fields_rejected",
+				"omitted_fields_rejected", "policy_context_rejected",
 			},
 		},
 		{

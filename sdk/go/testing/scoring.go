@@ -21,6 +21,7 @@ import (
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -77,6 +78,9 @@ func ValidateScoreRecommendationsRequest(req *pbc.ScoreRecommendationsRequest, m
 		}
 		if rec.GetId() == "" {
 			return newInvalidArgument(ErrInvalidScoreRequest, "recommendations[%d] has an empty id", i)
+		}
+		if err := validateRecommendationPolicy(i, rec); err != nil {
+			return err
 		}
 		if first, dup := seen[rec.GetId()]; dup {
 			return newInvalidArgument(ErrInvalidScoreRequest,
@@ -279,6 +283,35 @@ func validateScorerInfo(scorer *pbc.ScorerInfo) error {
 	if len(models) > 0 && scorer.GetModel() != models[0] {
 		return fmt.Errorf("%w: scorer.model %q must equal models[0] %q",
 			ErrInvalidScoreResponse, scorer.GetModel(), models[0])
+	}
+	return validateScorerValidFor(scorer.GetValidFor())
+}
+
+// validateRecommendationPolicy rejects a set policy attachment whose type_url is not
+// PolicyEvaluation or whose outcomes fail ValidatePolicyEvaluation. Unset means unknown
+// and is valid. The error names the recommendation index and does not quote rule ids
+// or serialized bytes.
+func validateRecommendationPolicy(i int, rec *pbc.Recommendation) error {
+	packed := rec.GetResource().GetPolicyEvaluation()
+	if packed == nil {
+		return nil
+	}
+	if err := ValidatePackedPolicyEvaluation(packed); err != nil {
+		return newInvalidArgument(ErrInvalidScoreRequest,
+			"recommendations[%d].resource.policy_evaluation: %v", i, err)
+	}
+	return nil
+}
+
+// validateScorerValidFor accepts an unset hint and a present non-negative duration.
+// Zero means the host should not reuse the response. A negative duration, or one
+// Duration.CheckValid rejects, is invalid. The message does not include the value.
+func validateScorerValidFor(hint *durationpb.Duration) error {
+	if hint == nil {
+		return nil
+	}
+	if err := hint.CheckValid(); err != nil || hint.GetSeconds() < 0 || hint.GetNanos() < 0 {
+		return fmt.Errorf("%w: scorer.valid_for is not a non-negative duration", ErrInvalidScoreResponse)
 	}
 	return nil
 }

@@ -5,6 +5,7 @@ package finfocus.v1;
 option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
 
 import "finfocus/v1/carbon.proto";
+import "google/protobuf/any.proto";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/struct.proto";
 import "finfocus/v1/focus.proto";
@@ -82,6 +83,8 @@ service CostSourceService {
   // GetRecommendationHistory retrieves plugin-maintained lifecycle history for a
   // recommendation. Hosts may merge these events with their local history.
   // This optional RPC returns Unimplemented when server-side history is unavailable.
+  // Hosts discover it through PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY, which is
+  // never inferred: the generated unimplemented server already has the method.
   // An empty events list means the plugin has no recorded history for the ID.
   //
   // Error cases:
@@ -1626,6 +1629,9 @@ enum RecommendationCategory {
   // Using other action types is valid but discouraged except when specific
   // remediation suggestions are available for certain anomaly types.
   RECOMMENDATION_CATEGORY_ANOMALY = 5;
+  // Sustainability covers carbon, energy, and water. Money savings stay in impact
+  // and are summarized like other non-anomaly categories. No new action type.
+  RECOMMENDATION_CATEGORY_SUSTAINABILITY = 6;
 }
 
 // RecommendationActionType specifies the type of action recommended.
@@ -2021,6 +2027,14 @@ message ResourceRecommendationInfo {
   SupportLifecycle support_lifecycle = 9;
   // vulnerabilities is host-supplied vulnerability counts for scorers.
   VulnerabilitySummary vulnerabilities = 10;
+  // policy_evaluation is a host-supplied copy of finfocus.v1.PolicyEvaluation.
+  // The message stays in policy_source.proto, which already imports this file, so
+  // a typed field here would be a file cycle. Moving the message fails buf FILE
+  // compatibility. The Any type_url must be
+  // type.googleapis.com/finfocus.v1.PolicyEvaluation. Unset means unknown.
+  // Pack and unpack helpers reject every other type. Field 12 is held for a
+  // later scoring-context attachment.
+  google.protobuf.Any policy_evaluation = 11;
 }
 
 // ResourceUtilization contains current utilization metrics for a resource.

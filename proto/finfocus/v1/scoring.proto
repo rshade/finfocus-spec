@@ -18,6 +18,7 @@ package finfocus.v1;
 option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
 
 import "finfocus/v1/costsource.proto";
+import "google/protobuf/duration.proto";
 
 // RecommendationScorerService is implemented by scorer plugins, which rate
 // recommendations that other plugins produced. A scorer adds judgement the
@@ -246,4 +247,10 @@ message ScorerInfo {
   // others in the order the scorer used them. Entries are non-empty. The list
   // joins the score cache key, because a change to any model can change scores.
   repeated string models = 6;
+  // valid_for is an optional hint for how long a host may reuse this response.
+  // Unset means the host keeps its own maximum age. Zero is present and means
+  // do not reuse the response. A negative duration is invalid. The hint is not
+  // a score cache key part: the content hash already changes when the inputs
+  // change. Field 8 is held for a later scorer-info field.
+  google.protobuf.Duration valid_for = 7;
 }

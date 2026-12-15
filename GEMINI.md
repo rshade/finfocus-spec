@@ -60,6 +60,11 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 624-scoring-context attaches a host PolicyEvaluation to scoring context as
+  an Any, adds a sustainability recommendation category, and lets a scorer
+  set valid_for (unset, zero, or a positive duration). Recommendation history
+  is capability 25 and is never inferred (issue 738).
+
 - 623-region-billing-filters lets a host skip a plugin before Supports when
   supported_resources names regions or billing modes that exclude the request.
   An omitted dimension still asks Supports. Lifecycle and vulnerability lists

@@ -40,6 +40,21 @@ func (p *historyTestPlugin) GetRecommendationHistory(
 	return p.response, p.err
 }
 
+func TestRecommendationHistoryNotInferred(t *testing.T) {
+	plugin := &historyTestPlugin{connectTestPlugin: connectTestPlugin{name: "history"}}
+	server := pluginsdk.NewServer(plugin)
+	require.NotContains(t, server.GetGlobalCapabilities(),
+		pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY)
+	enabled := pluginsdk.NewServerWithOptions(plugin, nil, nil, pluginsdk.NewPluginInfo(
+		"history", "v1.0.0",
+		pluginsdk.WithCapabilities(pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY),
+	))
+	require.Contains(t, enabled.GetGlobalCapabilities(),
+		pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY)
+	require.Equal(t, "supports_recommendation_history", pluginsdk.CapabilityToLegacyName(
+		pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY))
+}
+
 func TestGetRecommendationHistory_Transports(t *testing.T) {
 	event := &pbc.LifecycleEvent{
 		Action: "dismissed", Reason: "business_constraint", CustomReason: "Migration scheduled",

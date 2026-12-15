@@ -88,6 +88,13 @@ export { AnomalyActionBuilder } from "./builders/anomaly-action.js";
 
 // Utilities
 export { actualCostIterator, recommendationsIterator } from "./utils/pagination.js";
+export {
+  POLICY_EVALUATION_TYPE_URL,
+  packPolicyEvaluation,
+  packedPolicyEvaluationError,
+  scorerCacheHintSeconds,
+  unpackPolicyEvaluation,
+} from "./utils/policy-context.js";
 export { advertisesResource, advertisesResourceType, matchResourceTypePattern } from "./utils/supported-resources.js";
 export { actualCostProvenance, isValidCostProvenance, impactMetricProvenance, isImpactOnly } from "./utils/cost-provenance.js";
 export {

@@ -741,6 +741,10 @@ const (
 	// Plugin implements PolicySourceService.EvaluatePolicies: a price-free source
 	// of policy outcomes for a batch of resources.
 	PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE PluginCapability = 24
+	// Plugin implements GetRecommendationHistory. Never inferred: plugins that
+	// embed the generated unimplemented server already satisfy the RPC, the same
+	// constraint as PLUGIN_CAPABILITY_HISTORICAL_CARBON. Advertise it explicitly.
+	PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY PluginCapability = 25
 )
 
 // Enum value maps for PluginCapability.
@@ -771,6 +775,7 @@ var (
 		22: "PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS",
 		23: "PLUGIN_CAPABILITY_VULNERABILITY_SOURCE",
 		24: "PLUGIN_CAPABILITY_POLICY_SOURCE",
+		25: "PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY",
 	}
 	PluginCapability_value = map[string]int32{
 		"PLUGIN_CAPABILITY_UNSPECIFIED":             0,
@@ -798,6 +803,7 @@ var (
 		"PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS":    22,
 		"PLUGIN_CAPABILITY_VULNERABILITY_SOURCE":    23,
 		"PLUGIN_CAPABILITY_POLICY_SOURCE":           24,
+		"PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY":  25,
 	}
 )
 
@@ -1372,7 +1378,7 @@ const file_finfocus_v1_enums_proto_rawDesc = "" +
 	"'RECOMMENDATION_REASON_UNDER_PROVISIONED\x10\x02\x12\x1e\n" +
 	"\x1aRECOMMENDATION_REASON_IDLE\x10\x03\x12#\n" +
 	"\x1fRECOMMENDATION_REASON_REDUNDANT\x10\x04\x12-\n" +
-	")RECOMMENDATION_REASON_OBSOLETE_GENERATION\x10\x05*\xb9\a\n" +
+	")RECOMMENDATION_REASON_OBSOLETE_GENERATION\x10\x05*\xe7\a\n" +
 	"\x10PluginCapability\x12!\n" +
 	"\x1dPLUGIN_CAPABILITY_UNSPECIFIED\x10\x00\x12%\n" +
 	"!PLUGIN_CAPABILITY_PROJECTED_COSTS\x10\x01\x12\"\n" +
@@ -1399,7 +1405,8 @@ const file_finfocus_v1_enums_proto_rawDesc = "" +
 	"\"PLUGIN_CAPABILITY_LIFECYCLE_SOURCE\x10\x15\x12*\n" +
 	"&PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS\x10\x16\x12*\n" +
 	"&PLUGIN_CAPABILITY_VULNERABILITY_SOURCE\x10\x17\x12#\n" +
-	"\x1fPLUGIN_CAPABILITY_POLICY_SOURCE\x10\x18*\x84\x01\n" +
+	"\x1fPLUGIN_CAPABILITY_POLICY_SOURCE\x10\x18\x12,\n" +
+	"(PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY\x10\x19*\x84\x01\n" +
 	"\fSupportPhase\x12\x1d\n" +
 	"\x19SUPPORT_PHASE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16SUPPORT_PHASE_STANDARD\x10\x01\x12\x1a\n" +

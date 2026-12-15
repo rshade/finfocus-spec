@@ -150,6 +150,11 @@ type MockPlugin struct {
 	// once the provider and resource type are supported. Nil ignores the capability.
 	UnsupportedCapabilities []pbc.PluginCapability
 
+	// RecommendationHistory is the GetRecommendationHistory response. Nil keeps
+	// the unimplemented status. A non-nil value, including an empty event list,
+	// is cloned and returned for every id.
+	RecommendationHistory *pbc.GetRecommendationHistoryResponse
+
 	// Behavior configuration
 	ShouldErrorOnName          bool
 	ShouldErrorOnSupports      bool
@@ -1926,6 +1931,18 @@ func GenerateSampleRecommendations(count int) []*pbc.Recommendation {
 		}
 	}
 	return recs
+}
+
+// GetRecommendationHistory returns the configured RecommendationHistory.
+// Nil keeps Unimplemented. Any other value, including an empty event list,
+// is cloned and returned for every recommendation id.
+func (m *MockPlugin) GetRecommendationHistory(
+	_ context.Context, _ *pbc.GetRecommendationHistoryRequest,
+) (*pbc.GetRecommendationHistoryResponse, error) {
+	if m.RecommendationHistory == nil {
+		return nil, status.Error(codes.Unimplemented, "method GetRecommendationHistory not implemented")
+	}
+	return proto.CloneOf(m.RecommendationHistory), nil
 }
 
 // GetRecommendations returns mock cost optimization recommendations.

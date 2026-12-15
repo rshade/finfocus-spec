@@ -33,7 +33,7 @@ certification skips them.
 | `RPCCorrectness_GetCarbonEmissions` | Strict, on `PLUGIN_CAPABILITY_HISTORICAL_CARBON`. An empty page is valid |
 | `RPCCorrectness_BatchCost` | Lenient. A success is validated even when the capability is absent. Advertised Unimplemented fails |
 | `RPCCorrectness_ResolveResourceTypes` | Lenient, same rule as batch cost. The request uses the type `conformance_instance` |
-| `RPCCorrectness_GetRecommendationHistory` | Not gated. Unimplemented passes until a history capability exists. The id is `conformance-disposable` |
+| `RPCCorrectness_GetRecommendationHistory` | Strict, on `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` (25). The capability is not inferred. An empty capability list still passes `Unimplemented`. The id is `conformance-disposable` |
 
 History accepts NotFound for `conformance-disposable`. Dismiss accepts NotFound for the probe id sent
 on that call. The suite does not read a dismiss id from GetRecommendations. A successful dismiss

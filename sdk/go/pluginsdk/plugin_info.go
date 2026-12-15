@@ -40,8 +40,9 @@ type PluginInfo struct {
 	// When set, these are returned in GetPluginInfoResponse.capabilities.
 	// When nil or empty, capabilities are auto-discovered from implemented interfaces.
 	// This allows plugins to override auto-discovery if needed.
-	// HISTORICAL_CARBON always requires explicit advertisement; generated
-	// unimplemented server embeddings also satisfy HistoricalCarbonProvider.
+	// HISTORICAL_CARBON and RECOMMENDATION_HISTORY always require explicit
+	// advertisement. Generated unimplemented server embeddings also satisfy
+	// HistoricalCarbonProvider and RecommendationHistoryProvider.
 	Capabilities []pbc.PluginCapability
 
 	// Settings lists the values this plugin reads from its process environment.
@@ -285,7 +286,7 @@ const (
 	// MaxConfiguredCapabilities is the maximum number of capabilities allowed
 	// in PluginInfo.Capabilities. This limit prevents DoS attacks where malicious
 	// plugins configure excessive capabilities to exhaust memory. The limit is
-	// generous (64) compared to currently defined capabilities (24) to allow for
+	// generous (64) compared to currently defined capabilities (25) to allow for
 	// future growth while still providing protection.
 	MaxConfiguredCapabilities = 64
 
@@ -295,7 +296,7 @@ const (
 
 	// maxValidCapability is the maximum valid PluginCapability enum value.
 	// This should be updated when new capabilities are added to the proto definition.
-	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE // 24
+	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY // 25
 )
 
 // IsValidCapability reports whether a PluginCapability value is within the
