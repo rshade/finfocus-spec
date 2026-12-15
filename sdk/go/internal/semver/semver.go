@@ -90,3 +90,13 @@ func Validate(version string) error {
 	}
 	return nil
 }
+
+// SameSpecVersion reports whether a and b name the same spec version.
+// A single leading "v" is ignored, so the manifest spelling "0.8.1" and the
+// GetPluginInfo spelling "v0.8.1" match. The rest of each string is compared
+// exactly. An empty version matches nothing, including another empty version.
+func SameSpecVersion(a, b string) bool {
+	coreA := strings.TrimPrefix(a, "v")
+	coreB := strings.TrimPrefix(b, "v")
+	return coreA != "" && coreA == coreB
+}

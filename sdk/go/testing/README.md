@@ -174,6 +174,33 @@ result, err := plugintesting.RunConformance(plugin, plugintesting.ConformanceLev
 A failed name check is reported like any other failed check. Its error wraps
 `ErrPluginNameMismatch` and quotes both names, so `errors.Is` finds it in the results.
 
+### Manifest spec version
+
+A plugin names its spec version in the manifest (`specification.spec_version`) and again
+in `GetPluginInfo`. The check is opt-in: pass the manifest version with
+`WithManifestSpecVersion` (or `SuiteConfig.ManifestSpecVersion`) and every level adds one
+Basic check, `RPCCorrectness_SpecVersionMatchesManifest`. Without it the check is not
+registered, so results and counts stay as they were.
+
+The check reads the `GetPluginInfo` snapshot the suite already took. It does not send
+another RPC. The manifest schema writes `0.8.1` and `GetPluginInfo` writes `v0.8.1`; one
+leading `v` is ignored. A plugin whose `GetPluginInfo` answers `Unimplemented` passes
+without a comparison.
+
+`RegisterRPCCorrectnessTests` reads `ManifestSpecVersion` when it registers, so a suite
+built with `NewConformanceSuiteWithConfig` must set it in that configuration, not with a
+later `SetConfig`.
+
+```go
+result, err := plugintesting.RunConformance(plugin, plugintesting.ConformanceLevelBasic,
+    plugintesting.WithManifestSpecVersion("0.8.1"))
+```
+
+A failed check wraps `ErrSpecVersionMismatch` and quotes both versions.
+
+`pluginsdk.CheckManifestSpecVersion` does the same comparison for a `LoadManifest` result
+against `pluginsdk.SpecVersion`, for a test that does not run the suite.
+
 ### Performance Testing
 
 ```go
@@ -979,6 +1006,9 @@ The conformance suite provides multi-level validation across four test categorie
   [Plugin Name](#plugin-name)
 - `RPCCorrectness_NameMatchesExpected` - The `Name` answer equals the install name set with
   `WithExpectedName` (Basic, only with that option)
+- `RPCCorrectness_SpecVersionMatchesManifest` - `GetPluginInfo` `spec_version` names the manifest
+  spec version set with `WithManifestSpecVersion` (Basic, only with that option; one leading `v` is
+  ignored; `Unimplemented` passes without a comparison). See [Manifest spec version](#manifest-spec-version)
 - `RPCCorrectness_SupportsValidation` - Supports validation behavior
 - `RPCCorrectness_ErrorHandling` - Proper gRPC error codes
 - `RPCCorrectness_TimeRangeValidation` - Time range validation

@@ -20,6 +20,7 @@ type capabilityProfile struct {
 	once               sync.Once
 	values             []pbc.PluginCapability
 	infoName           string
+	infoSpecVersion    string
 	infoProvided       bool
 	providers          []string
 	supportedResources map[string]*pbc.ProviderResources
@@ -40,6 +41,7 @@ func (h *TestHarness) discoverCapabilities() {
 		}
 		h.capabilities.values = slices.Clone(info.GetCapabilities())
 		h.capabilities.infoName = info.GetName()
+		h.capabilities.infoSpecVersion = info.GetSpecVersion()
 		h.capabilities.providers = slices.Clone(info.GetProviders())
 		h.capabilities.supportedResources = info.GetSupportedResources()
 		h.capabilities.infoProvided = true

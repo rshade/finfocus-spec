@@ -9,6 +9,34 @@ import (
 	"github.com/rshade/finfocus-spec/sdk/go/internal/semver"
 )
 
+func TestSameSpecVersion(t *testing.T) {
+	tests := []struct {
+		name string
+		a, b string
+		want bool
+	}{
+		{name: "manifest and plugin info spellings", a: "0.8.1", b: "v0.8.1", want: true},
+		{name: "both carry v", a: "v1.2.3", b: "v1.2.3", want: true},
+		{name: "neither carries v", a: "1.2.3", b: "1.2.3", want: true},
+		{name: "different patch", a: "v1.2.3", b: "1.2.4", want: false},
+		{name: "empty matches nothing", a: "", b: "", want: false},
+		{name: "empty against a version", a: "", b: "v1.2.3", want: false},
+		{name: "only one v is stripped", a: "vv1.2.3", b: "v1.2.3", want: false},
+		{name: "capital v is not a prefix", a: "V1.2.3", b: "1.2.3", want: false},
+		{name: "surrounding space differs", a: " v1.2.3", b: "v1.2.3", want: false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := semver.SameSpecVersion(tt.a, tt.b); got != tt.want {
+				t.Errorf("SameSpecVersion(%q, %q) = %v, want %v", tt.a, tt.b, got, tt.want)
+			}
+			if got := semver.SameSpecVersion(tt.b, tt.a); got != tt.want {
+				t.Errorf("SameSpecVersion(%q, %q) = %v, want %v", tt.b, tt.a, got, tt.want)
+			}
+		})
+	}
+}
+
 func TestIsValid(t *testing.T) {
 	tests := []struct {
 		name    string

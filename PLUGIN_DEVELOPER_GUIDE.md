@@ -2797,6 +2797,13 @@ opt-in: pass `pluginsdk.WithExpectedName("my-plugin")` and the suite fails a `Na
 from the install name, and plugin info whose name differs from `Name()`. See
 [sdk/go/testing/README.md](sdk/go/testing/README.md#plugin-name).
 
+Report one spec version from the manifest and from plugin info. Pass the manifest's
+`specification.spec_version` as `pluginsdk.WithManifestSpecVersion` and the suite fails when
+`GetPluginInfo` names a different version. One leading `v` does not count as a difference.
+`pluginsdk.CheckManifestSpecVersion` checks a manifest loaded in a test against the SDK version
+the binary was built with. See
+[sdk/go/testing/README.md](sdk/go/testing/README.md#manifest-spec-version).
+
 ### Load Testing
 
 Test your plugin under realistic load conditions.
