@@ -128,7 +128,8 @@ Free-form text that can name a person or hold a secret uses the same `sha256:` d
 - `Recommendation.description` and each `reasoning` entry
 - recommendation `metadata` values, resource tag values, anomaly dimension values, and modify-action
   config values
-- `AllocationRow.note`
+- `TerminateAction.terminationReason`
+- `AllocationRow.note` and `AllocationRow.allocatedMethodDetails`
 
 Keys stay in the clear. Empty values are omitted. Invalid UTF-8 fails before hashing.
 `WithRawPersonalFields(true)` writes those values as is. It does not reveal FOCUS

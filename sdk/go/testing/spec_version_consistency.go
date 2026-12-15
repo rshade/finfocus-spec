@@ -45,9 +45,17 @@ func specVersionConsistencyTests() []ConformanceSuiteTest {
 
 // testSpecVersionMatchesManifest compares the manifest version on the harness with the
 // spec version already stored on the capability profile. It does not call GetPluginInfo
-// itself; discoverCapabilities reuses the suite's one snapshot.
+// itself; discoverCapabilities reuses the suite's one snapshot. Registration keeps the
+// check when a version was set at that moment. SetConfig can clear the version later,
+// and an empty version then skips the comparison.
 func testSpecVersionMatchesManifest(harness *TestHarness) TestResult {
 	start := time.Now()
+	manifestVersion := harness.manifestSpecVersion
+	if manifestVersion == "" {
+		return TestResult{Method: MethodGetPluginInfo, Category: CategoryRPCCorrectness, Success: true,
+			Duration: time.Since(start),
+			Details:  "No manifest spec version set (WithManifestSpecVersion); not compared"}
+	}
 	harness.discoverCapabilities()
 	profile := &harness.capabilities
 	if profile.err != nil {
@@ -59,7 +67,6 @@ func testSpecVersionMatchesManifest(harness *TestHarness) TestResult {
 			Duration: time.Since(start),
 			Details:  "GetPluginInfo is Unimplemented; spec version not compared"}
 	}
-	manifestVersion := harness.manifestSpecVersion
 	reported := profile.infoSpecVersion
 	if !semver.SameSpecVersion(manifestVersion, reported) {
 		return TestResult{Method: MethodGetPluginInfo, Category: CategoryRPCCorrectness,

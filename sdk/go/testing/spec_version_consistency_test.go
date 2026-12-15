@@ -16,6 +16,7 @@ package testing_test
 
 import (
 	"errors"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -163,4 +164,32 @@ func TestConformanceSpecVersionCheckInRunCategory(t *testing.T) {
 			assert.Equal(t, tt.want, mismatches)
 		})
 	}
+}
+
+func TestConformanceSpecVersionClearedAfterRegistrationIsNotCompared(t *testing.T) {
+	config := plugintesting.DefaultSuiteConfig()
+	config.TargetLevel = plugintesting.ConformanceLevelBasic
+	config.ManifestSpecVersion = manifestSpecVersion
+	suite := plugintesting.NewConformanceSuiteWithConfig(config)
+	plugintesting.RegisterRPCCorrectnessTests(suite)
+
+	cleared := config
+	cleared.ManifestSpecVersion = ""
+	suite.SetConfig(cleared)
+
+	category, err := suite.RunCategory(
+		specVersionPlugin("v9.9.9"), plugintesting.CategoryRPCCorrectness)
+	require.NoError(t, err)
+
+	var skipped bool
+	for _, result := range category.Results {
+		if errors.Is(result.Error, plugintesting.ErrSpecVersionMismatch) {
+			t.Fatalf("cleared manifest version was compared: %v", result.Error)
+		}
+		if strings.Contains(result.Details, "No manifest spec version set") {
+			assert.True(t, result.Success)
+			skipped = true
+		}
+	}
+	assert.True(t, skipped, "the registered spec-version check should skip after SetConfig clears it")
 }

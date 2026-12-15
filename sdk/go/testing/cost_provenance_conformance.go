@@ -16,6 +16,7 @@ package testing
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -40,8 +41,8 @@ func createGetActualCostProvenanceRPCTest() func(*TestHarness) TestResult {
 // provenance, following page tokens until the last page, a repeated token, or
 // maxProvenanceCheckPages. NotFound and Unavailable mean no data and pass. A first-page
 // Unimplemented passes only for a plugin that declares no capabilities; a plugin that
-// declares actual cost and answers Unimplemented fails. Its only rule failure is an
-// undefined provenance value.
+// declares actual cost and answers Unimplemented fails. An undefined provenance and an
+// invalid impact-only marker are separate failures, and the details name which one.
 func testGetActualCostProvenance(harness *TestHarness) TestResult {
 	start := time.Now()
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultTestTimeoutSeconds*time.Second)
@@ -65,7 +66,7 @@ func testGetActualCostProvenance(harness *TestHarness) TestResult {
 		if pageErr := checkPageProvenance(resp.GetResults(), page); pageErr != nil {
 			return TestResult{
 				Method: MethodGetActualCost, Category: CategoryRPCCorrectness, Duration: time.Since(start),
-				Error: pageErr, Details: "Actual cost result has an undefined provenance",
+				Error: pageErr, Details: provenanceFailureDetails(pageErr),
 			}
 		}
 		checked += len(resp.GetResults())
@@ -80,6 +81,13 @@ func testGetActualCostProvenance(harness *TestHarness) TestResult {
 		Method: MethodGetActualCost, Category: CategoryRPCCorrectness, Success: true,
 		Duration: time.Since(start), Details: fmt.Sprintf("Checked provenance on %d actual cost results", checked),
 	}
+}
+
+func provenanceFailureDetails(err error) string {
+	if errors.Is(err, ErrInvalidImpactOnly) {
+		return "Actual cost result has an invalid impact-only marker"
+	}
+	return "Actual cost result has an undefined provenance"
 }
 
 func checkPageProvenance(results []*pbc.ActualCostResult, page int) error {

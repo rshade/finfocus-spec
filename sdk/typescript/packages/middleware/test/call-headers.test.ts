@@ -19,6 +19,7 @@ import {
   CREDENTIAL_METADATA_PREFIX,
   EMPTY_CREDENTIALS_MESSAGE,
   INVALID_CREDENTIALS_MESSAGE,
+  Credentials,
   InvalidCredentialsError,
   InvalidTraceIdError,
   MAX_CREDENTIAL_BYTES,
@@ -94,6 +95,15 @@ describe("createCredentials", () => {
 
     expect(creds.get("token")).toBe(SECRET);
   });
+
+  it("rejects a JavaScript caller that constructs Credentials directly", () => {
+    const Ctor = Credentials as unknown as new (entries: ReadonlyMap<string, string>) => Credentials;
+    const error = capture(() => new Ctor(new Map([["token", SECRET]])));
+
+    expect(error).toBeInstanceOf(InvalidCredentialsError);
+    expect(error?.message).toBe(INVALID_CREDENTIALS_MESSAGE);
+    expect(error?.message).not.toContain(SECRET);
+  });
 });
 
 describe("trace ids", () => {
@@ -129,6 +139,27 @@ describe("readCallHeaders", () => {
     expect(read.malformedCredentials).toBe(false);
     expect(read.traceId).toBe(TRACE);
     expect(read.credentials?.get("token")).toBe(SECRET);
+  });
+
+  it("keeps an unusable first trace pair and does not take a later one", () => {
+    const read = readCallHeaders([
+      [TRACE_ID_METADATA_KEY, "not-hex"],
+      ["x-finfocus-credential-token", SECRET],
+      [TRACE_ID_METADATA_KEY, TRACE],
+    ]);
+
+    expect(read.traceId).toBeUndefined();
+    expect(read.malformedCredentials).toBe(false);
+    expect(read.credentials?.get("token")).toBe(SECRET);
+  });
+
+  it("does not skip a malformed first trace value inside one pair", () => {
+    const read = readCallHeaders({
+      [TRACE_ID_METADATA_KEY]: ["not-hex", TRACE],
+    });
+
+    expect(read.traceId).toBeUndefined();
+    expect(read.malformedCredentials).toBe(false);
   });
 
   it("uses the first trace value and treats a repeated credential header as malformed", () => {
@@ -197,6 +228,44 @@ describe("callHeaderInterceptor", () => {
 
     expect(seen[CREDENTIAL_METADATA_PREFIX + "token"]).toBe(SECRET);
     expect(seen[TRACE_ID_METADATA_KEY]).toBe(TRACE);
+  });
+
+  it.each([" " + SECRET, SECRET + " ", "  "])(
+    "does not store a credential Fetch would trim (%j)",
+    (value) => {
+      const header = new Headers();
+      const creds = createCredentials({ token: value });
+      const error = capture(() => applyCallHeaders(header, { credentials: creds }));
+
+      expect(creds.get("token")).toBe(value);
+      expect(error).toBeInstanceOf(InvalidCredentialsError);
+      expect(error?.message).not.toContain(SECRET);
+      expect(header.get(CREDENTIAL_METADATA_PREFIX + "token")).toBeNull();
+      expect(credentialHeaders(creds)[CREDENTIAL_METADATA_PREFIX + "token"]).toBe(value);
+    },
+  );
+
+  it("does not replace an internal space run with a single space", () => {
+    const header = new Headers();
+    const value = "a  b";
+    const error = capture(() => applyCallHeaders(header, { credentials: createCredentials({ token: value }) }));
+    const stored = header.get(CREDENTIAL_METADATA_PREFIX + "token");
+
+    if (error) {
+      expect(error).toBeInstanceOf(InvalidCredentialsError);
+      expect(error.message).not.toContain(value);
+      expect(stored).toBeNull();
+    } else {
+      expect(stored).toBe(value);
+    }
+  });
+
+  it("writes a credential that contains one internal space", () => {
+    const header = new Headers();
+    const value = "secret value";
+    applyCallHeaders(header, { credentials: createCredentials({ token: value }) });
+
+    expect(header.get(CREDENTIAL_METADATA_PREFIX + "token")).toBe(value);
   });
 
   it("does not replace a header an earlier interceptor set", () => {

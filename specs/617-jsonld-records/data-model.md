@@ -20,10 +20,11 @@ stored state.
 - **Identity**: `@id` is `urn:focus:recommendation:` plus the id when set. Otherwise a hash of
   category, action type, resource id, and source. Personal text is not part of the id.
 - **Personal text**: description, reasoning entries, metadata values, resource tag values, anomaly
-  dimension values, and modify-action config values. Default form is `sha256:` plus hex. Keys stay
-  clear.
+  dimension values, modify-action config values, and termination reasons. Default form is `sha256:`
+  plus hex. Keys stay clear.
 - **Action**: one object, type chosen from the oneof (rightsize, terminate, commitment, kubernetes,
-  modify, anomaly). Absent when the oneof is unset. An unknown arm is a validation error.
+  modify, anomaly). Absent when the oneof is unset. A typed nil wrapper is an error and does not
+  panic. An unknown arm is a validation error.
 - **Impact**: `focus:RecommendationImpact`. Money fields are `schema:MonetaryAmount` when currency
   is set. Zero money is omitted when omit-empty is on, except that a negative estimated savings is
   kept. Optional implementation cost and migration hours follow pointer presence.
@@ -39,13 +40,14 @@ stored state.
 
 - **Identity**: `@id` is `urn:focus:allocation:` plus SHA-256 of the canonical subject
   (`key=value` lines, keys sorted), currency, allocated method id, and allocated resource id.
-  Costs and the note are excluded.
+  A key or value containing a backslash, a newline, or `=` is escaped. A component with none of
+  those bytes is unchanged, so an ordinary subject keeps its id. Costs, the note, and the method
+  details are excluded.
 - **Subject**: JSON object, values in the clear, including `kind`.
 - **Costs**: `cpuCost`, `memCost`, and `totalCost` always present. `schema:MonetaryAmount` when
   currency is set, including zero.
-- **Note**: personal text. Hashed by default.
-- **Other strings**: currency, allocated method id, allocated method details, allocated resource id.
-  Readable.
+- **Note and allocated method details**: personal text. Hashed by default.
+- **Other strings**: currency, allocated method id, and allocated resource id. Readable.
 
 ## NDJSON stream
 

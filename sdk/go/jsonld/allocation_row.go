@@ -16,6 +16,7 @@ package jsonld
 
 import (
 	"sort"
+	"strings"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -27,12 +28,15 @@ import (
 // nothing; omitting that zero would hide a reported figure. The subject map is
 // the row's identity and is written in the clear, except that a personal-data
 // pass does not apply to it. The kind entry is a contract discriminator
-// (workload, __idle__, __cluster__). note is free text and is hashed unless
-// WithRawPersonalFields is set.
+// (workload, __idle__, __cluster__). note and allocatedMethodDetails are free
+// text and are hashed unless WithRawPersonalFields is set.
 //
 // @id hashes the sorted subject, currency, allocated method id, and allocated
-// resource id. Costs and the note are not part of the id, so a revised amount
-// or a rewritten note keeps the same document id.
+// resource id. A subject key or value that contains a backslash, a newline, or
+// '=' is escaped so it cannot collide with a different key. A component with
+// none of those bytes is unchanged, so an ordinary subject keeps its document
+// id. Costs, the note, and the method details are not part of the id, so a
+// revised amount or a rewritten note keeps the same document id.
 func (s *Serializer) SerializeAllocationRow(record *pbc.AllocationRow) ([]byte, error) {
 	if record == nil {
 		return nil, nilRecordError("provide a valid AllocationRow")
@@ -74,12 +78,36 @@ func canonicalStringMap(values map[string]string) string {
 	sort.Strings(keys)
 	var b []byte
 	for _, key := range keys {
-		b = append(b, key...)
+		b = append(b, escapeSubjectComponent(key)...)
 		b = append(b, '=')
-		b = append(b, values[key]...)
+		b = append(b, escapeSubjectComponent(values[key])...)
 		b = append(b, '\n')
 	}
 	return string(b)
+}
+
+// escapeSubjectComponent leaves a string unchanged when it has no backslash,
+// newline, or '='. Those three bytes are escaped so a value cannot spell another
+// key=value line, and so a backslash cannot imitate the escape itself.
+func escapeSubjectComponent(value string) string {
+	if !strings.ContainsAny(value, "\\\n=") {
+		return value
+	}
+	var b strings.Builder
+	b.Grow(len(value) + 1)
+	for i := range len(value) {
+		switch value[i] {
+		case '\\':
+			b.WriteString(`\\`)
+		case '\n':
+			b.WriteString(`\n`)
+		case '=':
+			b.WriteString(`\=`)
+		default:
+			b.WriteByte(value[i])
+		}
+	}
+	return b.String()
 }
 
 func (s *Serializer) serializeAllocationFields(doc map[string]interface{}, record *pbc.AllocationRow) error {
@@ -95,7 +123,7 @@ func (s *Serializer) serializeAllocationFields(doc map[string]interface{}, recor
 	fw.addString("currency", currency)
 	fw.addPersonalString("note", record.GetNote())
 	fw.addString("allocatedMethodId", record.GetAllocatedMethodId())
-	fw.addString("allocatedMethodDetails", record.GetAllocatedMethodDetails())
+	fw.addPersonalString("allocatedMethodDetails", record.GetAllocatedMethodDetails())
 	fw.addString("allocatedResourceId", record.GetAllocatedResourceId())
 	return fw.Err()
 }

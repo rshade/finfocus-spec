@@ -96,16 +96,22 @@ tools to create a robust ecosystem of cost-estimation plugins.
 - 616-rest-gateway added the eight remaining finfocus.v1 services on RESTGateway and
   TypeScript helpers for x-finfocus-credential-* and x-finfocus-trace-id. Forwarding
   stays off unless forwardCallHeaders is set. The Node transport installs the
-  call-header interceptor (issue 739).
+  call-header interceptor (issue 739). Credentials reject an unsealed constructor.
+  The first trace pair wins even when it is unusable. Fetch Headers that already
+  combined duplicates need raw tuples, and a credential Fetch would trim is refused.
 
 - 617-jsonld-records added JSON-LD serializers for CarbonEmissionRecord, Recommendation,
   and AllocationRow, plus NDJSON lines, hashed personal text by default
-  (WithRawPersonalFields restores it), and impact-metric deltas (projected minus current
-  when both sides share a unit and are finite). Zero allocation costs are written (issue 742).
+  (WithRawPersonalFields restores it), including allocation method details and
+  termination reasons, and impact-metric deltas (projected minus current
+  when both sides share a unit and are finite). Subject hash components escape
+  backslash, newline, and "=" so an ordinary subject keeps its id. A typed nil
+  action wrapper returns an error. Zero allocation costs are written (issue 742).
 
 - 615-manifest-version added opt-in Basic check RPCCorrectness_SpecVersionMatchesManifest,
   comparing a supplied manifest spec version with the GetPluginInfo snapshot, and
-  pluginsdk.CheckManifestSpecVersion against the SDK version. One leading v is ignored (issue 726).
+  pluginsdk.CheckManifestSpecVersion against the SDK version. One leading v is ignored.
+  Clearing the version with SetConfig after registration skips the comparison (issue 726).
 
 - 614-impact-only added ActualCostResult.cost_not_reported (11) and ImpactMetric.provenance (4),
   ValidateActualCostImpact, MockPlugin.ImpactOnly and SDK readers (issue 725).
@@ -144,7 +150,8 @@ tools to create a robust ecosystem of cost-estimation plugins.
   ActualCostResult.provenance (field 10) so hosts can prefer a billed result over an estimate;
   ValidateCostProvenance in both actual-cost validators, pluginsdk.WithActualCostResultProvenance and
   ActualCostProvenance, MockPlugin.ActualCostProvenance, the Standard conformance check
-  RPCCorrectness_GetActualCostProvenance, and the TS actualCostProvenance reader (issue 686)
+  RPCCorrectness_GetActualCostProvenance, and the TS actualCostProvenance reader. An invalid
+  impact-only marker is not reported as undefined provenance (issue 686)
 
 - 607-plugin-info-supported-resources: Added GetPluginInfoResponse.supported_resources (field 8,
   map<string, ProviderResources> from registry.proto), a pre-filter hint whose resource_types entries

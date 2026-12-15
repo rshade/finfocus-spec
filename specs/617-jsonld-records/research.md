@@ -10,7 +10,8 @@
 ## Decision: Hash free-form text, leave identity readable
 
 - **Decision**: Default hash for description, reasoning, metadata values, tag values, anomaly
-  dimension values, modify-action config values, and the allocation note. Keys stay clear. Subject,
+  dimension values, modify-action config values, termination reasons, the allocation note, and
+  allocation method details. Keys stay clear. Subject,
   ids, account ids, and anomaly category strings stay clear. `WithRawPersonalFields` does not affect
   requester details.
 - **Rationale**: Matches `requesterDetailsHash`. Identity fields are the join keys hosts already
