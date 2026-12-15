@@ -67,6 +67,25 @@ func ValidatePluginSettings(settings []*pbc.PluginSetting) error {
 	return nil
 }
 
+// CheckPluginSettingValue checks value against the setting's type.
+// An empty value is unset and returns nil. Any other failure wraps
+// ErrInvalidPluginSettings, names the key and the rule, and does not include value.
+func CheckPluginSettingValue(setting *pbc.PluginSetting, value string) error {
+	if setting == nil {
+		return settingsErrorf("setting is nil")
+	}
+	if value == "" {
+		return nil
+	}
+	if len(value) > maxSettingTextBytes {
+		return settingsErrorf("setting %q: longer than 1024 bytes", setting.GetKey())
+	}
+	if defaultMatchesType(setting.GetType(), value, setting.GetEnumValues()) {
+		return nil
+	}
+	return settingsErrorf("setting %q: %s", setting.GetKey(), defaultRule(setting.GetType()))
+}
+
 func validateOneSetting(i int, setting *pbc.PluginSetting, all []*pbc.PluginSetting) error {
 	if setting == nil {
 		return settingsErrorf("settings[%d]: nil", i)

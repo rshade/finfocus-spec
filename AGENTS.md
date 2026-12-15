@@ -46,6 +46,12 @@
 
 ## Recent Changes
 
+- 619-plugin-commands added pluginsdk.Run subcommands manifest, info, and validate-config.
+  manifest writes a schema-valid document from the binary's reported info and keeps author,
+  description, and installation method explicit. info prints capabilities and settings without
+  secret values. validate-config checks advertised settings against the process environment and
+  does not print values. Handshake stdout stays `PORT=<n>` (issue 737).
+
 - 618-client-parity added GetPluginInfo, DryRun, ResolveResourceTypes, and
   GetCarbonEmissions on pluginsdk.Client, nine typed service clients, and opaque
   page iterators, all sharing that client's transport. Supplemental and license

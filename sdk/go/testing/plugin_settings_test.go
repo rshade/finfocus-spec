@@ -300,6 +300,55 @@ func TestValidatePluginSettings_Allocs(t *testing.T) {
 	}
 }
 
+func TestCheckPluginSettingValue(t *testing.T) {
+	t.Parallel()
+
+	stringType := pbc.PluginSettingType_PLUGIN_SETTING_TYPE_STRING
+	intType := pbc.PluginSettingType_PLUGIN_SETTING_TYPE_INT
+	setting := &pbc.PluginSetting{Key: "retries", Type: intType, Env: "JEV_RETRIES"}
+
+	tests := []struct {
+		name    string
+		setting *pbc.PluginSetting
+		value   string
+		want    string
+	}{
+		{name: "nil setting", want: "setting is nil"},
+		{name: "empty value", setting: setting},
+		{name: "integer", setting: setting, value: "12"},
+		{name: "bad integer", setting: setting, value: hiddenDefault, want: `setting "retries": not an integer`},
+		{
+			name:    "long value",
+			setting: &pbc.PluginSetting{Key: "note", Type: stringType, Env: "JEV_NOTE"},
+			value:   hiddenDefault + strings.Repeat("x", 1024),
+			want:    `setting "note": longer than 1024 bytes`,
+		},
+		{
+			name: "bool",
+			setting: &pbc.PluginSetting{
+				Key: "enabled", Type: pbc.PluginSettingType_PLUGIN_SETTING_TYPE_BOOL, Env: "JEV_ON",
+			},
+			value: "true",
+		},
+		{
+			name: "enum miss",
+			setting: &pbc.PluginSetting{
+				Key: "region", Type: pbc.PluginSettingType_PLUGIN_SETTING_TYPE_ENUM,
+				Env: "JEV_REGION", EnumValues: []string{"us"},
+			},
+			value: hiddenChoice,
+			want:  `setting "region": not one of the enum values`,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			assertSettingResult(t, plugintesting.CheckPluginSettingValue(tt.setting, tt.value), tt.want)
+		})
+	}
+}
+
 func BenchmarkValidatePluginSettings_Empty(b *testing.B) {
 	for b.Loop() {
 		if err := plugintesting.ValidatePluginSettings(nil); err != nil {

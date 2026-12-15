@@ -75,6 +75,10 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - Write a plugin that reports pass, fail, or not applicable for your own rules
   - The result contract, resource inputs, and conformance
 
+- **[Plugin commands](plugin-commands.md)** - `manifest`, `info`, and `validate-config` on `pluginsdk.Run`
+  - Canonical manifest from reported plugin info
+  - Capability and setting inspection that omits secret values
+
 - **[Plugin Migration Guide](PLUGIN_MIGRATION_GUIDE.md)** - Breaking change migrations
   - Version upgrade paths
   - Backwards compatibility

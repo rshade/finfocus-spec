@@ -21,8 +21,18 @@ import (
 )
 
 const (
-	cliCommandServe  = "serve"
-	cliCommandDryRun = "dry-run"
+	cliCommandServe          = "serve"
+	cliCommandDryRun         = "dry-run"
+	cliCommandManifest       = "manifest"
+	cliCommandInfo           = "info"
+	cliCommandValidateConfig = "validate-config"
+	formatJSON               = "json"
+	formatHuman              = "human"
+	formatYAML               = "yaml"
+	formatYML                = "yml"
+	extJSON                  = ".json"
+	extYAML                  = ".yaml"
+	extYML                   = ".yml"
 )
 
 const (
@@ -41,19 +51,25 @@ var cliFlagKinds = map[string]struct {
 	takesValue  bool
 	triggersCLI bool
 }{
-	"--help":            {triggersCLI: true},
-	"-h":                {triggersCLI: true},
-	"--version":         {triggersCLI: true},
-	"-v":                {triggersCLI: true},
-	"--dry-run":         {triggersCLI: true},
-	"--yes":             {triggersCLI: true},
-	"--format":          {takesValue: true, triggersCLI: true},
-	"--idempotency-key": {takesValue: true, triggersCLI: true},
-	"--port":            {takesValue: true},
-	"--provider":        {takesValue: true},
-	"--resource-type":   {takesValue: true},
-	"--region":          {takesValue: true},
-	"--sku":             {takesValue: true},
+	"--help":                {triggersCLI: true},
+	"-h":                    {triggersCLI: true},
+	"--version":             {triggersCLI: true},
+	"-v":                    {triggersCLI: true},
+	"--dry-run":             {triggersCLI: true},
+	"--yes":                 {triggersCLI: true},
+	"--format":              {takesValue: true, triggersCLI: true},
+	"--idempotency-key":     {takesValue: true, triggersCLI: true},
+	"--port":                {takesValue: true},
+	"--provider":            {takesValue: true},
+	"--resource-type":       {takesValue: true},
+	"--region":              {takesValue: true},
+	"--sku":                 {takesValue: true},
+	"--output":              {takesValue: true, triggersCLI: true},
+	"--template":            {takesValue: true, triggersCLI: true},
+	"--author":              {takesValue: true, triggersCLI: true},
+	"--description":         {takesValue: true, triggersCLI: true},
+	"--installation-method": {takesValue: true, triggersCLI: true},
+	"--download-url":        {takesValue: true, triggersCLI: true},
 }
 
 // Run is the ax-go CLI entry point for plugin binaries. It returns a process
@@ -87,6 +103,7 @@ func runCLI(
 		stdin = os.Stdin
 	}
 
+	args = normalizeManifestFormatArgs(args)
 	if !isCLIInvocation(args) {
 		return runHandshake(ctx, config, args, stdout, stderr)
 	}
@@ -235,13 +252,17 @@ func newPluginCommand(config ServeConfig) *cobra.Command {
 	version := pluginCLIVersion(config)
 
 	root := &cobra.Command{
-		Use:     name,
-		Short:   "FinFocus cost-source plugin",
-		Long:    "Serve the plugin over gRPC, or inspect FOCUS field mappings with dry-run.",
+		Use:   name,
+		Short: "FinFocus cost-source plugin",
+		Long: "Serve the plugin over gRPC, write its manifest, inspect settings, " +
+			"or preview FOCUS field mappings with dry-run.",
 		Version: version,
 		Example: fmt.Sprintf(`  %s --port 50051
   %s --version
-  %s dry-run --provider aws --resource-type ec2 --format=json`, name, name, name),
+  %s info
+  %s validate-config
+  %s manifest --author "Ada Lovelace" --description "Estimates cost" --installation-method binary
+  %s dry-run --provider aws --resource-type ec2 --format=json`, name, name, name, name, name, name),
 		SilenceUsage:  true,
 		SilenceErrors: true,
 		CompletionOptions: cobra.CompletionOptions{
@@ -257,6 +278,9 @@ func newPluginCommand(config ServeConfig) *cobra.Command {
 	root.SetVersionTemplate("{{.Version}}\n")
 	root.AddCommand(newServeCommand(config))
 	root.AddCommand(newDryRunCommand(config))
+	root.AddCommand(newManifestCommand(config))
+	root.AddCommand(newInfoCommand(config))
+	root.AddCommand(newValidateConfigCommand(config))
 	return root
 }
 
@@ -322,6 +346,76 @@ func newDryRunCommand(config ServeConfig) *cobra.Command {
 	cmd.Flags().StringVar(&region, "region", "", "optional region")
 	cmd.Flags().StringVar(&sku, "sku", "", "optional SKU")
 	return cmd
+}
+
+// cliError is a command error whose code and exit are already chosen.
+// failCLI turns it into the structured ax error used by the other commands.
+type cliError struct {
+	code string
+	exit int
+	msg  string
+}
+
+func (e *cliError) Error() string { return e.msg }
+
+func validationf(format string, args ...any) error {
+	return &cliError{code: errCodeValidation, exit: ax.ExitValidation, msg: fmt.Sprintf(format, args...)}
+}
+
+func internalf(format string, args ...any) error {
+	return &cliError{code: errCodeInternal, exit: ax.ExitInternal, msg: fmt.Sprintf(format, args...)}
+}
+
+func failCLI(ctx context.Context, err error) error {
+	if err == nil {
+		return nil
+	}
+	var failure *cliError
+	if errors.As(err, &failure) {
+		return dryRunError(ctx, failure.code, failure.msg, failure.exit)
+	}
+	return dryRunError(ctx, errCodeInternal, err.Error(), ax.ExitInternal)
+}
+
+// normalizeManifestFormatArgs rewrites manifest --format=yaml to human.
+// ax accepts only json and human, and this command treats human as YAML.
+func normalizeManifestFormatArgs(args []string) []string {
+	if firstPositional(args) != cliCommandManifest {
+		return args
+	}
+	out := append([]string(nil), args...)
+	for i := 0; i < len(out); i++ {
+		if out[i] == "--" {
+			break
+		}
+		name, value, hasValue := strings.Cut(out[i], "=")
+		if name != "--format" {
+			if !hasValue && cliFlagKinds[name].takesValue && i+1 < len(out) && !strings.HasPrefix(out[i+1], "-") {
+				i++
+			}
+			continue
+		}
+		if hasValue {
+			if isYAMLFormatAlias(value) {
+				out[i] = "--format=" + formatHuman
+			}
+			continue
+		}
+		if i+1 < len(out) && isYAMLFormatAlias(out[i+1]) {
+			out[i+1] = formatHuman
+			i++
+		}
+	}
+	return out
+}
+
+func isYAMLFormatAlias(value string) bool {
+	switch strings.ToLower(strings.TrimSpace(value)) {
+	case formatYAML, formatYML:
+		return true
+	default:
+		return false
+	}
 }
 
 // dryRunError builds a structured ax.Error, folding the exit code into opts
