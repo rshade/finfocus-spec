@@ -503,7 +503,8 @@ each return a typed client on this same transport. `IterateRecommendations` and
 `IterateCarbonEmissions` send the caller's page size unchanged. The supplemental and license
 iterators send a zero page size as `DefaultPageSize` (50). Tokens stay opaque strings. A
 repeated next token stops the walk with `ErrRepeatedPageToken`, and the caller's request stays
-unchanged. The guide is [Go client](../../../docs/go-client.md).
+unchanged. The iterator returns an error after ten consecutive empty pages with continuation
+tokens. The guide is [Go client](../../../docs/go-client.md).
 
 ### Using the Raw Connect Client
 
