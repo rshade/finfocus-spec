@@ -152,16 +152,21 @@ export interface PlanResourceRef {
 /**
  * Checks plan action and identity. A non-plan format returns without inspecting resources,
  * so a declared template that leaves action unset stays valid.
+ * An unset or unknown action is reported before a missing or invalid source id.
  */
 export function validatePlanResources(format: string, resources: readonly PlanResourceRef[]): void {
   if (!isCanonicalPlanFormat(format)) {
     return;
   }
   resources.forEach((resource, index) => {
-    if ((resource.action ?? ParseAction.UNSPECIFIED) === ParseAction.UNSPECIFIED) {
+    const action = resource.action ?? ParseAction.UNSPECIFIED;
+    if (action === ParseAction.UNSPECIFIED) {
       throw new Error(
         `resources[${index}].action is unspecified for a plan format: plan action required`,
       );
+    }
+    if (!isKnownParseAction(action)) {
+      throw new Error(`resources[${index}].action ${action} is not a known action`);
     }
     if (!validPlanSourceId(format, resource.sourceId ?? "")) {
       throw new Error(
@@ -169,6 +174,10 @@ export function validatePlanResources(format: string, resources: readonly PlanRe
       );
     }
   });
+}
+
+function isKnownParseAction(action: ParseAction): boolean {
+  return Object.prototype.hasOwnProperty.call(ParseAction, action);
 }
 
 function validCloudFormationLogicalId(id: string): boolean {

@@ -45,6 +45,12 @@ type planFormatTable struct {
 		ID     string `json:"id"`
 		Valid  bool   `json:"valid"`
 	} `json:"sourceIds"`
+	Regressions []struct {
+		Format   string `json:"format"`
+		Action   *int32 `json:"action"`
+		SourceID string `json:"sourceId"`
+		Error    string `json:"error"`
+	} `json:"regressions"`
 }
 
 func loadPlanFormatCases(t *testing.T) planFormatTable {
@@ -55,6 +61,7 @@ func loadPlanFormatCases(t *testing.T) planFormatTable {
 	require.NoError(t, json.Unmarshal(data, &table))
 	require.GreaterOrEqual(t, len(table.Mappings), 20)
 	require.GreaterOrEqual(t, len(table.SourceIDs), 20)
+	require.GreaterOrEqual(t, len(table.Regressions), 2)
 	return table
 }
 
@@ -188,4 +195,73 @@ func TestPlanFormatResponse(t *testing.T) {
 	ot.Resources[0].Action = pbc.ParseAction_PARSE_ACTION_REPLACE
 	ot.Resources[0].SourceId = `module.vpc.aws_subnet.public[0]`
 	require.NoError(t, pt.ValidateParseResponse(otReq, ot))
+}
+
+func TestPlanFormatActionBeforeSourceID(t *testing.T) {
+	var sawUnknown, sawUnset bool
+	for _, row := range loadPlanFormatCases(t).Regressions {
+		action := int32(0)
+		if row.Action != nil {
+			action = *row.Action
+		}
+		if row.Error == "unknown" && action == 99 {
+			sawUnknown = true
+		}
+		if row.Error == "unset" && row.SourceID == "" {
+			sawUnset = true
+		}
+		name := row.Format + " " + row.Error + " " + strings.TrimSpace(row.SourceID)
+		if name == row.Format+" "+row.Error+" " {
+			name += "empty-id"
+		}
+		t.Run(name, func(t *testing.T) {
+			resp := parseResponse()
+			resp.Resources[0].SourceId = row.SourceID
+			if row.Action != nil {
+				resp.Resources[0].Action = pbc.ParseAction(*row.Action)
+			}
+			req := parseRequest()
+			req.Format = row.Format
+			err := pt.ValidateParseResponse(req, resp)
+			require.ErrorIs(t, err, pt.ErrInvalidParseResponse)
+			require.NotErrorIs(t, err, pt.ErrInvalidPlanSourceID)
+			require.NotContains(t, err.Error(), "source_id is empty")
+			switch row.Error {
+			case "unknown":
+				require.Contains(t, err.Error(), "is not a known action")
+				require.NotErrorIs(t, err, pt.ErrPlanActionRequired)
+			case "unset":
+				require.ErrorIs(t, err, pt.ErrPlanActionRequired)
+				require.NotContains(t, err.Error(), "is not a known action")
+			default:
+				t.Fatalf("unknown error tag %q", row.Error)
+			}
+		})
+	}
+	require.True(t, sawUnknown, "shared table must include invalid enum 99")
+	require.True(t, sawUnset, "shared table must include a missing action with an empty id")
+
+	defined := parseResponse()
+	defined.Resources[0].Action = pbc.ParseAction_PARSE_ACTION_CREATE
+	defined.Resources[0].SourceId = ""
+	planReq := parseRequest()
+	planReq.Format = pt.PlanFormatTerraformPlan
+	err := pt.ValidateParseResponse(planReq, defined)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "source_id is empty")
+	require.NotErrorIs(t, err, pt.ErrPlanActionRequired)
+
+	nonPlan := parseResponse()
+	nonPlan.Resources[0].SourceId = ""
+	nonPlan.Resources[0].Action = pbc.ParseAction(99)
+	err = pt.ValidateParseResponse(parseRequest(), nonPlan)
+	require.Error(t, err)
+	require.Contains(t, err.Error(), "source_id is empty")
+	require.NotContains(t, err.Error(), "is not a known action")
+
+	unknownID := parseResponse()
+	unknownID.Resources[0].Action = pbc.ParseAction(99)
+	err = pt.ValidateParseResponse(parseRequest(), unknownID)
+	require.Contains(t, err.Error(), "is not a known action")
+	require.NoError(t, pt.ValidateParseResponse(parseRequest(), parseResponse()))
 }

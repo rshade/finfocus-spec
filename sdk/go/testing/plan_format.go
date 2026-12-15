@@ -302,15 +302,25 @@ func isASCIIDigit(c byte) bool {
 	return c >= '0' && c <= '9'
 }
 
+// validatePlanResourceAction reports an unset or unknown action. Unset is a known
+// zero value and is distinct from a number outside the ParseAction enum.
+func validatePlanResourceAction(r *pbc.ParsedResource, index int) error {
+	if r.GetAction() == pbc.ParseAction_PARSE_ACTION_UNSPECIFIED {
+		return fmt.Errorf(
+			"%w: resources[%d].action is unspecified for a plan format: %w",
+			ErrInvalidParseResponse, index, ErrPlanActionRequired,
+		)
+	}
+	return validateKnownParseAction(r.GetAction(), index)
+}
+
 // validatePlanResources applies the plan action and identity rules.
-// Callers run it only for a canonical plan format. Unset action is reported first.
+// Callers run it only for a canonical plan format. Unset and unknown actions are reported
+// before a missing or invalid source id.
 func validatePlanResources(format string, resources []*pbc.ParsedResource) error {
 	for i, r := range resources {
-		if r.GetAction() == pbc.ParseAction_PARSE_ACTION_UNSPECIFIED {
-			return fmt.Errorf(
-				"%w: resources[%d].action is unspecified for a plan format: %w",
-				ErrInvalidParseResponse, i, ErrPlanActionRequired,
-			)
+		if err := validatePlanResourceAction(r, i); err != nil {
+			return err
 		}
 		if !ValidPlanSourceID(format, r.GetSourceId()) {
 			return fmt.Errorf(

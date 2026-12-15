@@ -43,10 +43,18 @@ interface SourceIdCase {
   valid: boolean;
 }
 
+interface RegressionCase {
+  format: string;
+  action?: number | null;
+  sourceId: string;
+  error: string;
+}
+
 interface PlanTable {
   limits: { planAddressBytes: number; cloudformationLogicalIdBytes: number };
   mappings: MappingCase[];
   sourceIds: SourceIdCase[];
+  regressions: RegressionCase[];
 }
 
 const tablePath = fileURLToPath(
@@ -66,6 +74,13 @@ describe("plan format case table", () => {
   it("pins the shared byte limits", () => {
     expect(table.mappings.length).toBeGreaterThanOrEqual(20);
     expect(table.sourceIds.length).toBeGreaterThanOrEqual(20);
+    expect(table.regressions.length).toBeGreaterThanOrEqual(2);
+    expect(table.regressions).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ action: 99, error: "unknown" }),
+        expect.objectContaining({ sourceId: "", error: "unset" }),
+      ]),
+    );
     expect(MAX_PLAN_ADDRESS_BYTES).toBe(table.limits.planAddressBytes);
     expect(MAX_CLOUDFORMATION_LOGICAL_ID_BYTES).toBe(table.limits.cloudformationLogicalIdBytes);
   });
@@ -123,5 +138,36 @@ describe("validatePlanResources", () => {
       ]),
     ).not.toThrow();
     expect(() => validatePlanResources(PLAN_FORMAT_TERRAFORM_PLAN, [])).not.toThrow();
+  });
+
+  it("leaves an unknown action on a non-plan format unchecked", () => {
+    expect(() =>
+      validatePlanResources("cfn", [{ sourceId: "", action: 99 as ParseAction }]),
+    ).not.toThrow();
+  });
+
+  it.each(table.regressions)("$format action $action id $sourceId reports $error", (row) => {
+    const resource: { sourceId: string; action?: ParseAction } = { sourceId: row.sourceId };
+    if (typeof row.action === "number") {
+      resource.action = row.action as ParseAction;
+    }
+    let thrown: unknown;
+    try {
+      validatePlanResources(row.format, [resource]);
+    } catch (err) {
+      thrown = err;
+    }
+    expect(thrown).toBeInstanceOf(Error);
+    const message = thrown instanceof Error ? thrown.message : "";
+    expect(message).not.toMatch(/invalid plan source id/);
+    expect(message).not.toMatch(/source_id is empty/);
+    if (row.error === "unknown") {
+      expect(message).toMatch(/is not a known action/);
+      expect(message).not.toMatch(/plan action required/);
+      return;
+    }
+    expect(row.error).toBe("unset");
+    expect(message).toMatch(/plan action required/);
+    expect(message).not.toMatch(/is not a known action/);
   });
 });

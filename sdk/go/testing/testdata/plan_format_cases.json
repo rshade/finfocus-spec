@@ -68,5 +68,13 @@
     {"format": "cloudformation_changeset", "id": "A_B", "valid": false},
     {"format": "cloudformation_changeset", "id": "", "valid": false},
     {"format": "helm", "id": "WebServer", "valid": false}
+  ],
+  "regressions": [
+    {"format": "terraform_plan", "action": 99, "sourceId": "aws_instance.web", "error": "unknown"},
+    {"format": "terraform_plan", "action": 99, "sourceId": "", "error": "unknown"},
+    {"format": "terraform_plan", "action": 99, "sourceId": "Item", "error": "unknown"},
+    {"format": "opentofu_plan", "action": 99, "sourceId": "WebServer", "error": "unknown"},
+    {"format": "terraform_plan", "action": 0, "sourceId": "", "error": "unset"},
+    {"format": "cloudformation_changeset", "sourceId": "", "error": "unset"}
   ]
 }
