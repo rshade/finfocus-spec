@@ -69,6 +69,19 @@ func WithExpectedName(name string) ConformanceOption {
 	return plugintesting.WithExpectedName(name)
 }
 
+// WithManifestSpecVersion turns on the spec-version check at every level.
+// GetPluginInfo spec_version must name the same version as version, the manifest's
+// specification.spec_version. A single leading "v" is ignored. An empty version
+// restores the default, in which the check does not run.
+func WithManifestSpecVersion(version string) ConformanceOption {
+	return plugintesting.WithManifestSpecVersion(version)
+}
+
+// ErrSpecVersionMismatch is the error of a spec-version comparison that found two
+// different versions. The error text names both. It is the same sentinel the
+// conformance check returns.
+var ErrSpecVersionMismatch = plugintesting.ErrSpecVersionMismatch
+
 // RunConformance runs the checks for level against a Plugin implementation, adjusted
 // by opts. It returns ErrNilPlugin for a nil plugin, and an error for an unknown level
 // or an invalid sample resource.

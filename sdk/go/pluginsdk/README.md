@@ -2081,6 +2081,34 @@ result, err := pluginsdk.RunConformance(NewMyPlugin(), pluginsdk.ConformanceLeve
     pluginsdk.WithExpectedName("my-plugin"))
 ```
 
+**Manifest spec version**:
+
+The manifest field `specification.spec_version` and `GetPluginInfo` `spec_version` name one
+spec version. The check is opt-in. Pass the manifest version with `WithManifestSpecVersion`
+and every level adds one Basic check, `RPCCorrectness_SpecVersionMatchesManifest`. Without
+the option the check does not run, so results and counts stay as they were.
+
+The manifest schema writes `0.8.1`. `GetPluginInfo` writes `v0.8.1`. One leading `v` is
+ignored. A mismatch wraps `ErrSpecVersionMismatch` and quotes both versions. A plugin with
+no plugin info passes without a comparison.
+
+```go
+result, err := pluginsdk.RunConformance(NewMyPlugin(), pluginsdk.ConformanceLevelBasic,
+    pluginsdk.WithManifestSpecVersion("0.8.1"))
+```
+
+A test that only loads the manifest compares it with the SDK version the binary was built with:
+
+```go
+manifest, err := pluginsdk.LoadManifest("plugin.json")
+if err != nil {
+    t.Fatal(err)
+}
+if err := pluginsdk.CheckManifestSpecVersion(manifest); err != nil {
+    t.Fatal(err)
+}
+```
+
 `RunConformance(plugin, ...)` builds its server with `NewServer`, so the only plugin info it sees comes
 from a `PluginInfoProvider`. To check the `PluginInfo` you pass in `ServeConfig`, give the suite the
 same server `Serve` builds:
@@ -2103,6 +2131,7 @@ var result *pluginsdk.ConformanceResult
 var summary pluginsdk.ResultSummary
 var option pluginsdk.ConformanceOption = pluginsdk.WithSampleResource(nil) // nil keeps the default
 var nameOption pluginsdk.ConformanceOption = pluginsdk.WithExpectedName("my-plugin")
+var specOption pluginsdk.ConformanceOption = pluginsdk.WithManifestSpecVersion("0.8.1")
 ```
 
 **Complete Example**:

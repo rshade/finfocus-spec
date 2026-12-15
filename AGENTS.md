@@ -46,6 +46,10 @@
 
 ## Recent Changes
 
+- 615-manifest-version added opt-in Basic check RPCCorrectness_SpecVersionMatchesManifest,
+  comparing a supplied manifest spec version with the GetPluginInfo snapshot, and
+  pluginsdk.CheckManifestSpecVersion against the SDK version. One leading v is ignored (issue 726).
+
 - 614-impact-only added ActualCostResult.cost_not_reported (11) and ImpactMetric.provenance (4),
   ValidateActualCostImpact, MockPlugin.ImpactOnly and SDK readers (issue 725).
 

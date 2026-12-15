@@ -902,14 +902,19 @@ func createGetBudgetsRPCTest() func(*TestHarness) TestResult {
 }
 
 // RegisterRPCCorrectnessTests registers RPC correctness tests with a conformance suite.
-// The name checks are registered only when the suite's ExpectedName is set, so set it
-// before registering.
+// The name checks are registered only when the suite's ExpectedName is set, and the
+// spec-version check only when ManifestSpecVersion is set. Set both before registering.
 func RegisterRPCCorrectnessTests(suite *ConformanceSuite) {
 	for _, test := range RPCCorrectnessTests() {
 		suite.AddTest(test)
 	}
 	if suite.config.ExpectedName != "" {
 		for _, test := range nameConsistencyTests() {
+			suite.AddTest(test)
+		}
+	}
+	if suite.config.ManifestSpecVersion != "" {
+		for _, test := range specVersionConsistencyTests() {
 			suite.AddTest(test)
 		}
 	}

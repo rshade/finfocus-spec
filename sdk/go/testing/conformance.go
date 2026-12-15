@@ -110,6 +110,12 @@ type SuiteConfig struct {
 	// and GetPluginInfo must report the same name as the Name RPC.
 	// Default: "", meaning neither check is registered.
 	ExpectedName string
+
+	// ManifestSpecVersion is specification.spec_version from the plugin manifest.
+	// When set, RegisterRPCCorrectnessTests adds one Basic check: GetPluginInfo
+	// spec_version must name that same version. A single leading "v" is ignored.
+	// Default: "", meaning the check is not registered.
+	ManifestSpecVersion string
 }
 
 // DefaultSampleResource returns a new copy of the descriptor the suite sends when
@@ -142,6 +148,17 @@ func WithSampleResource(r *pbc.ResourceDescriptor) ConformanceOption {
 func WithExpectedName(name string) ConformanceOption {
 	return func(c *SuiteConfig) {
 		c.ExpectedName = name
+	}
+}
+
+// WithManifestSpecVersion turns on the spec-version check: GetPluginInfo
+// spec_version must name the same version as the manifest's specification.spec_version.
+// Pass the manifest spelling ("0.8.1") or the plugin-info spelling ("v0.8.1"); a single
+// leading "v" is ignored. An empty version restores the default, in which the check
+// does not run.
+func WithManifestSpecVersion(version string) ConformanceOption {
+	return func(c *SuiteConfig) {
+		c.ManifestSpecVersion = version
 	}
 }
 
@@ -335,6 +352,7 @@ func (s *ConformanceSuite) Run(impl pbc.CostSourceServiceServer) (*ConformanceRe
 	harness := NewTestHarness(impl)
 	harness.sampleResource = sample
 	harness.expectedName = s.config.ExpectedName
+	harness.manifestSpecVersion = s.config.ManifestSpecVersion
 	defer harness.Stop()
 
 	conn, err := harness.createClientConnection()
@@ -422,6 +440,7 @@ func (s *ConformanceSuite) RunCategory(
 	harness := NewTestHarness(impl)
 	harness.sampleResource = sample
 	harness.expectedName = s.config.ExpectedName
+	harness.manifestSpecVersion = s.config.ManifestSpecVersion
 	defer harness.Stop()
 
 	conn, err := harness.createClientConnection()

@@ -98,9 +98,10 @@ const (
 type TestHarness struct {
 	bufconnHarness[pbc.CostSourceServiceClient]
 
-	sampleResource *pbc.ResourceDescriptor
-	expectedName   string
-	capabilities   capabilityProfile
+	sampleResource      *pbc.ResourceDescriptor
+	expectedName        string
+	manifestSpecVersion string
+	capabilities        capabilityProfile
 }
 
 // NewTestHarness creates a new test harness for the given CostSource implementation.
