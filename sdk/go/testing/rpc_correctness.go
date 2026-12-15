@@ -723,8 +723,9 @@ func testInvalidTimeRangeHandling(harness *TestHarness) TestResult {
 
 // RPCCorrectnessTests returns the RPC correctness conformance tests.
 func RPCCorrectnessTests() []ConformanceSuiteTest {
-	return append(coreRPCCorrectnessTests(), recommendationsSpotTest(), supportsCapabilityTest(),
+	tests := append(coreRPCCorrectnessTests(), recommendationsSpotTest(), supportsCapabilityTest(),
 		supportedResourcesMatchSupportsTest(), actualCostProvenanceTest(), supportLifecycleTest())
+	return append(tests, costSourceGapTests()...)
 }
 
 // actualCostProvenanceTest returns the Standard check that every actual-cost result's

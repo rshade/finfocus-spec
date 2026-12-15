@@ -44,6 +44,13 @@ func CopiedVocabularyForTest() []string {
 	}
 }
 
+// RunUsageScenariosForTest runs the usage scenarios against a gRPC client. External
+// tests use it to assert that a broken source fails a named scenario without a fake
+// *testing.T.
+func RunUsageScenariosForTest(ctx context.Context, client pbc.UsageSourceServiceClient) map[string]error {
+	return runUsageScenarios(ctx, grpcStats(client))
+}
+
 // RunScorerScenariosForTest exposes the scorer conformance scenario runner,
 // so broken scorers can be asserted to fail specific scenarios without a fake
 // *testing.T.

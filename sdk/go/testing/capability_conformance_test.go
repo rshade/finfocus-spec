@@ -88,6 +88,16 @@ func (p *capabilityPlugin) GetBudgets(
 	return p.MockPlugin.GetBudgets(ctx, req)
 }
 
+func (p *capabilityPlugin) DryRun(
+	ctx context.Context,
+	req *pbc.DryRunRequest,
+) (*pbc.DryRunResponse, error) {
+	if err := p.rpcError(pbc.PluginCapability_PLUGIN_CAPABILITY_DRY_RUN); err != nil {
+		return nil, err
+	}
+	return p.MockPlugin.DryRun(ctx, req)
+}
+
 func TestConformanceDeclaredCapabilities(t *testing.T) {
 	capabilities := []pbc.PluginCapability{
 		pbc.PluginCapability_PLUGIN_CAPABILITY_ACTUAL_COSTS,

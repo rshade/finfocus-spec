@@ -83,7 +83,8 @@ func checkUnsupportedCapability(h *TestHarness, capability pbc.PluginCapability)
 	resource := h.SampleResource()
 	var method string
 	var err error
-	// Only the four capabilities covered by this suite have RPC probes.
+	// Strict probes only. Batch cost and type resolution succeed from the SDK
+	// fallback when the capability is absent, so those checks are lenient.
 	//exhaustive:ignore
 	switch capability {
 	case pbc.PluginCapability_PLUGIN_CAPABILITY_ACTUAL_COSTS:
@@ -101,6 +102,17 @@ func checkUnsupportedCapability(h *TestHarness, capability pbc.PluginCapability)
 	case pbc.PluginCapability_PLUGIN_CAPABILITY_BUDGETS:
 		method = MethodGetBudgets
 		_, err = h.Client().GetBudgets(ctx, &pbc.GetBudgetsRequest{Filter: &pbc.BudgetFilter{}})
+	case pbc.PluginCapability_PLUGIN_CAPABILITY_DRY_RUN:
+		method = MethodDryRun
+		_, err = h.Client().DryRun(ctx, &pbc.DryRunRequest{Resource: resource})
+	case pbc.PluginCapability_PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS:
+		method = MethodDismissRecommendation
+		_, err = h.Client().DismissRecommendation(ctx, &pbc.DismissRecommendationRequest{
+			RecommendationId: disposableDismissID,
+		})
+	case pbc.PluginCapability_PLUGIN_CAPABILITY_HISTORICAL_CARBON:
+		method = MethodGetCarbonEmissions
+		_, err = h.Client().GetCarbonEmissions(ctx, carbonConformanceRequest())
 	default:
 		return TestResult{Error: fmt.Errorf("no unsupported RPC check for %s", capability)}
 	}

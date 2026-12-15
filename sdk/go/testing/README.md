@@ -525,6 +525,36 @@ func TestMyUsageSource(t *testing.T) {
 }
 ```
 
+#### `RunUsageSourceConformance`
+
+`RunUsageSourceConformance(t, impl)` serves `impl` over the harness and over Connect. Both
+transports run `run_rate`, `historical_or_declined`, `inverted_window`, `one_sided_window`,
+`selector_kept`, and `unknown_metric_accepted`. A historical window may be a valid historical
+response or `InvalidArgument`. The selector scenario does not judge filtering. An unknown metric
+passes when the call succeeds, the response validates, and the source warns or omits the metric.
+
+```go
+func TestMyUsageSourceConformance(t *testing.T) {
+    plugintesting.RunUsageSourceConformance(t, &MyUsageSource{})
+}
+```
+
+### Optional Cost RPCs and Connect
+
+Standard certification includes DryRun, BatchCost, ResolveResourceTypes, GetCarbonEmissions,
+DismissRecommendation, and GetRecommendationHistory. See
+[docs/conformance.md](../../../docs/conformance.md) for which of those are strict, which accept
+the SDK fallback, and why history is not gated on a capability.
+
+`RunConnectTransportConformance(t, impl)` compares `Name` and those six calls across bufconn and
+Connect. It compares status codes and is separate from `RunStandardConformance`.
+
+```go
+func TestMyPluginConnect(t *testing.T) {
+    plugintesting.RunConnectTransportConformance(t, plugin)
+}
+```
+
 ### Spot Recommendation Helpers
 
 `ValidateRecommendationSpot(category, score)` is the shared rule behind `pluginsdk.ValidateRecommendation`

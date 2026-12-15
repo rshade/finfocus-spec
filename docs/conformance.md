@@ -21,6 +21,41 @@ A plugin whose `GetPluginInfo` answers `Unimplemented` passes without a comparis
 `pluginsdk.CheckManifestSpecVersion` compares a manifest from `LoadManifest` with the
 spec version the test binary was built with. It returns the same sentinel.
 
+## Standard cost RPCs
+
+Standard certification calls six operations that were previously outside the suite. Basic
+certification skips them.
+
+| Check | Gate |
+| ----- | ---- |
+| `RPCCorrectness_DryRun` | Strict. Advertised dry run must answer. A published list that omits it must return Unimplemented |
+| `RPCCorrectness_DismissRecommendation` | Strict, same rule. The id is `conformance-disposable-dismiss`, which the suite invented |
+| `RPCCorrectness_GetCarbonEmissions` | Strict, on `PLUGIN_CAPABILITY_HISTORICAL_CARBON`. An empty page is valid |
+| `RPCCorrectness_BatchCost` | Lenient. A success is validated even when the capability is absent. Advertised Unimplemented fails |
+| `RPCCorrectness_ResolveResourceTypes` | Lenient, same rule as batch cost. The request uses the type `conformance_instance` |
+| `RPCCorrectness_GetRecommendationHistory` | Not gated. Unimplemented passes until a history capability exists. The id is `conformance-disposable` |
+
+Dismiss and history accept NotFound for those ids. The suite does not dismiss an id it read from
+GetRecommendations. A successful dismiss must echo the disposable id when `success` is true.
+`success` false passes.
+
+The carbon check requires an id, a provider, an explicit finite nonnegative `gCO2e` value, a
+resolved method and scope, and an end after start. It does not apply the one-month calendar rule
+in `pluginsdk.ValidateGetCarbonEmissionsResponse`.
+
+Dry run accepts an unsupported resource type. Each field mapping must be present and use a defined
+status. The check does not measure the dry-run latency budget.
+
+## Connect transport
+
+`RunConnectTransportConformance` compares `Name` and those six operations over bufconn gRPC and a
+Connect handler on an HTTP test server. It compares status codes. Dismiss and history use a
+different disposable id on each transport. It is not a second Standard suite.
+
+```go
+plugintesting.RunConnectTransportConformance(t, plugin)
+```
+
 ## Performance Conformance
 
 ### GetPluginInfo Latency
