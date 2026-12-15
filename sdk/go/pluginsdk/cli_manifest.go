@@ -47,6 +47,9 @@ type manifestFlags struct {
 	description        string
 	installationMethod string
 	downloadURL        string
+	license            string
+	homepage           string
+	repository         string
 }
 
 func newManifestCommand(config ServeConfig) *cobra.Command {
@@ -68,6 +71,9 @@ func newManifestCommand(config ServeConfig) *cobra.Command {
 	cmd.Flags().StringVar(&flags.description, "description", "", "manifest description")
 	cmd.Flags().StringVar(&flags.installationMethod, "installation-method", "", "binary, container, script, or package")
 	cmd.Flags().StringVar(&flags.downloadURL, "download-url", "", "optional download URL")
+	cmd.Flags().StringVar(&flags.license, "license", "", "SPDX license; a template or metadata may supply it")
+	cmd.Flags().StringVar(&flags.homepage, "homepage", "", "homepage URL; a template or metadata may supply it")
+	cmd.Flags().StringVar(&flags.repository, "repository", "", "repository URL; a template or metadata may supply it")
 	return cmd
 }
 
@@ -207,7 +213,7 @@ func applySupplements(out *pbc.PluginManifest, flags manifestFlags, meta map[str
 	ensureMetadata(out)
 	out.Metadata.Author = author
 	out.Metadata.Description = description
-	applyOptionalMetadata(out, meta)
+	applyOptionalMetadata(out, flags, meta)
 	ensureInstallation(out)
 	out.Installation.InstallationMethod = method
 	url := firstNonEmpty(
@@ -224,14 +230,16 @@ func supplementMethod(out *pbc.PluginManifest, flag string, meta map[string]stri
 	return firstNonEmpty(flag, current, meta[metaManifestInstallationMethod])
 }
 
-func applyOptionalMetadata(out *pbc.PluginManifest, meta map[string]string) {
-	if license := firstNonEmpty(out.GetMetadata().GetLicense(), meta[metaManifestLicense]); license != "" {
+func applyOptionalMetadata(out *pbc.PluginManifest, flags manifestFlags, meta map[string]string) {
+	license := firstNonEmpty(flags.license, out.GetMetadata().GetLicense(), meta[metaManifestLicense])
+	if license != "" {
 		out.Metadata.License = license
 	}
-	if homepage := firstNonEmpty(out.GetMetadata().GetHomepage(), meta[metaManifestHomepage]); homepage != "" {
+	homepage := firstNonEmpty(flags.homepage, out.GetMetadata().GetHomepage(), meta[metaManifestHomepage])
+	if homepage != "" {
 		out.Metadata.Homepage = homepage
 	}
-	repo := firstNonEmpty(out.GetMetadata().GetRepository(), meta[metaManifestRepository])
+	repo := firstNonEmpty(flags.repository, out.GetMetadata().GetRepository(), meta[metaManifestRepository])
 	if repo != "" {
 		out.Metadata.Repository = repo
 	}

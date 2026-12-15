@@ -26,7 +26,9 @@ validation.
 
 **Decision**: Flags win, then the template, then metadata keys `manifest_author`, `manifest_description`,
 `manifest_installation_method`, and the optional `manifest_license`, `manifest_homepage`, `manifest_repository`, and
-`manifest_download_url`. Missing author, description, or installation method is a validation error. Nothing is invented.
+`manifest_download_url`. License, homepage, and repository have the same flags as download URL: `--license`,
+`--homepage`, and `--repository`. Missing author, description, or installation method is a validation error. Nothing is
+invented.
 
 **Rationale**: The schema requires those fields and `PluginInfo` does not have them. The issue says to keep them
 explicit.

@@ -70,6 +70,9 @@ var cliFlagKinds = map[string]struct {
 	"--description":         {takesValue: true, triggersCLI: true},
 	"--installation-method": {takesValue: true, triggersCLI: true},
 	"--download-url":        {takesValue: true, triggersCLI: true},
+	"--license":             {takesValue: true, triggersCLI: true},
+	"--homepage":            {takesValue: true, triggersCLI: true},
+	"--repository":          {takesValue: true, triggersCLI: true},
 }
 
 // Run is the ax-go CLI entry point for plugin binaries. It returns a process

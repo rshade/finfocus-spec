@@ -106,6 +106,20 @@ func TestIsCLIInvocation(t *testing.T) {
 	}
 }
 
+func TestManifestOptionalFlagsTakeValues(t *testing.T) {
+	t.Parallel()
+
+	args := []string{
+		"--license", "Apache-2.0",
+		"--homepage", "https://example.com",
+		"--repository", "https://example.com/repo",
+		"serve",
+	}
+	assert.Equal(t, cliCommandServe, firstPositional(args))
+	assert.True(t, isCLIInvocation(args))
+	assert.True(t, isCLIInvocation([]string{cliCommandServe, "--homepage", "https://example.com"}))
+}
+
 func TestParseHandshakeArgs(t *testing.T) {
 	t.Parallel()
 

@@ -119,6 +119,9 @@ binaries share the same agent-safety conventions as the `finfocus` host CLI.
 | --- | --- |
 | `myplugin` / `myplugin --port 50051` / `myplugin serve --port 50051` | Handshake path: starts gRPC via `Serve()`, stdout is `PORT=<n>` only |
 | `myplugin --help` / `myplugin --version` | Cobra/ax help and version |
+| `myplugin manifest --author "Ada" --description "Estimates cost" --installation-method binary` | Writes a canonical plugin manifest to stdout, or to `--output` |
+| `myplugin info` | Prints reported name, capabilities, and settings. Secret defaults are omitted |
+| `myplugin validate-config` | Checks advertised settings against the environment. Values are not printed |
 | `myplugin dry-run --provider aws --resource-type ec2 --format=json` | In-process `DryRunHandler`; prints an `ax.Envelope` on stdout |
 | `myplugin __schema` | ax-go command schema for agents |
 | Unknown commands / invalid flags | `ax.Error` JSON envelope on stderr, never on stdout |

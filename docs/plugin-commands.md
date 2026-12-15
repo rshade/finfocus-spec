@@ -29,6 +29,7 @@ name such as `INSTALLATION_METHOD_BINARY`.
 <plugin> manifest [--template <path>] [--output <path>]
   [--author <name>] [--description <text>]
   [--installation-method binary|container|script|package]
+  [--license <spdx>] [--homepage <url>] [--repository <url>]
   [--download-url <url>] [--format json|yaml|human]
 ```
 

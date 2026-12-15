@@ -19,6 +19,7 @@ Agent flags (`--help`, `--version`, `--dry-run`, `--format`, `--yes`, `--idempot
 <plugin> manifest [--template <path>] [--output <path>]
   [--author <name>] [--description <text>]
   [--installation-method binary|container|script|package]
+  [--license <spdx>] [--homepage <url>] [--repository <url>]
   [--download-url <url>] [--format json|yaml|human]
 ```
 

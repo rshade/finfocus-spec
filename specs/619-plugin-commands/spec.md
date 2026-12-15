@@ -121,8 +121,9 @@ the wrong type. Both fail. Neither output contains the wrong value or a secret d
 - **FR-006**: Author, description, and installation method MUST come from the command flags, otherwise from the
   template, otherwise from the supplemental metadata keys `manifest_author`, `manifest_description`, and
   `manifest_installation_method`. The command MUST fail when any of the three is missing. It MUST NOT invent them.
-- **FR-007**: Optional license, homepage, repository, and download URL MUST follow the same precedence when the author
-  supplies them (`manifest_license`, `manifest_homepage`, `manifest_repository`, `manifest_download_url`).
+- **FR-007**: Optional license, homepage, repository, and download URL MUST follow flag, then template, then metadata
+  (`--license`, `--homepage`, `--repository`, `--download-url`; keys `manifest_license`, `manifest_homepage`,
+  `manifest_repository`, `manifest_download_url`).
 - **FR-008**: When the binary advertises resource types, those types MUST replace the template's resource types. Billing
   modes and regions that exist only on the template MUST be kept for providers the binary still lists. When the binary
   advertises no resource-type hint, the template's resource types MUST be left as written.
@@ -175,4 +176,4 @@ the wrong type. Both fail. Neither output contains the wrong value or a secret d
   feature makes the written spec version the binary's spec version, normalized as FR-005 describes.
 - A template may contain a configuration section. Authors must not put secrets in that section. The commands do not try
   to find secrets in free-form template text.
-- The shared SDK README and the conformance suite stay unchanged.
+- The conformance suite stays unchanged. The SDK README CLI table names `manifest`, `info`, and `validate-config`.

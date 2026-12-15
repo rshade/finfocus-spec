@@ -48,7 +48,8 @@
 
 - 619-plugin-commands added pluginsdk.Run subcommands manifest, info, and validate-config.
   manifest writes a schema-valid document from the binary's reported info and keeps author,
-  description, and installation method explicit. info prints capabilities and settings without
+  description, and installation method explicit. License, homepage, and repository follow
+  flag, then template, then metadata. info prints capabilities and settings without
   secret values. validate-config checks advertised settings against the process environment and
   does not print values. Handshake stdout stays `PORT=<n>` (issue 737).
 

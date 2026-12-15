@@ -34,15 +34,20 @@ Pass the fields the binary cannot know:
   --author "Example Org" \
   --description "Estimates monthly cost for custom resources" \
   --installation-method binary \
+  --license Apache-2.0 \
+  --homepage https://example.com/plugin \
+  --repository https://example.com/plugin \
   --output plugin.manifest.yaml
 ```
 
-The same three fields can live in plugin metadata instead of flags: `manifest_author`, `manifest_description`, and
-`manifest_installation_method`. Optional keys are `manifest_license`, `manifest_homepage`, `manifest_repository`, and
+Author, description, and installation method can live in plugin metadata instead of flags: `manifest_author`,
+`manifest_description`, and `manifest_installation_method`. License, homepage, repository, and download URL follow the
+same order. A flag wins, then the template, then `manifest_license`, `manifest_homepage`, `manifest_repository`, and
 `manifest_download_url`.
 
 Or start from a template. Name, version, spec version, providers, capabilities, and methods are replaced by the binary.
-Author and installation stay as the template wrote them unless a flag or metadata key overrides them.
+Author, installation, license, homepage, and repository stay as the template wrote them unless a flag or metadata key
+overrides them.
 
 ```bash
 ./my-plugin manifest --template plugin.template.yaml --output plugin.manifest.json

@@ -25,9 +25,9 @@ Source: `GetPluginInfo` on a server built like `Serve`.
 | `--description`, else template, else `manifest_description` | `metadata.description` | yes |
 | `--installation-method`, else template, else `manifest_installation_method` | `installation.installation_method` | yes |
 | `--download-url`, else template, else `manifest_download_url` | `installation.download_url` | no |
-| template or `manifest_license` | `metadata.license` | no |
-| template or `manifest_homepage` | `metadata.homepage` | no |
-| template or `manifest_repository` | `metadata.repository` | no |
+| `--license`, else template, else `manifest_license` | `metadata.license` | no |
+| `--homepage`, else template, else `manifest_homepage` | `metadata.homepage` | no |
+| `--repository`, else template, else `manifest_repository` | `metadata.repository` | no |
 
 Precedence for each row is flag, then template, then metadata key. An empty string does not count.
 
