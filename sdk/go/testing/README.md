@@ -2031,6 +2031,10 @@ unknown_not_absent, descriptors_valid and deterministic. Each call has a ten-sec
 100 responses per supplied fixture, excluding advisory expiration. Metadata is cross-checked when GetPluginInfo
 is implemented. The descriptors_valid check also rejects a ParsedResource whose optional action is not a defined
 ParseAction value; the zero UNSPECIFIED value is valid and fixtures need not set it.
+Plan formats (`terraform_plan`, `opentofu_plan`, `cloudformation_changeset`) are not part of this registration.
+Their token, identity, and action cases live in `testdata/plan_format_cases.json` and
+[docs/plan-formats.md](../../../docs/plan-formats.md). `ValidateParseResponse` applies those rules only for
+the three format names. Fixture and declared-template results still accept an unset action.
 No advertised-limit-plus-one allocation or vendor-specific template is required.
 
 Shared ValidateParseRequest performs no filesystem I/O. WithParseResource clones neutral fixture descriptors;

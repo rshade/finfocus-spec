@@ -57,6 +57,21 @@ export {
   UNSUPPORTED_INPUT_MODE_REASON,
 } from "./clients/cost-parse.js";
 export type { ParseLimits } from "./clients/cost-parse.js";
+export {
+  PLAN_FORMAT_TERRAFORM_PLAN,
+  PLAN_FORMAT_OPENTOFU_PLAN,
+  PLAN_FORMAT_CLOUDFORMATION_CHANGESET,
+  MAX_PLAN_ADDRESS_BYTES,
+  MAX_CLOUDFORMATION_LOGICAL_ID_BYTES,
+  isCanonicalPlanFormat,
+  sourceFormatForPlan,
+  mapTerraformPlanActions,
+  mapCloudFormationChange,
+  mapPlanChange,
+  validPlanSourceId,
+  validatePlanResources,
+} from "./utils/plan-format.js";
+export type { PlanResourceRef } from "./utils/plan-format.js";
 
 // Builder patterns
 export { ResourceDescriptorBuilder } from "./builders/resource-descriptor.js";

@@ -73,6 +73,20 @@ describe('cost parse public exports', () => {
   });
 });
 
+describe('plan format public exports', () => {
+  it('exports the plan-format helpers', () => {
+    for (const name of [
+      'PLAN_FORMAT_TERRAFORM_PLAN', 'PLAN_FORMAT_OPENTOFU_PLAN', 'PLAN_FORMAT_CLOUDFORMATION_CHANGESET',
+      'MAX_PLAN_ADDRESS_BYTES', 'MAX_CLOUDFORMATION_LOGICAL_ID_BYTES', 'isCanonicalPlanFormat',
+      'sourceFormatForPlan', 'mapTerraformPlanActions', 'mapCloudFormationChange', 'mapPlanChange',
+      'validPlanSourceId', 'validatePlanResources',
+    ] as const) {
+      expect(publicSDK[name]).toBeDefined();
+    }
+    expect(publicSDK.PLAN_FORMAT_TERRAFORM_PLAN).toBe('terraform_plan');
+  });
+});
+
 describe('cost provenance public exports', () => {
   it('exports the reader and the predicate', () => {
     expect(typeof publicSDK.actualCostProvenance).toBe('function');

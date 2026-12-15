@@ -166,45 +166,81 @@ func validParseFilePath(path string) bool {
 
 // ValidateParseResponse checks descriptors, source identities, absent unknown
 // attribute paths, known optional actions, diagnostics and advisory expiration without mutating input.
+// On a plan format, an unset or unknown action is reported before a missing or invalid source id.
+// Other formats still report a missing source id before an unknown action, and still accept unset.
 // Full request validation is separate because it needs advertised limits.
 func ValidateParseResponse(req *pbc.ParseRequest, resp *pbc.ParseResponse) error {
 	if req == nil || resp == nil {
 		return fmt.Errorf("%w: request and response are required", ErrInvalidParseResponse)
 	}
+	planFormat := IsCanonicalPlanFormat(req.GetFormat())
 	sources := make(map[string]struct{}, len(resp.GetResources()))
 	for i, r := range resp.GetResources() {
-		if r == nil {
-			return fmt.Errorf("%w: resources[%d] is nil", ErrInvalidParseResponse, i)
-		}
-		if err := ValidateResourceDescriptor(r.GetResource()); err != nil {
-			return fmt.Errorf("%w: resources[%d].resource: %w", ErrInvalidParseResponse, i, err)
-		}
-		if r.GetSourceId() == "" {
-			return fmt.Errorf("%w: resources[%d].source_id is empty", ErrInvalidParseResponse, i)
-		}
-		if _, ok := sources[r.GetSourceId()]; ok {
-			return fmt.Errorf("%w: duplicate source_id %q", ErrInvalidParseResponse, r.GetSourceId())
-		}
-		sources[r.GetSourceId()] = struct{}{}
-		if err := validateParseUnknowns(r, i); err != nil {
+		if err := validateParsedResource(r, i, planFormat, sources); err != nil {
 			return err
-		}
-		if _, ok := pbc.ParseAction_name[int32(r.GetAction())]; !ok {
-			return fmt.Errorf(
-				"%w: resources[%d].action %d is not a known action",
-				ErrInvalidParseResponse,
-				i,
-				r.GetAction(),
-			)
 		}
 	}
 	if err := validateParseWarnings(resp.GetWarnings()); err != nil {
 		return err
 	}
+	return validateParseResponseTail(req, resp)
+}
+
+func validateParsedResource(
+	r *pbc.ParsedResource,
+	index int,
+	planFormat bool,
+	sources map[string]struct{},
+) error {
+	if r == nil {
+		return fmt.Errorf("%w: resources[%d] is nil", ErrInvalidParseResponse, index)
+	}
+	if err := ValidateResourceDescriptor(r.GetResource()); err != nil {
+		return fmt.Errorf("%w: resources[%d].resource: %w", ErrInvalidParseResponse, index, err)
+	}
+	if planFormat {
+		if err := validatePlanResourceAction(r, index); err != nil {
+			return err
+		}
+	}
+	if r.GetSourceId() == "" {
+		return fmt.Errorf("%w: resources[%d].source_id is empty", ErrInvalidParseResponse, index)
+	}
+	if _, ok := sources[r.GetSourceId()]; ok {
+		return fmt.Errorf("%w: duplicate source_id %q", ErrInvalidParseResponse, r.GetSourceId())
+	}
+	sources[r.GetSourceId()] = struct{}{}
+	if err := validateParseUnknowns(r, index); err != nil {
+		return err
+	}
+	if !planFormat {
+		if err := validateKnownParseAction(r.GetAction(), index); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func validateKnownParseAction(action pbc.ParseAction, index int) error {
+	if _, ok := pbc.ParseAction_name[int32(action)]; ok {
+		return nil
+	}
+	return fmt.Errorf(
+		"%w: resources[%d].action %d is not a known action",
+		ErrInvalidParseResponse,
+		index,
+		action,
+	)
+}
+
+func validateParseResponseTail(req *pbc.ParseRequest, resp *pbc.ParseResponse) error {
 	if expiry := resp.GetExpiresAt(); expiry != nil {
 		if err := expiry.CheckValid(); err != nil {
 			return fmt.Errorf("%w: expires_at: %w", ErrInvalidParseResponse, err)
 		}
+	}
+	if IsCanonicalPlanFormat(req.GetFormat()) {
+		return validatePlanResources(req.GetFormat(), resp.GetResources())
 	}
 	return nil
 }
