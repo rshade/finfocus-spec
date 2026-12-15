@@ -37,6 +37,7 @@ type provenancePagesPlugin struct {
 	*plugintesting.MockPlugin
 
 	pages        [][]pbc.CostProvenance
+	marked       bool
 	err          error
 	capabilities []pbc.PluginCapability
 	repeatToken  string
@@ -61,6 +62,12 @@ func (p *provenancePagesPlugin) GetActualCost(
 		results = append(results, &pbc.ActualCostResult{
 			Timestamp: start, Cost: 1, Source: "custom", Provenance: provenance,
 		})
+	}
+	if p.marked {
+		for _, result := range results {
+			result.CostNotReported = true
+			result.ImpactMetrics = []*pbc.ImpactMetric{{}}
+		}
 	}
 	resp := &pbc.GetActualCostResponse{Results: results}
 	switch {
@@ -211,4 +218,35 @@ func TestRPCCorrectness_GetActualCostProvenance(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestImpactOnlyConformance(t *testing.T) {
+	mock := plugintesting.NewMockPlugin()
+	mock.ImpactOnly = true
+	start, end := plugintesting.CreateTimeRange(plugintesting.HoursPerDay)
+	resp, err := mock.GetActualCost(
+		t.Context(),
+		&pbc.GetActualCostRequest{ResourceId: "custom", Start: start, End: end},
+	)
+	require.NoError(t, err)
+	require.NotEmpty(t, resp.GetResults())
+	row := resp.GetResults()[0]
+	require.True(t, row.GetCostNotReported())
+	require.Zero(t, row.GetCost())
+	require.NotEmpty(t, row.GetImpactMetrics())
+	check := provenanceCheck(t)
+	harness := plugintesting.NewTestHarness(mock)
+	harness.Start(t)
+	defer harness.Stop()
+	require.True(t, check.TestFunc(harness).Success)
+	broken := plugintesting.NewTestHarness(
+		&provenancePagesPlugin{
+			MockPlugin: plugintesting.NewMockPlugin(),
+			marked:     true,
+			pages:      [][]pbc.CostProvenance{{0}},
+		},
+	)
+	broken.Start(t)
+	defer broken.Stop()
+	require.ErrorIs(t, check.TestFunc(broken).Error, plugintesting.ErrInvalidImpactOnly)
 }

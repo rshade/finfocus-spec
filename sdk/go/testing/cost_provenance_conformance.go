@@ -84,6 +84,9 @@ func testGetActualCostProvenance(harness *TestHarness) TestResult {
 
 func checkPageProvenance(results []*pbc.ActualCostResult, page int) error {
 	for i, result := range results {
+		if err := ValidateActualCostImpact(result); err != nil {
+			return fmt.Errorf("page %d results[%d]: %w", page, i, err)
+		}
 		if err := ValidateCostProvenance(result.GetProvenance()); err != nil {
 			return fmt.Errorf("page %d results[%d]: %w", page, i, err)
 		}

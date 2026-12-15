@@ -74,7 +74,7 @@ export { AnomalyActionBuilder } from "./builders/anomaly-action.js";
 // Utilities
 export { actualCostIterator, recommendationsIterator } from "./utils/pagination.js";
 export { advertisesResourceType, matchResourceTypePattern } from "./utils/supported-resources.js";
-export { actualCostProvenance, isValidCostProvenance } from "./utils/cost-provenance.js";
+export { actualCostProvenance, isValidCostProvenance, impactMetricProvenance, isImpactOnly } from "./utils/cost-provenance.js";
 export {
   nextSupportTransition,
   supportPhaseAt,

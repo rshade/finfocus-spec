@@ -17,7 +17,7 @@
 // and a missing result or a value this client does not know reads as
 // UNSPECIFIED, which hosts rank between BILLED and ESTIMATED.
 
-import { CostProvenance, type ActualCostResult } from "../generated/finfocus/v1/costsource_pb.js";
+import { CostProvenance, type ActualCostResult, type ImpactMetric } from "../generated/finfocus/v1/costsource_pb.js";
 
 const MAX_UNKNOWN_VALUES_TRACKED = 64;
 
@@ -65,4 +65,15 @@ function warnUnknownCostProvenance(raw: number): void {
 /** @internal Forgets the warned values. For tests only; not exported from the package index. */
 export function resetUnknownCostProvenanceWarnings(): void {
   unknownValuesSeen.clear();
+}
+
+/** Hosts exclude marked rows from monetary totals. */
+export function isImpactOnly(result: ActualCostResult | undefined): boolean {
+  return result?.costNotReported ?? false;
+}
+
+/** Read the metric's origin independently of the monetary provenance. */
+export function impactMetricProvenance(metric: ImpactMetric | undefined): CostProvenance {
+  const p = metric?.provenance ?? CostProvenance.UNSPECIFIED;
+  return isValidCostProvenance(p) ? p : CostProvenance.UNSPECIFIED;
 }

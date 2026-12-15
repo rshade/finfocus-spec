@@ -77,3 +77,19 @@ func ActualCostProvenance(result *pbc.ActualCostResult) pbc.CostProvenance {
 	unknownProvenanceWarner.warn(int32(p))
 	return pbc.CostProvenance_COST_PROVENANCE_UNSPECIFIED
 }
+
+// ErrInvalidImpactOnly reports an inconsistent marker or absent observation.
+var ErrInvalidImpactOnly = plugintesting.ErrInvalidImpactOnly
+
+// ValidateActualCostImpact delegates marker and metric provenance checks to the shared rule.
+func ValidateActualCostImpact(result *pbc.ActualCostResult) error {
+	return plugintesting.ValidateActualCostImpact(result)
+}
+
+// ImpactMetricProvenance treats missing and unknown origins as unspecified.
+func ImpactMetricProvenance(metric *pbc.ImpactMetric) pbc.CostProvenance {
+	if p := metric.GetProvenance(); IsValidCostProvenance(p) {
+		return p
+	}
+	return pbc.CostProvenance_COST_PROVENANCE_UNSPECIFIED
+}

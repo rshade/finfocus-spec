@@ -235,6 +235,10 @@ message ImpactMetric {
   double value = 2;
   // unit is the measurement unit (e.g., "gCO2e", "kWh", "L")
   string unit = 3;
+  // provenance describes this observation independently of monetary cost.
+  // Compare BILLED above UNSPECIFIED above ESTIMATED only within the same
+  // scope, time window, kind and unit.
+  CostProvenance provenance = 4;
 }
 
 // SupportsRequest contains the resource descriptor to check support for, and
@@ -1117,6 +1121,10 @@ message ActualCostResult {
   // Plugins that read the provider's billing data set BILLED. Plugins that
   // compute cost from list prices set ESTIMATED.
   CostProvenance provenance = 10;
+  // cost_not_reported marks an impact-only row. Hosts MUST exclude it from
+  // money totals. When true, cost MUST be zero and impact_metrics nonempty.
+  // When false, zero is a reported cost.
+  bool cost_not_reported = 11;
 }
 
 // UsageMetricHint provides guidance on usage metrics for cost calculation.
