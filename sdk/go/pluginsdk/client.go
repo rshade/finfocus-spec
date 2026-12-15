@@ -155,13 +155,20 @@ func HighThroughputClientConfig(baseURL string) ClientConfig {
 	}
 }
 
+// errNilClientRequest is the shared rejection for a nil RPC request.
+// A nil request is not sent, so callers can tell it from a transport failure.
+var errNilClientRequest = errors.New("request cannot be nil")
+
 // Client provides a simplified interface for communicating with FinFocus plugins.
-// It wraps the generated connect client with cleaner method signatures.
+// It wraps generated connect clients for every plugin-served service.
+// CostSourceService methods are on Client. The other nine services are typed
+// clients from the accessor methods, and they share this client's transport.
 //
 // Clients should be reused for multiple calls rather than creating a new client
 // for each request. When done, call Close() to release connection pool resources.
 type Client struct {
 	inner      pbcconnect.CostSourceServiceClient
+	rpc        *connect.Client
 	httpClient *http.Client
 	ownsClient bool // true if we created the http.Client and should close it
 }
@@ -204,6 +211,14 @@ func wrapRPCError(ctx context.Context, operation string, err error) error {
 		))
 	}
 	return withGRPCStatus(fmt.Errorf("%s RPC failed: %w", operation, err))
+}
+
+// finishCall wraps a unary RPC failure and passes a successful response through.
+func finishCall[T any](ctx context.Context, operation string, resp *T, err error) (*T, error) {
+	if err != nil {
+		return nil, wrapRPCError(ctx, operation, err)
+	}
+	return resp, nil
 }
 
 // NewClient creates a new FinFocus client with the given configuration.
@@ -255,9 +270,11 @@ func NewClient(cfg ClientConfig) *Client {
 	}
 	transportOpts = append(transportOpts, cfg.ConnectOptions...)
 	transport := connecthttp.NewTransport(httpClient, cfg.BaseURL, transportOpts...)
+	rpcClient := connect.NewClient(transport)
 
 	return &Client{
-		inner:      pbcconnect.NewCostSourceServiceClient(connect.NewClient(transport)),
+		inner:      pbcconnect.NewCostSourceServiceClient(rpcClient),
+		rpc:        rpcClient,
 		httpClient: httpClient,
 		ownsClient: ownsClient,
 	}
@@ -482,6 +499,48 @@ func (c *Client) GetBudgets(ctx context.Context, req *pbc.GetBudgetsRequest) (*p
 		return nil, wrapRPCError(ctx, "GetBudgets", err)
 	}
 	return resp, nil
+}
+
+// GetPluginInfo returns the plugin metadata reported by GetPluginInfo.
+func (c *Client) GetPluginInfo(
+	ctx context.Context, req *pbc.GetPluginInfoRequest,
+) (*pbc.GetPluginInfoResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.GetPluginInfo(clientCallContext(ctx), req)
+	return finishCall(ctx, "GetPluginInfo", resp, err)
+}
+
+// DryRun returns field-mapping capabilities for a resource without retrieving cost data.
+func (c *Client) DryRun(ctx context.Context, req *pbc.DryRunRequest) (*pbc.DryRunResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.DryRun(clientCallContext(ctx), req)
+	return finishCall(ctx, "DryRun", resp, err)
+}
+
+// ResolveResourceTypes translates caller source types into the plugin's resource type mappings.
+func (c *Client) ResolveResourceTypes(
+	ctx context.Context, req *pbc.ResolveResourceTypesRequest,
+) (*pbc.ResolveResourceTypesResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.ResolveResourceTypes(clientCallContext(ctx), req)
+	return finishCall(ctx, "ResolveResourceTypes", resp, err)
+}
+
+// GetCarbonEmissions returns one page of provider-reported historical emissions.
+func (c *Client) GetCarbonEmissions(
+	ctx context.Context, req *pbc.GetCarbonEmissionsRequest,
+) (*pbc.GetCarbonEmissionsResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.GetCarbonEmissions(clientCallContext(ctx), req)
+	return finishCall(ctx, "GetCarbonEmissions", resp, err)
 }
 
 // Inner returns the underlying connect client for advanced use cases.

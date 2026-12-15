@@ -482,7 +482,29 @@ client := pluginsdk.NewClient(cfg)
 | `DismissRecommendation(ctx, req)`         | Dismiss a recommendation                |
 | `GetRecommendationHistory(ctx, req)`      | Retrieve plugin lifecycle history       |
 | `GetBudgets(ctx, req)`                    | Get budget information                  |
+| `GetPluginInfo(ctx, req)`                 | Get plugin metadata                     |
+| `DryRun(ctx, req)`                        | Inspect field mapping without cost data |
+| `ResolveResourceTypes(ctx, req)`          | Resolve caller source types             |
+| `GetCarbonEmissions(ctx, req)`            | Get one page of historical emissions    |
+| `IterateRecommendations(ctx, req)`        | Walk every recommendations page         |
+| `IterateCarbonEmissions(ctx, req)`        | Walk every historical emissions page    |
+| `UsageSource()` and the other accessors   | Call the other nine plugin services     |
 | `Inner()`                                 | Access underlying connect client        |
+
+`GetPluginInfo`, `DryRun`, `ResolveResourceTypes`, and `GetCarbonEmissions` use the same
+timeout, protocol, credential headers, and error wrapping as the methods above. A nil request
+fails before the client dials.
+
+### Other services and page walks
+
+`UsageSource`, `Allocator`, `SupplementalDataset`, `RecommendationScorer`, `CostParse`,
+`SupportLifecycleSource`, `LicenseEntitlementSource`, `VulnerabilitySource`, and `PolicySource`
+each return a typed client on this same transport. `IterateRecommendations` and
+`IterateCarbonEmissions` send the caller's page size unchanged. The supplemental and license
+iterators send a zero page size as `DefaultPageSize` (50). Tokens stay opaque strings. A
+repeated next token stops the walk with `ErrRepeatedPageToken`, and the caller's request stays
+unchanged. The iterator returns an error after ten consecutive empty pages with continuation
+tokens. The guide is [Go client](../../../docs/go-client.md).
 
 ### Using the Raw Connect Client
 

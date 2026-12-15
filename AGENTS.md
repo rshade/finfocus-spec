@@ -46,6 +46,13 @@
 
 ## Recent Changes
 
+- 618-client-parity added GetPluginInfo, DryRun, ResolveResourceTypes, and
+  GetCarbonEmissions on pluginsdk.Client, nine typed service clients, and opaque
+  page iterators, all sharing that client's transport. Supplemental and license
+  walks send page size 50 when the caller sent 0; recommendations and carbon
+  forward 0. A repeated next token and ten empty tokened pages each stop the walk
+  (issue 735).
+
 - 616-rest-gateway added the eight remaining finfocus.v1 services on RESTGateway and
   TypeScript helpers for x-finfocus-credential-* and x-finfocus-trace-id. Forwarding
   stays off unless forwardCallHeaders is set. The Node transport installs the
