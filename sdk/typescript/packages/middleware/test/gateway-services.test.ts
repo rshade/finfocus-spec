@@ -14,7 +14,7 @@
 
 import { describe, expect, it, vi } from "vitest";
 import { PassThrough } from "stream";
-import type * as http from "http";
+import * as http from "http";
 import { create } from "@bufbuild/protobuf";
 import {
   AllocateResponseSchema,
@@ -39,6 +39,7 @@ import {
 } from "@rshade/finfocus-client";
 import { RESTGateway, type RESTGatewayConfig } from "../src/gateway.js";
 import { currentCallHeaders, MALFORMED_CREDENTIALS_MESSAGE } from "../src/call-headers.js";
+import { listen } from "./plugin-server.js";
 
 const TRACE = "abcdef1234567890abcdef1234567890";
 const SECRET = "test-secret-value";
@@ -200,6 +201,67 @@ describe("RESTGateway call header forwarding", () => {
   });
 });
 
+const TRACE_OTHER = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
+const COMMA_SECRET = "secret, with comma";
+
+describe("RESTGateway runtime header parsing", () => {
+  it("rejects a repeated credential header on a real Node request", async () => {
+    const getStats = vi.fn(async () => create(GetStatsResponseSchema));
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    const reply = await postLive({
+      usageSourceClient: { getStats } as unknown as UsageSourceClient,
+      forwardCallHeaders: true,
+    }, [
+      ["x-finfocus-credential-token", [SECRET, "second-secret"]],
+      ["x-finfocus-trace-id", TRACE],
+    ]);
+
+    expect(reply.status).toBe(400);
+    expect(reply.body).toContain(MALFORMED_CREDENTIALS_MESSAGE);
+    expect(reply.body).not.toContain(SECRET);
+    expect(reply.body).not.toContain("second-secret");
+    expect(log.mock.calls.flat().join(" ")).not.toContain(SECRET);
+    expect(getStats).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it("keeps the first trace value when a real Node request repeats it", async () => {
+    const getStats = vi.fn(async () => {
+      const ctx = currentCallHeaders();
+      expect(ctx?.traceId).toBe(TRACE);
+      expect(ctx?.credentials?.get("token")).toBe(COMMA_SECRET);
+      return create(GetStatsResponseSchema);
+    });
+    const reply = await postLive({
+      usageSourceClient: { getStats } as unknown as UsageSourceClient,
+      forwardCallHeaders: true,
+    }, [
+      ["x-finfocus-credential-token", COMMA_SECRET],
+      ["x-finfocus-trace-id", [TRACE, TRACE_OTHER]],
+    ]);
+
+    expect(reply.status).toBe(200);
+    expect(reply.body).not.toContain(COMMA_SECRET);
+    expect(getStats).toHaveBeenCalledOnce();
+  });
+
+  it("drops an unusable first trace value and ignores a later one", async () => {
+    const getStats = vi.fn(async () => {
+      expect(currentCallHeaders()?.traceId).toBeUndefined();
+      return create(GetStatsResponseSchema);
+    });
+    const reply = await postLive({
+      usageSourceClient: { getStats } as unknown as UsageSourceClient,
+      forwardCallHeaders: true,
+    }, [
+      ["x-finfocus-trace-id", ["not-a-trace", TRACE]],
+    ]);
+
+    expect(reply.status).toBe(200);
+    expect(getStats).toHaveBeenCalledOnce();
+  });
+});
+
 type Incoming = PassThrough & http.IncomingMessage & { body?: unknown };
 
 function fakePost(url: string, headers: Record<string, string | string[]>): Incoming {
@@ -209,6 +271,43 @@ function fakePost(url: string, headers: Record<string, string | string[]>): Inco
     headers,
     body: {},
   }) as Incoming;
+}
+
+async function postLive(
+  config: Partial<RESTGatewayConfig>,
+  fields: ReadonlyArray<readonly [string, string | readonly string[]]>,
+): Promise<{ status: number; body: string }> {
+  const server = await listen((req, res) => {
+    void gateway(config).handleRequest(req, res);
+  });
+  try {
+    return await postLiveOn(server.baseUrl, fields);
+  } finally {
+    await server.close();
+  }
+}
+
+function postLiveOn(
+  baseUrl: string,
+  fields: ReadonlyArray<readonly [string, string | readonly string[]]>,
+): Promise<{ status: number; body: string }> {
+  const url = new URL(baseUrl);
+  const req = http.request({
+    hostname: url.hostname,
+    port: url.port,
+    path: "/finfocus.v1.UsageSourceService/GetStats",
+    method: "POST",
+  });
+  for (const [name, value] of fields) req.setHeader(name, value);
+  req.end("{}");
+  return new Promise((resolve, reject) => {
+    req.on("error", reject);
+    req.on("response", (res) => {
+      const chunks: Buffer[] = [];
+      res.on("data", (chunk: Buffer) => chunks.push(chunk));
+      res.on("end", () => resolve({ status: res.statusCode ?? 0, body: Buffer.concat(chunks).toString() }));
+    });
+  });
 }
 
 function capture() {

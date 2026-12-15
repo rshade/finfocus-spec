@@ -43,7 +43,12 @@ import {
   type UsageSourceClient,
   type VulnerabilitySourceClient,
 } from "@rshade/finfocus-client";
-import { MALFORMED_CREDENTIALS_MESSAGE, readCallHeaders, withCallHeaders } from "./call-headers.js";
+import {
+  MALFORMED_CREDENTIALS_MESSAGE,
+  readCallHeaders,
+  withCallHeaders,
+  type HeaderSource,
+} from "./call-headers.js";
 
 export interface RESTGatewayConfig {
   costSourceClient: CostSourceClient;
@@ -199,7 +204,7 @@ export class RESTGateway {
 
   private async finish(req: GatewayRequest, body: unknown): Promise<GatewayResult> {
     if (!this.forwardCallHeaders) return this.dispatch(req.url ?? "", body);
-    const read = readCallHeaders(req.headers);
+    const read = readCallHeaders(requestHeaderSource(req));
     if (read.malformedCredentials) {
       return {
         status: 400,
@@ -248,6 +253,14 @@ export class RESTGateway {
       return errorResult(error);
     }
   }
+}
+
+function requestHeaderSource(req: GatewayRequest): HeaderSource {
+  // req.headers joins a repeated name with ", ". A second credential header would then
+  // look like one allowed value and be forwarded. headersDistinct keeps each value.
+  const distinct = req.headersDistinct;
+  if (distinct) return distinct;
+  return req.headers;
 }
 
 function parseBody(body: unknown): JsonValue {

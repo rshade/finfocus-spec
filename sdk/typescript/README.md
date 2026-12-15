@@ -845,8 +845,9 @@ ASCII case. A value is non-empty and uses only bytes 0x20 through 0x7E. One set 
 total. An empty set is rejected. A present trace id is 32 lowercase hexadecimal characters and
 is not all zeros. The empty id sends no trace header. Errors do not include the id or the secret.
 
-A Fetch `Headers` object cannot show a repeated credential header. Pass Node's `req.headers`
-when a repeated value must be rejected.
+A Fetch `Headers` object cannot show a repeated credential header. Node joins a repeated
+name in `req.headers` with a comma. Pass `req.headersDistinct` when a repeated value must
+be rejected.
 
 ### Custom Transport
 
