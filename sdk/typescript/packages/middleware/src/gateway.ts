@@ -17,22 +17,59 @@ import { fromJson, toJson, type DescService, type JsonValue } from "@bufbuild/pr
 import { Code, ConnectError } from "@connectrpc/connect";
 import { codeToHttpStatus, codeToString } from "@connectrpc/connect/protocol-connect";
 import {
-  CostSourceService,
+  AllocatorService,
   CostParseService,
+  CostSourceService,
+  LicenseEntitlementSourceService,
   ObservabilityService,
   PluginRegistryService,
+  PolicySourceService,
+  RecommendationScorerService,
+  SupplementalDatasetService,
+  SupportLifecycleSourceService,
+  UsageSourceService,
   ValidationError,
-  type CostSourceClient,
+  VulnerabilitySourceService,
+  type AllocatorClient,
   type CostParseClient,
+  type CostSourceClient,
+  type LicenseEntitlementSourceClient,
   type ObservabilityClient,
+  type PolicySourceClient,
+  type RecommendationScorerClient,
   type RegistryClient,
+  type SupplementalDatasetClient,
+  type SupportLifecycleSourceClient,
+  type UsageSourceClient,
+  type VulnerabilitySourceClient,
 } from "@rshade/finfocus-client";
+import {
+  MALFORMED_CREDENTIALS_MESSAGE,
+  readCallHeaders,
+  withCallHeaders,
+  type HeaderSource,
+} from "./call-headers.js";
 
 export interface RESTGatewayConfig {
   costSourceClient: CostSourceClient;
   costParseClient?: CostParseClient;
   observabilityClient?: ObservabilityClient;
   registryClient?: RegistryClient;
+  usageSourceClient?: UsageSourceClient;
+  allocatorClient?: AllocatorClient;
+  supplementalDatasetClient?: SupplementalDatasetClient;
+  recommendationScorerClient?: RecommendationScorerClient;
+  supportLifecycleSourceClient?: SupportLifecycleSourceClient;
+  vulnerabilitySourceClient?: VulnerabilitySourceClient;
+  licenseEntitlementSourceClient?: LicenseEntitlementSourceClient;
+  policySourceClient?: PolicySourceClient;
+  /**
+   * When true, a POST copies a valid trace id and credential set into the call context
+   * before the upstream client runs. Malformed credential headers fail the request
+   * and are not forwarded. The upstream transport must use callHeaderInterceptor
+   * (createNodeTransport does) for those headers to leave the process.
+   */
+  forwardCallHeaders?: boolean;
 }
 
 /** HTTP status and JSON body produced for one gateway request. */
@@ -73,15 +110,43 @@ interface ServiceEntry {
   client?: object;
 }
 
+function serviceEntries(config: RESTGatewayConfig): ReadonlyMap<string, ServiceEntry> {
+  return new Map<string, ServiceEntry>([
+    ["CostSourceService", { service: CostSourceService, client: config.costSourceClient }],
+    ["CostParseService", { service: CostParseService, client: config.costParseClient }],
+    ["ObservabilityService", { service: ObservabilityService, client: config.observabilityClient }],
+    ["PluginRegistryService", { service: PluginRegistryService, client: config.registryClient }],
+    ["UsageSourceService", { service: UsageSourceService, client: config.usageSourceClient }],
+    ["AllocatorService", { service: AllocatorService, client: config.allocatorClient }],
+    ["SupplementalDatasetService", {
+      service: SupplementalDatasetService,
+      client: config.supplementalDatasetClient,
+    }],
+    ["RecommendationScorerService", {
+      service: RecommendationScorerService,
+      client: config.recommendationScorerClient,
+    }],
+    ["SupportLifecycleSourceService", {
+      service: SupportLifecycleSourceService,
+      client: config.supportLifecycleSourceClient,
+    }],
+    ["VulnerabilitySourceService", { service: VulnerabilitySourceService, client: config.vulnerabilitySourceClient }],
+    ["LicenseEntitlementSourceService", {
+      service: LicenseEntitlementSourceService,
+      client: config.licenseEntitlementSourceClient,
+    }],
+    ["PolicySourceService", { service: PolicySourceService, client: config.policySourceClient }],
+  ]);
+}
+
 /**
  * Generic REST Gateway that translates JSON HTTP requests to Connect RPC calls.
  * Request and response bodies use the proto3 JSON mapping, so `Timestamp` fields are
  * RFC 3339 strings and 64-bit integers are strings.
  *
- * Maps HTTP POST requests to RPC methods:
- * - POST /finfocus.v1.CostSourceService/MethodName -> RPC call
- * - POST /finfocus.v1.ObservabilityService/MethodName -> RPC call
- * - POST /finfocus.v1.PluginRegistryService/MethodName -> RPC call
+ * Maps HTTP POST requests to RPC methods on every finfocus.v1 service:
+ * POST /finfocus.v1.<Service>/<Method>. costSourceClient is required.
+ * Every other client is optional, and a service with no client answers 404.
  *
  * @example
  * ```typescript
@@ -96,14 +161,11 @@ interface ServiceEntry {
  */
 export class RESTGateway {
   private readonly services: ReadonlyMap<string, ServiceEntry>;
+  private readonly forwardCallHeaders: boolean;
 
   constructor(config: RESTGatewayConfig) {
-    this.services = new Map<string, ServiceEntry>([
-      ["CostSourceService", { service: CostSourceService, client: config.costSourceClient }],
-      ["CostParseService", { service: CostParseService, client: config.costParseClient }],
-      ["ObservabilityService", { service: ObservabilityService, client: config.observabilityClient }],
-      ["PluginRegistryService", { service: PluginRegistryService, client: config.registryClient }],
-    ]);
+    this.services = serviceEntries(config);
+    this.forwardCallHeaders = config.forwardCallHeaders === true;
   }
 
   /**
@@ -137,7 +199,22 @@ export class RESTGateway {
       }
     }
 
-    send(res, await this.dispatch(req.url ?? "", body));
+    send(res, await this.finish(req, body));
+  }
+
+  private async finish(req: GatewayRequest, body: unknown): Promise<GatewayResult> {
+    if (!this.forwardCallHeaders) return this.dispatch(req.url ?? "", body);
+    const read = readCallHeaders(requestHeaderSource(req));
+    if (read.malformedCredentials) {
+      return {
+        status: 400,
+        body: { error: MALFORMED_CREDENTIALS_MESSAGE, code: codeToString(Code.InvalidArgument) },
+      };
+    }
+    return withCallHeaders(
+      { credentials: read.credentials, traceId: read.traceId },
+      () => this.dispatch(req.url ?? "", body),
+    );
   }
 
   /**
@@ -176,6 +253,14 @@ export class RESTGateway {
       return errorResult(error);
     }
   }
+}
+
+function requestHeaderSource(req: GatewayRequest): HeaderSource {
+  // req.headers joins a repeated name with ", ". A second credential header would then
+  // look like one allowed value and be forwarded. headersDistinct keeps each value.
+  const distinct = req.headersDistinct;
+  if (distinct) return distinct;
+  return req.headers;
 }
 
 function parseBody(body: unknown): JsonValue {

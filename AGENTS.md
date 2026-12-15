@@ -46,6 +46,11 @@
 
 ## Recent Changes
 
+- 616-rest-gateway added the eight remaining finfocus.v1 services on RESTGateway and
+  TypeScript helpers for x-finfocus-credential-* and x-finfocus-trace-id. Forwarding
+  stays off unless forwardCallHeaders is set. The Node transport installs the
+  call-header interceptor (issue 739).
+
 - 617-jsonld-records added JSON-LD serializers for CarbonEmissionRecord, Recommendation,
   and AllocationRow, plus NDJSON lines, hashed personal text by default
   (WithRawPersonalFields restores it), and impact-metric deltas (projected minus current

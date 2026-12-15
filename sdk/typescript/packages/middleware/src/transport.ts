@@ -12,10 +12,11 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-import type { Transport } from "@connectrpc/connect";
+import type { Interceptor, Transport } from "@connectrpc/connect";
 import { createConnectTransport } from "@connectrpc/connect-node";
 import type * as http from "http";
 import type * as https from "https";
+import { callHeaderInterceptor } from "./call-headers.js";
 
 export interface NodeTransportConfig {
   baseUrl: string;
@@ -25,6 +26,12 @@ export interface NodeTransportConfig {
   nodeOptions?: Omit<http.RequestOptions, "signal"> | Omit<https.RequestOptions, "signal">;
   /** Per-call deadline in milliseconds; an elapsed deadline rejects with `Code.DeadlineExceeded`. */
   timeout?: number;
+  /**
+   * Extra Connect interceptors. The call-header interceptor is always installed
+   * closest to the transport, after these, so withCallHeaders can set a trace id
+   * and credential headers that an earlier interceptor did not already set.
+   */
+  interceptors?: Interceptor[];
 }
 
 /**
@@ -44,6 +51,7 @@ export function createNodeTransport(config: NodeTransportConfig): Transport {
   const baseOptions = {
     baseUrl: config.baseUrl,
     defaultTimeoutMs: config.timeout,
+    interceptors: [...(config.interceptors ?? []), callHeaderInterceptor()],
   };
   if (config.httpVersion === "2") {
     return createConnectTransport({ ...baseOptions, httpVersion: "2" });
