@@ -265,6 +265,22 @@ func BenchmarkValidateSupportedResources(b *testing.B) {
 	}
 }
 
+// BenchmarkAdvertisesSupportedResource measures a type, region, and billing-mode match.
+// Target: 0 allocs/op.
+func BenchmarkAdvertisesSupportedResource(b *testing.B) {
+	resources := supportedResources{"custom": {
+		ResourceTypes: []string{"custom:*:*"},
+		Regions:       []string{"eu-west-1", "us-east-1"},
+		BillingModes:  []string{"spot", "per_hour"},
+	}}
+	b.ReportAllocs()
+	for b.Loop() {
+		plugintesting.AdvertisesSupportedResource(
+			resources, "custom", "custom:storage:Bucket", "us-east-1", "per_hour",
+		)
+	}
+}
+
 func TestValidateSupportedResourcesIgnoresDuplicateValidProviders(t *testing.T) {
 	saved := plugintesting.ValidProviders
 	t.Cleanup(func() { plugintesting.ValidProviders = saved }) //nolint:reassign // restore the exported list
