@@ -2010,6 +2010,12 @@ source-compatible. Embedding `UnimplementedCostSourceServiceServer` promotes
 capability stays unset. `WithCapabilities` replaces inference: an explicit list can include
 history when the method returns false, and can omit history when the method returns true.
 
+Standard certification follows the declared capability. When a plugin reports a non-empty
+capability list without `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY`, `RPCCorrectness_GetRecommendationHistory`
+expects `Unimplemented`. A provider-only plugin that serves history therefore fails that check
+until it declares the capability: implement `SupportsRecommendationHistory` returning true, or
+list the capability in `WithCapabilities`.
+
 A `PluginInfoProvider` plugin that returns a non-empty capability list must put
 `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` in that list itself: `GetPluginInfo` returns a non-empty
 provider list unchanged. Only an empty provider list is filled from `WithCapabilities`, or from

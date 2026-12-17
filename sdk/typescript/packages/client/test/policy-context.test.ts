@@ -81,6 +81,19 @@ describe("scorer cache hint", () => {
     ).toBe(1e-9);
   });
 
+  it("checks the seconds range", () => {
+    const hint = (seconds: bigint) => create(ScorerInfoSchema, { validFor: create(DurationSchema, { seconds }) });
+    expect(scorerCacheHintSeconds(hint(315576000000n))).toBe(315576000000);
+    expect(() => scorerCacheHintSeconds(hint(315576000001n))).toThrow(
+      /^scorer\.valid_for is not a non-negative duration$/,
+    );
+  });
+
+  it("rejects fractional nanos", () => {
+    const info = create(ScorerInfoSchema, { validFor: create(DurationSchema, { nanos: 0.5 }) });
+    expect(() => scorerCacheHintSeconds(info)).toThrow(/^scorer\.valid_for is not a non-negative duration$/);
+  });
+
   it("rejects a negative duration without the value", () => {
     const info = create(ScorerInfoSchema, { validFor: create(DurationSchema, { seconds: -1n }) });
     expect(() => scorerCacheHintSeconds(info)).toThrow(/^scorer\.valid_for is not a non-negative duration$/);

@@ -17,7 +17,6 @@
 // costsource.proto, so ResourceRecommendationInfo.policyEvaluation is an Any
 // limited to this type. These helpers are the only pack and unpack path.
 
-import { protoInt64 } from "@bufbuild/protobuf";
 import { anyPack, anyUnpack, type Any, type Duration } from "@bufbuild/protobuf/wkt";
 import {
   PolicyEvaluationSchema,
@@ -31,7 +30,7 @@ import type { ScorerInfo } from "../generated/finfocus/v1/scoring_pb.js";
 /** The only type URL a scoring-context policy attachment may carry. */
 export const POLICY_EVALUATION_TYPE_URL = "type.googleapis.com/finfocus.v1.PolicyEvaluation";
 
-const MAX_DURATION_SECONDS = protoInt64.parse("315576000000");
+const MAX_DURATION_SECONDS = 315_576_000_000;
 const NANOS_PER_SECOND = 1_000_000_000;
 const notPolicyEvaluationBytes = "policy evaluation bytes are not a PolicyEvaluation";
 
@@ -149,16 +148,21 @@ function outcomeProblem(outcome: PolicyRuleOutcome | undefined): string | undefi
 }
 
 function isNonNegativeDuration(hint: Duration): boolean {
-  const seconds = hint.seconds;
+  // int64 may be a bigint or, under BUF_BIGINT_DISABLE, a decimal string. Number keeps every
+  // value inside the bound exact, and any value past it stays past it.
+  const seconds = Number(hint.seconds);
   const nanos = hint.nanos;
+  if (!Number.isInteger(nanos)) {
+    return false;
+  }
   if (seconds < -MAX_DURATION_SECONDS || seconds > MAX_DURATION_SECONDS) {
     return false;
   }
   if (nanos <= -NANOS_PER_SECOND || nanos >= NANOS_PER_SECOND) {
     return false;
   }
-  if ((seconds < protoInt64.zero && nanos > 0) || (seconds > protoInt64.zero && nanos < 0)) {
+  if ((seconds < 0 && nanos > 0) || (seconds > 0 && nanos < 0)) {
     return false;
   }
-  return seconds >= protoInt64.zero && nanos >= 0;
+  return seconds >= 0 && nanos >= 0;
 }
