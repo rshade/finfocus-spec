@@ -1571,6 +1571,9 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
 
 ## Recent Changes
 
+- 625-sdk-parity forwards trace IDs over Connect and gRPC-Web. Go MergeSupportLifecycle and
+  TypeScript mergeSupportLifecycle fill missing dates while retaining plugin prices (issue 759).
+
 - 624-scoring-context attaches a host PolicyEvaluation to scoring context as
   an Any, adds a sustainability recommendation category, and lets a scorer
   set valid_for (unset, zero, or a positive duration). Recommendation history

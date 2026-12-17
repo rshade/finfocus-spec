@@ -134,7 +134,10 @@ any source.
 
 ## Merging a source answer
 
-Core owns the join. The SDK ships no merge helper. The rule, as clarified in the specification:
+Core chooses which records to join. Go callers use `merged, warns := pluginsdk.MergeSupportLifecycle(plugin, source)`.
+TypeScript callers use `const { lifecycle, warns } = mergeSupportLifecycle(plugin, source)`.
+Both helpers return an independent copy. A missing plugin starts with an empty record.
+Check `warns` for skipped dates or a rejected merge. The following rules apply.
 
 1. Match windows by phase and occurrence. The first `EXTENDED` window of the plugin pairs with the first
    `EXTENDED` window of the source, the second with the second, and so on.
@@ -152,8 +155,8 @@ Core owns the join. The SDK ships no merge helper. The rule, as clarified in the
 
 The shared fixture `sdk/go/testing/testdata/support_lifecycle_merge_cases.json` replays these rules in Go
 (`sdk/go/pluginsdk/support_lifecycle_merge_test.go`) and TypeScript
-(`sdk/typescript/packages/client/test/support-lifecycle-merge.test.ts`). The reference merge is test code and
-is not exported. `examples/support-lifecycle/merge-example.md` works one case through.
+(`sdk/typescript/packages/client/test/support-lifecycle-merge.test.ts`).
+`examples/support-lifecycle/merge-example.md` works one case through.
 
 ## Examples
 

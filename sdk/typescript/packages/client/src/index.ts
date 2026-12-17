@@ -100,6 +100,7 @@ export { advertisesResource, advertisesResourceType, matchResourceTypePattern } 
 export { actualCostProvenance, isValidCostProvenance, impactMetricProvenance, isImpactOnly } from "./utils/cost-provenance.js";
 export {
   nextSupportTransition,
+  mergeSupportLifecycle,
   supportPhaseAt,
   supportPhaseMismatch,
   timeToEndOfLife,

@@ -177,19 +177,24 @@ type Client struct {
 // When ctx holds a validated credential set, it builds a new CallInfo for this call, copies the request
 // headers of the CallInfo the caller attached (without any credential headers), and applies the credentials
 // from ctx. The caller's CallInfo is never changed, so credentials cannot leak into another call that
-// reuses it. Without credentials the context is returned unchanged.
+// reuses it. A context trace ID overrides the caller header for this call only.
 func clientCallContext(ctx context.Context) context.Context {
 	creds, err := ExtractCredentials(ctx)
-	if err != nil || creds.Len() == 0 {
+	traceID := TraceIDFromContext(ctx)
+	hasCredentials := err == nil && creds.Len() > 0
+	if !hasCredentials && traceID == "" {
 		return ctx
 	}
 	callCtx, info := connect.NewClientContext(ctx)
 	if caller, ok := connect.CallInfoForClientContext(ctx); ok {
 		for name, values := range caller.RequestHeader().All() {
-			if !strings.HasPrefix(strings.ToLower(name), strings.ToLower(credentialHTTPPrefix)) {
+			if !hasCredentials || !strings.HasPrefix(strings.ToLower(name), strings.ToLower(credentialHTTPPrefix)) {
 				info.RequestHeader().SetValues(name, values)
 			}
 		}
+	}
+	if traceID != "" {
+		info.RequestHeader().Set(TraceIDMetadataKey, traceID)
 	}
 	applyCredentialHTTPHeaders(callCtx, info.RequestHeader())
 	return callCtx

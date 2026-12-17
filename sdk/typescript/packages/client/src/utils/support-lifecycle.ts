@@ -16,7 +16,9 @@
 // share its case table, sdk/go/testing/testdata/support_lifecycle_cases.json. Unknown
 // answers are undefined, never zero. Dates are read at millisecond precision.
 
-import { timestampDate } from "@bufbuild/protobuf/wkt";
+import { clone, create } from "@bufbuild/protobuf";
+import { SupportLifecycleSchema } from "../generated/finfocus/v1/costsource_pb.js";
+import { timestampDate, type Timestamp } from "@bufbuild/protobuf/wkt";
 
 import { SupportPhase } from "../generated/finfocus/v1/enums_pb.js";
 import type { SupportLifecycle, SupportPhaseWindow } from "../generated/finfocus/v1/costsource_pb.js";
@@ -194,4 +196,69 @@ function warnUnknownPhase(raw: number): void {
 /** @internal Forgets the warned values. For tests only; not exported from the package index. */
 export function resetUnknownSupportPhaseWarnings(): void {
   unknownValuesSeen.clear();
+}
+
+/** Fill missing dates by phase and occurrence, keeping plugin prices and metadata.
+ * Ambiguous counts skip that phase. Invalid ordering discards the entire merge.
+ */
+export function mergeSupportLifecycle(
+  plugin: SupportLifecycle | undefined,
+  source: SupportLifecycle | undefined,
+): { lifecycle: SupportLifecycle; warns: boolean } {
+  const copyPlugin = () => plugin ? clone(SupportLifecycleSchema, plugin) : create(SupportLifecycleSchema);
+  const lifecycle = copyPlugin();
+  const windows = source ? clone(SupportLifecycleSchema, source).phases : [];
+  let warns = false;
+  if (!lifecycle.phases.length) {
+    for (const w of windows) w.monthlyCost = undefined;
+    lifecycle.phases = windows;
+  } else {
+    for (const phase of [SupportPhase.STANDARD, SupportPhase.EXTENDED, SupportPhase.END_OF_LIFE]) {
+      const mine = lifecycle.phases.filter(w => w.phase === phase);
+      const theirs = windows.filter(w => w.phase === phase);
+      if (!mine.length) {
+        for (const w of theirs) {
+          w.monthlyCost = undefined;
+          lifecycle.phases.push(w);
+        }
+      } else if (theirs.length && mine.length !== theirs.length) {
+        warns = true;
+      } else if (theirs.length) {
+        mine.forEach((w, i) => {
+          w.start ??= theirs[i].start;
+          w.end ??= theirs[i].end;
+        });
+      }
+    }
+  }
+  if ((!lifecycle.product && !lifecycle.currentPhase && !lifecycle.phases.length) ||
+      !orderedWindows(lifecycle.phases)) {
+    return { lifecycle: copyPlugin(), warns: true };
+  }
+  return { lifecycle, warns };
+}
+
+// Compare protobuf timestamps directly so a sub-millisecond overlap also rolls back.
+function orderedWindows(windows: SupportPhaseWindow[]): boolean {
+  if (windows.length > 16) return false;
+  let lastStart: Timestamp | undefined;
+  let lastEnd: Timestamp | undefined;
+  for (const { start, end } of windows) {
+    if (start) {
+      if (lastEnd && compareTime(start, lastEnd) < 0) return false;
+      if (lastStart && compareTime(start, lastStart) <= 0) return false;
+      lastStart = start;
+    }
+    if (end) {
+      if (lastStart && compareTime(end, lastStart) <= 0) return false;
+      if (lastEnd && compareTime(end, lastEnd) <= 0) return false;
+      lastEnd = end;
+    }
+  }
+  return true;
+}
+
+function compareTime(a: Timestamp, b: Timestamp): number {
+  if (a.seconds === b.seconds) return a.nanos - b.nanos;
+  return a.seconds < b.seconds ? -1 : 1;
 }
