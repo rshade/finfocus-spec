@@ -45,8 +45,9 @@ prints the original strings, including the leading `v`.
 An empty provider list fails. The command does not add `custom` for you.
 
 Resource types on plugin info replace the template's types for the providers the binary still lists.
-Billing modes and regions stay with those providers when the template has them. An empty resource map
-means the binary has no hint, so the template's resource section is kept.
+A non-empty billing-mode list on plugin info replaces the template's modes, and a non-empty region
+list replaces the template's regions. A list the binary omits is kept from the template. An empty
+resource map means the binary has no hint, so the template's resource section is kept.
 
 `BatchCost` is always listed as a method, because the server implements a fallback. The `batch_cost`
 capability is present only when the plugin implements the handler or advertises it. `ResolveResourceTypes`

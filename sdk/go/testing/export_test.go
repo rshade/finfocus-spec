@@ -103,3 +103,9 @@ var BillingPeriodIdentityForTest = billingPeriodIdentity
 func SetSampleResourceForTest(h *TestHarness, resource *pbc.ResourceDescriptor) {
 	h.sampleResource = resource
 }
+
+// SetBillingModeHintForTest sets the billing mode the supported_resources check
+// compares with an advertised list. An empty mode leaves that list unjudged.
+func SetBillingModeHintForTest(h *TestHarness, mode string) {
+	h.billingModeHint = mode
+}

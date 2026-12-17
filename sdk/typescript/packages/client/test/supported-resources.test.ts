@@ -16,11 +16,13 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 import {
+  advertisesResource,
   advertisesResourceType,
   create,
   GetPluginInfoResponseSchema,
   matchResourceTypePattern,
   ProviderResourcesSchema,
+  type GetPluginInfoResponse,
 } from '../src/index.js';
 
 interface PatternCase {
@@ -73,5 +75,63 @@ describe('advertisesResourceType', () => {
 
   it('answers false when the cloud is listed and nothing matches', () => {
     expect(advertisesResourceType(advertising, 'custom', 'custom:network:Gateway')).toBe(false);
+  });
+});
+
+interface FilterCase {
+  name: string;
+  info: 'nil' | 'empty' | 'entry';
+  entryProvider?: string;
+  types?: string[];
+  regions?: string[];
+  billingModes?: string[];
+  nilEntry?: boolean;
+  provider: string;
+  resourceType: string;
+  region?: string;
+  billingMode?: string;
+  ask: boolean;
+  typeAsk: boolean;
+}
+
+const filterPath = fileURLToPath(
+  new URL('../../../../go/testing/testdata/supported_resource_filters.json', import.meta.url),
+);
+const filterCases = JSON.parse(readFileSync(filterPath, 'utf8')) as FilterCase[];
+
+function filterInfo(row: FilterCase): GetPluginInfoResponse | undefined {
+  if (row.info === 'nil') {
+    return undefined;
+  }
+  if (row.info === 'empty') {
+    return create(GetPluginInfoResponseSchema, {});
+  }
+  const provider = row.entryProvider ?? '';
+  if (row.nilEntry) {
+    return { supportedResources: { [provider]: undefined } } as unknown as GetPluginInfoResponse;
+  }
+  return create(GetPluginInfoResponseSchema, {
+    supportedResources: {
+      [provider]: create(ProviderResourcesSchema, {
+        resourceTypes: row.types ?? [],
+        regions: row.regions ?? [],
+        billingModes: row.billingModes ?? [],
+      }),
+    },
+  });
+}
+
+describe('advertisesResource', () => {
+  it('reads the shared Go and TypeScript case table', () => {
+    expect(filterCases.length).toBeGreaterThanOrEqual(16);
+  });
+
+  it.each(filterCases)('$name', (row) => {
+    const info = filterInfo(row);
+    const region = row.region ?? '';
+    const billingMode = row.billingMode ?? '';
+    expect(advertisesResource(info, row.provider, row.resourceType, region, billingMode)).toBe(row.ask);
+    expect(advertisesResource(info, row.provider, row.resourceType, '', '')).toBe(row.typeAsk);
+    expect(advertisesResourceType(info, row.provider, row.resourceType)).toBe(row.typeAsk);
   });
 });

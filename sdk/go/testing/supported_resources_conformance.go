@@ -26,14 +26,22 @@ import (
 // accepts the sample resource but the advertised list for its cloud matches none of it.
 var ErrSupportedResourcesHideType = errors.New("supported resources hide a supported resource type")
 
+// ErrSupportedResourcesHideRegion is reported when Supports accepts the sample and
+// the advertised regions exclude the sample's region.
+var ErrSupportedResourcesHideRegion = errors.New("supported resources hide a supported region")
+
+// ErrSupportedResourcesHideBillingMode is reported when the suite supplied a billing
+// mode, Supports accepts the sample, and the advertised billing modes exclude it.
+var ErrSupportedResourcesHideBillingMode = errors.New("supported resources hide a supported billing mode")
+
 // supportedResourcesMatchSupportsTest returns the Standard check that an advertised
 // supported_resources list does not hide a type Supports accepts.
 func supportedResourcesMatchSupportsTest() ConformanceSuiteTest {
 	return ConformanceSuiteTest{
 		Name: "RPCCorrectness_SupportedResourcesMatchSupports",
-		Description: "Validates the GetPluginInfo supported_resources list and, when it lists types for " +
-			"the sample resource's cloud and Supports accepts the sample, that an entry matches its type; " +
-			"a listed type Supports always declines is not checked",
+		Description: "Validates the GetPluginInfo supported_resources list and, when it lists the sample " +
+			"resource's cloud and Supports accepts the sample, that an entry matches its type and does not " +
+			"exclude its region; a billing mode is judged only when the suite supplies one",
 		Category: CategoryRPCCorrectness,
 		MinLevel: ConformanceLevelStandard,
 		TestFunc: testSupportedResourcesMatchSupports,
@@ -78,13 +86,39 @@ func testSupportedResourcesMatchSupports(harness *TestHarness) TestResult {
 	if !supported {
 		return result(MethodSupports, true, nil, "Supports declines the sample resource; nothing is hidden")
 	}
-	for _, pattern := range entry.GetResourceTypes() {
-		if MatchResourceTypePattern(pattern, resourceType) {
-			return result(MethodSupports, true, nil,
-				fmt.Sprintf("Supported resources for %q match %q", provider, resourceType))
-		}
+	if excl := supportedResourceExclusion(
+		provider, entry, resourceType, sample.GetRegion(), harness.billingModeHint,
+	); excl != nil {
+		return result(MethodSupports, false, excl, supportedResourceExclusionDetails(excl))
 	}
-	return result(MethodSupports, false,
-		fmt.Errorf("%w: provider %q, resource_type %q", ErrSupportedResourcesHideType, provider, resourceType),
-		"Supports accepts the sample resource but the advertised list does not match it")
+	return result(MethodSupports, true, nil,
+		fmt.Sprintf("Supported resources for %q match %q", provider, resourceType))
+}
+
+func supportedResourceExclusion(
+	provider string, entry *pbc.ProviderResources, resourceType, region, billingMode string,
+) error {
+	if !resourceTypeListed(entry.GetResourceTypes(), resourceType) {
+		return fmt.Errorf("%w: provider %q, resource_type %q",
+			ErrSupportedResourcesHideType, provider, resourceType)
+	}
+	if !dimensionListed(entry.GetRegions(), region) {
+		return fmt.Errorf("%w: provider %q, region %q", ErrSupportedResourcesHideRegion, provider, region)
+	}
+	if !dimensionListed(entry.GetBillingModes(), billingMode) {
+		return fmt.Errorf("%w: provider %q, billing_mode %q",
+			ErrSupportedResourcesHideBillingMode, provider, billingMode)
+	}
+	return nil
+}
+
+func supportedResourceExclusionDetails(err error) string {
+	switch {
+	case errors.Is(err, ErrSupportedResourcesHideRegion):
+		return "Supports accepts the sample resource but the advertised regions exclude its region"
+	case errors.Is(err, ErrSupportedResourcesHideBillingMode):
+		return "Supports accepts the sample resource but the advertised billing modes exclude the hinted mode"
+	default:
+		return "Supports accepts the sample resource but the advertised list does not match it"
+	}
 }

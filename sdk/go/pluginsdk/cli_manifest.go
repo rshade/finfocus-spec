@@ -270,14 +270,19 @@ func mergeOneProvider(provider string, entry, template *pbc.ProviderResources) (
 		return nil, validationf("supported_resources[%q] has no resource types", provider)
 	}
 	merged := proto.CloneOf(entry)
-	merged.BillingModes = nil
-	merged.Regions = nil
-	if template == nil {
-		return merged, nil
-	}
-	merged.BillingModes = append([]string(nil), template.GetBillingModes()...)
-	merged.Regions = append([]string(nil), template.GetRegions()...)
+	merged.BillingModes = nonEmptyOrCopy(merged.GetBillingModes(), template.GetBillingModes())
+	merged.Regions = nonEmptyOrCopy(merged.GetRegions(), template.GetRegions())
 	return merged, nil
+}
+
+// nonEmptyOrCopy keeps a cloned binary list when it names something. An absent
+// list is a fresh copy of the template list, so the result does not alias either
+// input. An empty fallback is nil.
+func nonEmptyOrCopy(primary, fallback []string) []string {
+	if len(primary) > 0 {
+		return primary
+	}
+	return append([]string(nil), fallback...)
 }
 
 func manifestCapabilityNames(capabilities []pbc.PluginCapability) ([]string, error) {

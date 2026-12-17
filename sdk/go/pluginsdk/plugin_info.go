@@ -50,8 +50,10 @@ type PluginInfo struct {
 	Settings []*pbc.PluginSetting
 
 	// SupportedResources lists, per cloud, the resource types this plugin prices,
-	// as exact names or patterns. It is a pre-filter hint for hosts; Supports stays
-	// final. Empty means no hint. It is never copied into Metadata.
+	// as exact names or patterns, and optionally the billing modes and regions it
+	// prices them in. It is a pre-filter hint for hosts; Supports stays final. An
+	// empty region or billing-mode list is no hint for that dimension. Empty means
+	// no hint. It is never copied into Metadata.
 	SupportedResources map[string]*pbc.ProviderResources
 
 	// SupportedLifecycle lists, per cloud, the resource types this plugin's lifecycle

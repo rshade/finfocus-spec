@@ -17,7 +17,9 @@ package pluginsdk //nolint:testpackage // Uses the unexported mockPlugin and Ser
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"net"
+	"os"
 	"testing"
 
 	connect "connectrpc.com/connect/v2"
@@ -51,16 +53,22 @@ func TestSupportedResources_OptionsCopy(t *testing.T) {
 	patterns[0] = "custom:changed"
 	assert.Equal(t, []string{"custom:storage:*"}, info.SupportedResources["custom"].GetResourceTypes())
 
-	value := &pbc.ProviderResources{ResourceTypes: []string{"custom:db"}}
+	value := &pbc.ProviderResources{
+		ResourceTypes: []string{"custom:db"}, BillingModes: []string{"per_hour"}, Regions: []string{"us-east-1"},
+	}
 	declared := map[string]*pbc.ProviderResources{"custom": value, "gcp": nil}
 	info = NewPluginInfo("p", "v1.0.0", WithProviders("custom", "gcp"), WithSupportedResources(declared))
 	value.ResourceTypes[0] = "custom:changed"
 	value.ResourceTypes = append(value.ResourceTypes, "custom:extra")
+	value.BillingModes[0] = "spot"
+	value.Regions[0] = "eu-west-1"
 	declared["aws"] = &pbc.ProviderResources{ResourceTypes: []string{"aws:ec2"}}
 	delete(declared, "gcp")
 
 	require.Len(t, info.SupportedResources, 2)
 	assert.Equal(t, []string{"custom:db"}, info.SupportedResources["custom"].GetResourceTypes())
+	assert.Equal(t, []string{"per_hour"}, info.SupportedResources["custom"].GetBillingModes())
+	assert.Equal(t, []string{"us-east-1"}, info.SupportedResources["custom"].GetRegions())
 	gcp, ok := info.SupportedResources["gcp"]
 	assert.True(t, ok, "a nil value stays a present key so Validate reports it")
 	assert.Nil(t, gcp)
@@ -112,6 +120,57 @@ func TestMatchResourceTypePatternDelegates(t *testing.T) {
 	}
 }
 
+func TestSupportedResources_FilterOptions(t *testing.T) {
+	modes := []string{"per_hour", "spot"}
+	regions := []string{"us-east-1"}
+	info := NewPluginInfo("p", "v1.0.0", WithProviders("custom"),
+		WithSupportedResourceTypes("custom", "custom:db"),
+		WithSupportedBillingModes("custom", modes...),
+		WithSupportedRegions("custom", regions...),
+	)
+	modes[0] = "changed"
+	regions[0] = "changed"
+	entry := info.SupportedResources["custom"]
+	assert.Equal(t, []string{"custom:db"}, entry.GetResourceTypes())
+	assert.Equal(t, []string{"per_hour", "spot"}, entry.GetBillingModes())
+	assert.Equal(t, []string{"us-east-1"}, entry.GetRegions())
+
+	replaced := NewPluginInfo("p", "v1.0.0", WithProviders("custom"),
+		WithSupportedResourceTypes("custom", "custom:db"),
+		WithSupportedBillingModes("custom", "per_hour"),
+		WithSupportedBillingModes("custom", "spot"),
+		WithSupportedRegions("custom", "us-east-1"),
+		WithSupportedRegions("custom", "eu-west-1"),
+	)
+	assert.Equal(t, []string{"spot"}, replaced.SupportedResources["custom"].GetBillingModes())
+	assert.Equal(t, []string{"eu-west-1"}, replaced.SupportedResources["custom"].GetRegions())
+
+	cleared := NewPluginInfo("p", "v1.0.0", WithProviders("custom"),
+		WithSupportedResourceTypes("custom", "custom:db"),
+		WithSupportedBillingModes("custom", "spot"),
+		WithSupportedBillingModes("custom"),
+		WithSupportedRegions("custom"),
+	)
+	clearedEntry := cleared.SupportedResources["custom"]
+	assert.Nil(t, clearedEntry.GetBillingModes())
+	assert.Nil(t, clearedEntry.GetRegions())
+	require.NoError(t, cleared.Validate())
+
+	bad := NewPluginInfo("p", "v1.0.0", WithProviders("custom"),
+		WithSupportedResourceTypes("custom", "custom:db"),
+		WithSupportedBillingModes("custom", "hourly"),
+	)
+	err := bad.Validate()
+	require.ErrorIs(t, err, ErrInvalidSupportedResources)
+	assert.Contains(t, err.Error(), `"hourly" is not a billing mode`)
+
+	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = ln.Close() })
+	err = Serve(context.Background(), ServeConfig{Plugin: &mockPlugin{name: "p"}, Listener: ln, PluginInfo: bad})
+	require.ErrorIs(t, err, ErrInvalidSupportedResources)
+}
+
 func TestAdvertisesResourceTypeAllocs(t *testing.T) {
 	info := advertisingInfo()
 	for _, resourceType := range []string{"custom:storage:Bucket", "custom:network:Gateway"} {
@@ -120,6 +179,23 @@ func TestAdvertisesResourceTypeAllocs(t *testing.T) {
 	}
 	allocs := testing.AllocsPerRun(100, func() { AdvertisesResourceType(info, "gcp", "gcp:x") })
 	assert.Zero(t, allocs, "no hint")
+}
+
+func TestAdvertisesResourceAllocs(t *testing.T) {
+	info := advertisingInfo()
+	info.SupportedResources["custom"].BillingModes = []string{"per_hour", "spot"}
+	info.SupportedResources["custom"].Regions = []string{"us-east-1"}
+	for _, call := range []struct {
+		resourceType, region, mode string
+	}{
+		{"custom:storage:Bucket", "us-east-1", "per_hour"},
+		{"custom:network:Gateway", "eu-west-1", "spot"},
+	} {
+		allocs := testing.AllocsPerRun(100, func() {
+			AdvertisesResource(info, "custom", call.resourceType, call.region, call.mode)
+		})
+		assert.Zero(t, allocs, call.resourceType)
+	}
 }
 
 func BenchmarkAdvertisesResourceType(b *testing.B) {
@@ -228,10 +304,17 @@ func TestSupportedResources_RejectProvider(t *testing.T) {
 			Name: "p", Version: "v1.0.0", SpecVersion: SpecVersion, Providers: []string{"custom"},
 			SupportedResources: duplicateCustomList(),
 		},
+		"unknown billing mode": {
+			Name: "p", Version: "v1.0.0", SpecVersion: SpecVersion, Providers: []string{"custom"},
+			SupportedResources: map[string]*pbc.ProviderResources{
+				"custom": {ResourceTypes: []string{"custom:db"}, BillingModes: []string{"hourly"}},
+			},
+		},
 	}
 	rules := map[string]string{
 		"key not in providers": "provider not in providers",
 		"duplicate entry":      "duplicate of resource_types[0]",
+		"unknown billing mode": "is not a billing mode",
 	}
 	for name, bad := range cases {
 		t.Run(name, func(t *testing.T) {
@@ -377,4 +460,54 @@ func TestSourceCoverage_RPCRejectionHidesEntries(t *testing.T) {
 			assert.NoError(t, tt.reject(nil))
 		})
 	}
+}
+
+type supportedResourceFilterCase struct {
+	Name          string   `json:"name"`
+	Info          string   `json:"info"`
+	EntryProvider string   `json:"entryProvider"`
+	Types         []string `json:"types"`
+	Regions       []string `json:"regions"`
+	BillingModes  []string `json:"billingModes"`
+	NilEntry      bool     `json:"nilEntry"`
+	Provider      string   `json:"provider"`
+	ResourceType  string   `json:"resourceType"`
+	Region        string   `json:"region"`
+	BillingMode   string   `json:"billingMode"`
+	Ask           bool     `json:"ask"`
+	TypeAsk       bool     `json:"typeAsk"`
+}
+
+func TestAdvertisesResourceTable(t *testing.T) {
+	data, err := os.ReadFile("../testing/testdata/supported_resource_filters.json")
+	require.NoError(t, err)
+	var cases []supportedResourceFilterCase
+	require.NoError(t, json.Unmarshal(data, &cases))
+	require.GreaterOrEqual(t, len(cases), 16)
+
+	for _, tc := range cases {
+		t.Run(tc.Name, func(t *testing.T) {
+			info := filterPluginInfo(tc)
+			assert.Equal(t, tc.Ask, AdvertisesResource(info, tc.Provider, tc.ResourceType, tc.Region, tc.BillingMode))
+			assert.Equal(t, tc.TypeAsk, AdvertisesResource(info, tc.Provider, tc.ResourceType, "", ""))
+			assert.Equal(t, tc.TypeAsk, AdvertisesResourceType(info, tc.Provider, tc.ResourceType))
+			assert.Equal(t, AdvertisesResource(info, tc.Provider, tc.ResourceType, tc.Region, tc.BillingMode),
+				plugintesting.AdvertisesSupportedResource(
+					info.GetSupportedResources(), tc.Provider, tc.ResourceType, tc.Region, tc.BillingMode))
+		})
+	}
+}
+
+func filterPluginInfo(tc supportedResourceFilterCase) *pbc.GetPluginInfoResponse {
+	switch tc.Info {
+	case "nil":
+		return nil
+	case "empty":
+		return &pbc.GetPluginInfoResponse{}
+	}
+	entry := &pbc.ProviderResources{ResourceTypes: tc.Types, Regions: tc.Regions, BillingModes: tc.BillingModes}
+	if tc.NilEntry {
+		entry = nil
+	}
+	return &pbc.GetPluginInfoResponse{SupportedResources: map[string]*pbc.ProviderResources{tc.EntryProvider: entry}}
 }

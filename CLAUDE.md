@@ -1551,6 +1551,11 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
 
 ## Recent Changes
 
+- 623-region-billing-filters lets a host skip a plugin before Supports when
+  supported_resources names regions or billing modes that exclude the request.
+  An omitted dimension still asks Supports. Lifecycle and vulnerability lists
+  stay type-only, and Supports stays the authority (issue 740).
+
 - 622-estimate-breakdown adds EstimateCostResponse.cost_breakdown (field 16),
   an optional component split of cost_monthly. The projected breakdown rule now
   lives in sdk/go/testing and both estimate validators use it. Projected dry-run

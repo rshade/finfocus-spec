@@ -50,6 +50,33 @@ func TestMockPluginAdvertisedResourceTypes(t *testing.T) {
 	assert.Equal(t, "custom:storage:*", direct.GetSupportedResources()["custom"].GetResourceTypes()[0])
 }
 
+func TestMockPluginAdvertisedFilters(t *testing.T) {
+	plugin := plugintesting.NewMockPlugin()
+	modes := []string{"per_hour", "spot"}
+	regions := []string{"us-east-1"}
+	plugin.AdvertisedResourceTypes = map[string][]string{"custom": {"custom:db"}}
+	plugin.AdvertisedBillingModes = map[string][]string{"custom": modes, "gcp": {"on_demand"}}
+	plugin.AdvertisedRegions = map[string][]string{"custom": regions}
+
+	resp, err := plugin.GetPluginInfo(context.Background(), &pbc.GetPluginInfoRequest{})
+	require.NoError(t, err)
+	custom := resp.GetSupportedResources()["custom"]
+	require.NotNil(t, custom)
+	assert.Equal(t, []string{"custom:db"}, custom.GetResourceTypes())
+	assert.Equal(t, []string{"per_hour", "spot"}, custom.GetBillingModes())
+	assert.Equal(t, []string{"us-east-1"}, custom.GetRegions())
+	gcp := resp.GetSupportedResources()["gcp"]
+	require.NotNil(t, gcp)
+	assert.Empty(t, gcp.GetResourceTypes())
+	assert.Equal(t, []string{"on_demand"}, gcp.GetBillingModes())
+	assert.Empty(t, gcp.GetRegions())
+
+	modes[0] = "changed"
+	regions[0] = "changed"
+	assert.Equal(t, "per_hour", custom.GetBillingModes()[0])
+	assert.Equal(t, "us-east-1", custom.GetRegions()[0])
+}
+
 func TestMockPluginNoAdvertisedResourceTypes(t *testing.T) {
 	plugin := plugintesting.NewMockPlugin()
 	harness := plugintesting.NewTestHarness(plugin)

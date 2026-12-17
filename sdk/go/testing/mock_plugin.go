@@ -137,6 +137,15 @@ type MockPlugin struct {
 	// SupportedResources so tests can advertise a list that disagrees with Supports.
 	AdvertisedResourceTypes map[string][]string
 
+	// AdvertisedBillingModes is the supported_resources billing_modes list, as
+	// provider -> modes. Nil means unset. It is returned as configured, not
+	// validated, and merged by provider with the other advertised lists.
+	AdvertisedBillingModes map[string][]string
+
+	// AdvertisedRegions is the supported_resources regions list, as provider ->
+	// regions. Nil means unset. It is returned as configured, not validated.
+	AdvertisedRegions map[string][]string
+
 	// UnsupportedCapabilities lists capabilities Supports answers "not supported" for,
 	// once the provider and resource type are supported. Nil ignores the capability.
 	UnsupportedCapabilities []pbc.PluginCapability
@@ -511,13 +520,36 @@ func (m *MockPlugin) GetPluginInfo(
 			}
 		}
 	}
-	if m.AdvertisedResourceTypes != nil {
-		resp.SupportedResources = make(map[string]*pbc.ProviderResources, len(m.AdvertisedResourceTypes))
-		for provider, types := range m.AdvertisedResourceTypes {
-			resp.SupportedResources[provider] = &pbc.ProviderResources{ResourceTypes: slices.Clone(types)}
-		}
-	}
+	m.setAdvertisedResources(resp)
 	return resp, nil
+}
+
+// setAdvertisedResources copies the three advertised lists onto resp. A nil map
+// is unset. Present keys are merged, and each slice is cloned.
+func (m *MockPlugin) setAdvertisedResources(resp *pbc.GetPluginInfoResponse) {
+	if m.AdvertisedResourceTypes == nil && m.AdvertisedBillingModes == nil && m.AdvertisedRegions == nil {
+		return
+	}
+	resources := make(map[string]*pbc.ProviderResources)
+	for provider, types := range m.AdvertisedResourceTypes {
+		advertisedEntry(resources, provider).ResourceTypes = slices.Clone(types)
+	}
+	for provider, modes := range m.AdvertisedBillingModes {
+		advertisedEntry(resources, provider).BillingModes = slices.Clone(modes)
+	}
+	for provider, regions := range m.AdvertisedRegions {
+		advertisedEntry(resources, provider).Regions = slices.Clone(regions)
+	}
+	resp.SupportedResources = resources
+}
+
+func advertisedEntry(resources map[string]*pbc.ProviderResources, provider string) *pbc.ProviderResources {
+	entry := resources[provider]
+	if entry == nil {
+		entry = &pbc.ProviderResources{}
+		resources[provider] = entry
+	}
+	return entry
 }
 
 // DryRun returns field mapping information for introspection without actual cost retrieval.

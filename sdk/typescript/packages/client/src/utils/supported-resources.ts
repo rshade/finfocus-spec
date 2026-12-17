@@ -76,3 +76,36 @@ export function advertisesResourceType(
   const types = resources[provider]?.resourceTypes ?? [];
   return types.some((pattern) => matchResourceTypePattern(pattern, resourceType));
 }
+
+/**
+ * Reports whether a host should ask Supports, including optional region and
+ * billing-mode filters. An empty region or billingMode does not exclude the
+ * plugin. A listed region or billing mode is compared exactly and
+ * case-sensitively. An empty list is no hint for that dimension. Supports stays
+ * final. advertisesResourceType ignores both dimensions.
+ */
+export function advertisesResource(
+  info: GetPluginInfoResponse | undefined,
+  provider: string,
+  resourceType: string,
+  region: string,
+  billingMode: string,
+): boolean {
+  const resources = info?.supportedResources;
+  if (resources === undefined || !Object.prototype.hasOwnProperty.call(resources, provider)) {
+    return true;
+  }
+  const entry = resources[provider];
+  const types = entry?.resourceTypes ?? [];
+  if (!types.some((pattern) => matchResourceTypePattern(pattern, resourceType))) {
+    return false;
+  }
+  return dimensionListed(entry?.regions, region) && dimensionListed(entry?.billingModes, billingMode);
+}
+
+function dimensionListed(values: readonly string[] | undefined, requested: string): boolean {
+  if (requested === "" || values === undefined || values.length === 0) {
+    return true;
+  }
+  return values.includes(requested);
+}

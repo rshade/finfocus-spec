@@ -120,11 +120,12 @@ A source-only plugin should set `PluginInfo.Capabilities` explicitly, because in
 pricing capabilities. `Serve` logs a warning otherwise.
 
 Coverage is advertised in `GetPluginInfoResponse.supported_lifecycle`, set with
-`pluginsdk.WithSupportedLifecycle`. It has the shape and entry rules of `supported_resources`, but the
-providers subset rule does not apply, because a source may cover keys the plugin does not price. A host
-skips the source only when the map has a key for the resource's provider and no entry matches the resource
-type (`pluginsdk.AdvertisesLifecycle`). A missing map or a missing key means the host consults the source.
-Sources are never asked through `Supports`.
+`pluginsdk.WithSupportedLifecycle`. Resource-type entries follow `supported_resources`, but the
+providers subset rule does not apply, because a source may cover keys the plugin does not price.
+`billing_modes` and `regions` must be empty. A host skips the source only when the map has a key for
+the resource's provider and no entry matches the resource type (`pluginsdk.AdvertisesLifecycle`). A
+missing map or a missing key means the host consults the source. Sources are never asked through
+`Supports`.
 
 Hosts call `pluginsdk.ValidateGetSupportLifecyclesResponse(req, resp)` on every answer. The TypeScript
 client is `SupportLifecycleSourceClient` with `getSupportLifecycles`. The reference source is

@@ -194,11 +194,15 @@ if (!projected.supported) {
 
 ### Supported Resources
 
-A plugin may list, per cloud, the resource types it prices in `GetPluginInfoResponse.supportedResources`.
-`advertisesResourceType(info, provider, resourceType)` gives the Go SDK's answer: `false` only when the
-plugin lists types for that cloud and none matches, so the host can skip the plugin; otherwise call
-`supports`, whose answer is final. `matchResourceTypePattern(pattern, resourceType)` is the matcher:
-`*` matches any run including `/` and `:`, `?` matches one character.
+A plugin may list, per cloud, the resource types it prices in `GetPluginInfoResponse.supportedResources`,
+and optionally the regions and billing modes it prices them in.
+`advertisesResource(info, provider, resourceType, region, billingMode)` gives the Go SDK's answer:
+`false` when the plugin lists that cloud and the type misses, or a non-empty region or billing-mode
+list excludes the value passed in. An empty `region` or `billingMode` does not exclude the plugin.
+`advertisesResourceType(info, provider, resourceType)` is the type-only answer and ignores both
+dimensions. Otherwise call `supports`, whose answer is final. `matchResourceTypePattern(pattern, resourceType)`
+is the type matcher: `*` matches any run including `/` and `:`, `?` matches one character. Regions and
+billing modes match exactly.
 
 ```typescript
 import {
