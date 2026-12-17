@@ -5,6 +5,32 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.2](https://github.com/rshade/finfocus-spec/compare/v0.8.1...v0.8.2) (2026-12-17)
+
+
+### Added
+
+* **pluginsdk:** add manifest, info, and validate-config ([#751](https://github.com/rshade/finfocus-spec/issues/751)) ([1a06b42](https://github.com/rshade/finfocus-spec/commit/1a06b420b71f001d3329d7b1fff0600b9c75aacb))
+* **pluginsdk:** unify client wrappers and page iterators ([#750](https://github.com/rshade/finfocus-spec/issues/750)) ([92b7860](https://github.com/rshade/finfocus-spec/commit/92b7860c67c430e6f85c08e7495c348776788f6f)), closes [#735](https://github.com/rshade/finfocus-spec/issues/735)
+* **proto:** add optional cost_breakdown map to EstimateCostResponse ([#754](https://github.com/rshade/finfocus-spec/issues/754)) ([764792b](https://github.com/rshade/finfocus-spec/commit/764792b9e6ea6bdda13b23b90deb72e2f7621617)), closes [#734](https://github.com/rshade/finfocus-spec/issues/734)
+* **proto:** add scoring context, cache hint, and history capability ([#756](https://github.com/rshade/finfocus-spec/issues/756)) ([95aed8b](https://github.com/rshade/finfocus-spec/commit/95aed8b09d7a694daf06c75dbf6a21fc5f1b6dfd))
+* **proto:** pre-filter plugins by region and billing mode ([#755](https://github.com/rshade/finfocus-spec/issues/755)) ([086f04f](https://github.com/rshade/finfocus-spec/commit/086f04f4e63e45b74de30df4469c833bed809553)), closes [#740](https://github.com/rshade/finfocus-spec/issues/740)
+* **proto:** support impact-only actual costs and metric provenance ([0756340](https://github.com/rshade/finfocus-spec/commit/0756340c8d30e1343a3482ef7417da3382f29732))
+* **proto:** support impact-only actual costs and metric provenance ([#744](https://github.com/rshade/finfocus-spec/issues/744)) ([0756340](https://github.com/rshade/finfocus-spec/commit/0756340c8d30e1343a3482ef7417da3382f29732))
+* **sdk:** finish REST gateway routes and call headers ([722cfe6](https://github.com/rshade/finfocus-spec/commit/722cfe63f43724d7f2c234bd57f4d09adebe6f0b))
+* **sdk:** finish REST gateway routes and call headers ([#747](https://github.com/rshade/finfocus-spec/issues/747)) ([722cfe6](https://github.com/rshade/finfocus-spec/commit/722cfe63f43724d7f2c234bd57f4d09adebe6f0b))
+* **sdk:** map IaC plan formats onto ParseAction ([#753](https://github.com/rshade/finfocus-spec/issues/753)) ([07ceeaa](https://github.com/rshade/finfocus-spec/commit/07ceeaa8e377ac9541c7fd772de35c614dab652b))
+* **sdk:** serialize carbon, recommendation, and allocation records ([56e7f3b](https://github.com/rshade/finfocus-spec/commit/56e7f3be6588150f5bfcf523e6a141991c936ab4)), closes [#742](https://github.com/rshade/finfocus-spec/issues/742)
+* **sdk:** serialize carbon, recommendation, and allocation records ([#746](https://github.com/rshade/finfocus-spec/issues/746)) ([56e7f3b](https://github.com/rshade/finfocus-spec/commit/56e7f3be6588150f5bfcf523e6a141991c936ab4))
+* **testing:** check manifest spec version in conformance ([5ad5e7b](https://github.com/rshade/finfocus-spec/commit/5ad5e7b84a46100eb875e750d81112db9716fa87)), closes [#726](https://github.com/rshade/finfocus-spec/issues/726)
+* **testing:** check manifest spec version in conformance ([#745](https://github.com/rshade/finfocus-spec/issues/745)) ([5ad5e7b](https://github.com/rshade/finfocus-spec/commit/5ad5e7b84a46100eb875e750d81112db9716fa87))
+* **testing:** close conformance gaps for usage, cost RPCs, and Connect ([#752](https://github.com/rshade/finfocus-spec/issues/752)) ([aa7dc41](https://github.com/rshade/finfocus-spec/commit/aa7dc41bae389990978b908237f967cc358a7a9e))
+
+
+### Fixed
+
+* **sdk:** harden call headers, JSON-LD and conformance checks ([#757](https://github.com/rshade/finfocus-spec/issues/757)) ([e7b7ee6](https://github.com/rshade/finfocus-spec/commit/e7b7ee64cc6b6246cd0dc0574755dcdabfc12f3b))
+
 ## [0.8.1](https://github.com/rshade/finfocus-spec/compare/v0.8.0...v0.8.1) (2026-12-14)
 
 
