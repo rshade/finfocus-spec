@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.7.14](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.13...finfocus-client-v0.7.14) (2026-12-17)
+
+
+### Features
+
+* **proto:** add optional cost_breakdown map to EstimateCostResponse ([#754](https://github.com/rshade/finfocus-spec/issues/754)) ([764792b](https://github.com/rshade/finfocus-spec/commit/764792b9e6ea6bdda13b23b90deb72e2f7621617)), closes [#734](https://github.com/rshade/finfocus-spec/issues/734)
+* **proto:** add scoring context, cache hint, and history capability ([#756](https://github.com/rshade/finfocus-spec/issues/756)) ([95aed8b](https://github.com/rshade/finfocus-spec/commit/95aed8b09d7a694daf06c75dbf6a21fc5f1b6dfd))
+* **proto:** pre-filter plugins by region and billing mode ([#755](https://github.com/rshade/finfocus-spec/issues/755)) ([086f04f](https://github.com/rshade/finfocus-spec/commit/086f04f4e63e45b74de30df4469c833bed809553)), closes [#740](https://github.com/rshade/finfocus-spec/issues/740)
+* **proto:** support impact-only actual costs and metric provenance ([0756340](https://github.com/rshade/finfocus-spec/commit/0756340c8d30e1343a3482ef7417da3382f29732))
+* **proto:** support impact-only actual costs and metric provenance ([#744](https://github.com/rshade/finfocus-spec/issues/744)) ([0756340](https://github.com/rshade/finfocus-spec/commit/0756340c8d30e1343a3482ef7417da3382f29732))
+* **sdk:** map IaC plan formats onto ParseAction ([#753](https://github.com/rshade/finfocus-spec/issues/753)) ([07ceeaa](https://github.com/rshade/finfocus-spec/commit/07ceeaa8e377ac9541c7fd772de35c614dab652b))
+
 ## [0.7.13](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.12...finfocus-client-v0.7.13) (2026-12-14)
 
 
