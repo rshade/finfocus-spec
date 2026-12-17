@@ -754,8 +754,8 @@ service CostSourceService {
 
 ### UsageSourceService
 
-Usage-source plugins report how much CPU and memory Kubernetes workloads request or consume. They
-carry no prices; hosts price the returned nodes and control planes through CostSourceService
+Usage-source plugins report CPU, memory, fractional GPU shares and GenAI token usage.
+They carry no prices. Hosts price the returned nodes and control planes through CostSourceService
 plugins and join the results with the usage rows on the node name.
 
 ```protobuf
@@ -773,7 +773,8 @@ subject keys, metrics, units, and priceable-resource tagging.
 Allocator plugins divide priced infrastructure across the workloads that use it. The host sends the
 usage rows, the priced nodes and control planes, and an opaque allocator-owned JSON policy; the
 allocator returns workload rows, one idle row per priced node, and cluster rows, plus the effective
-policy and its SHA-256 digest. Rows always sum to the priced total, which hosts verify with
+policy and its SHA-256 digest. Optional `cost_components` split a row across CPU, memory, GPU,
+tokens or other components. Rows always sum to the priced total, which hosts verify with
 `pluginsdk.CheckConservation`.
 
 ```protobuf

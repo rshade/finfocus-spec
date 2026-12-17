@@ -1017,9 +1017,11 @@ info := pluginsdk.NewPluginInfo("my-plugin", "v1.0.0",
 
 ### Usage-Only Plugins
 
-A usage source reports how much CPU and memory workloads request or consume, and serves
+A usage source reports CPU, memory, fractional GPU shares and token counts through
 `UsageSourceService.GetStats` instead of pricing. See [docs/usage-source.md](../../../docs/usage-source.md)
-for the row, subject, and priceable-resource semantics.
+for the row, subject, and priceable-resource semantics. Use `MetricGPUUsage` with `UnitGPU` or
+`UnitGPUHours` and `MetricTokensInput` with `UnitTokens`. Read descriptor metadata with
+`mapping.ExtractInferenceAttributes(resource.GetAttributes())`.
 
 `ServeConfig.Plugin` is typed `Plugin`, which requires the four cost methods. Embed
 `*pluginsdk.BasePlugin` to supply those stubs; `GetStats` is then the only method you write.
@@ -1074,7 +1076,9 @@ The compiled version of this snippet is `Example_usageSource` in `example_test.g
 
 An allocator divides priced infrastructure across workloads, reporting idle and cluster cost, and
 serves `AllocatorService.Allocate`. See [docs/allocator.md](../../../docs/allocator.md) for the
-invariants, policy rules, and errors.
+invariants, policy rules, and errors. When `AllocationRow.CostComponents` is populated,
+`ValidateAllocateResponse` checks its sum and any CPU and memory mirrors. Empty maps keep
+the legacy rules. Run `CheckConservation` separately for response-wide totals.
 
 Embed `*pluginsdk.BasePlugin` and implement `Allocate`. When the plugin implements
 `AllocatorProvider`, `Serve` registers `AllocatorService` in both gRPC and Connect modes, reports it

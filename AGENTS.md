@@ -46,6 +46,10 @@
 
 ## Recent Changes
 
+- 627-gpu-genai-usage adds GPU and token measurements, inference attribute readers and
+  AllocationRow.cost_components (11). A populated map reconciles with the total on every row.
+  Empty maps keep the legacy cluster exception. Usage metrics and units must be nonblank (issue 760).
+
 - 626-deprecate-observability marks ObservabilityService and its three RPCs deprecated.
   See OBSERVABILITY_GUIDE.md for health and Prometheus endpoints and docs/PLUGIN_MIGRATION_GUIDE.md
   for the v2.0 removal checklist (issue 758).

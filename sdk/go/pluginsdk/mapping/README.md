@@ -14,6 +14,14 @@ fallback extractors for custom resource types.
 | `gcp.go`     | GCP property extraction with region validation   |
 | `common.go`  | Generic extractors with configurable keys        |
 | `keys.go`    | Property key constants for all providers         |
+| `inference.go` | Inference attributes from a resource descriptor |
+
+## Inference metadata
+
+Call `info := mapping.ExtractInferenceAttributes(resource.GetAttributes())` for a
+`ResourceDescriptor`. Read `info.Model`, `info.System` and `info.GPUType` as strings.
+Check `info.HasGPUCount` before using `info.GPUCount`, which may be fractional or zero.
+See [inference attribution](../../../../docs/usage-source.md#inference-attribution) for the literal keys.
 
 ## Quick Start
 

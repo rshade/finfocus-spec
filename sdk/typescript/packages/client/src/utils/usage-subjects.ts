@@ -62,3 +62,21 @@ export const UNIT_GIB = "GiB";
 export const UNIT_CORE_HOURS = "core-hours";
 /** Integrated memory unit used in StatsMode.HISTORICAL. */
 export const UNIT_GIB_HOURS = "GiB-hours";
+/** GPU capacity requested by a workload. */
+export const METRIC_GPU_REQUEST = "gpu_request";
+/** GPU capacity consumed by a workload. */
+export const METRIC_GPU_USAGE = "gpu_usage";
+/** Allocatable GPU capacity on a node. */
+export const METRIC_GPU_ALLOCATABLE = "gpu_allocatable";
+/** Input tokens. */
+export const METRIC_TOKENS_INPUT = "tokens_input";
+/** Output tokens. */
+export const METRIC_TOKENS_OUTPUT = "tokens_output";
+/** Cached tokens. */
+export const METRIC_TOKENS_CACHED = "tokens_cached";
+/** Run-rate GPU unit. */
+export const UNIT_GPU = "gpu";
+/** Integrated GPU unit. */
+export const UNIT_GPU_HOURS = "gpu-hours";
+/** Token unit for both modes. */
+export const UNIT_TOKENS = "tokens";

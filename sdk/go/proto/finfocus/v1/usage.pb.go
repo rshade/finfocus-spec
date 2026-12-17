@@ -41,9 +41,9 @@ type StatsMode int32
 const (
 	// Invalid in responses; amounts cannot be interpreted.
 	StatsMode_STATS_MODE_UNSPECIFIED StatsMode = 0
-	// Point-in-time per-hour rates (units "core", "GiB").
+	// Point-in-time per-hour rates (for example "core", "GiB", "gpu", "tokens").
 	StatsMode_STATS_MODE_RUN_RATE StatsMode = 1
-	// Integrated over [start, end] (units "core-hours", "GiB-hours"). Applies
+	// Integrated over [start, end] (resource-hours or token counts). Applies
 	// to every row, including node allocatable rows.
 	StatsMode_STATS_MODE_HISTORICAL StatsMode = 2
 )
@@ -263,14 +263,17 @@ type UsageRow struct {
 	// "controller_kind", "controller", "pod", "node", "label.<key>", and the
 	// required "kind", which is "workload" or "node".
 	Subject map[string]string `protobuf:"bytes,1,rep,name=subject,proto3" json:"subject,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// Metric name. Workload rows: "cpu_request", "mem_request", "cpu_usage",
-	// "mem_usage". Node rows: "cpu_allocatable", "mem_allocatable".
+	// Nonblank metric name. Workloads report cpu_request, mem_request,
+	// gpu_request, cpu_usage, mem_usage, gpu_usage, tokens_input, tokens_output
+	// or tokens_cached. Nodes report cpu_allocatable, mem_allocatable or
+	// gpu_allocatable. Additional names such as gpu_* and gen_ai.* are allowed.
 	Metric string `protobuf:"bytes,2,opt,name=metric,proto3" json:"metric,omitempty"`
-	// Non-negative, finite amount: a per-hour rate in STATS_MODE_RUN_RATE, or
-	// integrated resource-hours in STATS_MODE_HISTORICAL.
+	// Finite non-negative rate in RUN_RATE or integrated amount in HISTORICAL.
+	// GPU amounts may be fractional, including shares of a partitioned GPU.
 	Amount float64 `protobuf:"fixed64,3,opt,name=amount,proto3" json:"amount,omitempty"`
-	// Unit: "core" or "GiB" for run-rate; "core-hours" or "GiB-hours" for
-	// historical.
+	// Nonblank unit. CPU, memory and GPU use "core", "GiB", "gpu" for run-rate
+	// and "core-hours", "GiB-hours", "gpu-hours" for historical windows.
+	// Token metrics use "tokens" in both modes (per hour or window total).
 	Unit          string `protobuf:"bytes,4,opt,name=unit,proto3" json:"unit,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

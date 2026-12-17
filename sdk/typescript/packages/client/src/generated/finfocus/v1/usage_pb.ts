@@ -148,24 +148,27 @@ export type UsageRow = Message<"finfocus.v1.UsageRow"> & {
   subject: { [key: string]: string };
 
   /**
-   * Metric name. Workload rows: "cpu_request", "mem_request", "cpu_usage",
-   * "mem_usage". Node rows: "cpu_allocatable", "mem_allocatable".
+   * Nonblank metric name. Workloads report cpu_request, mem_request,
+   * gpu_request, cpu_usage, mem_usage, gpu_usage, tokens_input, tokens_output
+   * or tokens_cached. Nodes report cpu_allocatable, mem_allocatable or
+   * gpu_allocatable. Additional names such as gpu_* and gen_ai.* are allowed.
    *
    * @generated from field: string metric = 2;
    */
   metric: string;
 
   /**
-   * Non-negative, finite amount: a per-hour rate in STATS_MODE_RUN_RATE, or
-   * integrated resource-hours in STATS_MODE_HISTORICAL.
+   * Finite non-negative rate in RUN_RATE or integrated amount in HISTORICAL.
+   * GPU amounts may be fractional, including shares of a partitioned GPU.
    *
    * @generated from field: double amount = 3;
    */
   amount: number;
 
   /**
-   * Unit: "core" or "GiB" for run-rate; "core-hours" or "GiB-hours" for
-   * historical.
+   * Nonblank unit. CPU, memory and GPU use "core", "GiB", "gpu" for run-rate
+   * and "core-hours", "GiB-hours", "gpu-hours" for historical windows.
+   * Token metrics use "tokens" in both modes (per hour or window total).
    *
    * @generated from field: string unit = 4;
    */
@@ -193,14 +196,14 @@ export enum StatsMode {
   UNSPECIFIED = 0,
 
   /**
-   * Point-in-time per-hour rates (units "core", "GiB").
+   * Point-in-time per-hour rates (for example "core", "GiB", "gpu", "tokens").
    *
    * @generated from enum value: STATS_MODE_RUN_RATE = 1;
    */
   RUN_RATE = 1,
 
   /**
-   * Integrated over [start, end] (units "core-hours", "GiB-hours"). Applies
+   * Integrated over [start, end] (resource-hours or token counts). Applies
    * to every row, including node allocatable rows.
    *
    * @generated from enum value: STATS_MODE_HISTORICAL = 2;
@@ -216,7 +219,7 @@ export const StatsModeSchema: GenEnum<StatsMode> = /*@__PURE__*/
 
 /**
  * UsageSourceService is implemented by usage-source plugins, which report how
- * much CPU and memory workloads request or consume, backed by the Kubernetes
+ * workloads use CPU, memory, GPUs and tokens, backed by the Kubernetes
  * API, Prometheus, Datadog, or similar systems. Usage sources carry no prices;
  * hosts price the returned priceable resources through CostSourceService
  * plugins and join them with usage rows on the node name.

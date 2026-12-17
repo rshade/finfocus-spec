@@ -40,6 +40,11 @@ func (conformanceUsageSource) GetStats(
 		return nil, status.Error(codes.InvalidArgument, "historical mode is not served")
 	}
 	resp := validStatsResponse()
+	gpu := workloadRow("gpu_usage", 0.5)
+	gpu.Unit = "gpu"
+	tokens := workloadRow("tokens_input", 128)
+	tokens.Unit = "tokens"
+	resp.Rows = append(resp.Rows, gpu, tokens)
 	for _, metric := range req.GetMetrics() {
 		if metric == "not_a_metric" {
 			resp.Warnings = append(resp.Warnings, `unknown metric "not_a_metric" ignored`)

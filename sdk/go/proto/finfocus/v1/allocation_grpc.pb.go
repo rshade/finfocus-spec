@@ -51,8 +51,9 @@ const (
 //   - Conservation: the sum of rows.total_cost equals the sum of priced.cost
 //     over entries with priced=true, within a relative tolerance of 1e-6 with
 //     an absolute floor of 1e-9, so zero totals compare equal.
-//   - Every row has total_cost = cpu_cost + mem_cost within the same
-//     tolerance, except rows with subject kind "__cluster__".
+//   - When cost_components is populated, its values sum to total_cost within
+//     the same tolerance, including on "__cluster__" rows. Otherwise
+//     total_cost = cpu_cost + mem_cost within tolerance except on "__cluster__" rows.
 //   - No row carries a negative cpu_cost, mem_cost, or total_cost.
 //   - Every successfully priced node (priced=true, resource.tags.kind="node")
 //     has exactly one "__idle__" row whose "node" subject equals the node's
@@ -110,8 +111,9 @@ func (c *allocatorServiceClient) Allocate(ctx context.Context, in *AllocateReque
 //   - Conservation: the sum of rows.total_cost equals the sum of priced.cost
 //     over entries with priced=true, within a relative tolerance of 1e-6 with
 //     an absolute floor of 1e-9, so zero totals compare equal.
-//   - Every row has total_cost = cpu_cost + mem_cost within the same
-//     tolerance, except rows with subject kind "__cluster__".
+//   - When cost_components is populated, its values sum to total_cost within
+//     the same tolerance, including on "__cluster__" rows. Otherwise
+//     total_cost = cpu_cost + mem_cost within tolerance except on "__cluster__" rows.
 //   - No row carries a negative cpu_cost, mem_cost, or total_cost.
 //   - Every successfully priced node (priced=true, resource.tags.kind="node")
 //     has exactly one "__idle__" row whose "node" subject equals the node's

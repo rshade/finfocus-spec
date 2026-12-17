@@ -21,7 +21,7 @@ import "google/protobuf/timestamp.proto";
 import "finfocus/v1/costsource.proto";
 
 // UsageSourceService is implemented by usage-source plugins, which report how
-// much CPU and memory workloads request or consume, backed by the Kubernetes
+// workloads use CPU, memory, GPUs and tokens, backed by the Kubernetes
 // API, Prometheus, Datadog, or similar systems. Usage sources carry no prices;
 // hosts price the returned priceable resources through CostSourceService
 // plugins and join them with usage rows on the node name.
@@ -43,9 +43,9 @@ service UsageSourceService {
 enum StatsMode {
   // Invalid in responses; amounts cannot be interpreted.
   STATS_MODE_UNSPECIFIED = 0;
-  // Point-in-time per-hour rates (units "core", "GiB").
+  // Point-in-time per-hour rates (for example "core", "GiB", "gpu", "tokens").
   STATS_MODE_RUN_RATE = 1;
-  // Integrated over [start, end] (units "core-hours", "GiB-hours"). Applies
+  // Integrated over [start, end] (resource-hours or token counts). Applies
   // to every row, including node allocatable rows.
   STATS_MODE_HISTORICAL = 2;
 }
@@ -102,15 +102,18 @@ message UsageRow {
   // required "kind", which is "workload" or "node".
   map<string, string> subject = 1;
 
-  // Metric name. Workload rows: "cpu_request", "mem_request", "cpu_usage",
-  // "mem_usage". Node rows: "cpu_allocatable", "mem_allocatable".
+  // Nonblank metric name. Workloads report cpu_request, mem_request,
+  // gpu_request, cpu_usage, mem_usage, gpu_usage, tokens_input, tokens_output
+  // or tokens_cached. Nodes report cpu_allocatable, mem_allocatable or
+  // gpu_allocatable. Additional names such as gpu_* and gen_ai.* are allowed.
   string metric = 2;
 
-  // Non-negative, finite amount: a per-hour rate in STATS_MODE_RUN_RATE, or
-  // integrated resource-hours in STATS_MODE_HISTORICAL.
+  // Finite non-negative rate in RUN_RATE or integrated amount in HISTORICAL.
+  // GPU amounts may be fractional, including shares of a partitioned GPU.
   double amount = 3;
 
-  // Unit: "core" or "GiB" for run-rate; "core-hours" or "GiB-hours" for
-  // historical.
+  // Nonblank unit. CPU, memory and GPU use "core", "GiB", "gpu" for run-rate
+  // and "core-hours", "GiB-hours", "gpu-hours" for historical windows.
+  // Token metrics use "tokens" in both modes (per hour or window total).
   string unit = 4;
 }

@@ -176,7 +176,7 @@ effective policy and digest, so hosts can display the policy.
 ### Rows
 
 Each `AllocationRow` has `subject`, `cpu_cost`, `mem_cost`, `total_cost`, `currency`, and `note`, plus
-optional provenance fields (see [Row provenance](#row-provenance)).
+an optional `cost_components` map and optional provenance fields (see [Row provenance](#row-provenance)).
 The `subject` uses the [usage-source subject keys](usage-source.md#subject-keys); `kind` is
 required.
 
@@ -202,15 +202,38 @@ the three stay valid, and the conformance suite never requires them. The referen
 reports method id `refalloc.proportional` and the node (or priced resource) id on every row.
 A lineage chain (`LineageNode`) is a possible later addition; field 10 is held for it.
 
+## Component costs
+
+Use `cost_components` (field 11) for a complete breakdown in the row currency. Component names
+are extensible. This example reports already allocated costs. The CPU and memory fields mirror
+entries in the map and are counted only once.
+
+```json
+{
+  "subject": {"kind": "workload", "pod": "inference"},
+  "currency": "USD",
+  "cpuCost": 1,
+  "memCost": 2,
+  "totalCost": 10,
+  "costComponents": {"cpu": 1, "mem": 2, "gpu": 3, "tokens": 4}
+}
+```
+
+Upgrade hosts before emitting GPU or token breakdowns. Older readers can decode the row but
+may reject it because they check only the CPU and memory sum. Hosts should run both
+`ValidateAllocateResponse` for each row's breakdown and `CheckConservation` for the overall total.
+
 ## Invariants
 
 Every response satisfies all six. Hosts verify them and reject a response that violates any.
 
 1. **Conservation.** `Σ rows.total_cost` equals `Σ priced.cost` over entries with `priced = true`,
    within `max(1e-6 × |expected|, 1e-9)`. The absolute floor lets zero totals compare equal.
-2. **Portions add up.** Every row has `total_cost = cpu_cost + mem_cost` within
-   `max(1e-6 × |total_cost|, 1e-9)`, except `__cluster__` rows, which may carry all cost in
-   `total_cost` with zero portions.
+2. **Portions add up.** A populated map sums to `total_cost` on every row including `__cluster__`.
+   Its entries must be finite and non-negative. If present, `cpu` and `mem` must equal `cpu_cost`
+   and `mem_cost` respectively. With an empty map, the sum is `cpu_cost + mem_cost` except on
+   `__cluster__` rows, which may carry all cost in `total_cost`. Both sum checks use
+   `max(1e-6 × |total_cost|, 1e-9)`.
 3. **No negative cost.** `cpu_cost`, `mem_cost`, and `total_cost` are finite and non-negative.
 4. **One idle row per priced node.** Every entry with `priced = true` and `tags.kind = "node"` has
    exactly one `__idle__` row whose `node` equals its `id`, even when the idle cost is zero.

@@ -497,7 +497,7 @@ unknown metrics belong in the response's `warnings`, not in an error.
 | V4 | `kind` is `workload` or `node` (`__idle__` and `__cluster__` are allocator-only) |
 | V10 | A `kind=node` row has a non-empty `node` key |
 | V5 | Each subject key is documented or has the form `label.<non-empty>` |
-| V6 | `amount` is finite and non-negative |
+| V6 | `metric` and `unit` are nonblank and `amount` is finite and non-negative |
 | V7 | Each (subject, metric) pair appears at most once |
 | V8 | Each priceable entry is non-nil with a non-empty `id` |
 | V9 | A priceable entry tagged `kind=node` has an `id` equal to some row's `node` value |
@@ -750,8 +750,8 @@ See [Partial Selections](../../../docs/allocator.md#partial-selections).
 | P1 | Response is non-nil; `policy_digest` and `effective_policy_json` are non-empty |
 | P2 | Each row's `kind` is `workload`, `__idle__`, or `__cluster__` |
 | P3 | `__idle__` rows carry a `node` key |
-| P4 | `cpu_cost`, `mem_cost`, and `total_cost` are finite and non-negative |
-| P5 | Non-cluster rows have `total_cost = cpu_cost + mem_cost` within tolerance |
+| P4 | All component values, `cpu_cost`, `mem_cost`, and `total_cost` are finite and non-negative |
+| P5 | Populated `cost_components` sum to the total with exact CPU and memory mirrors when present. Otherwise non-cluster rows sum CPU and memory within tolerance |
 | P6 | Every row's currency equals the resolved currency |
 | P7 | Each priced node has exactly one `__idle__` row with its `id` |
 | P8 | An echoed `start` and `end`, when present, equal the request's in seconds and nanoseconds; a response with neither passes, so older allocators stay valid |

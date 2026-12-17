@@ -303,3 +303,37 @@ func BenchmarkValidateStatsResponse(b *testing.B) {
 		_ = plugintesting.ValidateStatsResponse(resp)
 	}
 }
+
+func TestInferenceUsage(t *testing.T) {
+	for _, tc := range []struct {
+		name, metric, unit string
+		amount             float64
+		invalid            bool
+	}{
+		{"MIG", "gpu_usage", "gpu", 0.5, false},
+		{"integrated", "gpu_request", "gpu-hours", 1, false},
+		{"tokens", "tokens_cached", "tokens", 0, false},
+		{"custom", "gen_ai.vendor.cache", "entries", 10, false},
+		{"missing unit", "gen_ai.vendor.cache", "", 1, true},
+		{"blank unit", "gpu_usage", "  ", 1, true},
+		{"blank metric", " ", "tokens", 1, true},
+		{"negative", "tokens_output", "tokens", -1, true},
+		{"infinite", "gpu_usage", "gpu", math.Inf(1), true},
+		{"NaN", "tokens_input", "tokens", math.NaN(), true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			row := workloadRow(tc.metric, tc.amount)
+			row.Unit = tc.unit
+			mode := pbc.StatsMode_STATS_MODE_RUN_RATE
+			if tc.unit == "gpu-hours" {
+				mode = pbc.StatsMode_STATS_MODE_HISTORICAL
+			}
+			err := plugintesting.ValidateStatsResponse(&pbc.GetStatsResponse{Mode: mode, Rows: []*pbc.UsageRow{row}})
+			if tc.invalid {
+				require.ErrorIs(t, err, plugintesting.ErrInvalidStatsResponse)
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
+}

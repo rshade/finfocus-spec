@@ -268,10 +268,16 @@ func TestUsageSourceHistoricalParity(t *testing.T) {
 		require.NoError(t, err, tr.name)
 		assert.Equal(t, pbc.StatsMode_STATS_MODE_HISTORICAL, resp.GetMode())
 		require.NotEmpty(t, resp.GetRows())
+		measured := make(map[string]*pbc.UsageRow)
 		for _, row := range resp.GetRows() {
-			assert.Contains(t, []string{UnitCoreHours, UnitGiBHours}, row.GetUnit(),
+			measured[row.GetMetric()] = row
+			assert.Contains(t, []string{UnitCoreHours, UnitGiBHours, UnitGPUHours, UnitTokens}, row.GetUnit(),
 				"%s row %s/%s", tr.name, row.GetSubject()[SubjectKind], row.GetMetric())
 		}
+		assert.Equal(t, UnitGPUHours, measured[MetricGPUUsage].GetUnit())
+		assert.InDelta(t, 1, measured[MetricGPUUsage].GetAmount(), 1e-12)
+		assert.Equal(t, UnitTokens, measured[MetricTokensInput].GetUnit())
+		assert.InDelta(t, 256, measured[MetricTokensInput].GetAmount(), 1e-12)
 		responses[tr.name] = resp
 	}
 	assert.True(t, proto.Equal(responses["grpc"], responses["connect"]), "gRPC and Connect responses differ")

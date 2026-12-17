@@ -4,6 +4,9 @@
 // This package supports AWS, Azure, and GCP cloud providers with provider-specific
 // extraction functions, plus generic fallback extractors for custom resource types.
 //
+// [ExtractInferenceAttributes] reads GPU metadata and literal OpenTelemetry
+// GenAI keys from ResourceDescriptor.attributes, preserving fractional shares.
+//
 // # Provider-Specific Functions
 //
 // AWS:

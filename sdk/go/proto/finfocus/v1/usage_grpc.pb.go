@@ -40,7 +40,7 @@ const (
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
 // UsageSourceService is implemented by usage-source plugins, which report how
-// much CPU and memory workloads request or consume, backed by the Kubernetes
+// workloads use CPU, memory, GPUs and tokens, backed by the Kubernetes
 // API, Prometheus, Datadog, or similar systems. Usage sources carry no prices;
 // hosts price the returned priceable resources through CostSourceService
 // plugins and join them with usage rows on the node name.
@@ -81,7 +81,7 @@ func (c *usageSourceServiceClient) GetStats(ctx context.Context, in *GetStatsReq
 // for forward compatibility.
 //
 // UsageSourceService is implemented by usage-source plugins, which report how
-// much CPU and memory workloads request or consume, backed by the Kubernetes
+// workloads use CPU, memory, GPUs and tokens, backed by the Kubernetes
 // API, Prometheus, Datadog, or similar systems. Usage sources carry no prices;
 // hosts price the returned priceable resources through CostSourceService
 // plugins and join them with usage rows on the node name.
