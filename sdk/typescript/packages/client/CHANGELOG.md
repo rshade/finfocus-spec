@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.15](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.14...finfocus-client-v0.7.15) (2026-12-17)
+
+
+### Features
+
+* **proto:** add stateless CostEventSourceService.ListCostEvents ([68604f6](https://github.com/rshade/finfocus-spec/commit/68604f6cd53a238278e5b49a5e54755b56d674fa))
+* **proto:** support GPU and token usage with allocation components ([c7535c2](https://github.com/rshade/finfocus-spec/commit/c7535c2712e3abe8b77bbea00fd715a17ab5586f))
+* **proto:** support GPU and token usage with allocation components ([#775](https://github.com/rshade/finfocus-spec/issues/775)) ([c7535c2](https://github.com/rshade/finfocus-spec/commit/c7535c2712e3abe8b77bbea00fd715a17ab5586f))
+* **sdk:** forward Connect trace IDs and export lifecycle merge helpers ([e9c6d0c](https://github.com/rshade/finfocus-spec/commit/e9c6d0c892c9870e30305e4783447751e2b2902a)), closes [#759](https://github.com/rshade/finfocus-spec/issues/759)
+* **sdk:** forward Connect trace IDs and export lifecycle merge helpers ([#772](https://github.com/rshade/finfocus-spec/issues/772)) ([e9c6d0c](https://github.com/rshade/finfocus-spec/commit/e9c6d0c892c9870e30305e4783447751e2b2902a))
+
 ## [0.7.14](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.13...finfocus-client-v0.7.14) (2026-12-17)
 
 
