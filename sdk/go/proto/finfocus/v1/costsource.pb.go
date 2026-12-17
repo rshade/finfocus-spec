@@ -9347,12 +9347,12 @@ const file_finfocus_v1_costsource_proto_rawDesc = "" +
 	"\rGetPluginInfo\x12!.finfocus.v1.GetPluginInfoRequest\x1a\".finfocus.v1.GetPluginInfoResponse\x12A\n" +
 	"\x06DryRun\x12\x1a.finfocus.v1.DryRunRequest\x1a\x1b.finfocus.v1.DryRunResponse\x12J\n" +
 	"\tBatchCost\x12\x1d.finfocus.v1.BatchCostRequest\x1a\x1e.finfocus.v1.BatchCostResponse\x12k\n" +
-	"\x14ResolveResourceTypes\x12(.finfocus.v1.ResolveResourceTypesRequest\x1a).finfocus.v1.ResolveResourceTypesResponse2\xb3\x02\n" +
-	"\x14ObservabilityService\x12P\n" +
-	"\vHealthCheck\x12\x1f.finfocus.v1.HealthCheckRequest\x1a .finfocus.v1.HealthCheckResponse\x12M\n" +
+	"\x14ResolveResourceTypes\x12(.finfocus.v1.ResolveResourceTypesRequest\x1a).finfocus.v1.ResolveResourceTypesResponse2\xc7\x02\n" +
+	"\x14ObservabilityService\x12U\n" +
+	"\vHealthCheck\x12\x1f.finfocus.v1.HealthCheckRequest\x1a .finfocus.v1.HealthCheckResponse\"\x03\x88\x02\x01\x12R\n" +
 	"\n" +
-	"GetMetrics\x12\x1e.finfocus.v1.GetMetricsRequest\x1a\x1f.finfocus.v1.GetMetricsResponse\x12z\n" +
-	"\x19GetServiceLevelIndicators\x12-.finfocus.v1.GetServiceLevelIndicatorsRequest\x1a..finfocus.v1.GetServiceLevelIndicatorsResponseB\xad\x01\n" +
+	"GetMetrics\x12\x1e.finfocus.v1.GetMetricsRequest\x1a\x1f.finfocus.v1.GetMetricsResponse\"\x03\x88\x02\x01\x12\x7f\n" +
+	"\x19GetServiceLevelIndicators\x12-.finfocus.v1.GetServiceLevelIndicatorsRequest\x1a..finfocus.v1.GetServiceLevelIndicatorsResponse\"\x03\x88\x02\x01\x1a\x03\x88\x02\x01B\xad\x01\n" +
 	"\x0fcom.finfocus.v1B\x0fCostsourceProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (

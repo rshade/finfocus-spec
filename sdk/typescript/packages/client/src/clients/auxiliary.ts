@@ -84,6 +84,7 @@ export class RegistryClient {
   }
 }
 
+/** @deprecated Use grpc.health.v1.Health/Check or HTTP /healthz and Prometheus /metrics. */
 export class ObservabilityClient {
   private client: Client<typeof ObservabilityService>;
 
@@ -95,14 +96,17 @@ export class ObservabilityClient {
     this.client = createClient(ObservabilityService, transport);
   }
 
+  /** @deprecated Use grpc.health.v1.Health/Check or HTTP /healthz. */
   async healthCheck(req: HealthCheckRequest = create(HealthCheckRequestSchema)): Promise<HealthCheckResponse> {
       return this.client.healthCheck(req);
   }
 
+  /** @deprecated Scrape Prometheus /metrics. */
   async getMetrics(req: GetMetricsRequest = create(GetMetricsRequestSchema)): Promise<GetMetricsResponse> {
       return this.client.getMetrics(req);
   }
 
+  /** @deprecated Derive indicators from Prometheus /metrics. */
   async getServiceLevelIndicators(req: GetServiceLevelIndicatorsRequest = create(GetServiceLevelIndicatorsRequestSchema)): Promise<GetServiceLevelIndicatorsResponse> {
       return this.client.getServiceLevelIndicators(req);
   }

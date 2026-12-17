@@ -2,8 +2,8 @@
 
 This document provides a comprehensive reference for columns defined in the
 FinOps FOCUS (FinOps Open Cost and Usage Specification) as implemented in
-FinFocus, covering FOCUS 1.2 and the 1.3, 1.4, and 1.5 additions. The SDK advertises FOCUS
-1.4; the FOCUS 1.5 Cost and Usage columns are supported, and the remaining 1.5 changes are
+FinFocus, covering FOCUS 1.2 and the 1.3, 1.4, and 1.5 additions. FinFocus supports the FOCUS 1.5 Cost and Usage
+columns. The remaining 1.5 changes are
 listed in [FOCUS 1.5 Gap Decisions](#focus-15-gap-decisions).
 
 References:
@@ -482,7 +482,7 @@ Every FOCUS 1.5 change is either supported above or recorded here.
 | Requirements model renames `ApplicabilityCriteria` `Conditions` | Documented   | Breaks tools reading that JSON; nothing in the SDK reads it              |
 | FOCUS 1.3 Recency and Dataset Instance                          | Deferred     | Dataset metadata, out of scope since spec 026                            |
 | FOCUS 1.4 dataset attributes                                    | Deferred     | Generator behavior, not columns; tracked in #540                         |
-| README FOCUS badge                                              | Stays at 1.4 | The SKU Price dataset is deferred                                        |
+| README FOCUS badge                                              | Scoped       | FOCUS 1.5 Cost and Usage only. Preview SKU Price remains deferred.       |
 
 ---
 

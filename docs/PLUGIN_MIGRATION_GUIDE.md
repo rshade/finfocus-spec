@@ -1,6 +1,19 @@
-# Plugin Migration Guide: FOCUS 1.2 Integration
+# Plugin Migration Guide
 
-This guide explains how to update existing plugins to support the FinOps FOCUS 1.2 specification using the new `FocusRecordBuilder`.
+## v2.0 removal checklist
+
+Keep the deprecated API available throughout v1. Before removing it in v2.0, verify that callers have migrated.
+
+- [ ] Retire `ObservabilityService` in `costsource.proto`. Move `HealthCheck` callers to
+  `grpc.health.v1.Health/Check` or HTTP `/healthz`. Replace `GetMetrics` and `GetServiceLevelIndicators`
+  with Prometheus `/metrics` scrapes and queries. See the [observability guide](../OBSERVABILITY_GUIDE.md).
+- [ ] Remove `FocusCostRecord.provider_name = 1` in `focus.proto` after switching to `service_provider_name`.
+- [ ] Remove `FocusCostRecord.publisher = 55` in `focus.proto` after switching to `host_provider_name`.
+- [ ] Remove `ScorerInfo.provider_request_id = 4` in `scoring.proto` after switching to `provider_request_ids`.
+  While supporting v1 readers, continue writing the first ID to the singular field.
+- [ ] Reserve removed field numbers and names, regenerate both SDKs and verify the intended breaking changes.
+
+The remaining sections cover the historical FOCUS 1.2 migration.
 
 ## Key Changes
 

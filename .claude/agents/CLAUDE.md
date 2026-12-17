@@ -139,7 +139,7 @@ FinFocus-specific and its examples are Pulumi-oriented.
 
 **Architecture Highlights**:
 
-- 8 RPC methods (Name, Supports, GetActualCost, GetProjectedCost, GetPricingSpec, EstimateCost, GetRecommendations, GetBudgets)
+- 12 services with 37 RPCs, including 15 on `CostSourceService`
 - 40 billing modes across all major cloud providers
 - Multi-level conformance testing (Basic/Standard/Advanced)
 - Complete CI/CD pipeline with validation and benchmarks

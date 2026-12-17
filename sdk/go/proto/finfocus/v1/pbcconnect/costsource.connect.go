@@ -970,12 +970,20 @@ var (
 )
 
 // ObservabilityServiceClient is a client for the finfocus.v1.ObservabilityService service.
+//
+// Deprecated: do not use.
 type ObservabilityServiceClient interface {
-	// HealthCheck returns the current health status of the plugin.
+	// Deprecated: Use grpc.health.v1.Health/Check or HTTP /healthz.
+	//
+	// Deprecated: do not use.
 	HealthCheck(context.Context, *v1.HealthCheckRequest) (*v1.HealthCheckResponse, error)
-	// GetMetrics returns current metrics for monitoring plugin performance.
+	// Deprecated: Scrape the Prometheus /metrics endpoint.
+	//
+	// Deprecated: do not use.
 	GetMetrics(context.Context, *v1.GetMetricsRequest) (*v1.GetMetricsResponse, error)
-	// GetServiceLevelIndicators returns current SLI measurements.
+	// Deprecated: Derive service level indicators from Prometheus /metrics.
+	//
+	// Deprecated: do not use.
 	GetServiceLevelIndicators(context.Context, *v1.GetServiceLevelIndicatorsRequest) (*v1.GetServiceLevelIndicatorsResponse, error)
 }
 
@@ -986,12 +994,20 @@ func NewObservabilityServiceClient(client *connect.Client) ObservabilityServiceC
 }
 
 // ObservabilityServiceHandler is an implementation of the finfocus.v1.ObservabilityService service.
+//
+// Deprecated: do not use.
 type ObservabilityServiceHandler interface {
-	// HealthCheck returns the current health status of the plugin.
+	// Deprecated: Use grpc.health.v1.Health/Check or HTTP /healthz.
+	//
+	// Deprecated: do not use.
 	HealthCheck(context.Context, *v1.HealthCheckRequest) (*v1.HealthCheckResponse, error)
-	// GetMetrics returns current metrics for monitoring plugin performance.
+	// Deprecated: Scrape the Prometheus /metrics endpoint.
+	//
+	// Deprecated: do not use.
 	GetMetrics(context.Context, *v1.GetMetricsRequest) (*v1.GetMetricsResponse, error)
-	// GetServiceLevelIndicators returns current SLI measurements.
+	// Deprecated: Derive service level indicators from Prometheus /metrics.
+	//
+	// Deprecated: do not use.
 	GetServiceLevelIndicators(context.Context, *v1.GetServiceLevelIndicatorsRequest) (*v1.GetServiceLevelIndicatorsResponse, error)
 }
 

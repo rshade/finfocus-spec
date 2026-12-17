@@ -1274,18 +1274,27 @@ message ErrorDetail {
   google.protobuf.Timestamp timestamp = 6;
 }
 
-// ObservabilityService provides telemetry, health checks, and monitoring capabilities
-// for cost source plugins. This service enables monitoring, debugging, and performance
-// optimization of plugin implementations.
+// ObservabilityService retains the legacy plugin monitoring RPCs for v1 clients.
+//
+// Deprecated: Use grpc.health.v1.Health/Check or HTTP /healthz for health
+// checks and Prometheus /metrics for telemetry and service level indicators.
 service ObservabilityService {
-  // HealthCheck returns the current health status of the plugin.
-  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
-  
-  // GetMetrics returns current metrics for monitoring plugin performance.
-  rpc GetMetrics(GetMetricsRequest) returns (GetMetricsResponse);
-  
-  // GetServiceLevelIndicators returns current SLI measurements.
-  rpc GetServiceLevelIndicators(GetServiceLevelIndicatorsRequest) returns (GetServiceLevelIndicatorsResponse);
+  option deprecated = true;
+
+  // Deprecated: Use grpc.health.v1.Health/Check or HTTP /healthz.
+  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse) {
+    option deprecated = true;
+  }
+
+  // Deprecated: Scrape the Prometheus /metrics endpoint.
+  rpc GetMetrics(GetMetricsRequest) returns (GetMetricsResponse) {
+    option deprecated = true;
+  }
+
+  // Deprecated: Derive service level indicators from Prometheus /metrics.
+  rpc GetServiceLevelIndicators(GetServiceLevelIndicatorsRequest) returns (GetServiceLevelIndicatorsResponse) {
+    option deprecated = true;
+  }
 }
 
 // HealthCheckRequest is used for the HealthCheck RPC call.
