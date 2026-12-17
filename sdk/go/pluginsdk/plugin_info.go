@@ -40,8 +40,11 @@ type PluginInfo struct {
 	// When set, these are returned in GetPluginInfoResponse.capabilities.
 	// When nil or empty, capabilities are auto-discovered from implemented interfaces.
 	// This allows plugins to override auto-discovery if needed.
-	// HISTORICAL_CARBON always requires explicit advertisement; generated
+	// HISTORICAL_CARBON always requires explicit advertisement. Generated
 	// unimplemented server embeddings also satisfy HistoricalCarbonProvider.
+	// RECOMMENDATION_HISTORY is inferred from RecommendationHistorySupport when
+	// SupportsRecommendationHistory returns true. RecommendationHistoryProvider
+	// alone leaves it unset, and so does an embedded unimplemented server.
 	Capabilities []pbc.PluginCapability
 
 	// Settings lists the values this plugin reads from its process environment.
@@ -274,8 +277,9 @@ const (
 	// UsageSourceProvider, AllocatorProvider, ContractCommitmentProvider,
 	// InvoiceDatasetProvider, RecommendationScorerProvider, CostParseProvider,
 	// SupportLifecycleSourceProvider, LicenseEntitlementProvider,
-	// VulnerabilitySourceProvider, PolicySourceProvider.
-	optionalCapabilities = 16
+	// VulnerabilitySourceProvider, PolicySourceProvider,
+	// RecommendationHistorySupport.
+	optionalCapabilities = 17
 
 	// maxCapabilities is the total maximum number of capabilities a plugin
 	// can have. Used for pre-allocation to minimize allocations during
@@ -285,7 +289,7 @@ const (
 	// MaxConfiguredCapabilities is the maximum number of capabilities allowed
 	// in PluginInfo.Capabilities. This limit prevents DoS attacks where malicious
 	// plugins configure excessive capabilities to exhaust memory. The limit is
-	// generous (64) compared to currently defined capabilities (24) to allow for
+	// generous (64) compared to currently defined capabilities (25) to allow for
 	// future growth while still providing protection.
 	MaxConfiguredCapabilities = 64
 
@@ -295,7 +299,7 @@ const (
 
 	// maxValidCapability is the maximum valid PluginCapability enum value.
 	// This should be updated when new capabilities are added to the proto definition.
-	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE // 24
+	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY // 25
 )
 
 // IsValidCapability reports whether a PluginCapability value is within the
@@ -313,8 +317,9 @@ func IsValidCapability(capability pbc.PluginCapability) bool {
 // additional entries when the plugin implements optional interfaces such as
 // RecommendationsProvider, BudgetsProvider, DismissProvider, DryRunHandler,
 // BatchCostHandler, ResolveResourceTypesProvider, UsageSourceProvider,
-// AllocatorProvider, ContractCommitmentProvider, InvoiceDatasetProvider, or
-// RecommendationScorerProvider or CostParseProvider.
+// AllocatorProvider, ContractCommitmentProvider, InvoiceDatasetProvider,
+// RecommendationScorerProvider, CostParseProvider, or RecommendationHistorySupport
+// when SupportsRecommendationHistory returns true.
 func inferCapabilities(plugin Plugin) []pbc.PluginCapability {
 	// Defensive nil check to prevent panic on type assertions.
 	// See function documentation for rationale on handling nil plugins gracefully.
@@ -322,7 +327,7 @@ func inferCapabilities(plugin Plugin) []pbc.PluginCapability {
 		return nil
 	}
 
-	// Pre-allocate for common case (4 base + 15 optional = maxCapabilities)
+	// Pre-allocate for the common case (4 base + optionalCapabilities).
 	// This reduces allocations from ~2-3 (slice growth) to 1 (initial make)
 	capabilities := make([]pbc.PluginCapability, 0, maxCapabilities)
 
@@ -383,6 +388,9 @@ func inferCapabilities(plugin Plugin) []pbc.PluginCapability {
 	}
 	if _, ok := plugin.(PolicySourceProvider); ok {
 		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE)
+	}
+	if support, ok := plugin.(RecommendationHistorySupport); ok && support.SupportsRecommendationHistory() {
+		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY)
 	}
 	return capabilities
 }

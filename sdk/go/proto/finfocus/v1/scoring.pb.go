@@ -22,6 +22,7 @@ package pbc
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -655,7 +656,13 @@ type ScorerInfo struct {
 	// models lists every model or engine the call used, primary first, then the
 	// others in the order the scorer used them. Entries are non-empty. The list
 	// joins the score cache key, because a change to any model can change scores.
-	Models        []string `protobuf:"bytes,6,rep,name=models,proto3" json:"models,omitempty"`
+	Models []string `protobuf:"bytes,6,rep,name=models,proto3" json:"models,omitempty"`
+	// valid_for is an optional hint for how long a host may reuse this response.
+	// Unset means the host keeps its own maximum age. Zero is present and means
+	// do not reuse the response. A negative duration is invalid. The hint is not
+	// a score cache key part: the content hash already changes when the inputs
+	// change. Field 8 is held for a later scorer-info field.
+	ValidFor      *durationpb.Duration `protobuf:"bytes,7,opt,name=valid_for,json=validFor,proto3" json:"valid_for,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -733,11 +740,18 @@ func (x *ScorerInfo) GetModels() []string {
 	return nil
 }
 
+func (x *ScorerInfo) GetValidFor() *durationpb.Duration {
+	if x != nil {
+		return x.ValidFor
+	}
+	return nil
+}
+
 var File_finfocus_v1_scoring_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_scoring_proto_rawDesc = "" +
 	"\n" +
-	"\x19finfocus/v1/scoring.proto\x12\vfinfocus.v1\x1a\x1cfinfocus/v1/costsource.proto\"\xa4\x02\n" +
+	"\x19finfocus/v1/scoring.proto\x12\vfinfocus.v1\x1a\x1cfinfocus/v1/costsource.proto\x1a\x1egoogle/protobuf/duration.proto\"\xa4\x02\n" +
 	"\x1bScoreRecommendationsRequest\x12E\n" +
 	"\x0frecommendations\x18\x01 \x03(\v2\x1b.finfocus.v1.RecommendationR\x0frecommendations\x122\n" +
 	"\asignals\x18\x02 \x03(\x0e2\x18.finfocus.v1.ScoreSignalR\asignals\x12D\n" +
@@ -768,7 +782,7 @@ const file_finfocus_v1_scoring_proto_rawDesc = "" +
 	"\x0f_false_positiveB\x0f\n" +
 	"\r_worth_actingB\v\n" +
 	"\t_priorityB\x18\n" +
-	"\x16_insufficient_evidence\"\xf5\x01\n" +
+	"\x16_insufficient_evidence\"\xad\x02\n" +
 	"\n" +
 	"ScorerInfo\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
@@ -776,7 +790,8 @@ const file_finfocus_v1_scoring_proto_rawDesc = "" +
 	"\vcalibration\x18\x03 \x01(\x0e2\x1d.finfocus.v1.ScoreCalibrationR\vcalibration\x122\n" +
 	"\x13provider_request_id\x18\x04 \x01(\tB\x02\x18\x01R\x11providerRequestId\x120\n" +
 	"\x14provider_request_ids\x18\x05 \x03(\tR\x12providerRequestIds\x12\x16\n" +
-	"\x06models\x18\x06 \x03(\tR\x06models*\xe7\x01\n" +
+	"\x06models\x18\x06 \x03(\tR\x06models\x126\n" +
+	"\tvalid_for\x18\a \x01(\v2\x19.google.protobuf.DurationR\bvalidFor*\xe7\x01\n" +
 	"\vScoreSignal\x12\x1c\n" +
 	"\x18SCORE_SIGNAL_UNSPECIFIED\x10\x00\x12\x15\n" +
 	"\x11SCORE_SIGNAL_RISK\x10\x01\x12\x1f\n" +
@@ -823,6 +838,7 @@ var file_finfocus_v1_scoring_proto_goTypes = []any{
 	(*ScorerInfo)(nil),                   // 7: finfocus.v1.ScorerInfo
 	(*Recommendation)(nil),               // 8: finfocus.v1.Recommendation
 	(*ResourceError)(nil),                // 9: finfocus.v1.ResourceError
+	(*durationpb.Duration)(nil),          // 10: google.protobuf.Duration
 }
 var file_finfocus_v1_scoring_proto_depIdxs = []int32{
 	8,  // 0: finfocus.v1.ScoreRecommendationsRequest.recommendations:type_name -> finfocus.v1.Recommendation
@@ -834,13 +850,14 @@ var file_finfocus_v1_scoring_proto_depIdxs = []int32{
 	6,  // 6: finfocus.v1.RecommendationScoreResult.scores:type_name -> finfocus.v1.RecommendationScores
 	9,  // 7: finfocus.v1.RecommendationScoreResult.error:type_name -> finfocus.v1.ResourceError
 	1,  // 8: finfocus.v1.ScorerInfo.calibration:type_name -> finfocus.v1.ScoreCalibration
-	3,  // 9: finfocus.v1.RecommendationScorerService.ScoreRecommendations:input_type -> finfocus.v1.ScoreRecommendationsRequest
-	4,  // 10: finfocus.v1.RecommendationScorerService.ScoreRecommendations:output_type -> finfocus.v1.ScoreRecommendationsResponse
-	10, // [10:11] is the sub-list for method output_type
-	9,  // [9:10] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	10, // 9: finfocus.v1.ScorerInfo.valid_for:type_name -> google.protobuf.Duration
+	3,  // 10: finfocus.v1.RecommendationScorerService.ScoreRecommendations:input_type -> finfocus.v1.ScoreRecommendationsRequest
+	4,  // 11: finfocus.v1.RecommendationScorerService.ScoreRecommendations:output_type -> finfocus.v1.ScoreRecommendationsResponse
+	11, // [11:12] is the sub-list for method output_type
+	10, // [10:11] is the sub-list for method input_type
+	10, // [10:10] is the sub-list for extension type_name
+	10, // [10:10] is the sub-list for extension extendee
+	0,  // [0:10] is the sub-list for field type_name
 }
 
 func init() { file_finfocus_v1_scoring_proto_init() }

@@ -841,12 +841,13 @@ func TestIsValidCapability(t *testing.T) {
 		{"LICENSE_ENTITLEMENTS", pbc.PluginCapability_PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS, true},
 		{"VULNERABILITY_SOURCE", pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE, true},
 		{"POLICY_SOURCE", pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE, true},
+		{"RECOMMENDATION_HISTORY", pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY, true},
 
 		// Invalid capabilities
 		{"UNSPECIFIED (0)", pbc.PluginCapability_PLUGIN_CAPABILITY_UNSPECIFIED, false},
 		{"negative value (-1)", pbc.PluginCapability(-1), false},
 		{"out of range (999)", pbc.PluginCapability(999), false},
-		{"just above max (25)", pbc.PluginCapability(25), false},
+		{"just above max (26)", pbc.PluginCapability(26), false},
 		{"very large value", pbc.PluginCapability(1000000), false},
 	}
 

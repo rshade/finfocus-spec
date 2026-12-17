@@ -51,12 +51,24 @@ An empty request is invalid, unlike `BatchCost`, because there is nothing to sco
 
 ### Resource source context
 
-`ResourceRecommendationInfo` carries two optional host-supplied records for scorers: `support_lifecycle`
-(field 9), the merged lifecycle of the resource, and `vulnerabilities` (field 10), the vulnerability summary
-from a vulnerability source. A scorer treats an unset record as unknown. The request validator checks only the
-envelope, so a malformed record does not fail the batch; the scorer reports an unusable entry per item.
-A host that wants to withhold either record names `resource.support_lifecycle` or `resource.vulnerabilities`
-in `omitted_fields`. See [Vulnerability Source](vulnerability-source.md) for the count rules.
+`ResourceRecommendationInfo` carries optional host-supplied records for scorers: `support_lifecycle`
+(field 9), the merged lifecycle of the resource, `vulnerabilities` (field 10), the vulnerability summary
+from a vulnerability source, and `policy_evaluation` (field 11). A scorer treats an unset record as unknown.
+The request validator checks only the envelope of the lifecycle and the vulnerability summary, so a malformed
+record does not fail the batch; the scorer reports an unusable entry per item. A set `policy_evaluation` is
+different. It is a `google.protobuf.Any` whose only allowed type is `finfocus.v1.PolicyEvaluation`. That
+message stays in `policy_source.proto`, which already imports `costsource.proto`, so a typed field here would
+be a file cycle, and moving the message fails buf FILE compatibility. `PackPolicyEvaluation` and
+`UnpackPolicyEvaluation` are the pack and unpack path. A wrong type URL, or an evaluation that fails
+`ValidatePolicyEvaluation`, fails the whole request with `InvalidArgument` on
+`recommendations[i].resource.policy_evaluation`. An empty outcome list stays valid: no rule applies. The
+error does not quote rule ids or the serialized bytes. A host that wants to withhold a record names
+`resource.support_lifecycle`, `resource.vulnerabilities`, or `resource.policy_evaluation` in `omitted_fields`.
+See [Vulnerability Source](vulnerability-source.md) for the count rules and
+[Policy Source](policy-source.md) for the evaluation rules.
+
+`RECOMMENDATION_CATEGORY_SUSTAINABILITY` (6) covers carbon, energy, and water. It uses the existing action
+types. Money savings stay in `impact` and are summarized with the other non-anomaly categories.
 
 ### Omitted fields
 
@@ -193,8 +205,8 @@ a request safe to send on its own.
 
 ## Caching Scores
 
-The contract has no score TTL and no separate score version. A score depends on the recommendation
-and on the scorer that produced it. A host that caches scores SHOULD build the key from every input
+A score depends on the recommendation and on the scorer that produced it. `valid_for` is a reuse
+hint, not a separate score version. A host that caches scores SHOULD build the key from every input
 that can change the result:
 
 | Key part | Source | Why |
@@ -207,6 +219,8 @@ that can change the result:
 | `version` | `GetPluginInfoResponse` | Rules can change while `model` stays the same, and rule-based scorers leave `model` empty. |
 
 When the request or `ScorerInfo` gains a field that changes scores, that field joins the key.
+`scorer.valid_for` does not. It is a reuse hint, not an input, so two responses that scored the same
+record stay on one key when their hints differ.
 
 The `as_of` times of `resource.support_lifecycle` and `resource.vulnerabilities` are not key parts. A refresh
 that reports the same phase dates and counts at a later time keeps the cached score valid. Every other field
@@ -228,16 +242,19 @@ Some response fields MUST NOT be cached per recommendation:
   one group. A session id does not change this: it joins only the batches of one live operation.
 - `provider_request_ids` and the deprecated `provider_request_id`, because they identify calls. They are log
   fields, not key parts.
+- `scorer.valid_for`, because it says how long a host may reuse a score and does not change the score.
 - A `ResourceError` result, because it is not a score. Hosts can retry it.
 
 Hosts MUST NOT persist raw scorer payloads in a score cache. The cache holds the key and the numeric
 signals, never the recommendations as sent, the response bytes, or `ResourceError` messages. Those
 can carry the sensitive values described in [Data Handling](#data-handling).
 
-The contract defines no scorer-supplied validity hint, such as a score version or `valid_for` field
-on `ScorerInfo`. Version changes already change the key. The case the key misses is a backend that
-changes silently, which the host's maximum age covers today. A `valid_for` hint would let the scorer
-suggest that age instead, and is a candidate for a later minor version.
+`ScorerInfo.valid_for` (field 7) is the scorer's reuse hint, a `google.protobuf.Duration`. Unset means the host keeps
+its own maximum age. Zero is present and means do not reuse the response. A negative duration, or one
+that fails `CheckValid`, makes `ValidateScoreRecommendationsResponse` fail with
+`ErrInvalidScoreResponse`. The error does not include the value. Version changes already change the key.
+The case the key misses is a backend that changes silently, which this hint and the host's own maximum
+age both cover. The hint is not a promise that a later call returns the same numbers.
 
 ## Errors
 

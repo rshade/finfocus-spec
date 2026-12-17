@@ -24,6 +24,7 @@ import (
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -62,6 +63,7 @@ type MockRecommendationScorer struct {
 	signals      []pbc.ScoreSignal
 	models       []string
 	requestIDs   []string
+	validFor     *durationpb.Duration
 }
 
 // MockScorerOption configures a MockRecommendationScorer.
@@ -101,6 +103,15 @@ func WithScorerSignals(signals ...pbc.ScoreSignal) MockScorerOption {
 func WithScorerModels(models ...string) MockScorerOption {
 	return func(m *MockRecommendationScorer) {
 		m.models = nonBlank(models)
+	}
+}
+
+// WithScorerValidFor sets scorer.valid_for. Nil leaves the hint unset. Zero is a
+// present hint that means do not reuse the response. The value is not validated
+// until the response is.
+func WithScorerValidFor(d *durationpb.Duration) MockScorerOption {
+	return func(m *MockRecommendationScorer) {
+		m.validFor = d
 	}
 }
 
@@ -345,6 +356,9 @@ func (m *MockRecommendationScorer) scorerInfo() *pbc.ScorerInfo {
 	if len(m.requestIDs) > 0 {
 		//nolint:staticcheck // SA1019: set the deprecated field too, as the field docs ask, for older hosts.
 		info.ProviderRequestId = m.requestIDs[0]
+	}
+	if m.validFor != nil {
+		info.ValidFor = proto.CloneOf(m.validFor)
 	}
 	return info
 }

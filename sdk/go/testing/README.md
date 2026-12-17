@@ -544,8 +544,8 @@ func TestMyUsageSourceConformance(t *testing.T) {
 
 Standard certification includes DryRun, BatchCost, ResolveResourceTypes, GetCarbonEmissions,
 DismissRecommendation, and GetRecommendationHistory. See
-[docs/conformance.md](../../../docs/conformance.md) for which of those are strict, which accept
-the SDK fallback, and why history is not gated on a capability.
+[docs/conformance.md](../../../docs/conformance.md) for which of those are strict and which accept
+the SDK fallback. History follows `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY`.
 
 `RunConnectTransportConformance(t, impl)` compares `Name` and those six calls across bufconn and
 Connect. It compares status codes and is separate from `RunStandardConformance`. Each call has its
@@ -645,24 +645,27 @@ Helpers for plugins that implement `RecommendationScorerService.ScoreRecommendat
   `[0, 3]` ranges, `ResourceError` codes other than OK and no `resource_type_unsupported`,
   `max_batch_size`, signal support, the echoed `session_id`, duplicate groups (one-member groups are valid in a
   session), and the `ScorerInfo` lists (no empty `provider_request_ids` or `models` entry, and `model` equal to
-  `models[0]` when `models` is set).
+  `models[0]` when `models` is set) and `scorer.valid_for` (unset or a non-negative duration; zero means
+  do not reuse).
 - `MockRecommendationScorer` is the reference scorer (fixed rules, no model by default). With a `session_id` it
   derives group ids from the session and the resource and action type, so they match across batches. It
   does not read a field listed in `omitted_fields` as thin evidence. It is not a `MockPlugin` method, so
   `MockPlugin` capabilities do not change. `WithScorerModels(...)` reports `models` and its first entry as
   `model`; `WithScorerProviderRequestIDs(...)` reports `provider_request_ids` and sets the deprecated
-  `provider_request_id` to the first id.
-- `RunScorerConformance(t, impl)` serves `impl` over a `ScorerHarness` and runs seventeen structural
+  `provider_request_id` to the first id. `WithScorerValidFor` sets `scorer.valid_for`.
+- `RunScorerConformance(t, impl)` serves `impl` over a `ScorerHarness` and runs nineteen structural
   scenarios: `single_recommendation`, `mixed_batch`, `reversed_order`, `signal_subset`,
   `unsupported_signal`, `unspecified_signal`, `identifier_modes`, `empty_request`, `duplicate_ids`,
   `oversize_batch`, `session_echo`, `session_across_batches`, `session_isolation`,
   `omitted_fields_accepted`, `omitted_fields_rejected`, `unscorable_item` (a recommendation with no
   resource, sent alone when `max_batch_size` is 1; scores, a per-item error, or a whole-call
   `InvalidArgument` all pass, but a `BATCH_TOO_LARGE` rejection fails and any per-item error must
-  follow the rules), and `lifecycle_and_vulnerabilities` (a recommendation whose resource info
-  carries a support lifecycle and a vulnerability summary must be answered). It checks no score
-  values. `oversize_batch` requires the `BATCH_TOO_LARGE` `ErrorInfo` detail (`IsBatchTooLarge`). An
-  eighteenth scenario, `advertised_limits`, runs when `impl` serves `GetPluginInfo` (its served
+  follow the rules), `lifecycle_and_vulnerabilities` (a recommendation whose resource info
+  carries a support lifecycle and a vulnerability summary must be answered), `policy_context_accepted`
+  (a packed PASS `PolicyEvaluation` on the resource must be answered), and `policy_context_rejected`
+  (a wrong Any type and a FAIL with no severity are each `InvalidArgument`). It checks no score
+  values. `oversize_batch` requires the `BATCH_TOO_LARGE` `ErrorInfo` detail (`IsBatchTooLarge`). A
+  twentieth scenario, `advertised_limits`, runs when `impl` serves `GetPluginInfo` (its served
   metadata is read; a scorer advertising neither key passes) or implements
   `AdvertisedScorerMetadataSource`. It compares the `scorer_max_batch_size` and
   `scorer_supported_signals` metadata with the response.
@@ -693,8 +696,10 @@ The validators are `ValidateSupportLifecycle`, `ValidateSourceSupportLifecycle`,
 request and response validators of each source. A valid response allocates nothing.
 
 The scorer runner includes a `lifecycle_and_vulnerabilities` scenario that sends a recommendation whose resource
-info carries a lifecycle and a vulnerability summary. The request validator checks only the envelope, so a
-malformed lifecycle or summary on a resource is reported per item and does not fail the batch.
+info carries a lifecycle and a vulnerability summary. The request validator checks only the envelope of those
+two records, so a malformed lifecycle or summary on a resource is reported per item and does not fail the batch.
+A set `resource.policy_evaluation` does fail the request when the Any type is wrong or the evaluation is invalid.
+`policy_context_accepted` and `policy_context_rejected` cover that.
 
 ### Policy Source Testing
 

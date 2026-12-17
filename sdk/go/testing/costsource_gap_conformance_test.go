@@ -58,6 +58,43 @@ func servedCostCapabilities(extra ...pbc.PluginCapability) []pbc.PluginCapabilit
 	return append(base, extra...)
 }
 
+func TestDeclaredHistoryUnimplementedFails(t *testing.T) {
+	history := pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY
+	plugin := &capabilityPlugin{
+		MockPlugin:   plugintesting.NewMockPlugin(),
+		capabilities: servedCostCapabilities(history),
+		implemented:  servedCostCapabilities(history),
+	}
+	result, err := plugintesting.RunStandardConformance(plugin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Passed() {
+		t.Fatal("advertised recommendation history returned Unimplemented and passed")
+	}
+	if !slices.Contains(failedMethods(result), "GetRecommendationHistory") {
+		t.Fatalf("history check did not fail: %s", plugintesting.FormatCategoryResults(result.Categories))
+	}
+}
+
+func TestDeclaredHistoryEmptyPagePasses(t *testing.T) {
+	history := pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY
+	plugin := &capabilityPlugin{
+		MockPlugin:   plugintesting.NewMockPlugin(),
+		capabilities: servedCostCapabilities(history),
+		implemented:  servedCostCapabilities(history),
+	}
+	plugin.RecommendationHistory = &pbc.GetRecommendationHistoryResponse{}
+	result, err := plugintesting.RunStandardConformance(plugin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !result.Passed() {
+		t.Fatalf("advertised history with an empty page failed: %s",
+			plugintesting.FormatCategoryResults(result.Categories))
+	}
+}
+
 func TestDeclaredCarbonUnimplementedFails(t *testing.T) {
 	carbon := pbc.PluginCapability_PLUGIN_CAPABILITY_HISTORICAL_CARBON
 	plugin := &capabilityPlugin{

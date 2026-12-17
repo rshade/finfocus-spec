@@ -970,6 +970,12 @@ Simply implement the standard interfaces:
 | `RecommendationScorerProvider`   | `ScoreRecommendations`   | `PLUGIN_CAPABILITY_RECOMMENDATION_SCORING`     |
 | `ContractCommitmentProvider`     | `GetContractCommitments` | `PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS`       |
 | `InvoiceDatasetProvider`         | `GetBillingPeriods`, `GetInvoiceDetails` | `PLUGIN_CAPABILITY_INVOICE_DATA` |
+| `RecommendationHistorySupport`   | `SupportsRecommendationHistory` returns true | `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` |
+
+`RecommendationHistorySupport` embeds `RecommendationHistoryProvider`. Inference adds
+`PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` only when `SupportsRecommendationHistory` returns
+true. Implementing `RecommendationHistoryProvider` alone serves the RPC and leaves the
+capability unset. Historical carbon stays an explicit capability.
 
 A scorer reads `ScoreRecommendationsRequest.omitted_fields` to learn which `Recommendation` fields the
 host cleared by policy. An omitted field is empty by choice, so it must not lower confidence or raise
@@ -1992,8 +1998,28 @@ and `actor` fields, plus `timestamp` and `expires_at` timestamps when available.
 Return an empty `GetRecommendationHistoryResponse` when there are no recorded events.
 Event order is unspecified; hosts can merge the events with local history and sort by timestamp.
 Plugins that do not implement the provider, including older plugins, return `Unimplemented`,
-so hosts can use local history alone. This RPC has no separate capability enum; hosts can list
-it in `specification.service_definition.methods` and handle `Unimplemented` when probing it.
+so hosts can use local history alone.
+
+`PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` (25, legacy `supports_recommendation_history`) is
+inferred when the plugin implements `RecommendationHistorySupport` and
+`SupportsRecommendationHistory` returns true. That interface embeds
+`RecommendationHistoryProvider`. A plugin that implements only `RecommendationHistoryProvider`
+still serves the RPC and leaves the capability unset, so existing providers stay
+source-compatible. Embedding `UnimplementedCostSourceServiceServer` promotes
+`GetRecommendationHistory` and does not implement `RecommendationHistorySupport`, so the
+capability stays unset. `WithCapabilities` replaces inference: an explicit list can include
+history when the method returns false, and can omit history when the method returns true.
+
+Standard certification follows the declared capability. When a plugin reports a non-empty
+capability list without `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY`, `RPCCorrectness_GetRecommendationHistory`
+expects `Unimplemented`. A provider-only plugin that serves history therefore fails that check
+until it declares the capability: implement `SupportsRecommendationHistory` returning true, or
+list the capability in `WithCapabilities`.
+
+A `PluginInfoProvider` plugin that returns a non-empty capability list must put
+`PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` in that list itself: `GetPluginInfo` returns a non-empty
+provider list unchanged. Only an empty provider list is filled from `WithCapabilities`, or from
+inference when no explicit list is set.
 
 ### Handler Errors
 
@@ -2035,7 +2061,8 @@ Embedding `pbc.UnimplementedCostSourceServiceServer` is safe. Its methods satisf
 interfaces and return `Unimplemented`, so the SDK answers with its defaults: the default `Supports`
 response, an empty recommendation list, its own per-resource `BatchCost`, the `TypeRegistry` or an
 empty `ResolveResourceTypes` response, your configured `PluginInfo`, and `Unimplemented` for
-`GetBudgets`, `DismissRecommendation`, and `GetRecommendationHistory`.
+`GetBudgets`, `DismissRecommendation`, and `GetRecommendationHistory`. Embedding the stub
+does not advertise `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY`.
 
 ### Conformance Testing
 

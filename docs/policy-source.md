@@ -122,6 +122,7 @@ the transport message limit, so hosts split by size as well as by the count of 1
 | Capability | `PLUGIN_CAPABILITY_POLICY_SOURCE` (24), legacy `supports_policy_source` |
 | Request and response rules | `pluginsdk.ValidateEvaluatePoliciesRequest`, `pluginsdk.ValidateEvaluatePoliciesResponse` |
 | Evaluation rule | `pluginsdk.ValidatePolicyEvaluation` |
+| Scoring context | `pluginsdk.PackPolicyEvaluation` returns a packed copy; the caller assigns it to `ResourceRecommendationInfo.policy_evaluation` |
 | Reference source | `plugintesting.MockPolicySource` |
 | Conformance | `plugintesting.RunPolicySourceConformance(t, impl)` |
 | TypeScript client | `PolicySourceClient` with `evaluatePolicies` |

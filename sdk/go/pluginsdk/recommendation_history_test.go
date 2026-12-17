@@ -40,6 +40,78 @@ func (p *historyTestPlugin) GetRecommendationHistory(
 	return p.response, p.err
 }
 
+// historySupportPlugin opts into discovery. enabled selects whether capability 25 is inferred.
+type historySupportPlugin struct {
+	historyTestPlugin
+
+	enabled bool
+}
+
+func (p *historySupportPlugin) SupportsRecommendationHistory() bool { return p.enabled }
+
+// historyMarkerPlugin reports history support but does not serve GetRecommendationHistory.
+type historyMarkerPlugin struct {
+	connectTestPlugin
+}
+
+func (p *historyMarkerPlugin) SupportsRecommendationHistory() bool { return true }
+
+var (
+	_ pluginsdk.RecommendationHistoryProvider = (*historyTestPlugin)(nil)
+	_ pluginsdk.RecommendationHistorySupport  = (*historySupportPlugin)(nil)
+	// The generated stub's GetRecommendationHistory is promoted, so this type is a provider.
+	_ pluginsdk.RecommendationHistoryProvider = (*mockDryRunHandler)(nil)
+)
+
+func TestRecommendationHistoryDiscovery(t *testing.T) {
+	history := pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY
+	require.Equal(t, "supports_recommendation_history", pluginsdk.CapabilityToLegacyName(history))
+	projected := pbc.PluginCapability_PLUGIN_CAPABILITY_PROJECTED_COSTS
+	tests := []struct {
+		name              string
+		plugin            pluginsdk.Plugin
+		info              *pluginsdk.PluginInfo
+		implementsSupport bool
+		want              bool
+	}{
+		{name: "enabled", plugin: &historySupportPlugin{enabled: true}, implementsSupport: true, want: true},
+		{name: "disabled", plugin: &historySupportPlugin{enabled: false}, implementsSupport: true},
+		{name: "provider only", plugin: &historyTestPlugin{}},
+		{name: "embedded stub", plugin: &mockDryRunHandler{}},
+		{name: "support method without the RPC", plugin: &historyMarkerPlugin{}},
+		{
+			name:              "explicit override adds history",
+			plugin:            &historySupportPlugin{enabled: false},
+			info:              pluginsdk.NewPluginInfo("history", "v1.0.0", pluginsdk.WithCapabilities(history)),
+			implementsSupport: true,
+			want:              true,
+		},
+		{
+			name:              "explicit override omits history",
+			plugin:            &historySupportPlugin{enabled: true},
+			info:              pluginsdk.NewPluginInfo("history", "v1.0.0", pluginsdk.WithCapabilities(projected)),
+			implementsSupport: true,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			_, ok := tt.plugin.(pluginsdk.RecommendationHistorySupport)
+			require.Equal(t, tt.implementsSupport, ok)
+			var caps []pbc.PluginCapability
+			if tt.info == nil {
+				caps = pluginsdk.NewServer(tt.plugin).GetGlobalCapabilities()
+			} else {
+				caps = pluginsdk.NewServerWithOptions(tt.plugin, nil, nil, tt.info).GetGlobalCapabilities()
+			}
+			if tt.want {
+				require.Contains(t, caps, history)
+				return
+			}
+			require.NotContains(t, caps, history)
+		})
+	}
+}
+
 func TestGetRecommendationHistory_Transports(t *testing.T) {
 	event := &pbc.LifecycleEvent{
 		Action: "dismissed", Reason: "business_constraint", CustomReason: "Migration scheduled",

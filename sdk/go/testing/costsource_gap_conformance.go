@@ -85,7 +85,9 @@ func costSourceGapTests() []ConformanceSuiteTest {
 			Description: "Validates GetRecommendationHistory for a disposable recommendation id",
 			Category:    CategoryRPCCorrectness,
 			MinLevel:    ConformanceLevelStandard,
-			TestFunc:    testGetRecommendationHistory,
+			TestFunc: withCapability(
+				pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY, testGetRecommendationHistory,
+			),
 		},
 	}
 }
@@ -386,8 +388,11 @@ func testGetRecommendationHistory(h *TestHarness) TestResult {
 		RecommendationId: disposableRecommendationID,
 	})
 	if err != nil {
-		if status.Code(err) == codes.Unimplemented {
-			return gapResult(MethodGetRecommendationHistory, start, nil, "Recommendation history is not served")
+		if result, done := optionalUnimplemented(
+			h, err, pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY,
+			MethodGetRecommendationHistory, start,
+		); done {
+			return result
 		}
 		if status.Code(err) == codes.NotFound {
 			return gapResult(MethodGetRecommendationHistory, start, nil, "Disposable recommendation was not found")

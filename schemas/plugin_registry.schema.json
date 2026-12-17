@@ -128,7 +128,8 @@
             "lifecycle_source",
             "license_entitlements",
             "vulnerability_source",
-            "policy_source"
+            "policy_source",
+            "recommendation_history"
             ]
           },
           "uniqueItems": true

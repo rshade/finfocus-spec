@@ -29,6 +29,7 @@ import {
   SupportLifecycleSourceService,
   UsageSourceService,
   ValidationError,
+  finfocusJsonRegistry,
   VulnerabilitySourceService,
   type AllocatorClient,
   type CostParseClient,
@@ -241,14 +242,14 @@ export class RESTGateway {
 
     let request;
     try {
-      request = fromJson(method.input, json);
+      request = fromJson(method.input, json, { registry: finfocusJsonRegistry });
     } catch (error) {
       return { status: 400, body: { error: errorMessage(error) } };
     }
 
     try {
       const response = await call.call(entry!.client, request);
-      return { status: 200, body: toJson(method.output, response) };
+      return { status: 200, body: toJson(method.output, response, { registry: finfocusJsonRegistry }) };
     } catch (error) {
       return errorResult(error);
     }
