@@ -24,7 +24,7 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
 ### Plugin Development
 
 - **[Plugin Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md)** - Complete plugin implementation guide
-  - gRPC service interface (8 RPC methods)
+  - gRPC service interface (15 CostSourceService RPC methods)
   - Request/response message formats
   - Error handling and validation
   - Packaging and distribution
@@ -88,9 +88,9 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - Backwards compatibility
   - Deprecation timelines
 
-### FOCUS 1.2 Compliance
+### FOCUS 1.5 (Cost & Usage)
 
-- **[FOCUS Columns Reference](focus-columns.md)** - FinOps FOCUS 1.2 column mapping
+- **[FOCUS Columns Reference](focus-columns.md)** - FinOps FOCUS 1.5 Cost and Usage column mapping
   - Required column definitions
   - Data type specifications
   - Mapping from cloud providers
@@ -102,7 +102,7 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - Environment variable handling
   - Structured logging with zerolog
   - Prometheus metrics integration
-  - FOCUS 1.2 cost record builder
+  - FOCUS cost record builder
   - Response validation helpers
 
 - **[Property Mapping](PROPERTY_MAPPING.md)** - Cloud provider property extraction
@@ -157,18 +157,28 @@ The Go SDK consists of these packages:
 
 ## gRPC Service Reference
 
-The `CostSourceService` provides 8 RPC methods:
+The [v1 contract](../proto/finfocus/v1/) defines 12 services and 37 RPCs, including the deprecated
+`ObservabilityService` and its three methods.
+See the [migration checklist](PLUGIN_MIGRATION_GUIDE.md#v20-removal-checklist).
+The core `CostSourceService` provides 15 RPC methods.
 
 | RPC Method | Description | Documentation |
 |------------|-------------|---------------|
 | `Name` | Plugin identification | [Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md#name-rpc) |
 | `Supports` | Resource support check | [Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md#supports-rpc) |
-| `GetActualCost` | Historical cost data (FOCUS 1.2) | [Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md#getactualcost-rpc) |
+| `GetActualCost` | Historical cost data | [Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md#getactualcost-rpc) |
 | `GetProjectedCost` | Cost projections | [Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md#getprojectedcost-rpc) |
 | `GetPricingSpec` | Pricing specifications | [Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md#getpricingspec-rpc) |
 | `EstimateCost` | Pre-deployment cost estimation | [Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md#estimatecost-rpc) |
 | `GetRecommendations` | Cost optimization advice | [Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md#getrecommendations-rpc) |
 | `GetBudgets` | Budget tracking and alerts | [Developer Guide](../PLUGIN_DEVELOPER_GUIDE.md#getbudgets-rpc) |
+| `GetPluginInfo` | Plugin metadata and capabilities | [Contract](../proto/finfocus/v1/costsource.proto) |
+| `GetCarbonEmissions` | Historical emissions | [Contract](../proto/finfocus/v1/costsource.proto) |
+| `BatchCost` | Batch cost queries | [Contract](../proto/finfocus/v1/costsource.proto) |
+| `ResolveResourceTypes` | Resource type mapping | [Contract](../proto/finfocus/v1/costsource.proto) |
+| `DryRun` | Field mapping introspection | [Contract](../proto/finfocus/v1/costsource.proto) |
+| `DismissRecommendation` | Record a dismissal | [Contract](../proto/finfocus/v1/costsource.proto) |
+| `GetRecommendationHistory` | Recommendation lifecycle events | [Contract](../proto/finfocus/v1/costsource.proto) |
 
 ## Contributing to Documentation
 
@@ -182,7 +192,7 @@ When adding or updating documentation:
 
 ## Version Information
 
-- **Specification Version**: v0.4.7
+- **Specification Version**: [Current release](../.release-please-manifest.json) (root entry)
 - **Go SDK**: go 1.27.1
-- **Node.js**: v24.15.0 (see mise.toml)
-- **FOCUS Version**: 1.2
+- **Node.js**: v24.21.0 (see mise.toml)
+- **FOCUS Version**: 1.5 (Cost & Usage)

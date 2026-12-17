@@ -54,6 +54,7 @@ import {
 export interface RESTGatewayConfig {
   costSourceClient: CostSourceClient;
   costParseClient?: CostParseClient;
+  /** @deprecated Use grpc.health.v1.Health/Check or HTTP /healthz and Prometheus /metrics. */
   observabilityClient?: ObservabilityClient;
   registryClient?: RegistryClient;
   usageSourceClient?: UsageSourceClient;

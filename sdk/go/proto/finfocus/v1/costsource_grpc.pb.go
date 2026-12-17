@@ -988,15 +988,21 @@ const (
 //
 // For semantics around ctx use and closing/ending streaming RPCs, please refer to https://pkg.go.dev/google.golang.org/grpc/?tab=doc#ClientConn.NewStream.
 //
-// ObservabilityService provides telemetry, health checks, and monitoring capabilities
-// for cost source plugins. This service enables monitoring, debugging, and performance
-// optimization of plugin implementations.
+// ObservabilityService retains the legacy plugin monitoring RPCs for v1 clients.
+//
+// Deprecated: Use grpc.health.v1.Health/Check or HTTP /healthz for health
+// checks and Prometheus /metrics for telemetry and service level indicators.
+//
+// Deprecated: Do not use.
 type ObservabilityServiceClient interface {
-	// HealthCheck returns the current health status of the plugin.
+	// Deprecated: Do not use.
+	// Deprecated: Use grpc.health.v1.Health/Check or HTTP /healthz.
 	HealthCheck(ctx context.Context, in *HealthCheckRequest, opts ...grpc.CallOption) (*HealthCheckResponse, error)
-	// GetMetrics returns current metrics for monitoring plugin performance.
+	// Deprecated: Do not use.
+	// Deprecated: Scrape the Prometheus /metrics endpoint.
 	GetMetrics(ctx context.Context, in *GetMetricsRequest, opts ...grpc.CallOption) (*GetMetricsResponse, error)
-	// GetServiceLevelIndicators returns current SLI measurements.
+	// Deprecated: Do not use.
+	// Deprecated: Derive service level indicators from Prometheus /metrics.
 	GetServiceLevelIndicators(ctx context.Context, in *GetServiceLevelIndicatorsRequest, opts ...grpc.CallOption) (*GetServiceLevelIndicatorsResponse, error)
 }
 
@@ -1004,10 +1010,12 @@ type observabilityServiceClient struct {
 	cc grpc.ClientConnInterface
 }
 
+// Deprecated: Do not use.
 func NewObservabilityServiceClient(cc grpc.ClientConnInterface) ObservabilityServiceClient {
 	return &observabilityServiceClient{cc}
 }
 
+// Deprecated: Do not use.
 func (c *observabilityServiceClient) HealthCheck(ctx context.Context, in *HealthCheckRequest, opts ...grpc.CallOption) (*HealthCheckResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(HealthCheckResponse)
@@ -1018,6 +1026,7 @@ func (c *observabilityServiceClient) HealthCheck(ctx context.Context, in *Health
 	return out, nil
 }
 
+// Deprecated: Do not use.
 func (c *observabilityServiceClient) GetMetrics(ctx context.Context, in *GetMetricsRequest, opts ...grpc.CallOption) (*GetMetricsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetMetricsResponse)
@@ -1028,6 +1037,7 @@ func (c *observabilityServiceClient) GetMetrics(ctx context.Context, in *GetMetr
 	return out, nil
 }
 
+// Deprecated: Do not use.
 func (c *observabilityServiceClient) GetServiceLevelIndicators(ctx context.Context, in *GetServiceLevelIndicatorsRequest, opts ...grpc.CallOption) (*GetServiceLevelIndicatorsResponse, error) {
 	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
 	out := new(GetServiceLevelIndicatorsResponse)
@@ -1042,15 +1052,21 @@ func (c *observabilityServiceClient) GetServiceLevelIndicators(ctx context.Conte
 // All implementations must embed UnimplementedObservabilityServiceServer
 // for forward compatibility.
 //
-// ObservabilityService provides telemetry, health checks, and monitoring capabilities
-// for cost source plugins. This service enables monitoring, debugging, and performance
-// optimization of plugin implementations.
+// ObservabilityService retains the legacy plugin monitoring RPCs for v1 clients.
+//
+// Deprecated: Use grpc.health.v1.Health/Check or HTTP /healthz for health
+// checks and Prometheus /metrics for telemetry and service level indicators.
+//
+// Deprecated: Do not use.
 type ObservabilityServiceServer interface {
-	// HealthCheck returns the current health status of the plugin.
+	// Deprecated: Do not use.
+	// Deprecated: Use grpc.health.v1.Health/Check or HTTP /healthz.
 	HealthCheck(context.Context, *HealthCheckRequest) (*HealthCheckResponse, error)
-	// GetMetrics returns current metrics for monitoring plugin performance.
+	// Deprecated: Do not use.
+	// Deprecated: Scrape the Prometheus /metrics endpoint.
 	GetMetrics(context.Context, *GetMetricsRequest) (*GetMetricsResponse, error)
-	// GetServiceLevelIndicators returns current SLI measurements.
+	// Deprecated: Do not use.
+	// Deprecated: Derive service level indicators from Prometheus /metrics.
 	GetServiceLevelIndicators(context.Context, *GetServiceLevelIndicatorsRequest) (*GetServiceLevelIndicatorsResponse, error)
 	mustEmbedUnimplementedObservabilityServiceServer()
 }
@@ -1081,6 +1097,7 @@ type UnsafeObservabilityServiceServer interface {
 	mustEmbedUnimplementedObservabilityServiceServer()
 }
 
+// Deprecated: Do not use.
 func RegisterObservabilityServiceServer(s grpc.ServiceRegistrar, srv ObservabilityServiceServer) {
 	// If the following call panics, it indicates UnimplementedObservabilityServiceServer was
 	// embedded by pointer and is nil.  This will cause panics if an

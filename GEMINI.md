@@ -60,6 +60,10 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 626-deprecate-observability marks ObservabilityService and its three RPCs deprecated.
+  See OBSERVABILITY_GUIDE.md for health and Prometheus endpoints and docs/PLUGIN_MIGRATION_GUIDE.md
+  for the v2.0 removal checklist (issue 758).
+
 - 625-sdk-parity forwards trace IDs over Connect and gRPC-Web. Go MergeSupportLifecycle and
   TypeScript mergeSupportLifecycle fill missing dates while retaining plugin prices (issue 759).
 

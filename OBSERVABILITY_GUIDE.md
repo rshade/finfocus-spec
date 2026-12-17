@@ -6,7 +6,6 @@ including telemetry, health checks, metrics, and distributed tracing.
 ## Table of Contents
 
 - [Overview](#overview)
-- [Conformance Levels](#conformance-levels)
 - [Implementation Checklist](#implementation-checklist)
 - [Health Checks](#health-checks)
 - [Metrics Collection](#metrics-collection)
@@ -20,241 +19,62 @@ including telemetry, health checks, metrics, and distributed tracing.
 
 ## Overview
 
-Observability enables monitoring, debugging, and performance optimization of FinFocus plugins. The specification
-defines three conformance levels with increasing requirements:
+`finfocus.v1.ObservabilityService` and all three RPCs are deprecated. Existing v1 clients can
+continue calling servers that implement them while migrating to standard endpoints.
 
-- **Basic**: Essential observability for all plugins
-- **Standard**: Production-ready observability features
-- **Advanced**: High-performance and enterprise-grade observability
-
-## Conformance Levels
-
-### Basic Conformance (Required for All Plugins)
-
-**Required Features:**
-
-- Health check endpoint
-- Basic metrics collection (requests, errors, latency)
-- Standard error codes and messages
-
-**Required Metrics:**
-
-- `finfocus_requests_total` - Total requests processed
-- `finfocus_errors_total` - Total errors encountered
-- `finfocus_request_duration_seconds` - Request processing time
-
-**Required SLIs:**
-
-- `availability` - Service availability percentage
-- `error_rate` - Error rate percentage
-
-### Standard Conformance (Recommended for Production)
-
-**Additional Features:**
-
-- Metrics endpoint with multiple formats
-- SLI reporting endpoint
-- Structured logging
-- Basic tracing context
-
-**Additional Metrics:**
-
-- `finfocus_latency_p95_seconds` - 95th percentile latency
-- `finfocus_cache_hit_rate_percent` - Cache effectiveness
-- `finfocus_active_connections` - Active external connections
-
-**Additional SLIs:**
-
-- `latency_p95` - 95th percentile response time
-- `throughput` - Requests per second
-
-### Advanced Conformance (High-Performance Requirements)
-
-**Additional Features:**
-
-- Custom metrics registration
-- Full distributed tracing
-- Performance monitoring
-- Resource usage tracking
-
-**Additional Metrics:**
-
-- `finfocus_latency_p99_seconds` - 99th percentile latency
-- `finfocus_memory_usage_bytes` - Memory consumption
-- `finfocus_cpu_usage_percent` - CPU utilization
-- `finfocus_data_source_latency_seconds` - External API latency
-
-**Additional SLIs:**
-
-- `latency_p99` - 99th percentile response time
-- `data_freshness` - Age of cost data
+| Legacy RPC | Replacement |
+| --- | --- |
+| `HealthCheck` | `grpc.health.v1.Health/Check` or HTTP `GET /healthz` |
+| `GetMetrics` | Prometheus scrape of `/metrics` |
+| `GetServiceLevelIndicators` | PromQL queries or recording rules over the scraped metrics |
 
 ## Implementation Checklist
 
-### 1. Implement ObservabilityService Interface
-
-```protobuf
-service ObservabilityService {
-  rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse);
-  rpc GetMetrics(GetMetricsRequest) returns (GetMetricsResponse);
-  rpc GetServiceLevelIndicators(GetSLIRequest) returns (GetSLIResponse);
-}
-```
-
-### 2. Basic Health Check Implementation
-
-```go
-func (p *Plugin) HealthCheck(ctx context.Context, req *pb.HealthCheckRequest) (*pb.HealthCheckResponse, error) {
-    status := pb.HealthCheckResponse_SERVING
-    message := "All systems operational"
-
-    // Check critical dependencies
-    if err := p.checkDatabase(ctx); err != nil {
-        status = pb.HealthCheckResponse_NOT_SERVING
-        message = fmt.Sprintf("Database unavailable: %v", err)
-    }
-
-    if err := p.checkExternalAPIs(ctx); err != nil {
-        if status == pb.HealthCheckResponse_SERVING {
-            status = pb.HealthCheckResponse_SERVING // Degraded but still serving
-            message = fmt.Sprintf("External APIs degraded: %v", err)
-        }
-    }
-
-    return &pb.HealthCheckResponse{
-        Status:        status,
-        Message:       message,
-        LastCheckTime: timestamppb.Now(),
-    }, nil
-}
-```
-
-### 3. Metrics Collection Implementation
-
-```go
-func (p *Plugin) GetMetrics(ctx context.Context, req *pb.GetMetricsRequest) (*pb.GetMetricsResponse, error) {
-    var metrics []*pb.Metric
-
-    // Collect standard metrics
-    if shouldIncludeMetric(req.MetricNames, pricing.StandardMetrics.RequestsTotal) {
-        metrics = append(metrics, p.collectRequestMetrics())
-    }
-
-    if shouldIncludeMetric(req.MetricNames, pricing.StandardMetrics.ErrorsTotal) {
-        metrics = append(metrics, p.collectErrorMetrics())
-    }
-
-    if shouldIncludeMetric(req.MetricNames, pricing.StandardMetrics.RequestDurationSeconds) {
-        metrics = append(metrics, p.collectLatencyMetrics())
-    }
-
-    return &pb.GetMetricsResponse{
-        Metrics:   metrics,
-        Timestamp: timestamppb.Now(),
-        Format:    req.Format,
-    }, nil
-}
-
-func (p *Plugin) collectRequestMetrics() *pb.Metric {
-    return &pb.Metric{
-        Name: pricing.StandardMetrics.RequestsTotal,
-        Help: "Total number of requests processed by the plugin",
-        Type: pb.MetricType_COUNTER,
-        Samples: []*pb.MetricSample{
-            {
-                Labels: map[string]string{
-                    "method":   "GetActualCost",
-                    "provider": "aws",
-                    "status":   "success",
-                },
-                Value:     float64(p.requestCounts["GetActualCost"]["aws"]["success"]),
-                Timestamp: timestamppb.Now(),
-            },
-            // ... more samples
-        },
-    }
-}
-```
-
-### 4. SLI Reporting Implementation
-
-```go
-func (p *Plugin) GetServiceLevelIndicators(ctx context.Context, req *pb.GetSLIRequest) (*pb.GetSLIResponse, error) {
-    var slis []*pb.ServiceLevelIndicator
-
-    // Calculate availability SLI
-    availability := p.calculateAvailability(req.TimeRange)
-    slis = append(slis, &pb.ServiceLevelIndicator{
-        Name:        "availability",
-        Description: "Percentage of successful requests over total requests",
-        Value:       availability,
-        Unit:        "percentage",
-        TargetValue: 99.9,
-        Status:      p.getSLIStatus(availability, 99.9),
-    })
-
-    // Calculate error rate SLI
-    errorRate := p.calculateErrorRate(req.TimeRange)
-    slis = append(slis, &pb.ServiceLevelIndicator{
-        Name:        "error_rate",
-        Description: "Percentage of requests that result in errors",
-        Value:       errorRate,
-        Unit:        "percentage",
-        TargetValue: 0.1,
-        Status:      p.getSLIStatus(0.1, errorRate), // Lower is better
-    })
-
-    return &pb.GetSLIResponse{
-        Slis:            slis,
-        MeasurementTime: timestamppb.Now(),
-    }, nil
-}
-```
+1. Choose a health probe supported by your server transport.
+2. Instrument requests and expose the same metrics registry to Prometheus.
+3. Confirm probes, dashboards and alerts work before retiring legacy polling.
 
 ## Health Checks
 
-### Implementation Strategy
+In the Go SDK, Connect mode (`Web.Enabled`) registers `grpc.health.v1.Health/Check` for the
+core and served optional services. Its static checker reports service registration. The native
+gRPC path in `pluginsdk.Serve` registers neither health endpoint. Enable Connect mode to use these
+probes while continuing to serve gRPC clients.
 
-1. **Check Critical Dependencies**: Database, external APIs, cache
-2. **Return Detailed Status**: Overall status plus individual component status
-3. **Include Response Times**: Help identify performance issues
-4. **Use Appropriate Status Codes**: `SERVING`, `NOT_SERVING`, `SERVICE_UNKNOWN`
-
-### Example Health Check Response
-
-```json
-{
-  "status": "SERVING",
-  "message": "All systems operational",
-  "last_check_time": "2024-01-15T10:30:00Z",
-  "checks": {
-    "database": {
-      "status": "SERVING",
-      "response_time_ms": 12.5
-    },
-    "aws_billing_api": {
-      "status": "SERVING",
-      "response_time_ms": 245.3
-    }
-  }
-}
-```
+Set `Web.EnableHealthEndpoint` in Connect mode to expose HTTP `/healthz`. By default a GET
+returns HTTP 200 and `ok`. To check dependencies, implement `pluginsdk.HealthChecker` on the plugin.
+This affects only `/healthz`. The `Check(ctx)` method returns nil for HTTP 200 or an error for HTTP 503.
+Keep error messages safe to expose because the JSON response includes them.
 
 ## Metrics Collection
 
+For native Go gRPC, share a registry between the unary interceptor and a separate HTTP listener.
+The following snippet assumes a `pluginsdk.ServeConfig` named `config` and a function returning an error.
+
+```go
+metrics := pluginsdk.NewPluginMetrics("my-plugin")
+config.UnaryInterceptors = append(config.UnaryInterceptors,
+    pluginsdk.MetricsInterceptorWithRegistry(metrics))
+server, err := pluginsdk.StartMetricsServer(pluginsdk.MetricsServerConfig{
+    Port: 9090, Registry: metrics.Registry,
+})
+if err != nil {
+    return err
+}
+```
+
+Call `server.Shutdown(ctx)` during shutdown and check its error. Restrict access to the metrics port.
+Connect mode requires separate instrumentation because it bypasses native gRPC interceptors.
+
 ### Standard Metrics
 
-All plugins must implement these core metrics:
-
-| Metric Name                           | Type      | Description              | Labels                             |
-| ------------------------------------- | --------- | ------------------------ | ---------------------------------- |
-| `finfocus_requests_total`           | Counter   | Total requests processed | `method`, `provider`, `status`     |
-| `finfocus_errors_total`             | Counter   | Total errors encountered | `method`, `provider`, `error_type` |
-| `finfocus_request_duration_seconds` | Histogram | Request processing time  | `method`, `provider`               |
+The Go interceptor exports `finfocus_plugin_requests_total` by `grpc_method`, `grpc_code` and
+`plugin_name`, and `finfocus_plugin_request_duration_seconds` by method and plugin.
+See the [SDK PromQL examples](sdk/go/pluginsdk/README.md#example-promql-queries).
 
 ### Advanced Metrics
 
-For Standard and Advanced conformance:
+Optional application metrics include the following examples.
 
 | Metric Name                         | Type  | Description                 | Labels                   |
 | ----------------------------------- | ----- | --------------------------- | ------------------------ |
@@ -264,24 +84,10 @@ For Standard and Advanced conformance:
 
 ### Metric Implementation Best Practices
 
-```go
-// Use consistent labeling
-labels := map[string]string{
-    pricing.StandardLabels.Method:       "GetActualCost",
-    pricing.StandardLabels.Provider:     "aws",
-    pricing.StandardLabels.ResourceType: "ec2",
-    pricing.StandardLabels.Region:       "us-east-1",
-}
-
-// Validate metric names and values
-if err := pricing.ValidateMetricNameStrict(metricName); err != nil {
-    return fmt.Errorf("invalid metric name: %w", err)
-}
-
-if err := pricing.ValidateMetricValue(value, pricing.MetricTypeCounter); err != nil {
-    return fmt.Errorf("invalid metric value: %w", err)
-}
-```
+Use the names and labels exported by your instrumentation. The `pricing.StandardMetrics` and
+`pricing.StandardLabels` conventions for custom metrics differ from the Go interceptor series.
+For example, the interceptor uses `grpc_method` and `plugin_name`. Avoid request IDs and other
+unbounded label values.
 
 ## Service Level Indicators (SLIs)
 
@@ -298,18 +104,12 @@ if err := pricing.ValidateMetricValue(value, pricing.MetricTypeCounter); err != 
 
 ### SLI Calculation Examples
 
-```go
-func (p *Plugin) calculateAvailability(timeRange *pb.TimeRange) float64 {
-    total := p.getTotalRequests(timeRange)
-    successful := p.getSuccessfulRequests(timeRange)
-    return pricing.CalculateAvailability(successful, total)
-}
+The targets above are examples. For the fraction of requests that returned a non-OK gRPC code
+over five minutes, use this query when traffic is present. The fallback handles a missing error series.
 
-func (p *Plugin) calculateErrorRate(timeRange *pb.TimeRange) float64 {
-    total := p.getTotalRequests(timeRange)
-    successful := p.getSuccessfulRequests(timeRange)
-    return pricing.CalculateErrorRate(total, successful)
-}
+```promql
+(sum(rate(finfocus_plugin_requests_total{grpc_code!="OK"}[5m])) or vector(0))
+/ sum(rate(finfocus_plugin_requests_total[5m]))
 ```
 
 ## Distributed Tracing
@@ -432,61 +232,9 @@ p.logWithContext(ctx, pricing.LogLevelInfo, "cost-service", "Processing cost que
 
 ## Testing Observability
 
-### Unit Testing
-
-```go
-func TestObservabilityMetrics(t *testing.T) {
-    plugin := NewTestPlugin()
-
-    // Test metrics collection
-    suite := plugintesting.NewObservabilityTestSuite(plugin, t)
-    if !suite.RunBasicObservabilityTests() {
-        t.Fatal("Basic observability tests failed")
-    }
-}
-
-func TestHealthCheck(t *testing.T) {
-    plugin := NewTestPlugin()
-
-    resp, err := plugin.HealthCheck(context.Background(), &pb.HealthCheckRequest{})
-    if err != nil {
-        t.Fatalf("Health check failed: %v", err)
-    }
-
-    if resp.Status != pb.HealthCheckResponse_SERVING {
-        t.Errorf("Expected SERVING status, got %v", resp.Status)
-    }
-}
-```
-
-### Integration Testing
-
-```go
-func TestObservabilityConformance(t *testing.T) {
-    plugin := NewTestPlugin()
-
-    // Test conformance level
-    level := pricing.ConformanceStandard
-    requirements := pricing.GetObservabilityRequirements(level)
-
-    // Verify required metrics
-    metrics, err := plugin.GetMetrics(context.Background(), &pb.GetMetricsRequest{})
-    if err != nil {
-        t.Fatalf("Failed to get metrics: %v", err)
-    }
-
-    foundMetrics := make(map[string]bool)
-    for _, metric := range metrics.Metrics {
-        foundMetrics[metric.Name] = true
-    }
-
-    for _, required := range requirements.RequiredMetrics {
-        if !foundMetrics[required] {
-            t.Errorf("Required metric '%s' not found", required)
-        }
-    }
-}
-```
+Exercise both healthy and failing dependency checks. Verify that the HTTP probe returns 200 and
+503 respectively. After a successful and a failed native gRPC request, scrape `/metrics` and check
+the counter labels for both status codes. Confirm your dashboards use the same registry and labels.
 
 ## Dashboard Templates
 
@@ -502,8 +250,8 @@ func TestObservabilityConformance(t *testing.T) {
         "type": "graph",
         "targets": [
           {
-            "expr": "rate(finfocus_requests_total[5m])",
-            "legendFormat": "{{method}} - {{provider}}"
+            "expr": "rate(finfocus_plugin_requests_total[5m])",
+            "legendFormat": "{{grpc_method}} - {{plugin_name}} - {{grpc_code}}"
           }
         ]
       },
@@ -512,16 +260,16 @@ func TestObservabilityConformance(t *testing.T) {
         "type": "singlestat",
         "targets": [
           {
-            "expr": "rate(finfocus_errors_total[5m]) / rate(finfocus_requests_total[5m]) * 100"
+            "expr": "(sum(rate(finfocus_plugin_requests_total{grpc_code!=\"OK\"}[5m])) or vector(0)) / sum(rate(finfocus_plugin_requests_total[5m])) * 100"
           }
         ]
       },
       {
-        "title": "Latency Distribution",
-        "type": "heatmap",
+        "title": "P95 latency by method and plugin",
+        "type": "timeseries",
         "targets": [
           {
-            "expr": "histogram_quantile(0.95, rate(finfocus_request_duration_seconds_bucket[5m]))"
+            "expr": "histogram_quantile(0.95, sum by (le, grpc_method, plugin_name) (rate(finfocus_plugin_request_duration_seconds_bucket[5m])))"
           }
         ]
       }
@@ -615,14 +363,14 @@ Resources:
 1. **Verify Observability Endpoints**
 
    ```bash
-   # Test health check
-   grpcurl -plaintext localhost:8080 finfocus.v1.ObservabilityService/HealthCheck
+   # Connect mode with the HTTP health endpoint enabled
+   curl -fsS http://localhost:8080/healthz
 
-   # Test metrics collection
-   grpcurl -plaintext localhost:8080 finfocus.v1.ObservabilityService/GetMetrics
+   # Separate Prometheus listener after plugin traffic
+   curl -fsS http://localhost:9090/metrics
    ```
 
-2. **Check Metric Values**
+2. **Validate custom metric names in Go**
 
    ```go
    // Validate metric implementation
@@ -660,7 +408,3 @@ if overhead > 5.0 {
     log.Printf("High observability overhead: %.2f%%", overhead)
 }
 ```
-
-This guide provides a comprehensive foundation for implementing observability in FinFocus plugins. Follow the
-conformance levels appropriate for your deployment environment and continuously monitor the effectiveness of your
-observability implementation.

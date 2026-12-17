@@ -11,7 +11,7 @@
 
 ## Layout
 
-- `proto/finfocus/v1/` - the protos (11 services; `CostSourceService` in `costsource.proto` is the core)
+- `proto/finfocus/v1/` - 12 services with 37 RPCs, including 15 on `CostSourceService` in `costsource.proto`
 - `sdk/go/proto/finfocus/v1/` - generated Go code, package `pbc` (never edit)
 - `sdk/go/pluginsdk` (Serve, builders, validators, client), `sdk/go/testing` (conformance, harnesses,
   mocks, shared rules; cannot import `pluginsdk`), `pricing`, `registry`, `currency`, `jsonld`, `internal`
@@ -45,6 +45,10 @@
 - Stateless contracts and SDK helpers; the only file I/O is the optional log file and plugin manifests
 
 ## Recent Changes
+
+- 626-deprecate-observability marks ObservabilityService and its three RPCs deprecated.
+  See OBSERVABILITY_GUIDE.md for health and Prometheus endpoints and docs/PLUGIN_MIGRATION_GUIDE.md
+  for the v2.0 removal checklist (issue 758).
 
 - 625-sdk-parity forwards trace IDs over Connect and gRPC-Web. Go MergeSupportLifecycle and
   TypeScript mergeSupportLifecycle fill missing dates while retaining plugin prices (issue 759).

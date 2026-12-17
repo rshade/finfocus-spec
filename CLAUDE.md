@@ -1506,8 +1506,8 @@ parallel subtests complete.
 ### FOCUS 1.5 Cost and Usage Pattern (612-focus-15-cost-usage-columns, issue 704)
 
 - `FocusCostRecord` fields 69 to 72 are FOCUS 1.5 (`allocated_service_name`, `principal_id`,
-  `credential_id`, `requester_details`); 73 to 80 stay held by comment. The SDK still advertises FOCUS 1.4:
-  the README badge moves only when the deferred SKU Price dataset lands.
+  `credential_id`, `requester_details`); 73 to 80 stay held by comment. The README badge covers FOCUS 1.5
+  Cost and Usage. The Preview SKU Price dataset remains deferred.
 - `allocated_service_name` requires `allocated_method_id`, but not the reverse, so FOCUS 1.3 allocation
   records stay valid. `principal_id` or `credential_id` requires `requester_details`.
 - `requester_details` is checked against the FOCUS RequesterDetailsObject schema in `pluginsdk/focus15_rules.go`
@@ -1570,6 +1570,10 @@ A comprehensive migration guide is available in [MIGRATION.md](./MIGRATION.md) f
 See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable documentation.
 
 ## Recent Changes
+
+- 626-deprecate-observability marks ObservabilityService and its three RPCs deprecated.
+  See OBSERVABILITY_GUIDE.md for health and Prometheus endpoints and docs/PLUGIN_MIGRATION_GUIDE.md
+  for the v2.0 removal checklist (issue 758).
 
 - 625-sdk-parity forwards trace IDs over Connect and gRPC-Web. Go MergeSupportLifecycle and
   TypeScript mergeSupportLifecycle fill missing dates while retaining plugin prices (issue 759).
