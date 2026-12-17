@@ -105,6 +105,14 @@ implemented, and against one that does not advertise it.
    capability was absent from a non-empty list, **Then** certification expects not implemented.
 5. **Given** a plugin whose information lists no capabilities, **When** history returns not implemented, **Then**
    certification still passes, as it does for other legacy plugins.
+6. **Given** a plugin that implements the optional history discovery interface and reports that it serves history,
+   and no explicit capability list, **When** the host reads plugin information, **Then** capability 25 is present.
+7. **Given** that interface reporting that history is not served, or a plugin that implements only the history RPC,
+   or a plugin that embeds the generated unimplemented server, **When** the host reads plugin information, **Then**
+   capability 25 is absent.
+8. **Given** an explicit capability list, **When** the host reads plugin information, **Then** that list is the
+   advertisement, including when it adds history the discovery method would leave unset and when it omits history
+   the discovery method would add.
 
 ### Edge Cases
 
@@ -115,6 +123,9 @@ implemented, and against one that does not advertise it.
 - A cache hint of zero seconds and zero nanos is present and means do not reuse. Absence is different from zero.
 - History for an unknown id may still be not found. That remains a pass when the id is the disposable certification id.
 - Declaring the history capability does not declare recommendations, and the reverse is also true.
+- `SupportsRecommendationHistory` returning false leaves capability 25 unset while the history RPC stays implemented.
+- Embedding the generated unimplemented server leaves capability 25 unset.
+- An explicit capability list replaces inference.
 
 ## Requirements *(mandatory)*
 
@@ -134,14 +145,17 @@ implemented, and against one that does not advertise it.
 - **FR-006**: The cache hint MUST NOT be part of the score cache key. Hosts MAY use a positive hint as a suggested
   maximum age and MAY cap it with a shorter age of their own.
 - **FR-007**: Plugins MUST be able to advertise recommendation history through plugin information. The value is
-  capability 25. The SDK MUST NOT infer it from the generated unimplemented server.
+  capability 25. The SDK MUST infer it when a plugin implements the optional Go interface that embeds
+  `RecommendationHistoryProvider` and adds `SupportsRecommendationHistory() bool`, and that method returns true.
+  The SDK MUST leave it unset for `RecommendationHistoryProvider` alone and for the generated unimplemented server.
+  An explicit capability list MUST replace inference. `RecommendationHistoryProvider` MUST stay source-compatible.
 - **FR-008**: Standard certification of history MUST follow that advertisement the way historical carbon does. Not
   implemented passes only when the capability is not declared, including a legacy empty list. A non-empty list that
   omits the capability MUST observe not implemented.
 - **FR-009**: Go and TypeScript callers MUST have the same pack, unpack, and type checks for the policy attachment, and
   the same reading of an unset, zero, and negative cache hint.
 - **FR-010**: Docs that say history has no capability, or that no cache hint exists, MUST be updated in the same change.
-  Shared agent context files are left for a later coordinated edit.
+  The recent-changes note records inference through `RecommendationHistorySupport`. The proto comment stays unchanged.
 
 ### Key Entities
 
@@ -165,16 +179,22 @@ implemented, and against one that does not advertise it.
   responses that differ only by the hint share a cache key.
 - **SC-004**: Certification fails when history is advertised and not implemented, and passes when history is not
   advertised and not implemented, including plugins that report no capabilities.
+- **SC-005**: A plugin whose discovery method returns true advertises capability 25 without an explicit list. A
+  plugin whose method returns false, a plugin that implements only the history RPC, and a plugin that embeds the
+  generated unimplemented server leave capability 25 unset unless an explicit list adds it.
 
 ## Assumptions
 
-- Clarification was not required. The issue text, the import cycle, and the historical-carbon precedent settle the
-  attachment mechanism and the decision not to infer history.
+- Clarification was not required for the attachment. Constitution XII requires automatic capability discovery.
+  History is inferred from an optional interface that embeds `RecommendationHistoryProvider` and adds
+  `SupportsRecommendationHistory() bool`, and only when that method returns true. That avoids advertising history
+  for the generated unimplemented server and keeps existing `RecommendationHistoryProvider` implementations
+  source-compatible. Historical carbon stays explicit. An explicit capability list still replaces inference.
 - "Cache validity/version hint" means a suggested lifetime. Scorer version and model stay the existing cache-key parts.
   The hint does not replace them.
 - Policy rule text is not repeated in score-request errors beyond the field path and the existing policy rule name. The
   serialized attachment is not quoted.
 - The sample recommendation rotation is intentionally unchanged so existing anomaly coverage stays put. Sustainability
   is available to authors and is not inserted into that rotation.
-- Agent context files (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`) are updated by the coordinator after this change, not in
-  this change.
+- The recent-changes note in `CLAUDE.md`, `AGENTS.md`, and `GEMINI.md` records inference through
+  `RecommendationHistorySupport`. The proto comment is unchanged.

@@ -33,6 +33,11 @@ export const POLICY_EVALUATION_TYPE_URL = "type.googleapis.com/finfocus.v1.Polic
 
 const MAX_DURATION_SECONDS = protoInt64.parse("315576000000");
 const NANOS_PER_SECOND = 1_000_000_000;
+const notPolicyEvaluationBytes = "policy evaluation bytes are not a PolicyEvaluation";
+
+type ReadPolicyEvaluation =
+  | { ok: true; evaluation: PolicyEvaluation }
+  | { ok: false; problem: string };
 
 /** Packs evaluation without checking its outcomes. */
 export function packPolicyEvaluation(evaluation: PolicyEvaluation): Any {
@@ -41,28 +46,30 @@ export function packPolicyEvaluation(evaluation: PolicyEvaluation): Any {
 
 /**
  * Returns the packed PolicyEvaluation. A missing Any, any other type URL, or
- * bytes that are not that message throw. The error names the type URL and
- * never includes the serialized bytes.
+ * bytes that are not that message throw. Truncated wire bytes throw this same
+ * sanitized message. The error names the type URL and never includes the
+ * serialized bytes.
  */
 export function unpackPolicyEvaluation(packed: Any | undefined): PolicyEvaluation {
-  const problem = unpackProblem(packed);
-  if (problem !== undefined) {
-    throw new Error(problem);
+  const decoded = readPackedPolicyEvaluation(packed);
+  if (!decoded.ok) {
+    throw new Error(decoded.problem);
   }
-  return anyUnpack(packed as Any, PolicyEvaluationSchema) as PolicyEvaluation;
+  return decoded.evaluation;
 }
 
 /**
  * Reports why packed is not a valid PolicyEvaluation, or undefined when it is.
  * Unset is a problem here. Callers that treat unset as unknown skip this.
- * The text does not quote rule ids or serialized bytes.
+ * Truncated wire bytes are a returned diagnostic, not a throw. The text does
+ * not quote rule ids or serialized bytes.
  */
 export function packedPolicyEvaluationError(packed: Any | undefined): string | undefined {
-  const unpacked = unpackProblem(packed);
-  if (unpacked !== undefined) {
-    return unpacked;
+  const decoded = readPackedPolicyEvaluation(packed);
+  if (!decoded.ok) {
+    return decoded.problem;
   }
-  return policyEvaluationProblem(anyUnpack(packed as Any, PolicyEvaluationSchema) as PolicyEvaluation);
+  return policyEvaluationProblem(decoded.evaluation);
 }
 
 /**
@@ -83,17 +90,26 @@ export function scorerCacheHintSeconds(info: ScorerInfo | undefined): number | u
   return Number(hint.seconds) + hint.nanos / NANOS_PER_SECOND;
 }
 
-function unpackProblem(packed: Any | undefined): string | undefined {
+function readPackedPolicyEvaluation(packed: Any | undefined): ReadPolicyEvaluation {
   if (packed === undefined) {
-    return "policy evaluation is nil";
+    return { ok: false, problem: "policy evaluation is nil" };
   }
   if (packed.typeUrl !== POLICY_EVALUATION_TYPE_URL) {
-    return `type_url ${JSON.stringify(packed.typeUrl)} is not ${POLICY_EVALUATION_TYPE_URL}`;
+    return {
+      ok: false,
+      problem: `type_url ${JSON.stringify(packed.typeUrl)} is not ${POLICY_EVALUATION_TYPE_URL}`,
+    };
   }
-  if (anyUnpack(packed, PolicyEvaluationSchema) === undefined) {
-    return "policy evaluation bytes are not a PolicyEvaluation";
+  try {
+    const evaluation = anyUnpack(packed, PolicyEvaluationSchema);
+    if (evaluation === undefined) {
+      return { ok: false, problem: notPolicyEvaluationBytes };
+    }
+    return { ok: true, evaluation };
+  } catch {
+    // anyUnpack throws on truncated wire bytes, and that error can quote them.
+    return { ok: false, problem: notPolicyEvaluationBytes };
   }
-  return undefined;
 }
 
 function policyEvaluationProblem(evaluation: PolicyEvaluation): string | undefined {

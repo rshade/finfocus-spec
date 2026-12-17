@@ -47,6 +47,7 @@ import {
 import { GetCarbonEmissionsRequest, GetCarbonEmissionsResponse } from "../generated/finfocus/v1/carbon_pb.js";
 import { ValidationError } from "../errors/validation-error.js";
 import { MAX_BATCH_SIZE, MAX_SOURCE_TYPES } from "../utils/batch.js";
+import { finfocusJsonRegistry } from "../utils/json-registry.js";
 
 export interface CostSourceClientConfig {
   baseUrl: string;
@@ -60,6 +61,7 @@ export class CostSourceClient {
     const transport = config.transport || createConnectTransport({
       baseUrl: config.baseUrl,
       useBinaryFormat: false,
+      jsonOptions: { registry: finfocusJsonRegistry },
     });
     this.client = createClient(CostSourceService, transport);
   }

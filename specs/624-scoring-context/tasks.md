@@ -32,7 +32,8 @@
 
 ## Phase 5: User Story 4 — history capability (P1)
 
-- [X] T012 Register the legacy name, raise `maxValidCapability` to 25, and do not infer the capability (FR-007)
+- [X] T012 Register the legacy name, raise `maxValidCapability` to 25, and infer capability 25 from
+      `RecommendationHistorySupport` when `SupportsRecommendationHistory` returns true (FR-007)
 - [X] T013 Add `recommendation_history` to the manifest and registry schemas (FR-007)
 - [X] T014 Gate `RPCCorrectness_GetRecommendationHistory` on the capability and teach the mock to serve history when
       configured (FR-008)

@@ -40,9 +40,11 @@ type PluginInfo struct {
 	// When set, these are returned in GetPluginInfoResponse.capabilities.
 	// When nil or empty, capabilities are auto-discovered from implemented interfaces.
 	// This allows plugins to override auto-discovery if needed.
-	// HISTORICAL_CARBON and RECOMMENDATION_HISTORY always require explicit
-	// advertisement. Generated unimplemented server embeddings also satisfy
-	// HistoricalCarbonProvider and RecommendationHistoryProvider.
+	// HISTORICAL_CARBON always requires explicit advertisement. Generated
+	// unimplemented server embeddings also satisfy HistoricalCarbonProvider.
+	// RECOMMENDATION_HISTORY is inferred from RecommendationHistorySupport when
+	// SupportsRecommendationHistory returns true. RecommendationHistoryProvider
+	// alone leaves it unset, and so does an embedded unimplemented server.
 	Capabilities []pbc.PluginCapability
 
 	// Settings lists the values this plugin reads from its process environment.
@@ -275,8 +277,9 @@ const (
 	// UsageSourceProvider, AllocatorProvider, ContractCommitmentProvider,
 	// InvoiceDatasetProvider, RecommendationScorerProvider, CostParseProvider,
 	// SupportLifecycleSourceProvider, LicenseEntitlementProvider,
-	// VulnerabilitySourceProvider, PolicySourceProvider.
-	optionalCapabilities = 16
+	// VulnerabilitySourceProvider, PolicySourceProvider,
+	// RecommendationHistorySupport.
+	optionalCapabilities = 17
 
 	// maxCapabilities is the total maximum number of capabilities a plugin
 	// can have. Used for pre-allocation to minimize allocations during
@@ -314,8 +317,9 @@ func IsValidCapability(capability pbc.PluginCapability) bool {
 // additional entries when the plugin implements optional interfaces such as
 // RecommendationsProvider, BudgetsProvider, DismissProvider, DryRunHandler,
 // BatchCostHandler, ResolveResourceTypesProvider, UsageSourceProvider,
-// AllocatorProvider, ContractCommitmentProvider, InvoiceDatasetProvider, or
-// RecommendationScorerProvider or CostParseProvider.
+// AllocatorProvider, ContractCommitmentProvider, InvoiceDatasetProvider,
+// RecommendationScorerProvider, CostParseProvider, or RecommendationHistorySupport
+// when SupportsRecommendationHistory returns true.
 func inferCapabilities(plugin Plugin) []pbc.PluginCapability {
 	// Defensive nil check to prevent panic on type assertions.
 	// See function documentation for rationale on handling nil plugins gracefully.
@@ -323,7 +327,7 @@ func inferCapabilities(plugin Plugin) []pbc.PluginCapability {
 		return nil
 	}
 
-	// Pre-allocate for common case (4 base + 15 optional = maxCapabilities)
+	// Pre-allocate for the common case (4 base + optionalCapabilities).
 	// This reduces allocations from ~2-3 (slice growth) to 1 (initial make)
 	capabilities := make([]pbc.PluginCapability, 0, maxCapabilities)
 
@@ -384,6 +388,9 @@ func inferCapabilities(plugin Plugin) []pbc.PluginCapability {
 	}
 	if _, ok := plugin.(PolicySourceProvider); ok {
 		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE)
+	}
+	if support, ok := plugin.(RecommendationHistorySupport); ok && support.SupportsRecommendationHistory() {
+		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY)
 	}
 	return capabilities
 }

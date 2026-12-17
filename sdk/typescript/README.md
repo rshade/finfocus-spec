@@ -388,10 +388,14 @@ The client does not validate requests or responses.
 `ResourceRecommendationInfo.policyEvaluation`. The field is an `Any` limited to
 `type.googleapis.com/finfocus.v1.PolicyEvaluation`, because the evaluation message cannot move into
 `costsource.proto` without a buf FILE break. `packedPolicyEvaluationError` reports a wrong type or an
-evaluation that fails the outcome rules, and does not quote rule ids. `scorerCacheHintSeconds` reads
+evaluation that fails the outcome rules, and does not quote rule ids. Proto3 JSON needs the packed
+type registered: the default `CostSourceClient` and `RecommendationScorerClient` transports and
+`RESTGateway` use `finfocusJsonRegistry`. A JSON transport you build yourself needs
+`jsonOptions: { registry: finfocusJsonRegistry }`; the binary format needs nothing. `scorerCacheHintSeconds` reads
 `ScorerInfo.validFor`: `undefined` when unset, `0` for a zero duration, and seconds otherwise.
 `PluginCapability.RECOMMENDATION_HISTORY` (25) is how a host discovers `GetRecommendationHistory`.
-The SDK does not infer it.
+The Go SDK infers it from `RecommendationHistorySupport` when `SupportsRecommendationHistory`
+returns true. `WithCapabilities` replaces that inference.
 
 ### SupplementalDatasetClient
 

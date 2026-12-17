@@ -39,15 +39,21 @@ clocks; a duration does not).
 ## R4. History capability inference
 
 **Decision**: `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` = 25 is valid and has legacy name
-`supports_recommendation_history`. `inferCapabilities` does not add it. Plugins set `WithCapabilities`. Certification
-uses `withCapability`, matching historical carbon.
+`supports_recommendation_history`. `inferCapabilities` adds it when the plugin implements
+`RecommendationHistorySupport` and `SupportsRecommendationHistory` returns true. That interface embeds
+`RecommendationHistoryProvider` and adds the bool method. `RecommendationHistoryProvider` alone does not add the
+capability. `WithCapabilities` replaces the inferred list. Certification still uses `withCapability`.
 
-**Rationale**: `RecommendationHistoryProvider` has the same method as the generated unimplemented server. Inferring it
-would advertise history for every stub embedder, and the new gate would then fail those plugins. Carbon documents the
-same constraint.
+**Rationale**: Constitution XII requires automatic discovery and permits an explicit override. Inferring
+`RecommendationHistoryProvider` would advertise history for every plugin that embeds
+`UnimplementedCostSourceServiceServer`, because that stub already has `GetRecommendationHistory` and the call still
+returns Unimplemented. The extra method is absent from the stub, so embedding it is not a false positive. Existing
+providers keep compiling and serving history without advertising capability 25. Historical carbon stays explicit:
+its provider method matches the stub, and this correction does not add a carbon discovery method.
 
-**Alternatives considered**: Infer and accept the false advertisement (breaks certification for the documented plugin
-shape). Rename the provider method (breaks existing implementers).
+**Alternatives considered**: Keep the explicit-only exception (fails Constitution XII). Infer
+`RecommendationHistoryProvider` directly (false advertisement on the documented stub-embedding shape, and the history
+gate would then fail those plugins). Rename `GetRecommendationHistory` (breaks existing implementers).
 
 ## R5. Sustainability and the sample generator
 

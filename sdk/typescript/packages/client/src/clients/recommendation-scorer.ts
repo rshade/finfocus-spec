@@ -20,6 +20,7 @@ import {
   ScoreRecommendationsResponse,
   ScoreSignal,
 } from "../generated/finfocus/v1/scoring_pb.js";
+import { finfocusJsonRegistry } from "../utils/json-registry.js";
 import { ClientConfig } from "./auxiliary.js";
 
 /**
@@ -40,6 +41,7 @@ export class RecommendationScorerClient {
     const transport = config.transport || createConnectTransport({
       baseUrl: config.baseUrl,
       useBinaryFormat: false,
+      jsonOptions: { registry: finfocusJsonRegistry },
     });
     this.client = createClient(RecommendationScorerService, transport);
   }

@@ -101,6 +101,9 @@ The SDK supports a dual-mode capability discovery system:
    - `RecommendationsProvider` -> `PLUGIN_CAPABILITY_RECOMMENDATIONS`
    - `BudgetsProvider` -> `PLUGIN_CAPABILITY_BUDGETS`
    - `DismissProvider` -> `PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS`
+   - `RecommendationHistorySupport` -> `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` when
+     `SupportsRecommendationHistory` returns true. `RecommendationHistoryProvider` alone,
+     and an embedded `UnimplementedCostSourceServiceServer`, leave that capability unset.
 
 ```go
 // Plugin with DryRunHandler implementation
@@ -838,6 +841,10 @@ parallel subtests complete.
   fastify, and NestJS as optional `peerDependencies`, or tsup tries to bundle them.
 - `RESTGateway` speaks proto3 JSON (`fromJson`/`toJson` via service descriptors). Never
   `JSON.stringify` a protobuf-es v2 message: int64 and `Timestamp.seconds` are `bigint`.
+- Proto3 JSON throws on an `Any` whose type is unregistered. `finfocusJsonRegistry`
+  (`client/src/utils/json-registry.ts`) lists every type finfocus.v1 packs (today only
+  `PolicyEvaluation`); the JSON client transports that carry `Recommendation` and the gateway pass it.
+  A new packed type goes there. Node transports use binary and need none.
 - CI (`typescript-sdk` job) runs build, test, and `lint` (`tsc --noEmit`) for every workspace.
   middleware and framework-plugins type-check `test/`; the client `tsconfig.json` excludes it.
 - `mise.toml`'s `node` pin must bundle an npm that satisfies root `engines.npm`; nothing upgrades npm
@@ -1522,6 +1529,19 @@ parallel subtests complete.
   (columns under `specification/datasets/cost_and_usage/columns/`, conditions under
   `specification/operating_model_conditions/`).
 
+### Recommendation History Discovery (624-scoring-context, issue 738)
+
+- Constitution XII infers capability 25 from `RecommendationHistorySupport`. That interface embeds
+  `RecommendationHistoryProvider` and adds `SupportsRecommendationHistory() bool`. `inferCapabilities`
+  adds `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` only when the method returns true.
+- `RecommendationHistoryProvider` alone still serves `GetRecommendationHistory` and leaves the
+  capability unset, so existing implementers stay source-compatible. A false return also leaves it unset
+  and still serves the RPC.
+- Embedding `UnimplementedCostSourceServiceServer` promotes `GetRecommendationHistory` and does not
+  implement `RecommendationHistorySupport`, so it does not advertise history.
+- `WithCapabilities` replaces the inferred list. Historical carbon stays explicit. `optionalCapabilities`
+  is 17. This correction does not change proto: `enums.proto` still says capability 25 is never inferred.
+
 ## Active Technologies
 
 - Go 1.27.1 (go.mod; pinned with buf 1.32.1 and node in `mise.toml`), Protocol Buffers v3 via buf,
@@ -1554,7 +1574,9 @@ See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable doc
 - 624-scoring-context attaches a host PolicyEvaluation to scoring context as
   an Any, adds a sustainability recommendation category, and lets a scorer
   set valid_for (unset, zero, or a positive duration). Recommendation history
-  is capability 25 and is never inferred (issue 738).
+  is capability 25, inferred when RecommendationHistorySupport returns true
+  from SupportsRecommendationHistory. WithCapabilities replaces inference
+  (issue 738).
 
 - 623-region-billing-filters lets a host skip a plugin before Supports when
   supported_resources names regions or billing modes that exclude the request.

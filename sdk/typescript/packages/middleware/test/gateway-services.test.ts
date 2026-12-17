@@ -15,7 +15,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { PassThrough } from "stream";
 import * as http from "http";
-import { create } from "@bufbuild/protobuf";
+import { create, fromJson } from "@bufbuild/protobuf";
 import {
   AllocateResponseSchema,
   EvaluatePoliciesResponseSchema,
@@ -27,6 +27,11 @@ import {
   GetSupportLifecyclesResponseSchema,
   GetVulnerabilitiesResponseSchema,
   ScoreRecommendationsResponseSchema,
+  GetRecommendationsResponseSchema,
+  POLICY_EVALUATION_TYPE_URL,
+  finfocusJsonRegistry,
+  unpackPolicyEvaluation,
+  type ScoreRecommendationsRequest,
   type AllocatorClient,
   type CostSourceClient,
   type LicenseEntitlementSourceClient,
@@ -117,6 +122,45 @@ describe("RESTGateway service coverage", () => {
     }).dispatch("/finfocus.v1.UsageSourceService/Nope", "{}");
 
     expect(result.status).toBe(404);
+  });
+});
+
+describe("RESTGateway packed policy evaluations", () => {
+  const packed = {
+    "@type": POLICY_EVALUATION_TYPE_URL,
+    outcomes: [{ ruleId: "owner-tag", outcome: "POLICY_OUTCOME_PASS" }],
+  };
+
+  it("reads a packed evaluation from the request body", async () => {
+    const scoreRecommendations = vi.fn(async (_request: ScoreRecommendationsRequest) =>
+      create(ScoreRecommendationsResponseSchema),
+    );
+
+    const result = await gateway({
+      recommendationScorerClient: { scoreRecommendations } as unknown as RecommendationScorerClient,
+    }).dispatch(
+      "/finfocus.v1.RecommendationScorerService/ScoreRecommendations",
+      JSON.stringify({ recommendations: [{ id: "r1", resource: { policyEvaluation: packed } }] }),
+    );
+
+    expect(result.status).toBe(200);
+    const [sent] = scoreRecommendations.mock.calls[0];
+    expect(unpackPolicyEvaluation(sent.recommendations[0].resource?.policyEvaluation).outcomes[0].ruleId).toBe("owner-tag");
+  });
+
+  it("writes a packed evaluation in the response body", async () => {
+    const getRecommendations = vi.fn(async () =>
+      fromJson(GetRecommendationsResponseSchema, { recommendations: [{ id: "r1", resource: { policyEvaluation: packed } }] }, {
+        registry: finfocusJsonRegistry,
+      }),
+    );
+
+    const result = await gateway({
+      costSourceClient: { getRecommendations } as unknown as CostSourceClient,
+    }).dispatch("/finfocus.v1.CostSourceService/GetRecommendations", "{}");
+
+    expect(result.status).toBe(200);
+    expect(result.body).toMatchObject({ recommendations: [{ id: "r1", resource: { policyEvaluation: packed } }] });
   });
 });
 

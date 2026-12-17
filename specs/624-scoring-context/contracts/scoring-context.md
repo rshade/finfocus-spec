@@ -29,7 +29,11 @@
 
 - `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` = 25.
 - Legacy key `supports_recommendation_history`. Manifest and registry enums include `recommendation_history`.
-- `IsValidCapability` accepts 25. `inferCapabilities` does not append it.
+- `IsValidCapability` accepts 25. `inferCapabilities` appends 25 when the plugin implements
+  `RecommendationHistorySupport` and `SupportsRecommendationHistory` returns true. That interface embeds
+  `RecommendationHistoryProvider`. The provider interface alone does not append 25. An embedded
+  `UnimplementedCostSourceServiceServer` does not implement the discovery interface.
+- `WithCapabilities` replaces the inferred list.
 - `RPCCorrectness_GetRecommendationHistory` is wrapped with `withCapability`. `checkUnsupportedCapability` calls
   `GetRecommendationHistory`. The check's own `Unimplemented` path uses `optionalUnimplemented`.
 - `MockPlugin.RecommendationHistory`, when non-nil, is the history response. Nil keeps `Unimplemented`.

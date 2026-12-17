@@ -88,6 +88,7 @@ export { AnomalyActionBuilder } from "./builders/anomaly-action.js";
 
 // Utilities
 export { actualCostIterator, recommendationsIterator } from "./utils/pagination.js";
+export { finfocusJsonRegistry } from "./utils/json-registry.js";
 export {
   POLICY_EVALUATION_TYPE_URL,
   packPolicyEvaluation,

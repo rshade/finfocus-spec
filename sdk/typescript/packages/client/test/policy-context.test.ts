@@ -52,6 +52,18 @@ describe("policy evaluation any", () => {
     expect(packedPolicyEvaluationError(packed)).not.toContain("9");
     expect(() => unpackPolicyEvaluation(undefined)).toThrow(/policy evaluation is nil/);
   });
+
+  it("returns a sanitized diagnostic for truncated bytes of the policy type", () => {
+    const marker = "secret-bytes";
+    const packed = {
+      typeUrl: POLICY_EVALUATION_TYPE_URL,
+      value: Uint8Array.from([0x0a, 0x40, ...new TextEncoder().encode(marker)]),
+    } as Any;
+    const diagnostic = "policy evaluation bytes are not a PolicyEvaluation";
+    expect(packedPolicyEvaluationError(packed)).toBe(diagnostic);
+    expect(() => unpackPolicyEvaluation(packed)).toThrow(diagnostic);
+    expect(packedPolicyEvaluationError(packed)).not.toContain(marker);
+  });
 });
 
 describe("scorer cache hint", () => {

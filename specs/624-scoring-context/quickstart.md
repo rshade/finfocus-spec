@@ -22,20 +22,21 @@ Keep the hint out of the cache key.
 
 ## History
 
-```go
-info := pluginsdk.NewPluginInfo("my-plugin", "v1.0.0",
-    pluginsdk.WithCapabilities(pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY),
-)
-```
+Implement `GetRecommendationHistory` and return true from `SupportsRecommendationHistory`. The SDK then infers
+`PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY`. Returning false, or implementing only `RecommendationHistoryProvider`,
+leaves the capability unset and still serves the RPC. Embedding `UnimplementedCostSourceServiceServer` does not
+advertise it. `WithCapabilities` replaces the inferred list.
 
-Implement `RecommendationHistoryProvider` as before. The SDK does not add the capability because the unimplemented
-server already has the method.
+```go
+func (p *plugin) SupportsRecommendationHistory() bool { return true }
+```
 
 ## TypeScript
 
 `packPolicyEvaluation` and `unpackPolicyEvaluation` in `@rshade/finfocus-client` match the Go helpers.
 `scorerCacheHintSeconds` returns `undefined` when the hint is unset, `0` when the scorer says not to reuse, and a
-positive number of seconds otherwise. `PluginCapability.RECOMMENDATION_HISTORY` is the discovery flag.
+positive number of seconds otherwise. `PluginCapability.RECOMMENDATION_HISTORY` is the discovery flag. The Go SDK
+infers it from `RecommendationHistorySupport` when `SupportsRecommendationHistory` returns true.
 
 ## Checks
 

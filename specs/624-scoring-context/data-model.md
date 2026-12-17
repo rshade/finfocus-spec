@@ -38,7 +38,8 @@ Not part of the score cache key. Field 8 stays unused, noted in a comment, not `
 
 | Name | Number | Legacy metadata | Manifest string | Inferred |
 | --- | --- | --- | --- | --- |
-| `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` | 25 | `supports_recommendation_history` | `recommendation_history` | No |
+| `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY` | 25 | `supports_recommendation_history` | `recommendation_history` | When `SupportsRecommendationHistory` returns true |
 
-`maxValidCapability` becomes 25. `optionalCapabilities` stays 16 because this value is not inferred. The first invalid
-test value becomes 26.
+`maxValidCapability` is 25. `optionalCapabilities` is 17 because `RecommendationHistorySupport` is inferred.
+The first invalid test value is 26. `RecommendationHistoryProvider` alone does not infer the capability.
+`WithCapabilities` replaces the inferred list.

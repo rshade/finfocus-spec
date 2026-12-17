@@ -544,8 +544,8 @@ func TestMyUsageSourceConformance(t *testing.T) {
 
 Standard certification includes DryRun, BatchCost, ResolveResourceTypes, GetCarbonEmissions,
 DismissRecommendation, and GetRecommendationHistory. See
-[docs/conformance.md](../../../docs/conformance.md) for which of those are strict, which accept
-the SDK fallback, and why history is not gated on a capability.
+[docs/conformance.md](../../../docs/conformance.md) for which of those are strict and which accept
+the SDK fallback. History follows `PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY`.
 
 `RunConnectTransportConformance(t, impl)` compares `Name` and those six calls across bufconn and
 Connect. It compares status codes and is separate from `RunStandardConformance`. Each call has its
