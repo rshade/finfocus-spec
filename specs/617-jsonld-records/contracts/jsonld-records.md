@@ -36,6 +36,7 @@ JSON keys. Enum values are protobuf `String()` names unless IRI enums are enable
 | `metadata` | Keys clear, values personal |
 | `resource.tags` | Keys clear, values personal |
 | `action` | One object. `@type` is one of `focus:RightsizeAction`, `focus:TerminateAction`, `focus:CommitmentAction`, `focus:KubernetesAction`, `focus:ModifyAction`, `focus:AnomalyAction` |
+| `action.terminationReason` | Personal. A typed nil action wrapper is an error and does not panic |
 | `action.dimensions` | Anomaly only. Keys clear, values personal |
 | `action.anomalyType` | Clear categorical string |
 | `impact.estimatedSavings` | Monetary amount. Negative values kept |
@@ -50,11 +51,11 @@ is not unspecified.
 
 | Key | Rule |
 | --- | --- |
-| `@id` | `urn:focus:allocation:` plus a hash of sorted subject, currency, method id, and resource id |
+| `@id` | `urn:focus:allocation:` plus a hash of sorted subject, currency, method id, and resource id. A subject key or value containing `\`, newline, or `=` is escaped. A component with none of those bytes is unchanged, so an ordinary subject keeps its id |
 | `subject` | Clear object, including `kind` |
 | `cpuCost`, `memCost`, `totalCost` | Always present. Monetary amount when currency is set, including 0 |
-| `note` | Personal |
-| `currency`, `allocatedMethodId`, `allocatedMethodDetails`, `allocatedResourceId` | Clear |
+| `note`, `allocatedMethodDetails` | Personal |
+| `currency`, `allocatedMethodId`, `allocatedResourceId` | Clear |
 
 ## NDJSON
 

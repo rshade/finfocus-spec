@@ -17,9 +17,10 @@ A separate `/speckit-clarify` pass was not required. The issue text, the existin
 the protobuf comments decide the behavior:
 
 - Q: Which text is personal? → A: Hash free-form recommendation and allocation text (description,
-  reasoning, metadata values, tag values, anomaly dimension values, modify-action config values, and
-  the allocation note). Leave identity fields in the clear, including the allocation subject. The
-  same split already applies to FOCUS requester details versus billing account and resource ids.
+  reasoning, metadata values, tag values, anomaly dimension values, modify-action config values,
+  termination reasons, the allocation note, and allocation method details). Leave identity fields
+  in the clear, including the allocation subject. The same split already applies to FOCUS requester
+  details versus billing account and resource ids.
 - Q: Does the new privacy switch reveal requester details? → A: No. Requester details still follow
   their own switch.
 - Q: Does NDJSON replace the JSON-array stream? → A: No. The array stream is unchanged. Completed

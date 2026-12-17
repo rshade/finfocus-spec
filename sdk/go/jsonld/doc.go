@@ -3,8 +3,9 @@
 // This package transforms protobuf messages into JSON-LD with Schema.org vocabulary mappings
 // and a FOCUS namespace. Billing datasets are FocusCostRecord, ContractCommitment,
 // BillingPeriod, and InvoiceDetail. The same serializer writes CarbonEmissionRecord,
-// Recommendation, and AllocationRow. Free-form recommendation and allocation text is hashed
-// unless WithRawPersonalFields is set. That option does not reveal requester details.
+// Recommendation, and AllocationRow. Free-form recommendation and allocation text,
+// including termination reasons and allocation method details, is hashed unless
+// WithRawPersonalFields is set. That option does not reveal requester details.
 //
 // # Basic Usage
 //

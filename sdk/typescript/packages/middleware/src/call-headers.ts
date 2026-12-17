@@ -77,14 +77,21 @@ export class InvalidTraceIdError extends Error {
 
 const entryStore = new WeakMap<Credentials, ReadonlyMap<string, string>>();
 
+/** Runtime seal. TypeScript's private constructor is erased, so JavaScript callers must present this token. */
+const credentialsBrand: unique symbol = Symbol("finfocus.Credentials");
+
 /**
  * Named secret material for one call.
  * String forms and JSON only report how many entries are present.
- * Build a set with createCredentials. The constructor stays private so an unvalidated map cannot be attached.
+ * Build a set with createCredentials. The constructor rejects a call that does not hold the seal,
+ * so an unvalidated map cannot be attached from JavaScript.
  */
 export class Credentials {
-  private constructor(entries: ReadonlyMap<string, string>) {
-    entryStore.set(this, entries);
+  private constructor(entries: ReadonlyMap<string, string>, brand: symbol) {
+    if (brand !== credentialsBrand) {
+      throw new InvalidCredentialsError();
+    }
+    entryStore.set(this, new Map(entries));
   }
 
   /** Same rules as createCredentials. */
@@ -106,7 +113,7 @@ export class Credentials {
     if (!validated.ok) {
       throw validated.empty ? new EmptyCredentialsError() : new InvalidCredentialsError();
     }
-    return new Credentials(validated.entries);
+    return new Credentials(validated.entries, credentialsBrand);
   }
 
   /** Number of entries. */
@@ -212,10 +219,16 @@ export type HeaderSource =
 /**
  * Reads credential and trace headers.
  * No credential header leaves credentials unset. A present but unusable set sets malformedCredentials
- * and does not return the values. An unusable trace id is omitted. The first trace value is the one that counts.
+ * and does not return the values. An unusable trace id is omitted.
+ * The first trace pair wins even when its value is unusable; a later pair is not substituted.
+ *
+ * A Fetch `Headers` object, and Node's `req.headers`, have already combined repeated names into one
+ * value. Pass a list of raw `[name, value]` tuples, or Node's `headersDistinct`, when a repeated
+ * credential must be rejected or the first trace value must be judged on its own.
  */
 export function readCallHeaders(source: HeaderSource): CallHeaderRead {
   let traceId: string | undefined;
+  let sawTrace = false;
   let sawCredential = false;
   let malformed = false;
   const pairs: Array<[string, string]> = [];
@@ -223,7 +236,8 @@ export function readCallHeaders(source: HeaderSource): CallHeaderRead {
   for (const [name, values] of headerPairs(source)) {
     const lower = name.toLowerCase();
     if (lower === TRACE_ID_METADATA_KEY) {
-      if (traceId === undefined) {
+      if (!sawTrace) {
+        sawTrace = true;
         const first = values[0];
         if (first !== undefined && first !== "" && isValidTraceId(first)) traceId = first;
       }
@@ -247,7 +261,10 @@ export function readCallHeaders(source: HeaderSource): CallHeaderRead {
   return { credentials, traceId, malformedCredentials: false };
 }
 
-/** Copies ctx onto header without replacing a header the caller already set. Does not log. */
+/**
+ * Copies ctx onto header without replacing a header the caller already set. Does not log.
+ * A credential value that Fetch would trim or collapse is refused, and the header is left unset.
+ */
 export function applyCallHeaders(header: Headers, ctx: CallHeaderContext | undefined): void {
   if (!ctx) return;
   if (ctx.traceId !== undefined && ctx.traceId !== "" && isValidTraceId(ctx.traceId)) {
@@ -258,8 +275,16 @@ export function applyCallHeaders(header: Headers, ctx: CallHeaderContext | undef
     const key = CREDENTIAL_METADATA_PREFIX + name;
     if (header.has(key)) continue;
     const value = ctx.credentials.get(name);
-    if (value !== undefined) header.set(key, value);
+    if (value !== undefined) setPreservedHeader(header, key, value);
   }
+}
+
+/** Fetch stores a normalized header value. Refuse a write that would not round-trip. */
+function setPreservedHeader(header: Headers, key: string, value: string): void {
+  header.set(key, value);
+  if (header.get(key) === value) return;
+  header.delete(key);
+  throw new InvalidCredentialsError();
 }
 
 const callStore = new AsyncLocalStorage<CallHeaderContext>();
@@ -333,6 +358,7 @@ function validateEntries(
 
 function headerPairs(source: HeaderSource): Array<[string, readonly string[]]> {
   if (typeof Headers !== "undefined" && source instanceof Headers) {
+    // forEach yields the already combined value. Repeated names cannot be recovered here.
     const pairs: Array<[string, readonly string[]]> = [];
     source.forEach((value, name) => pairs.push([name, [value]]));
     return pairs;

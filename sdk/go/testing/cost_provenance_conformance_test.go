@@ -212,6 +212,7 @@ func TestRPCCorrectness_GetActualCostProvenance(t *testing.T) {
 			if tc.wantErr != "" {
 				require.ErrorIs(t, result.Error, plugintesting.ErrInvalidCostProvenance)
 				require.EqualError(t, result.Error, tc.wantErr)
+				assert.Contains(t, result.Details, "undefined provenance")
 			}
 			if tc.plugin.repeatToken != "" {
 				assert.Equal(t, 2, tc.plugin.calls, "the check stops when a page token repeats")
@@ -248,5 +249,8 @@ func TestImpactOnlyConformance(t *testing.T) {
 	)
 	broken.Start(t)
 	defer broken.Stop()
-	require.ErrorIs(t, check.TestFunc(broken).Error, plugintesting.ErrInvalidImpactOnly)
+	failed := check.TestFunc(broken)
+	require.ErrorIs(t, failed.Error, plugintesting.ErrInvalidImpactOnly)
+	assert.Contains(t, failed.Details, "invalid impact-only marker")
+	assert.NotContains(t, failed.Details, "undefined provenance")
 }

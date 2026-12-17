@@ -33,8 +33,9 @@ const (
 
 // WithRawPersonalFields writes free-form text and map values that can identify a
 // person, or hold a secret, as they appear on the record. The default leaves them
-// hashed: description, reasoning, allocation notes, resource tags, recommendation
-// metadata, anomaly dimensions, and modify-action config values.
+// hashed: description, reasoning, allocation notes, allocation method details,
+// termination reasons, resource tags, recommendation metadata, anomaly dimensions,
+// and modify-action config values.
 //
 // The hash is "sha256:" plus the hex SHA-256 of the exact bytes, the same pseudonym
 // as requester details. It is not anonymization. Anyone who holds a candidate value

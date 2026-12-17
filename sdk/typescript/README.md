@@ -849,9 +849,15 @@ ASCII case. A value is non-empty and uses only bytes 0x20 through 0x7E. One set 
 total. An empty set is rejected. A present trace id is 32 lowercase hexadecimal characters and
 is not all zeros. The empty id sends no trace header. Errors do not include the id or the secret.
 
-A Fetch `Headers` object cannot show a repeated credential header. Node joins a repeated
-name in `req.headers` with a comma. Pass `req.headersDistinct` when a repeated value must
-be rejected.
+A Fetch `Headers` object has already combined repeated names into one value, so a second
+credential header is not a separate entry and a second trace id cannot be told from the first.
+Node's `req.headers` joins a repeated name with `", "` and has the same limit. Pass a list of
+raw `[name, value]` tuples, or Node's `headersDistinct`, to `readCallHeaders` when a repeated
+credential must be rejected or the first trace value must win on its own. The first trace pair
+wins even when that value is unusable; a later pair is not substituted.
+
+`applyCallHeaders` refuses a credential value that Fetch would trim or collapse, and leaves
+that header unset. `credentialHeaders` still returns the original value, including spaces.
 
 ### Custom Transport
 
@@ -1266,12 +1272,15 @@ license entitlements, and policy evaluation. `POST /finfocus.v1.<Service>/<Metho
 returns 404 when that client is omitted or the method is unknown. An empty JSON object
 is a valid request body.
 
-Set `forwardCallHeaders: true` to copy a valid incoming credential set and the first valid
-trace id into the call before dispatch. The flag defaults to false, so incoming credential
+Set `forwardCallHeaders: true` to copy a valid incoming credential set and the first trace
+header into the call before dispatch. The flag defaults to false, so incoming credential
 headers are ignored unless you opt in. Malformed credential headers return HTTP 400 with
-code `invalid_argument` and do not call upstream. An unusable trace id is dropped and the
-call still runs. The upstream transport must be `createNodeTransport`, or another transport
-that installs `callHeaderInterceptor`, or the copied context stays in this process.
+code `invalid_argument` and do not call upstream. An unusable first trace value is dropped,
+a later trace header is not substituted, and the call still runs. The upstream transport must
+be `createNodeTransport`, or another transport that installs `callHeaderInterceptor`, or the
+copied context stays in this process. Incoming duplicates that a Fetch `Headers` object or
+`req.headers` has already combined need raw `[name, value]` tuples, or `headersDistinct`,
+before `readCallHeaders` can see them separately.
 
 Connect and gRPC clients preserve ErrorInfo details; the REST envelope does not. The REST
 1 MiB body cap and transport receive ceilings apply independently of raw input bytes; JSON

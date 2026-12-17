@@ -29,8 +29,9 @@ import (
 // both lists with the same unit. A kind on only one list has no delta. The
 // missing side is not treated as zero, and the delta is not added to any cost.
 //
-// description, reasoning, metadata, resource tags, anomaly dimensions, and
-// modify-action config values are hashed unless WithRawPersonalFields is set.
+// description, reasoning, metadata, resource tags, anomaly dimensions,
+// modify-action config values, and termination reasons are hashed unless
+// WithRawPersonalFields is set.
 // The @id uses the recommendation id when it is set, and otherwise hashes
 // category, action type, resource id, and source. Personal text is not part of
 // the id.

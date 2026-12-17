@@ -22,6 +22,7 @@ import (
 	"errors"
 	"io"
 	"math"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -285,6 +286,155 @@ func TestSerializeAllocationRow_ZeroCostNoteAndStableID(t *testing.T) {
 	raw := mustAllocation(t, jsonld.NewSerializer(jsonld.WithRawPersonalFields(true)), row)
 	if raw["note"] != "owned by ada@example.test" {
 		t.Fatalf("raw note = %v", raw["note"])
+	}
+}
+
+func TestAllocationSubjectHash_PreservesOrdinaryIDsAndEscapesSeparators(t *testing.T) {
+	t.Parallel()
+	serializer := jsonld.NewSerializer()
+	row := func(subject map[string]string) *pbc.AllocationRow {
+		return &pbc.AllocationRow{
+			Subject:             subject,
+			Currency:            "USD",
+			AllocatedMethodId:   "cpu",
+			AllocatedResourceId: "node-a",
+		}
+	}
+	idOf := func(t *testing.T, subject map[string]string) string {
+		t.Helper()
+		doc := mustAllocation(t, serializer, row(subject))
+		id, ok := doc["@id"].(string)
+		if !ok {
+			t.Fatalf("id = %#v", doc["@id"])
+		}
+		return id
+	}
+
+	ordinary := map[string]string{"id": "pod-1", "kind": "workload", "resource": "cluster/ns:pod-1"}
+	got := idOf(t, ordinary)
+	want := allocationDocumentID("id=pod-1\nkind=workload\nresource=cluster/ns:pod-1\n", "USD", "cpu", "node-a")
+	if got != want {
+		t.Fatalf("ordinary id = %s, want %s", got, want)
+	}
+
+	pairs := []struct {
+		name        string
+		left, right map[string]string
+	}{
+		{
+			name:  "newline value versus a second key",
+			left:  map[string]string{"a": "b\nc=d"},
+			right: map[string]string{"a": "b", "c": "d"},
+		},
+		{
+			name:  "equals in the key versus the value",
+			left:  map[string]string{"a=b": "c"},
+			right: map[string]string{"a": "b=c"},
+		},
+		{
+			name:  "backslash-equals versus an equals sign",
+			left:  map[string]string{"a": `b\=c`},
+			right: map[string]string{"a": "b=c"},
+		},
+	}
+	for _, tt := range pairs {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if idOf(t, tt.left) == idOf(t, tt.right) {
+				t.Fatal("subject components collided")
+			}
+		})
+	}
+}
+
+func allocationDocumentID(subject, currency, method, resource string) string {
+	var b strings.Builder
+	for _, part := range []string{subject, currency, method, resource} {
+		b.WriteString(strconv.Itoa(len(part)))
+		b.WriteByte(':')
+		b.WriteString(part)
+		b.WriteByte('|')
+	}
+	sum := sha256.Sum256([]byte(b.String()))
+	return "urn:focus:allocation:" + hex.EncodeToString(sum[:])
+}
+
+func TestSerializeAllocationRow_MethodDetailsArePersonal(t *testing.T) {
+	t.Parallel()
+	const details = "split for ada@example.test"
+	row := &pbc.AllocationRow{
+		Subject:                map[string]string{"kind": "workload"},
+		Currency:               "USD",
+		AllocatedMethodId:      "cpu-share",
+		AllocatedMethodDetails: details,
+	}
+	raw, err := jsonld.NewSerializer().SerializeAllocationRow(row)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), details) {
+		t.Fatal("allocated method details were written in the clear")
+	}
+	doc := decodeJSONLD(t, raw)
+	if doc["allocatedMethodDetails"] != sha256Prefix(details) {
+		t.Fatalf("allocatedMethodDetails = %v", doc["allocatedMethodDetails"])
+	}
+	if doc["allocatedMethodId"] != "cpu-share" {
+		t.Fatalf("method id = %v", doc["allocatedMethodId"])
+	}
+	opened := mustAllocation(t, jsonld.NewSerializer(jsonld.WithRawPersonalFields(true)), row)
+	if opened["allocatedMethodDetails"] != details {
+		t.Fatalf("raw method details = %v", opened["allocatedMethodDetails"])
+	}
+}
+
+func TestSerializeRecommendation_TypedNilActionDoesNotPanic(t *testing.T) {
+	t.Parallel()
+	serializer := jsonld.NewSerializer()
+	setters := []func(*pbc.Recommendation){
+		func(r *pbc.Recommendation) { r.ActionDetail = (*pbc.Recommendation_Rightsize)(nil) },
+		func(r *pbc.Recommendation) { r.ActionDetail = (*pbc.Recommendation_Terminate)(nil) },
+		func(r *pbc.Recommendation) { r.ActionDetail = (*pbc.Recommendation_Commitment)(nil) },
+		func(r *pbc.Recommendation) { r.ActionDetail = (*pbc.Recommendation_Kubernetes)(nil) },
+		func(r *pbc.Recommendation) { r.ActionDetail = (*pbc.Recommendation_Modify)(nil) },
+		func(r *pbc.Recommendation) { r.ActionDetail = (*pbc.Recommendation_Anomaly)(nil) },
+	}
+	for _, set := range setters {
+		record := sampleRecommendation()
+		set(record)
+		if _, err := serializer.SerializeRecommendation(record); err == nil {
+			t.Fatal("typed nil action was accepted")
+		}
+	}
+}
+
+func TestSerializeRecommendation_TerminationReasonIsPersonal(t *testing.T) {
+	t.Parallel()
+	const reason = "idle box for ada@example.test"
+	record := sampleRecommendation()
+	record.ActionDetail = &pbc.Recommendation_Terminate{Terminate: &pbc.TerminateAction{
+		TerminationReason: reason,
+		IdleDays:          4,
+	}}
+	raw, err := jsonld.NewSerializer().SerializeRecommendation(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(raw), reason) {
+		t.Fatal("termination reason was written in the clear")
+	}
+	doc := decodeJSONLD(t, raw)
+	action, ok := doc["action"].(map[string]any)
+	if !ok || action["terminationReason"] != sha256Prefix(reason) {
+		t.Fatalf("action = %#v", doc["action"])
+	}
+	if action["idleDays"] != 4.0 {
+		t.Fatalf("idleDays = %#v", action["idleDays"])
+	}
+	opened := mustRecommendation(t, jsonld.NewSerializer(jsonld.WithRawPersonalFields(true)), record)
+	openedAction, ok := opened["action"].(map[string]any)
+	if !ok || openedAction["terminationReason"] != reason {
+		t.Fatalf("raw action = %#v", opened["action"])
 	}
 }
 

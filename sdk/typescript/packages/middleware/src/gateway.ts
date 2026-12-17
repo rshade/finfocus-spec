@@ -258,6 +258,8 @@ export class RESTGateway {
 function requestHeaderSource(req: GatewayRequest): HeaderSource {
   // req.headers joins a repeated name with ", ". A second credential header would then
   // look like one allowed value and be forwarded. headersDistinct keeps each value.
+  // A Fetch Headers object has already combined duplicates the same way. readCallHeaders
+  // needs these distinct pairs, or raw [name, value] tuples, to see them separately.
   const distinct = req.headersDistinct;
   if (distinct) return distinct;
   return req.headers;

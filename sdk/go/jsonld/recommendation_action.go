@@ -21,16 +21,34 @@ import (
 func (s *Serializer) actionDoc(record *pbc.Recommendation) (map[string]interface{}, error) {
 	switch detail := record.GetActionDetail().(type) {
 	case *pbc.Recommendation_Rightsize:
+		if detail == nil {
+			return nil, nilRecordError("provide a valid RightsizeAction")
+		}
 		return s.rightsizeDoc(detail.Rightsize)
 	case *pbc.Recommendation_Terminate:
+		if detail == nil {
+			return nil, nilRecordError("provide a valid TerminateAction")
+		}
 		return s.terminateDoc(detail.Terminate)
 	case *pbc.Recommendation_Commitment:
+		if detail == nil {
+			return nil, nilRecordError("provide a valid CommitmentAction")
+		}
 		return s.commitmentDoc(detail.Commitment)
 	case *pbc.Recommendation_Kubernetes:
+		if detail == nil {
+			return nil, nilRecordError("provide a valid KubernetesAction")
+		}
 		return s.kubernetesDoc(detail.Kubernetes)
 	case *pbc.Recommendation_Modify:
+		if detail == nil {
+			return nil, nilRecordError("provide a valid ModifyAction")
+		}
 		return s.modifyDoc(detail.Modify)
 	case *pbc.Recommendation_Anomaly:
+		if detail == nil {
+			return nil, nilRecordError("provide a valid AnomalyAction")
+		}
 		return s.anomalyDoc(detail.Anomaly)
 	default:
 		return nil, &ValidationError{
@@ -70,7 +88,7 @@ func (s *Serializer) terminateDoc(action *pbc.TerminateAction) (map[string]inter
 	}
 	doc := map[string]interface{}{JSONLDTypeKey: TerminateActionType}
 	fw := s.newFieldWriter(doc)
-	fw.addString("terminationReason", action.GetTerminationReason())
+	fw.addPersonalString("terminationReason", action.GetTerminationReason())
 	fw.addFloat("idleDays", float64(action.GetIdleDays()))
 	return doc, fw.Err()
 }
