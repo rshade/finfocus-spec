@@ -12,7 +12,7 @@ error handling.
 - **Automatic Pagination** - AsyncIterator support for large result sets
 - **Comprehensive Error Handling** - Validation errors and Connect RPC error handling
 - **Framework Integration** - Ready-to-use adapters for Express, Fastify, and NestJS
-- **Usage Sources** - `UsageSourceClient` for workload CPU/memory usage (`UsageSourceService.GetStats`)
+- **Usage Sources** - `UsageSourceClient` for CPU, memory, GPU and token usage (`UsageSourceService.GetStats`)
 - **Allocators** - `AllocatorClient` for splitting priced nodes across workloads (`AllocatorService.Allocate`)
 - **Supplemental Datasets** - `SupplementalDatasetClient` for FOCUS contract commitments
 - **Policy Source** - `PolicySourceClient` for rule outcomes per resource
@@ -253,9 +253,12 @@ function provenanceRank(result: ActualCostResult): number {
 
 ### UsageSourceClient
 
-Calls plugins that serve `UsageSourceService`, which reports per-workload and per-node CPU and
-memory usage plus the priceable resources (nodes, control planes) that the workloads run on. See
+Calls plugins that serve `UsageSourceService`, which reports CPU, memory, GPU and token
+usage plus the priceable resources (nodes, control planes) that the workloads run on. See
 [docs/usage-source.md](../../docs/usage-source.md) for the row and subject semantics.
+Use `METRIC_GPU_USAGE` with `UNIT_GPU` or `UNIT_GPU_HOURS`, and `METRIC_TOKENS_INPUT` with `UNIT_TOKENS`.
+`isValidUsageMeasurement(row)` checks the metric, amount and unit.
+`extractInferenceAttributes(resource.attributes)` reads model, system, GPU type and count.
 
 ```typescript
 import { create } from "@bufbuild/protobuf";
@@ -301,6 +304,8 @@ validation. The `SUBJECT_*`, `KIND_*`, `METRIC_*`, and `UNIT_*` constants mirror
 Calls plugins that serve `AllocatorService`, which divides priced nodes and control planes across
 workloads and returns workload, idle, and cluster rows. See
 [docs/allocator.md](../../docs/allocator.md) for the invariants and policy rules.
+Use `isValidAllocationCost(row)` to check a populated `costComponents` map against its row total
+and any CPU and memory mirrors. Empty maps retain the legacy rules. Check response totals separately.
 Rows can also carry optional FOCUS 1.3 provenance (`allocatedMethodId`, `allocatedMethodDetails`,
 `allocatedResourceId`); see [Row provenance](../../docs/allocator.md#row-provenance).
 

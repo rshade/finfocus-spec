@@ -1,7 +1,7 @@
 # Usage Source Service
 
 `UsageSourceService` (`proto/finfocus/v1/usage.proto`) is the contract for **usage sources**:
-plugins that report how much CPU and memory Kubernetes workloads request or consume. A usage source
+plugins that report CPU, memory, GPU and token usage. A usage source
 is backed by the Kubernetes API, Prometheus, Datadog, or a similar system, and it carries no prices.
 
 This page is the canonical reference for what a `GetStats` response means. The proto comments
@@ -38,12 +38,12 @@ selected. A selector that matches nothing is not an error; the response simply h
 
 | Mode | When | Amount means | Units |
 | ---- | ---- | ------------ | ----- |
-| `STATS_MODE_RUN_RATE` | `start` and `end` unset | Point-in-time per-hour rate | `core`, `GiB` |
-| `STATS_MODE_HISTORICAL` | Both set | Resource-hours integrated over `[start, end]` | `core-hours`, `GiB-hours` |
+| `STATS_MODE_RUN_RATE` | `start` and `end` unset | Point-in-time per-hour rate | `core`, `GiB`, `gpu`, `tokens` |
+| `STATS_MODE_HISTORICAL` | Both set | Window total over `[start, end]` | `core-hours`, `GiB-hours`, `gpu-hours`, `tokens` |
 
 The response `mode` is the mode actually served and is never `STATS_MODE_UNSPECIFIED`. In
-historical mode **every** amount is integrated, including node `cpu_allocatable` and
-`mem_allocatable`. A node that ran for half the window reports half its capacity in resource-hours.
+historical mode **every** amount is integrated, including node CPU, memory and GPU capacity.
+A node that ran for half the window reports half its full-window capacity in resource-hours.
 A source that only supports run-rate returns `INVALID_ARGUMENT` for a historical window.
 
 ## Rows
@@ -85,8 +85,16 @@ Any other key is invalid. The key `label.` with nothing after the prefix is also
 | `mem_usage` | `MetricMemUsage` | workload | Consumed memory; optional |
 | `cpu_allocatable` | `MetricCPUAllocatable` | node | Allocatable CPU |
 | `mem_allocatable` | `MetricMemAllocatable` | node | Allocatable memory |
+| `gpu_request` | `MetricGPURequest` | workload | Requested GPU capacity |
+| `gpu_usage` | `MetricGPUUsage` | workload | Consumed GPU capacity |
+| `gpu_allocatable` | `MetricGPUAllocatable` | node | GPU capacity available to workloads |
+| `tokens_input` | `MetricTokensInput` | workload | Input tokens |
+| `tokens_output` | `MetricTokensOutput` | workload | Output tokens |
+| `tokens_cached` | `MetricTokensCached` | workload | Cached tokens |
 
-Custom metric names and units are allowed. Hosts ignore what they do not understand.
+Custom names such as `gpu_memory_used` and `gen_ai.vendor.calls` are allowed. A source must supply
+a nonblank metric and unit. The validator leaves pairings open for extensions. Hosts ignore
+measurements they do not understand. Unknown requested metrics still require a warning.
 
 ### Units
 
@@ -96,6 +104,9 @@ Custom metric names and units are allowed. Hosts ignore what they do not underst
 | `GiB` | `UnitGiB` | Run-rate memory |
 | `core-hours` | `UnitCoreHours` | Historical CPU |
 | `GiB-hours` | `UnitGiBHours` | Historical memory |
+| `gpu` | `UnitGPU` | Run-rate GPU |
+| `gpu-hours` | `UnitGPUHours` | Historical GPU |
+| `tokens` | `UnitTokens` | Tokens per hour in run-rate mode or total tokens in a historical window |
 
 TypeScript mirrors every constant in `@rshade/finfocus-client` (`SUBJECT_*`, `KIND_*`, `METRIC_*`,
 `UNIT_*`).
@@ -105,6 +116,34 @@ TypeScript mirrors every constant in `@rshade/finfocus-client` (`SUBJECT_*`, `KI
 Amounts are finite and non-negative; `0` is valid. A (subject, metric) pair appears **at most
 once** per response. A pod with several containers is reported as one row per metric, so the
 source aggregates per-container data before responding.
+
+## Inference attribution
+
+Report fractional GPU shares directly. A workload using half an H100 for two hours reports
+`gpu_usage` of 0.5 `gpu` at run rate or 1 `gpu-hours` over that window. A partition such as
+an A100 MIG instance can use a fractional share when the source knows its capacity.
+Report cached tokens separately and check the source's overlap with input tokens before summing.
+
+Use these literal top-level keys in `ResourceDescriptor.attributes`. The first two follow
+OpenTelemetry GenAI naming. Dots are part of the key, so use the SDK readers below.
+
+```json
+{
+  "gen_ai.request.model": "example-model",
+  "gen_ai.system": "local",
+  "gpu_type": "H100",
+  "gpu_count": 0.5
+}
+```
+
+Go callers use `mapping.ExtractInferenceAttributes(resource.GetAttributes())` from
+`sdk/go/pluginsdk/mapping`. TypeScript callers use `extractInferenceAttributes(resource.attributes)`.
+The model, system and GPU type are strings. A finite non-negative numeric count may be zero.
+Missing or invalid counts yield `HasGPUCount == false` in Go and `undefined` in TypeScript.
+
+Keep usage price-free. The SDK never converts tokens to money. For unowned API billing spend use
+the [FOCUS Cost and Usage fields](focus-columns.md) `principal_id`, `credential_id` and
+`requester_details` (#724). Preview SKU Price AI properties remain separate (#723).
 
 ## Priceable Resources
 

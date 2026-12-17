@@ -29,7 +29,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file finfocus/v1/allocation.proto.
  */
 export const file_finfocus_v1_allocation: GenFile = /*@__PURE__*/
-  fileDesc("ChxmaW5mb2N1cy92MS9hbGxvY2F0aW9uLnByb3RvEgtmaW5mb2N1cy52MSKBAQoOUHJpY2VkUmVzb3VyY2USMQoIcmVzb3VyY2UYASABKAsyHy5maW5mb2N1cy52MS5SZXNvdXJjZURlc2NyaXB0b3ISDAoEY29zdBgCIAEoARIQCghjdXJyZW5jeRgDIAEoCRIOCgZwcmljZWQYBCABKAgSDAoEbm90ZRgFIAEoCSLiAgoPQWxsb2NhdGVSZXF1ZXN0EiQKBXVzYWdlGAEgAygLMhUuZmluZm9jdXMudjEuVXNhZ2VSb3cSKwoGcHJpY2VkGAIgAygLMhsuZmluZm9jdXMudjEuUHJpY2VkUmVzb3VyY2USEwoLcG9saWN5X2pzb24YAyABKAwSJAoEbW9kZRgEIAEoDjIWLmZpbmZvY3VzLnYxLlN0YXRzTW9kZRIpCgVzdGFydBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI8CghzZWxlY3RvchgHIAMoCzIqLmZpbmZvY3VzLnYxLkFsbG9jYXRlUmVxdWVzdC5TZWxlY3RvckVudHJ5Gi8KDVNlbGVjdG9yRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLYAQoQQWxsb2NhdGVSZXNwb25zZRIoCgRyb3dzGAEgAygLMhouZmluZm9jdXMudjEuQWxsb2NhdGlvblJvdxIdChVlZmZlY3RpdmVfcG9saWN5X2pzb24YAiABKAwSFQoNcG9saWN5X2RpZ2VzdBgDIAEoCRIQCgh3YXJuaW5ncxgEIAMoCRIpCgVzdGFydBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKvAgoNQWxsb2NhdGlvblJvdxI4CgdzdWJqZWN0GAEgAygLMicuZmluZm9jdXMudjEuQWxsb2NhdGlvblJvdy5TdWJqZWN0RW50cnkSEAoIY3B1X2Nvc3QYAiABKAESEAoIbWVtX2Nvc3QYAyABKAESEgoKdG90YWxfY29zdBgEIAEoARIQCghjdXJyZW5jeRgFIAEoCRIMCgRub3RlGAYgASgJEhsKE2FsbG9jYXRlZF9tZXRob2RfaWQYByABKAkSIAoYYWxsb2NhdGVkX21ldGhvZF9kZXRhaWxzGAggASgJEh0KFWFsbG9jYXRlZF9yZXNvdXJjZV9pZBgJIAEoCRouCgxTdWJqZWN0RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ATJbChBBbGxvY2F0b3JTZXJ2aWNlEkcKCEFsbG9jYXRlEhwuZmluZm9jdXMudjEuQWxsb2NhdGVSZXF1ZXN0Gh0uZmluZm9jdXMudjEuQWxsb2NhdGVSZXNwb25zZUKtAQoPY29tLmZpbmZvY3VzLnYxQg9BbGxvY2F0aW9uUHJvdG9QAVo8Z2l0aHViLmNvbS9yc2hhZGUvZmluZm9jdXMtc3BlYy9zZGsvZ28vcHJvdG8vZmluZm9jdXMvdjE7cGJjogIDRlhYqgILRmluZm9jdXMuVjHKAgtGaW5mb2N1c1xWMeICF0ZpbmZvY3VzXFYxXEdQQk1ldGFkYXRh6gIMRmluZm9jdXM6OlYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_finfocus_v1_costsource, file_finfocus_v1_usage]);
+  fileDesc("ChxmaW5mb2N1cy92MS9hbGxvY2F0aW9uLnByb3RvEgtmaW5mb2N1cy52MSKBAQoOUHJpY2VkUmVzb3VyY2USMQoIcmVzb3VyY2UYASABKAsyHy5maW5mb2N1cy52MS5SZXNvdXJjZURlc2NyaXB0b3ISDAoEY29zdBgCIAEoARIQCghjdXJyZW5jeRgDIAEoCRIOCgZwcmljZWQYBCABKAgSDAoEbm90ZRgFIAEoCSLiAgoPQWxsb2NhdGVSZXF1ZXN0EiQKBXVzYWdlGAEgAygLMhUuZmluZm9jdXMudjEuVXNhZ2VSb3cSKwoGcHJpY2VkGAIgAygLMhsuZmluZm9jdXMudjEuUHJpY2VkUmVzb3VyY2USEwoLcG9saWN5X2pzb24YAyABKAwSJAoEbW9kZRgEIAEoDjIWLmZpbmZvY3VzLnYxLlN0YXRzTW9kZRIpCgVzdGFydBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI8CghzZWxlY3RvchgHIAMoCzIqLmZpbmZvY3VzLnYxLkFsbG9jYXRlUmVxdWVzdC5TZWxlY3RvckVudHJ5Gi8KDVNlbGVjdG9yRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASLYAQoQQWxsb2NhdGVSZXNwb25zZRIoCgRyb3dzGAEgAygLMhouZmluZm9jdXMudjEuQWxsb2NhdGlvblJvdxIdChVlZmZlY3RpdmVfcG9saWN5X2pzb24YAiABKAwSFQoNcG9saWN5X2RpZ2VzdBgDIAEoCRIQCgh3YXJuaW5ncxgEIAMoCRIpCgVzdGFydBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKvAwoNQWxsb2NhdGlvblJvdxI4CgdzdWJqZWN0GAEgAygLMicuZmluZm9jdXMudjEuQWxsb2NhdGlvblJvdy5TdWJqZWN0RW50cnkSEAoIY3B1X2Nvc3QYAiABKAESEAoIbWVtX2Nvc3QYAyABKAESEgoKdG90YWxfY29zdBgEIAEoARIQCghjdXJyZW5jeRgFIAEoCRIMCgRub3RlGAYgASgJEhsKE2FsbG9jYXRlZF9tZXRob2RfaWQYByABKAkSIAoYYWxsb2NhdGVkX21ldGhvZF9kZXRhaWxzGAggASgJEh0KFWFsbG9jYXRlZF9yZXNvdXJjZV9pZBgJIAEoCRJHCg9jb3N0X2NvbXBvbmVudHMYCyADKAsyLi5maW5mb2N1cy52MS5BbGxvY2F0aW9uUm93LkNvc3RDb21wb25lbnRzRW50cnkaLgoMU3ViamVjdEVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaNQoTQ29zdENvbXBvbmVudHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAE6AjgBMlsKEEFsbG9jYXRvclNlcnZpY2USRwoIQWxsb2NhdGUSHC5maW5mb2N1cy52MS5BbGxvY2F0ZVJlcXVlc3QaHS5maW5mb2N1cy52MS5BbGxvY2F0ZVJlc3BvbnNlQq0BCg9jb20uZmluZm9jdXMudjFCD0FsbG9jYXRpb25Qcm90b1ABWjxnaXRodWIuY29tL3JzaGFkZS9maW5mb2N1cy1zcGVjL3Nkay9nby9wcm90by9maW5mb2N1cy92MTtwYmOiAgNGWFiqAgtGaW5mb2N1cy5WMcoCC0ZpbmZvY3VzXFYx4gIXRmluZm9jdXNcVjFcR1BCTWV0YWRhdGHqAgxGaW5mb2N1czo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_finfocus_v1_costsource, file_finfocus_v1_usage]);
 
 /**
  * PricedResource is one priceable resource from GetStatsResponse.priceable
@@ -259,8 +259,8 @@ export type AllocationRow = Message<"finfocus.v1.AllocationRow"> & {
   memCost: number;
 
   /**
-   * Total cost; non-negative. Equals cpu_cost + mem_cost except on
-   * "__cluster__" rows, which may carry all cost here with zero portions.
+   * Total cost, finite and non-negative. See cost_components for the sum
+   * rule. A "__cluster__" row without components may carry all cost here.
    *
    * @generated from field: double total_cost = 4;
    */
@@ -308,6 +308,18 @@ export type AllocationRow = Message<"finfocus.v1.AllocationRow"> & {
    * @generated from field: string allocated_resource_id = 9;
    */
   allocatedResourceId: string;
+
+  /**
+   * Optional complete breakdown in this row's currency, for example "cpu",
+   * "mem", "gpu" and "tokens". Each amount must be finite and non-negative.
+   * A populated map sums to total_cost within max(1e-6 * abs(total_cost), 1e-9).
+   * Entries named "cpu" and "mem", when present, must equal cpu_cost and
+   * mem_cost respectively. Never add the legacy fields to the map sum.
+   * An empty map preserves the legacy CPU and memory rule above.
+   *
+   * @generated from field: map<string, double> cost_components = 11;
+   */
+  costComponents: { [key: string]: number };
 };
 
 /**
@@ -330,8 +342,9 @@ export const AllocationRowSchema: GenMessage<AllocationRow> = /*@__PURE__*/
  *   - Conservation: the sum of rows.total_cost equals the sum of priced.cost
  *     over entries with priced=true, within a relative tolerance of 1e-6 with
  *     an absolute floor of 1e-9, so zero totals compare equal.
- *   - Every row has total_cost = cpu_cost + mem_cost within the same
- *     tolerance, except rows with subject kind "__cluster__".
+ *   - When cost_components is populated, its values sum to total_cost within
+ *     the same tolerance, including on "__cluster__" rows. Otherwise
+ *     total_cost = cpu_cost + mem_cost within tolerance except on "__cluster__" rows.
  *   - No row carries a negative cpu_cost, mem_cost, or total_cost.
  *   - Every successfully priced node (priced=true, resource.tags.kind="node")
  *     has exactly one "__idle__" row whose "node" subject equals the node's

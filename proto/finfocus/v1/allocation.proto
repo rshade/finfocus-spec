@@ -33,8 +33,9 @@ import "finfocus/v1/usage.proto";
 //   - Conservation: the sum of rows.total_cost equals the sum of priced.cost
 //     over entries with priced=true, within a relative tolerance of 1e-6 with
 //     an absolute floor of 1e-9, so zero totals compare equal.
-//   - Every row has total_cost = cpu_cost + mem_cost within the same
-//     tolerance, except rows with subject kind "__cluster__".
+//   - When cost_components is populated, its values sum to total_cost within
+//     the same tolerance, including on "__cluster__" rows. Otherwise
+//     total_cost = cpu_cost + mem_cost within tolerance except on "__cluster__" rows.
 //   - No row carries a negative cpu_cost, mem_cost, or total_cost.
 //   - Every successfully priced node (priced=true, resource.tags.kind="node")
 //     has exactly one "__idle__" row whose "node" subject equals the node's
@@ -164,8 +165,8 @@ message AllocationRow {
   // Memory portion of the cost; non-negative.
   double mem_cost = 3;
 
-  // Total cost; non-negative. Equals cpu_cost + mem_cost except on
-  // "__cluster__" rows, which may carry all cost here with zero portions.
+  // Total cost, finite and non-negative. See cost_components for the sum
+  // rule. A "__cluster__" row without components may carry all cost here.
   double total_cost = 4;
 
   // The resolved currency; never empty.
@@ -193,4 +194,12 @@ message AllocationRow {
 
   // Field 10 is held for a later optional LineageNode (see costsource.proto);
   // it is not reserved, so adding it stays a compatible change.
+
+  // Optional complete breakdown in this row's currency, for example "cpu",
+  // "mem", "gpu" and "tokens". Each amount must be finite and non-negative.
+  // A populated map sums to total_cost within max(1e-6 * abs(total_cost), 1e-9).
+  // Entries named "cpu" and "mem", when present, must equal cpu_cost and
+  // mem_cost respectively. Never add the legacy fields to the map sum.
+  // An empty map preserves the legacy CPU and memory rule above.
+  map<string, double> cost_components = 11;
 }

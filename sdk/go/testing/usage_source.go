@@ -122,6 +122,9 @@ func validateUsageRow(i int, row *pbc.UsageRow) error {
 			return fmt.Errorf("%w: rows[%d]: unknown subject key %q", ErrInvalidStatsResponse, i, key)
 		}
 	}
+	if strings.TrimSpace(row.GetMetric()) == "" || strings.TrimSpace(row.GetUnit()) == "" {
+		return fmt.Errorf("%w: rows[%d]: metric and unit must be nonblank", ErrInvalidStatsResponse, i)
+	}
 	amount := row.GetAmount()
 	if amount < 0 || math.IsNaN(amount) || math.IsInf(amount, 0) {
 		return fmt.Errorf("%w: rows[%d]: amount %v must be finite and non-negative", ErrInvalidStatsResponse, i, amount)
@@ -134,7 +137,7 @@ func validateUsageRow(i int, row *pbc.UsageRow) error {
 // Every error wraps ErrInvalidStatsResponse and names the offending rows[i]
 // or priceable[i] entry.
 //
-// Unit and metric consistency, and duplicate priceable IDs, are not checked.
+// Metric and unit must be nonblank. Pairings are open to extensions. Duplicate priceable IDs are not checked.
 func ValidateStatsResponse(resp *pbc.GetStatsResponse) error {
 	if resp == nil {
 		return fmt.Errorf("%w: response is nil", ErrInvalidStatsResponse)

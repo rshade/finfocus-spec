@@ -349,8 +349,8 @@ type AllocationRow struct {
 	CpuCost float64 `protobuf:"fixed64,2,opt,name=cpu_cost,json=cpuCost,proto3" json:"cpu_cost,omitempty"`
 	// Memory portion of the cost; non-negative.
 	MemCost float64 `protobuf:"fixed64,3,opt,name=mem_cost,json=memCost,proto3" json:"mem_cost,omitempty"`
-	// Total cost; non-negative. Equals cpu_cost + mem_cost except on
-	// "__cluster__" rows, which may carry all cost here with zero portions.
+	// Total cost, finite and non-negative. See cost_components for the sum
+	// rule. A "__cluster__" row without components may carry all cost here.
 	TotalCost float64 `protobuf:"fixed64,4,opt,name=total_cost,json=totalCost,proto3" json:"total_cost,omitempty"`
 	// The resolved currency; never empty.
 	Currency string `protobuf:"bytes,5,opt,name=currency,proto3" json:"currency,omitempty"`
@@ -370,8 +370,15 @@ type AllocationRow struct {
 	// node id for workload and idle rows). Opaque; not cross-checked against
 	// the request.
 	AllocatedResourceId string `protobuf:"bytes,9,opt,name=allocated_resource_id,json=allocatedResourceId,proto3" json:"allocated_resource_id,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Optional complete breakdown in this row's currency, for example "cpu",
+	// "mem", "gpu" and "tokens". Each amount must be finite and non-negative.
+	// A populated map sums to total_cost within max(1e-6 * abs(total_cost), 1e-9).
+	// Entries named "cpu" and "mem", when present, must equal cpu_cost and
+	// mem_cost respectively. Never add the legacy fields to the map sum.
+	// An empty map preserves the legacy CPU and memory rule above.
+	CostComponents map[string]float64 `protobuf:"bytes,11,rep,name=cost_components,json=costComponents,proto3" json:"cost_components,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"fixed64,2,opt,name=value"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *AllocationRow) Reset() {
@@ -467,6 +474,13 @@ func (x *AllocationRow) GetAllocatedResourceId() string {
 	return ""
 }
 
+func (x *AllocationRow) GetCostComponents() map[string]float64 {
+	if x != nil {
+		return x.CostComponents
+	}
+	return nil
+}
+
 var File_finfocus_v1_allocation_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_allocation_proto_rawDesc = "" +
@@ -496,7 +510,7 @@ const file_finfocus_v1_allocation_proto_rawDesc = "" +
 	"\rpolicy_digest\x18\x03 \x01(\tR\fpolicyDigest\x12\x1a\n" +
 	"\bwarnings\x18\x04 \x03(\tR\bwarnings\x120\n" +
 	"\x05start\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x05start\x12,\n" +
-	"\x03end\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x03end\"\xb1\x03\n" +
+	"\x03end\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x03end\"\xcd\x04\n" +
 	"\rAllocationRow\x12A\n" +
 	"\asubject\x18\x01 \x03(\v2'.finfocus.v1.AllocationRow.SubjectEntryR\asubject\x12\x19\n" +
 	"\bcpu_cost\x18\x02 \x01(\x01R\acpuCost\x12\x19\n" +
@@ -507,10 +521,14 @@ const file_finfocus_v1_allocation_proto_rawDesc = "" +
 	"\x04note\x18\x06 \x01(\tR\x04note\x12.\n" +
 	"\x13allocated_method_id\x18\a \x01(\tR\x11allocatedMethodId\x128\n" +
 	"\x18allocated_method_details\x18\b \x01(\tR\x16allocatedMethodDetails\x122\n" +
-	"\x15allocated_resource_id\x18\t \x01(\tR\x13allocatedResourceId\x1a:\n" +
+	"\x15allocated_resource_id\x18\t \x01(\tR\x13allocatedResourceId\x12W\n" +
+	"\x0fcost_components\x18\v \x03(\v2..finfocus.v1.AllocationRow.CostComponentsEntryR\x0ecostComponents\x1a:\n" +
 	"\fSubjectEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x012[\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aA\n" +
+	"\x13CostComponentsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x012[\n" +
 	"\x10AllocatorService\x12G\n" +
 	"\bAllocate\x12\x1c.finfocus.v1.AllocateRequest\x1a\x1d.finfocus.v1.AllocateResponseB\xad\x01\n" +
 	"\x0fcom.finfocus.v1B\x0fAllocationProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
@@ -527,7 +545,7 @@ func file_finfocus_v1_allocation_proto_rawDescGZIP() []byte {
 	return file_finfocus_v1_allocation_proto_rawDescData
 }
 
-var file_finfocus_v1_allocation_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_finfocus_v1_allocation_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_finfocus_v1_allocation_proto_goTypes = []any{
 	(*PricedResource)(nil),        // 0: finfocus.v1.PricedResource
 	(*AllocateRequest)(nil),       // 1: finfocus.v1.AllocateRequest
@@ -535,30 +553,32 @@ var file_finfocus_v1_allocation_proto_goTypes = []any{
 	(*AllocationRow)(nil),         // 3: finfocus.v1.AllocationRow
 	nil,                           // 4: finfocus.v1.AllocateRequest.SelectorEntry
 	nil,                           // 5: finfocus.v1.AllocationRow.SubjectEntry
-	(*ResourceDescriptor)(nil),    // 6: finfocus.v1.ResourceDescriptor
-	(*UsageRow)(nil),              // 7: finfocus.v1.UsageRow
-	(StatsMode)(0),                // 8: finfocus.v1.StatsMode
-	(*timestamppb.Timestamp)(nil), // 9: google.protobuf.Timestamp
+	nil,                           // 6: finfocus.v1.AllocationRow.CostComponentsEntry
+	(*ResourceDescriptor)(nil),    // 7: finfocus.v1.ResourceDescriptor
+	(*UsageRow)(nil),              // 8: finfocus.v1.UsageRow
+	(StatsMode)(0),                // 9: finfocus.v1.StatsMode
+	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
 }
 var file_finfocus_v1_allocation_proto_depIdxs = []int32{
-	6,  // 0: finfocus.v1.PricedResource.resource:type_name -> finfocus.v1.ResourceDescriptor
-	7,  // 1: finfocus.v1.AllocateRequest.usage:type_name -> finfocus.v1.UsageRow
+	7,  // 0: finfocus.v1.PricedResource.resource:type_name -> finfocus.v1.ResourceDescriptor
+	8,  // 1: finfocus.v1.AllocateRequest.usage:type_name -> finfocus.v1.UsageRow
 	0,  // 2: finfocus.v1.AllocateRequest.priced:type_name -> finfocus.v1.PricedResource
-	8,  // 3: finfocus.v1.AllocateRequest.mode:type_name -> finfocus.v1.StatsMode
-	9,  // 4: finfocus.v1.AllocateRequest.start:type_name -> google.protobuf.Timestamp
-	9,  // 5: finfocus.v1.AllocateRequest.end:type_name -> google.protobuf.Timestamp
+	9,  // 3: finfocus.v1.AllocateRequest.mode:type_name -> finfocus.v1.StatsMode
+	10, // 4: finfocus.v1.AllocateRequest.start:type_name -> google.protobuf.Timestamp
+	10, // 5: finfocus.v1.AllocateRequest.end:type_name -> google.protobuf.Timestamp
 	4,  // 6: finfocus.v1.AllocateRequest.selector:type_name -> finfocus.v1.AllocateRequest.SelectorEntry
 	3,  // 7: finfocus.v1.AllocateResponse.rows:type_name -> finfocus.v1.AllocationRow
-	9,  // 8: finfocus.v1.AllocateResponse.start:type_name -> google.protobuf.Timestamp
-	9,  // 9: finfocus.v1.AllocateResponse.end:type_name -> google.protobuf.Timestamp
+	10, // 8: finfocus.v1.AllocateResponse.start:type_name -> google.protobuf.Timestamp
+	10, // 9: finfocus.v1.AllocateResponse.end:type_name -> google.protobuf.Timestamp
 	5,  // 10: finfocus.v1.AllocationRow.subject:type_name -> finfocus.v1.AllocationRow.SubjectEntry
-	1,  // 11: finfocus.v1.AllocatorService.Allocate:input_type -> finfocus.v1.AllocateRequest
-	2,  // 12: finfocus.v1.AllocatorService.Allocate:output_type -> finfocus.v1.AllocateResponse
-	12, // [12:13] is the sub-list for method output_type
-	11, // [11:12] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	6,  // 11: finfocus.v1.AllocationRow.cost_components:type_name -> finfocus.v1.AllocationRow.CostComponentsEntry
+	1,  // 12: finfocus.v1.AllocatorService.Allocate:input_type -> finfocus.v1.AllocateRequest
+	2,  // 13: finfocus.v1.AllocatorService.Allocate:output_type -> finfocus.v1.AllocateResponse
+	13, // [13:14] is the sub-list for method output_type
+	12, // [12:13] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_finfocus_v1_allocation_proto_init() }
@@ -574,7 +594,7 @@ func file_finfocus_v1_allocation_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finfocus_v1_allocation_proto_rawDesc), len(file_finfocus_v1_allocation_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

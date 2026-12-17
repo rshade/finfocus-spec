@@ -254,8 +254,8 @@ func CheckConservation(req *pbc.AllocateRequest, resp *pbc.AllocateResponse, rel
 // invariants for req, other than conservation (rules P1–P7 in data-model.md):
 // effective policy and digest are present; every row's kind is "workload",
 // "__idle__", or "__cluster__"; idle rows name their node; costs are finite
-// and non-negative; non-cluster rows have total_cost = cpu_cost + mem_cost
-// within tolerance; every row carries the resolved currency; and every priced
+// and non-negative; populated component maps reconcile with total_cost, otherwise
+// non-cluster rows reconcile CPU plus memory; every row carries the resolved currency; and every priced
 // node has exactly one idle row; and an echoed start and end, when present, equal the
 // request's (a response without them is accepted). Every error wraps ErrInvalidAllocateResponse
 // and names the offending rows[i] entry. Use CheckConservation for totals.
@@ -336,16 +336,8 @@ func validateAllocationRow(i int, row *pbc.AllocationRow, currency string) error
 		return fmt.Errorf("%w: rows[%d]: idle row needs a non-empty %q subject key",
 			ErrInvalidAllocateResponse, i, subjectNode)
 	}
-	cpu, mem, total := row.GetCpuCost(), row.GetMemCost(), row.GetTotalCost()
-	for _, v := range []float64{cpu, mem, total} {
-		if !isFinite(v) || v < 0 {
-			return fmt.Errorf("%w: rows[%d]: costs (cpu %v, mem %v, total %v) must be finite and non-negative",
-				ErrInvalidAllocateResponse, i, cpu, mem, total)
-		}
-	}
-	if kind != kindCluster && math.Abs(total-(cpu+mem)) > allocationTolerance(total, DefaultConservationEpsilon) {
-		return fmt.Errorf("%w: rows[%d]: total_cost %v differs from cpu_cost + mem_cost %v",
-			ErrInvalidAllocateResponse, i, total, cpu+mem)
+	if err := validateAllocationCosts(i, row); err != nil {
+		return err
 	}
 	if row.GetCurrency() != currency {
 		return fmt.Errorf(
@@ -359,6 +351,68 @@ func validateAllocationRow(i int, row *pbc.AllocationRow, currency string) error
 	if row.GetAllocatedMethodId() != "" && row.GetAllocatedResourceId() == "" {
 		return fmt.Errorf("%w: rows[%d]: allocated_method_id %q requires allocated_resource_id",
 			ErrInvalidAllocateResponse, i, row.GetAllocatedMethodId())
+	}
+	return nil
+}
+
+func validateAllocationCosts(i int, row *pbc.AllocationRow) error {
+	cpu, mem, total := row.GetCpuCost(), row.GetMemCost(), row.GetTotalCost()
+	for _, v := range []float64{cpu, mem, total} {
+		if !isFinite(v) || v < 0 {
+			return fmt.Errorf("%w: rows[%d]: costs (cpu %v, mem %v, total %v) must be finite and non-negative",
+				ErrInvalidAllocateResponse, i, cpu, mem, total)
+		}
+	}
+	if components := row.GetCostComponents(); len(components) > 0 {
+		return validateCostComponents(i, row)
+	}
+	if row.GetSubject()[subjectKind] != kindCluster &&
+		math.Abs(total-(cpu+mem)) > allocationTolerance(total, DefaultConservationEpsilon) {
+		return fmt.Errorf("%w: rows[%d]: total_cost %v differs from cpu_cost + mem_cost %v",
+			ErrInvalidAllocateResponse, i, total, cpu+mem)
+	}
+	return nil
+}
+
+func validateCostComponents(i int, row *pbc.AllocationRow) error {
+	components := row.GetCostComponents()
+	// A stable order keeps rounding at the tolerance boundary reproducible.
+	keys := make([]string, 0, len(components))
+	for name := range components {
+		keys = append(keys, name)
+	}
+	sort.Strings(keys)
+	var sum float64
+	for _, name := range keys {
+		value := components[name]
+		if !isFinite(value) || value < 0 {
+			return fmt.Errorf(
+				"%w: rows[%d]: cost_components[%q] must be finite and non-negative",
+				ErrInvalidAllocateResponse,
+				i,
+				name,
+			)
+		}
+		if (name == "cpu" && value != row.GetCpuCost()) || (name == "mem" && value != row.GetMemCost()) {
+			return fmt.Errorf(
+				"%w: rows[%d]: cost_components[%q] differs from %s_cost",
+				ErrInvalidAllocateResponse,
+				i,
+				name,
+				name,
+			)
+		}
+		sum += value
+	}
+	total := row.GetTotalCost()
+	if !isFinite(sum) || math.Abs(total-sum) > allocationTolerance(total, DefaultConservationEpsilon) {
+		return fmt.Errorf(
+			"%w: rows[%d]: total_cost %v differs from cost_components sum %v",
+			ErrInvalidAllocateResponse,
+			i,
+			total,
+			sum,
+		)
 	}
 	return nil
 }

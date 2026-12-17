@@ -1373,6 +1373,11 @@ export type ResourceDescriptor = Message<"finfocus.v1.ResourceDescriptor"> & {
    * plugins that predate this field are unaffected. When a property appears
    * in both with different values, plugins prefer attributes.
    *
+   * Inference attributes use literal top-level keys: "gen_ai.request.model",
+   * "gen_ai.system" and "gpu_type" are strings. "gpu_count" is a finite,
+   * non-negative number and may represent a fractional GPU share.
+   * These are descriptors, not prices. Dots in these keys are literal.
+   *
    * Host redaction (REQUIRED): hosts MUST omit keys that start with "__",
    * credential-like keys (names containing, case-insensitively, password,
    * secret, token, credential, privatekey, accesskey, or connectionstring),

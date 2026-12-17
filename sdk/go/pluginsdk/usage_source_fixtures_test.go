@@ -89,6 +89,9 @@ func fixtureStatsResponse() *pbc.GetStatsResponse {
 	return &pbc.GetStatsResponse{
 		Mode: pbc.StatsMode_STATS_MODE_RUN_RATE,
 		Rows: []*pbc.UsageRow{
+			{Subject: payments, Metric: MetricGPUUsage, Amount: 0.5, Unit: UnitGPU},
+			{Subject: payments, Metric: MetricTokensInput, Amount: 128, Unit: UnitTokens},
+			{Subject: nodeSubject(fixtureNodeA), Metric: MetricGPUAllocatable, Amount: 1, Unit: UnitGPU},
 			{Subject: payments, Metric: MetricCPURequest, Amount: 0.5, Unit: UnitCore},
 			{Subject: payments, Metric: MetricMemRequest, Amount: 1, Unit: UnitGiB},
 			{Subject: web, Metric: MetricCPURequest, Amount: 0.25, Unit: UnitCore},
@@ -125,10 +128,17 @@ var documentedMetrics = map[string]bool{
 	MetricCPURequest: true, MetricMemRequest: true,
 	MetricCPUAllocatable: true, MetricMemAllocatable: true,
 	MetricCPUUsage: true, MetricMemUsage: true,
+	MetricGPURequest: true, MetricGPUUsage: true, MetricGPUAllocatable: true,
+	MetricTokensInput: true, MetricTokensOutput: true, MetricTokensCached: true,
 }
 
 //nolint:gochecknoglobals // Test fixture lookup table.
-var historicalUnits = map[string]string{UnitCore: UnitCoreHours, UnitGiB: UnitGiBHours}
+var historicalUnits = map[string]string{
+	UnitCore:   UnitCoreHours,
+	UnitGiB:    UnitGiBHours,
+	UnitGPU:    UnitGPUHours,
+	UnitTokens: UnitTokens,
+}
 
 func (s *referenceUsageSource) GetStats(_ context.Context, req *pbc.GetStatsRequest) (*pbc.GetStatsResponse, error) {
 	if err := plugintesting.ValidateGetStatsRequest(req); err != nil {

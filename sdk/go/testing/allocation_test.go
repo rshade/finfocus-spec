@@ -680,3 +680,42 @@ func TestValidateAllocateResponseWindowEcho(t *testing.T) {
 		})
 	}
 }
+
+func TestAllocationComponents(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		components map[string]float64
+		invalid    bool
+	}{
+		{"legacy mismatch", nil, true},
+		{"gpu and tokens", map[string]float64{"cpu": 1, "mem": 2, "gpu": 3, "tokens": 4}, false},
+		{"absent mirrors", map[string]float64{"vendor": 10}, false},
+		{"tolerance", map[string]float64{"gpu": 10.000001}, false},
+		{"bad total", map[string]float64{"gpu": 11}, true},
+		{"cpu mismatch", map[string]float64{"cpu": 2, "gpu": 8}, true},
+		{"mem mismatch", map[string]float64{"mem": 1, "tokens": 9}, true},
+		{"negative", map[string]float64{"tokens": -1, "gpu": 11}, true},
+		{"NaN", map[string]float64{"gpu": math.NaN()}, true},
+		{"infinite", map[string]float64{"gpu": math.Inf(1)}, true},
+		{"overflow", map[string]float64{"a": math.MaxFloat64, "b": math.MaxFloat64}, true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			row := allocRow("workload", 1, 2, 10)
+			row.CostComponents = tc.components
+			err := plugintesting.ValidateAllocateResponse(&pbc.AllocateRequest{}, allocResponse(row))
+			if tc.invalid {
+				require.ErrorIs(t, err, plugintesting.ErrInvalidAllocateResponse)
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
+	cluster := allocRow("__cluster__", 0, 0, 10)
+	require.NoError(t, plugintesting.ValidateAllocateResponse(nil, allocResponse(cluster)))
+	cluster.CostComponents = map[string]float64{"gpu": 9}
+	require.ErrorIs(
+		t,
+		plugintesting.ValidateAllocateResponse(nil, allocResponse(cluster)),
+		plugintesting.ErrInvalidAllocateResponse,
+	)
+}

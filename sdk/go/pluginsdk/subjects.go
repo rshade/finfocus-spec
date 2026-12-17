@@ -61,6 +61,25 @@ const (
 	// MetricMemUsage is the memory a workload actually consumed.
 	MetricMemUsage = "mem_usage"
 
+	// MetricGPURequest identifies the GPU capacity requested by a workload.
+	MetricGPURequest = "gpu_request"
+	// MetricGPUUsage identifies the GPU capacity consumed by a workload.
+	MetricGPUUsage = "gpu_usage"
+	// MetricGPUAllocatable identifies the allocatable GPU capacity on a node.
+	MetricGPUAllocatable = "gpu_allocatable"
+	// MetricTokensInput identifies the input tokens.
+	MetricTokensInput = "tokens_input"
+	// MetricTokensOutput identifies the output tokens.
+	MetricTokensOutput = "tokens_output"
+	// MetricTokensCached identifies the cached tokens.
+	MetricTokensCached = "tokens_cached" //nolint:gosec // G101: public name of a token usage metric
+	// UnitGPU identifies the run-rate GPU unit.
+	UnitGPU = "gpu"
+	// UnitGPUHours identifies the integrated GPU unit.
+	UnitGPUHours = "gpu-hours"
+	// UnitTokens identifies the token unit for both modes.
+	UnitTokens = "tokens"
+
 	// UnitCore is the per-hour CPU unit used in STATS_MODE_RUN_RATE.
 	UnitCore = "core"
 	// UnitGiB is the per-hour memory unit used in STATS_MODE_RUN_RATE.

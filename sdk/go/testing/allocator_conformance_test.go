@@ -351,3 +351,26 @@ func TestAllocatorConformance_RowProvenance(t *testing.T) {
 		assert.Contains(t, err.Error(), "allocated_resource_id")
 	})
 }
+
+func TestAllocatorConformance_Components(t *testing.T) {
+	for _, broken := range []bool{false, true} {
+		impl := postProcess(func(resp *pbc.AllocateResponse) {
+			if i := firstRowIndex(resp, "workload"); i >= 0 {
+				row := resp.GetRows()[i]
+				row.CpuCost, row.MemCost = 0, 0
+				row.CostComponents = map[string]float64{"gpu": row.GetTotalCost(), "tokens": 0}
+				if broken {
+					row.CostComponents["tokens"] = 1
+				}
+			}
+		})
+		results := runScenarios(t, impl)
+		if broken {
+			require.ErrorIs(t, results["single_node"], plugintesting.ErrInvalidAllocateResponse)
+			continue
+		}
+		for name, err := range results {
+			require.NoError(t, err, name)
+		}
+	}
+}
