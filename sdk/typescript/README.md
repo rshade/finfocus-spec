@@ -446,6 +446,10 @@ and `supportPhaseMismatch`) return `undefined` for unknown and take a `Date`. `S
 lifecycle and clones its input. In a vulnerability summary, an unset count is unknown and a set zero is none
 known, so read presence rather than a default.
 
+Use `const { lifecycle, warns } = mergeSupportLifecycle(plugin, source)` to fill missing dates by phase
+and occurrence. The result keeps plugin prices and drops source prices. Check `warns` for ambiguous
+window counts or a merge rejected for invalid ordering. Both inputs stay unchanged.
+
 ### Policy Source Client
 
 `PolicySourceClient` calls `evaluatePolicies` with up to 100 resources. The source answers one result per

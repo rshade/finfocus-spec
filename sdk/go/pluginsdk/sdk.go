@@ -1793,7 +1793,7 @@ func serveConnect(
 	ctx context.Context, listener net.Listener, server *Server, services optionalServices, config ServeConfig,
 ) error {
 	// Credential headers are copied by middleware below, not by a Connect interceptor.
-	connectServer := connect.NewServer()
+	connectServer := connect.NewServer(traceServerInterceptor(server.logger))
 	pbcconnect.RegisterCostSourceServiceHandler(connectServer, NewConnectHandler(server))
 	services.registerConnect(connectServer)
 
@@ -1817,8 +1817,7 @@ func serveConnect(
 	}
 
 	// Copy per-request credential headers onto the request context before handlers.
-	// This is ordinary HTTP middleware. Connect interceptors are not added.
-	finalHandler := credentialContextMiddleware(mux)
+	finalHandler := traceContextMiddleware(credentialContextMiddleware(mux))
 	if len(config.Web.AllowedOrigins) > 0 {
 		finalHandler = corsMiddleware(finalHandler, config.Web)
 	}

@@ -296,17 +296,7 @@ func TracingUnaryServerInterceptorWithLogger(logger zerolog.Logger) grpc.UnarySe
 			ctx = attachCredentialsFromMetadata(ctx, md)
 		}
 
-		// Validate the trace ID; generate a new one if invalid or missing
-		if traceID == "" || pricing.ValidateTraceID(traceID) != nil {
-			var err error
-			traceID, err = GenerateTraceID()
-			if err != nil {
-				// If generation fails, proceed with empty trace ID
-				// This maintains request flow even in extreme failure cases
-				traceID = ""
-			}
-		}
-
+		traceID = validOrNewTraceID(traceID)
 		ctx = ContextWithTraceID(ctx, traceID)
 		resp, err := handler(ctx, req)
 		err = stampValidationTrace(err, traceID)
@@ -411,4 +401,16 @@ func LogOperation(logger zerolog.Logger, operation string) func() {
 			Int64(FieldDurationMs, time.Since(start).Milliseconds()).
 			Msg("operation completed")
 	}
+}
+
+// validOrNewTraceID uses an empty ID only if random generation fails.
+func validOrNewTraceID(id string) string {
+	if id != "" && pricing.ValidateTraceID(id) == nil {
+		return id
+	}
+	generated, err := GenerateTraceID()
+	if err != nil {
+		return ""
+	}
+	return generated
 }

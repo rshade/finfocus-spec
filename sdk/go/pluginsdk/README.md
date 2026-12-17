@@ -1433,6 +1433,7 @@ conformance suite enforce the same rule.
 | Recommendation license | `NewLicenseRecommendation` (the testing package also has `ValidateRecommendationLicense`) |
 | Entitlements | `PaginateLicenseEntitlements`, `ValidateLicenseEntitlement`, `CheckLicenseEntitlementArithmetic` |
 | Source validators | `ValidateProductLookup`, `ValidateGetSupportLifecyclesRequest`, `ValidateGetSupportLifecyclesResponse`, `ValidateSourceSupportLifecycle`, `ValidateGetLicenseEntitlementsRequest`, `ValidateGetLicenseEntitlementsResponse`, `ValidateGetVulnerabilitiesRequest`, `ValidateGetVulnerabilitiesResponse`, `ValidateVulnerabilitySummary` |
+| Merge | `MergeSupportLifecycle(plugin, source)` returns a copy with missing dates filled and a warning flag |
 | Coverage | `WithSupportedLifecycle`, `WithSupportedVulnerabilities`, `AdvertisesLifecycle`, `AdvertisesVulnerabilities` |
 
 Coverage maps follow the `supported_resources` resource-type rules. `billing_modes` and `regions`
@@ -1768,9 +1769,13 @@ logger.Info().
     Msg("calculated cost")
 ```
 
-A failed gRPC call logs that same id on the plugin logger and, when the
+The Go client sends a context trace ID as `x-finfocus-trace-id` on Connect and gRPC-Web calls.
+The server validates the first value and generates an ID for missing or invalid input.
+Use `TraceIDFromContext(ctx)` in the handler to read it.
+
+A failed RPC logs that same id on the plugin logger and, when the
 handler returns `*ValidationError` with an empty `TraceID`, appends
-`trace_id=<id>` to the error text. Connect mode does not run this interceptor.
+`trace_id=<id>` to the error text.
 
 ### Available Field Constants
 

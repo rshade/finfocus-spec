@@ -27,7 +27,6 @@ import (
 
 	"github.com/rshade/finfocus-spec/sdk/go/pluginsdk"
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
-	plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
 )
 
 const supportLifecycleMergeCases = "../testing/testdata/support_lifecycle_merge_cases.json"
@@ -60,88 +59,6 @@ type mergeExpected struct {
 	Phases         []mergeWindow `json:"phases"`
 	Warns          bool          `json:"warns"`
 	PastSupportEnd bool          `json:"past_support_end"`
-}
-
-// mergeLifecycleReference is the merge rule of spec FR-016, written as test code.
-// It matches windows by phase and occurrence, lets the plugin's phase and cost
-// win, and fills only the dates the plugin lacks. A source window with no plugin
-// match is appended with its cost unset. A phase with windows on both sides in
-// different numbers is ambiguous: no dates merge and the merge warns. A merge that
-// breaks the ordering rule is dropped. It reports whether anything was skipped.
-func mergeLifecycleReference(plugin, source *pbc.SupportLifecycle) (*pbc.SupportLifecycle, bool) {
-	if len(plugin.GetPhases()) == 0 {
-		merged := proto.CloneOf(plugin)
-		merged.Phases = costlessWindows(source.GetPhases())
-		if err := plugintesting.ValidateSupportLifecycle(merged); err != nil {
-			return proto.CloneOf(plugin), true
-		}
-		return merged, false
-	}
-
-	merged := proto.CloneOf(plugin)
-	warns := false
-	var appended []*pbc.SupportPhaseWindow
-	phases := []pbc.SupportPhase{
-		pbc.SupportPhase_SUPPORT_PHASE_STANDARD,
-		pbc.SupportPhase_SUPPORT_PHASE_EXTENDED,
-		pbc.SupportPhase_SUPPORT_PHASE_END_OF_LIFE,
-	}
-	for _, phase := range phases {
-		mine := windowIndexes(merged.GetPhases(), phase)
-		theirs := windowIndexes(source.GetPhases(), phase)
-		switch {
-		case len(mine) == 0:
-			for _, i := range theirs {
-				appended = append(appended, costlessWindow(source.GetPhases()[i]))
-			}
-		case len(theirs) == 0:
-		case len(mine) != len(theirs):
-			warns = true
-		default:
-			for k := range mine {
-				fillMissingDates(merged.GetPhases()[mine[k]], source.GetPhases()[theirs[k]])
-			}
-		}
-	}
-	merged.Phases = append(merged.Phases, appended...)
-
-	if err := plugintesting.ValidateSupportLifecycle(merged); err != nil {
-		return proto.CloneOf(plugin), true
-	}
-	return merged, warns
-}
-
-func windowIndexes(windows []*pbc.SupportPhaseWindow, phase pbc.SupportPhase) []int {
-	var indexes []int
-	for i, w := range windows {
-		if w.GetPhase() == phase {
-			indexes = append(indexes, i)
-		}
-	}
-	return indexes
-}
-
-func fillMissingDates(target, source *pbc.SupportPhaseWindow) {
-	if target.GetStart() == nil {
-		target.Start = source.GetStart()
-	}
-	if target.GetEnd() == nil {
-		target.End = source.GetEnd()
-	}
-}
-
-func costlessWindow(w *pbc.SupportPhaseWindow) *pbc.SupportPhaseWindow {
-	out := proto.CloneOf(w)
-	out.MonthlyCost = nil
-	return out
-}
-
-func costlessWindows(windows []*pbc.SupportPhaseWindow) []*pbc.SupportPhaseWindow {
-	out := make([]*pbc.SupportPhaseWindow, 0, len(windows))
-	for _, w := range windows {
-		out = append(out, costlessWindow(w))
-	}
-	return out
 }
 
 // pastSupportEnd reports whether the dates imply a phase later than the one the
@@ -205,8 +122,11 @@ func TestSupportLifecycleMergeCases(t *testing.T) {
 
 			plugin := toLifecycle(t, tc.Plugin)
 			source := toLifecycle(t, tc.Source)
-			merged, warns := mergeLifecycleReference(plugin, source)
+			merged, warns := pluginsdk.MergeSupportLifecycle(plugin, source)
 
+			assert.True(t, proto.Equal(plugin, toLifecycle(t, tc.Plugin)))
+			assert.True(t, proto.Equal(source, toLifecycle(t, tc.Source)))
+			assert.Equal(t, plugin.GetCurrentPhase(), merged.GetCurrentPhase())
 			want := toLifecycle(t, mergeRecord{Phases: tc.Want.Phases})
 			require.Len(t, merged.GetPhases(), len(want.GetPhases()))
 			for i := range want.GetPhases() {
