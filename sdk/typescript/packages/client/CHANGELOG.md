@@ -8,7 +8,6 @@
 * **proto:** add optional cost_breakdown map to EstimateCostResponse ([#754](https://github.com/rshade/finfocus-spec/issues/754)) ([764792b](https://github.com/rshade/finfocus-spec/commit/764792b9e6ea6bdda13b23b90deb72e2f7621617)), closes [#734](https://github.com/rshade/finfocus-spec/issues/734)
 * **proto:** add scoring context, cache hint, and history capability ([#756](https://github.com/rshade/finfocus-spec/issues/756)) ([95aed8b](https://github.com/rshade/finfocus-spec/commit/95aed8b09d7a694daf06c75dbf6a21fc5f1b6dfd))
 * **proto:** pre-filter plugins by region and billing mode ([#755](https://github.com/rshade/finfocus-spec/issues/755)) ([086f04f](https://github.com/rshade/finfocus-spec/commit/086f04f4e63e45b74de30df4469c833bed809553)), closes [#740](https://github.com/rshade/finfocus-spec/issues/740)
-* **proto:** support impact-only actual costs and metric provenance ([0756340](https://github.com/rshade/finfocus-spec/commit/0756340c8d30e1343a3482ef7417da3382f29732))
 * **proto:** support impact-only actual costs and metric provenance ([#744](https://github.com/rshade/finfocus-spec/issues/744)) ([0756340](https://github.com/rshade/finfocus-spec/commit/0756340c8d30e1343a3482ef7417da3382f29732))
 * **sdk:** map IaC plan formats onto ParseAction ([#753](https://github.com/rshade/finfocus-spec/issues/753)) ([07ceeaa](https://github.com/rshade/finfocus-spec/commit/07ceeaa8e377ac9541c7fd772de35c614dab652b))
 
@@ -18,8 +17,7 @@
 ### Features
 
 * **proto:** add FOCUS 1.5 Cost and Usage columns ([#722](https://github.com/rshade/finfocus-spec/issues/722)) ([0a49663](https://github.com/rshade/finfocus-spec/commit/0a496633c86187e0ded6f6fb5929536e24e669b1))
-* **proto:** add PolicySourceService so plugins can supply policy rules ([c31ac89](https://github.com/rshade/finfocus-spec/commit/c31ac89a0b608a2f2fbacd3edd506d62a5e32374)), closes [#707](https://github.com/rshade/finfocus-spec/issues/707)
-* **proto:** add PolicySourceService so plugins can supply policy rules ([#721](https://github.com/rshade/finfocus-spec/issues/721)) ([c31ac89](https://github.com/rshade/finfocus-spec/commit/c31ac89a0b608a2f2fbacd3edd506d62a5e32374))
+* **proto:** add PolicySourceService so plugins can supply policy rules ([#721](https://github.com/rshade/finfocus-spec/issues/721)) ([c31ac89](https://github.com/rshade/finfocus-spec/commit/c31ac89a0b608a2f2fbacd3edd506d62a5e32374)), closes [#707](https://github.com/rshade/finfocus-spec/issues/707)
 * **proto:** carry impact metrics on RecommendationImpact ([#712](https://github.com/rshade/finfocus-spec/issues/712)) ([99e2a9a](https://github.com/rshade/finfocus-spec/commit/99e2a9a3b41e84b5c4dfc488746113e8571b8e94))
 * **proto:** report anomaly overspend in RecommendationSummary ([#715](https://github.com/rshade/finfocus-spec/issues/715)) ([9acb31e](https://github.com/rshade/finfocus-spec/commit/9acb31e0a8d0a5c83be65cabf34d91befa0cb482))
 

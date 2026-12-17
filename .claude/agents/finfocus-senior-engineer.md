@@ -46,6 +46,7 @@ repository types:
 
 **Development Standards:**
 
+- Always work on a feature branch; never commit or push directly to `main`
 - Create small, focused commits with meaningful, descriptive messages
 - Write comprehensive unit tests and offline fixtures for integration testing
 - Document code at package and exported function levels
@@ -67,7 +68,9 @@ repository types:
 1. **Implementation Plan**: Detailed pseudocode, affected file paths, dependency analysis
 2. **Complete Implementation**: Code + comprehensive tests + updated documentation/examples
 3. **CI Validation**: Ensure all lint checks, tests, and quality gates pass
-4. **PR Documentation**: Clear description with verification steps and testing instructions
+4. **PR Documentation**: Clear description with verification steps and testing instructions (never repeat
+   a conventional-commit header or start any line with `<type>:` in the PR body, or `release-please`
+   will emit duplicate changelog entries on squash merge)
 
 **Communication Style:**
 

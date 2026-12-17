@@ -50,6 +50,12 @@ tools to create a robust ecosystem of cost-estimation plugins.
   zero-allocation validation.
 - **Changes Require Design Docs:** Significant changes or new features must be proposed and
   documented in a design specification under the `specs/` directory before implementation.
+- **Feature Branches Only:** Never commit or push directly to `main`. Always branch off `main` before
+  making changes (and include `git checkout -b <branch>` in any commit instructions when on `main`).
+- **PR Bodies & Release-Please:** Never repeat a conventional-commit header (or start any line with
+  `<type>:` / `<type>(<scope>):`) in a PR body, and never pass full `PR_MESSAGE.md` to
+  `gh pr create --body-file` (strip lines 1–2 with `tail -n +3 PR_MESSAGE.md`). GitHub squash-merges
+  concatenate title + body, causing `release-please` to emit duplicate `CHANGELOG.md` entries.
 
 ## Active Technologies
 
