@@ -1674,6 +1674,15 @@ A plugin can report which of its own rules each planned resource passes or fails
 no price. Never report a pass for a resource you could not evaluate. See
 [docs/policy-source.md](docs/policy-source.md) for the contract, a minimal plugin, and testing.
 
+## Cost Event Source
+
+A plugin can expose a stateless, read-only, cursor-polled feed of normalized cost events (budget
+thresholds, runaway AI token spikes, cost anomalies, and commitment expiries). Implement
+`pluginsdk.CostEventSourceProvider`, and `Serve` registers `CostEventSourceService` and infers
+`PLUGIN_CAPABILITY_COST_EVENT_SOURCE` (26). Validate requests with `ValidateListCostEventsRequest`,
+filter with `CostEventMatchesFilter`, and paginate with `PaginateCostEvents`. See
+[docs/cost-event-source.md](docs/cost-event-source.md) for the contract, a minimal plugin, and testing.
+
 ## Packaging and Manifest Format
 
 Plugins must follow a standardized packaging format for consistent deployment and discovery.

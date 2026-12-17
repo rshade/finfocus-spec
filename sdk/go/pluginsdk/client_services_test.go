@@ -45,6 +45,7 @@ type parityHandler struct {
 	pbcconnect.UnimplementedLicenseEntitlementSourceServiceHandler
 	pbcconnect.UnimplementedVulnerabilitySourceServiceHandler
 	pbcconnect.UnimplementedPolicySourceServiceHandler
+	pbcconnect.UnimplementedCostEventSourceServiceHandler
 }
 
 func (parityHandler) GetPluginInfo(context.Context, *pbc.GetPluginInfoRequest) (*pbc.GetPluginInfoResponse, error) {
@@ -127,6 +128,12 @@ func (parityHandler) EvaluatePolicies(
 	context.Context, *pbc.EvaluatePoliciesRequest,
 ) (*pbc.EvaluatePoliciesResponse, error) {
 	return &pbc.EvaluatePoliciesResponse{Results: []*pbc.PolicyResult{{}}}, nil
+}
+
+func (parityHandler) ListCostEvents(
+	context.Context, *pbc.ListCostEventsRequest,
+) (*pbc.ListCostEventsResponse, error) {
+	return &pbc.ListCostEventsResponse{Events: []*pbc.CostEvent{{Id: "evt-1"}}}, nil
 }
 
 type failingInfoHandler struct {
@@ -298,6 +305,7 @@ func registerParity(server *connect.Server, handler *parityHandler) {
 	pbcconnect.RegisterLicenseEntitlementSourceServiceHandler(server, handler)
 	pbcconnect.RegisterVulnerabilitySourceServiceHandler(server, handler)
 	pbcconnect.RegisterPolicySourceServiceHandler(server, handler)
+	pbcconnect.RegisterCostEventSourceServiceHandler(server, handler)
 }
 
 func TestClientServicesRejectNilRequests(t *testing.T) {
@@ -322,6 +330,7 @@ func TestClientServicesRejectNilRequests(t *testing.T) {
 		func() error { _, err := client.LicenseEntitlementSource().GetLicenseEntitlements(ctx, nil); return err },
 		func() error { _, err := client.VulnerabilitySource().GetVulnerabilities(ctx, nil); return err },
 		func() error { _, err := client.PolicySource().EvaluatePolicies(ctx, nil); return err },
+		func() error { _, err := client.CostEventSource().ListCostEvents(ctx, nil); return err },
 	}
 	for _, check := range checks {
 		require.EqualError(t, check(), "request cannot be nil")
@@ -337,6 +346,11 @@ func TestClientServicesRejectNilRequests(t *testing.T) {
 	require.EqualError(
 		t,
 		client.LicenseEntitlementSource().IterateEntitlements(ctx, nil).Err(),
+		"request cannot be nil",
+	)
+	require.EqualError(
+		t,
+		client.CostEventSource().IterateCostEvents(ctx, nil).Err(),
 		"request cannot be nil",
 	)
 }
@@ -410,6 +424,10 @@ func TestClientServicesShareTransport(t *testing.T) {
 	policies, err := client.PolicySource().EvaluatePolicies(ctx, &pbc.EvaluatePoliciesRequest{})
 	require.NoError(t, err)
 	assert.Len(t, policies.GetResults(), 1)
+
+	events, err := client.CostEventSource().ListCostEvents(ctx, &pbc.ListCostEventsRequest{})
+	require.NoError(t, err)
+	assert.Len(t, events.GetEvents(), 1)
 }
 
 func TestClientGetPluginInfoKeepsStatus(t *testing.T) {

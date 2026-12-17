@@ -79,6 +79,10 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - Write a plugin that reports pass, fail, or not applicable for your own rules
   - The result contract, resource inputs, and conformance
 
+- **[Cost Event Source](cost-event-source.md)** - `CostEventSourceService.ListCostEvents`
+  - Stateless, read-only, cursor-polled feed of normalized cost events
+  - Request filters, chronological ordering, deduplication, and conformance
+
 - **[Plugin commands](plugin-commands.md)** - `manifest`, `info`, and `validate-config` on `pluginsdk.Run`
   - Canonical manifest from reported plugin info
   - Capability and setting inspection that omits secret values
@@ -157,7 +161,7 @@ The Go SDK consists of these packages:
 
 ## gRPC Service Reference
 
-The [v1 contract](../proto/finfocus/v1/) defines 12 services and 37 RPCs, including the deprecated
+The [v1 contract](../proto/finfocus/v1/) defines 13 services and 38 RPCs, including the deprecated
 `ObservabilityService` and its three methods.
 See the [migration checklist](PLUGIN_MIGRATION_GUIDE.md#v20-removal-checklist).
 The core `CostSourceService` provides 15 RPC methods.

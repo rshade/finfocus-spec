@@ -27,10 +27,21 @@ export interface PageResponse {
   nextPageToken: string;
 }
 
-export async function* followPages<TReq extends PageRequest, TResp extends PageResponse, TItem>(
+export interface CursorPageRequest {
+  pageSize: number;
+  cursor: string;
+}
+
+export interface CursorPageResponse {
+  nextCursor: string;
+}
+
+async function* walkOpaquePages<TReq extends { pageSize: number }, TResp, TItem>(
   request: TReq,
   fetchPage: () => Promise<TResp>,
   items: (page: TResp) => readonly TItem[],
+  getNextToken: (page: TResp) => string,
+  setNextToken: (req: TReq, token: string) => void,
 ): AsyncGenerator<TItem, void, unknown> {
   if (request.pageSize == null || request.pageSize === 0) {
     request.pageSize = DEFAULT_PAGE_SIZE;
@@ -39,7 +50,7 @@ export async function* followPages<TReq extends PageRequest, TResp extends PageR
   let emptyPages = 0;
   for (;;) {
     const response = await fetchPage();
-    const nextToken = response.nextPageToken ?? "";
+    const nextToken = getNextToken(response) ?? "";
     if (nextToken !== "" && seenTokens.has(nextToken)) {
       throw new Error("Pagination safety: repeated page token");
     }
@@ -59,6 +70,38 @@ export async function* followPages<TReq extends PageRequest, TResp extends PageR
     if (nextToken === "") {
       return;
     }
-    request.pageToken = nextToken;
+    setNextToken(request, nextToken);
   }
+}
+
+export async function* followPages<TReq extends PageRequest, TResp extends PageResponse, TItem>(
+  request: TReq,
+  fetchPage: () => Promise<TResp>,
+  items: (page: TResp) => readonly TItem[],
+): AsyncGenerator<TItem, void, unknown> {
+  yield* walkOpaquePages(
+    request,
+    fetchPage,
+    items,
+    (page) => page.nextPageToken,
+    (req, token) => {
+      req.pageToken = token;
+    },
+  );
+}
+
+export async function* followCursorPages<TReq extends CursorPageRequest, TResp extends CursorPageResponse, TItem>(
+  request: TReq,
+  fetchPage: () => Promise<TResp>,
+  items: (page: TResp) => readonly TItem[],
+): AsyncGenerator<TItem, void, unknown> {
+  yield* walkOpaquePages(
+    request,
+    fetchPage,
+    items,
+    (page) => page.nextCursor,
+    (req, token) => {
+      req.cursor = token;
+    },
+  );
 }

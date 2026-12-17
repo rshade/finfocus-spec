@@ -368,3 +368,30 @@ func (c *LicenseEntitlementSourceClient) IterateEntitlements(
 		return resp.GetEntitlements(), resp.GetNextPageToken(), nil
 	})
 }
+
+// IterateCostEvents walks every available page of ListCostEvents.
+// The request is cloned and is not modified. A zero page size is sent as DefaultPageSize.
+// A negative page size is sent unchanged. Cursors are copied verbatim.
+// A repeated cursor or ten consecutive empty cursor-bearing pages stops the walk.
+func (c *CostEventSourceClient) IterateCostEvents(
+	ctx context.Context, req *pbc.ListCostEventsRequest,
+) *RecordIterator[*pbc.CostEvent] {
+	if req == nil {
+		return failedRecordIterator[*pbc.CostEvent](ctx, errNilClientRequest)
+	}
+	cloned := proto.CloneOf(req)
+	cloned.PageSize = applyDefaultPageSize(cloned.GetPageSize())
+	return NewRecordIterator(ctx, cloned.GetCursor(), func(ctx context.Context, cursor string) (
+		[]*pbc.CostEvent, string, error,
+	) {
+		cloned.Cursor = cursor
+		resp, err := c.ListCostEvents(ctx, cloned)
+		if err != nil {
+			return nil, "", err
+		}
+		if resp == nil {
+			return nil, "", errNilPageResponse
+		}
+		return resp.GetEvents(), resp.GetNextCursor(), nil
+	})
+}

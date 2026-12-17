@@ -229,3 +229,24 @@ func (c *PolicySourceClient) EvaluatePolicies(
 	resp, err := c.inner.EvaluatePolicies(clientCallContext(ctx), req)
 	return finishCall(ctx, "EvaluatePolicies", resp, err)
 }
+
+// CostEventSourceClient calls CostEventSourceService on the parent Client's transport.
+type CostEventSourceClient struct {
+	inner pbcconnect.CostEventSourceServiceClient
+}
+
+// CostEventSource returns the cost event client that shares this client's transport.
+func (c *Client) CostEventSource() *CostEventSourceClient {
+	return &CostEventSourceClient{inner: pbcconnect.NewCostEventSourceServiceClient(c.rpc)}
+}
+
+// ListCostEvents returns one chronologically ordered page of normalized cost events.
+func (c *CostEventSourceClient) ListCostEvents(
+	ctx context.Context, req *pbc.ListCostEventsRequest,
+) (*pbc.ListCostEventsResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.ListCostEvents(clientCallContext(ctx), req)
+	return finishCall(ctx, "ListCostEvents", resp, err)
+}

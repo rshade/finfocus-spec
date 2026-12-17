@@ -11,7 +11,7 @@
 
 ## Layout
 
-- `proto/finfocus/v1/` - 12 services with 37 RPCs, including 15 on `CostSourceService` in `costsource.proto`
+- `proto/finfocus/v1/` - 13 services with 38 RPCs, including 15 on `CostSourceService` in `costsource.proto`
 - `sdk/go/proto/finfocus/v1/` - generated Go code, package `pbc` (never edit)
 - `sdk/go/pluginsdk` (Serve, builders, validators, client), `sdk/go/testing` (conformance, harnesses,
   mocks, shared rules; cannot import `pluginsdk`), `pricing`, `registry`, `currency`, `jsonld`, `internal`
@@ -45,6 +45,12 @@
 - Stateless contracts and SDK helpers; the only file I/O is the optional log file and plugin manifests
 
 ## Recent Changes
+
+- 628-cost-event-source adds optional stateless `CostEventSourceService.ListCostEvents` (capability 26,
+  `CostEvent`, `CostEventType`, `CostEventSeverity`), Go zero-alloc validators, `PaginateCostEvents`,
+  `MockCostEventSource`, `RunCostEventSourceConformance`, `pluginsdk.CostEventSourceProvider` /
+  `CostEventSourceClient` (`IterateCostEvents`), TypeScript `CostEventSourceClient` (`costEvents`), and
+  `RESTGateway` support (issue 761).
 
 - 627-gpu-genai-usage adds GPU and token measurements, inference attribute readers and
   AllocationRow.cost_components (11). A populated map reconciles with the total on every row.

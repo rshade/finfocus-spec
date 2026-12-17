@@ -145,3 +145,14 @@ describe('policy source exports', () => {
     expect(publicSDK.POLICY_SOURCE_ERROR_DOMAIN).toBe('finfocus.v1.PolicySourceService');
   });
 });
+
+describe('cost event source exports', () => {
+  it('exports the cost event source client, service descriptor, schema, and enums', () => {
+    expect(publicSDK.CostEventSourceClient).toBeDefined();
+    expect(publicSDK.compareCostEvents).toBeTypeOf('function');
+    expect(publicSDK.CostEventSourceService).toBeDefined();
+    expect(publicSDK.ListCostEventsRequestSchema).toBeDefined();
+    expect(publicSDK.CostEventType).toBeDefined();
+    expect(publicSDK.CostEventSeverity).toBeDefined();
+  });
+});

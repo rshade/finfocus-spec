@@ -708,6 +708,19 @@ unknown. `RunPolicySourceConformance(t, impl)` checks one resource, a batch of 1
 name, and rejection of an empty batch, an oversize batch (with `BATCH_TOO_LARGE`), and a resource with no
 provider or type. It does not judge your rules.
 
+### Cost Event Source Testing
+
+`NewMockCostEventSource(events)` builds a reference source sorted by `(occurred_at ASC, id ASC)` that
+validates every event and rejects duplicate IDs. `RunCostEventSourceConformance(t, impl)` checks full
+cursor walks, cross-page chronological order and ID uniqueness, stable ordering across page sizes,
+`page_size > 1000` clamping, `since`, `until`, `types`, `min_severity`, `provider`, and `account_id` filters,
+empty filter results, and `InvalidArgument` rejections for negative `page_size`, `until <= since`,
+unspecified or unknown `types`, unknown `min_severity`, oversize `provider` or `account_id`, malformed
+cursors, and cursors replayed under different filters. `CompareCostEvents` and `SortCostEvents` sort events
+canonically, `PaginateCostEvents` provides keyset pagination, and `ValidateCostEvent`,
+`ValidateListCostEventsRequest`, and `ValidateListCostEventsResponse` run in zero allocations on valid inputs
+(pages up to 64 events).
+
 ### Allocator Testing
 
 Helpers for plugins that implement `AllocatorService.Allocate` (see

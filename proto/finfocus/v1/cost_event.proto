@@ -1,0 +1,202 @@
+// Copyright 2026 The FinFocus Authors
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package finfocus.v1;
+
+option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
+
+import "google/protobuf/timestamp.proto";
+
+// CostEventSourceService is an optional, strictly read-only, stateless source of
+// normalized cost and spend-guardrail events (budget thresholds, runaway AI
+// token spikes, cost anomalies, and commitment expiries).
+//
+// Callers poll ListCostEvents with an opaque cursor (or initial time bounds) and
+// track their own cursor and deduplication state; there is no server-streaming
+// RPC and no acknowledgement or dismissal RPC. Within a single poll, callers
+// follow next_cursor until it is empty (caught up). Across subsequent polls,
+// hosts re-poll with `since = last_seen_occurred_at - lookback` (sized for
+// upstream reporting lag so late-arriving events are not missed) and
+// deduplicate by CostEvent.id. Plugins normalize upstream events without
+// rolling-window state, threshold evaluation math, or alert routing.
+//
+// Error semantics:
+//   - INVALID_ARGUMENT: negative page_size, malformed since/until timestamps,
+//     until <= since, unspecified or unknown types filter, unknown min_severity,
+//     oversize provider/account_id filter, or a cursor not issued for the same
+//     normalized filters and page_size.
+//   - PERMISSION_DENIED / UNAUTHENTICATED: upstream authentication failure.
+//   - UNAVAILABLE / NOT_FOUND: transient upstream outages or missing source
+//     configuration (at the plugin's discretion).
+service CostEventSourceService {
+  // ListCostEvents returns one chronologically ordered page of normalized
+  // cost events matching the request filters, plus an opaque next_cursor.
+  rpc ListCostEvents(ListCostEventsRequest) returns (ListCostEventsResponse);
+}
+
+// CostEventType classifies the category of a normalized cost event.
+enum CostEventType {
+  // Default value. Not valid on a CostEvent or in ListCostEventsRequest.types.
+  COST_EVENT_TYPE_UNSPECIFIED = 0;
+  // A budget threshold (actual or forecasted) was crossed.
+  COST_EVENT_TYPE_BUDGET_THRESHOLD = 1;
+  // A rapid increase in spend or consumption (e.g., runaway AI token or GPU loop).
+  COST_EVENT_TYPE_SPEND_SPIKE = 2;
+  // A cost anomaly was detected by an upstream detector.
+  COST_EVENT_TYPE_ANOMALY_DETECTED = 3;
+  // A previously detected cost anomaly was resolved.
+  COST_EVENT_TYPE_ANOMALY_RESOLVED = 4;
+  // A commitment, reservation, or savings plan is approaching or reached expiry.
+  COST_EVENT_TYPE_COMMITMENT_EXPIRY = 5;
+  // Any other provider-reported cost or billing event.
+  COST_EVENT_TYPE_OTHER = 6;
+}
+
+// CostEventSeverity indicates the urgency reported by the upstream source.
+enum CostEventSeverity {
+  // Severity was not assigned by the upstream source (allowed on CostEvent;
+  // treated as no minimum-severity filter on ListCostEventsRequest). Note that
+  // events with UNSPECIFIED severity are excluded when a caller sets any
+  // non-UNSPECIFIED min_severity filter (including INFO).
+  COST_EVENT_SEVERITY_UNSPECIFIED = 0;
+  // Informational event (for example, anomaly resolved or low-urgency notice).
+  COST_EVENT_SEVERITY_INFO = 1;
+  // Warning condition approaching a threshold or moderate anomaly.
+  COST_EVENT_SEVERITY_WARNING = 2;
+  // Critical breach, runaway spend spike, or urgent commitment expiry.
+  COST_EVENT_SEVERITY_CRITICAL = 3;
+}
+
+// CostEvent represents a single normalized discrete cost or guardrail event
+// emitted by a plugin.
+message CostEvent {
+  // Stable plugin-scoped identifier used by callers to deduplicate events across
+  // polls. Required, non-blank, and at most 256 bytes.
+  string id = 1;
+
+  // Normalized event classification. Required and MUST NOT be UNSPECIFIED.
+  CostEventType type = 2;
+
+  // Event severity. UNSPECIFIED is allowed when the source does not assign one.
+  CostEventSeverity severity = 3;
+
+  // When the event occurred at the upstream provider. Required.
+  google.protobuf.Timestamp occurred_at = 4;
+
+  // Optional timestamp when the plugin or upstream collector observed the event.
+  // Clock skew relative to occurred_at is allowed.
+  google.protobuf.Timestamp observed_at = 5;
+
+  // Short human-readable summary of the event. Required and non-blank.
+  string title = 6;
+
+  // Optional detailed description of the event.
+  string description = 7;
+
+  // Identifier of the upstream system or plugin source (for example,
+  // "aws-budgets", "litellm", "vantage", "cloudzero", "opencost"). Required
+  // and non-blank.
+  string source = 8;
+
+  // Optional cloud or AI provider name (for example, "aws", "openai",
+  // "anthropic", "kubernetes"). Not restricted to a fixed vocabulary.
+  string provider = 9;
+
+  // Optional billing or sub-account identifier.
+  string account_id = 10;
+
+  // Optional resource identifier associated with the event.
+  string resource_id = 11;
+
+  // Optional service or model identifier (for example, "AmazonEC2", "gpt-4o").
+  string service = 12;
+
+  // Optional region identifier.
+  string region = 13;
+
+  // Optional monetary amount observed or reported for the event. When set, MUST
+  // be finite and >= 0, and currency MUST be a valid ISO 4217 code.
+  optional double amount = 14;
+
+  // Optional threshold monetary amount associated with the event. When set, MUST
+  // be finite and >= 0, and currency MUST be a valid ISO 4217 code. Never
+  // compared against amount by the spec or SDK.
+  optional double threshold_amount = 15;
+
+  // ISO 4217 currency code (for example, "USD"). Required when amount or
+  // threshold_amount is set; validated when non-empty.
+  string currency = 16;
+
+  // Optional non-monetary consumption quantity (for example, token or GPU
+  // count). When set, MUST be finite and >= 0, and usage_unit MUST be non-blank.
+  optional double usage_amount = 17;
+
+  // Unit for usage_amount (for example, "tokens", "gpu-hours"). Required and
+  // non-blank when usage_amount is set.
+  string usage_unit = 18;
+
+  // Optional deep link URL to the upstream alert, budget, or console view.
+  string url = 19;
+
+  // Optional provider-specific attributes. Plugins MUST NOT include raw
+  // secrets, credentials, or API keys.
+  map<string, string> metadata = 20;
+}
+
+// ListCostEventsRequest queries a page of chronologically ordered cost events.
+message ListCostEventsRequest {
+  // Opaque continuation cursor returned by a prior ListCostEventsResponse.
+  // Empty starts a new walk from the beginning of the matching window.
+  string cursor = 1;
+
+  // Optional inclusive lower bound on CostEvent.occurred_at (occurred_at >= since).
+  google.protobuf.Timestamp since = 2;
+
+  // Optional exclusive upper bound on CostEvent.occurred_at (occurred_at < until).
+  // When both since and until are set, until MUST be strictly after since.
+  google.protobuf.Timestamp until = 3;
+
+  // Maximum number of events to return. 0 defaults to 50; values above 1000
+  // clamp to 1000; negative values are INVALID_ARGUMENT.
+  int32 page_size = 4;
+
+  // Optional OR filter on CostEvent.type. Every entry MUST be a known,
+  // non-UNSPECIFIED CostEventType.
+  repeated CostEventType types = 5;
+
+  // Optional minimum severity filter (event.severity >= min_severity).
+  // UNSPECIFIED (0) means no severity filtering. When set to any other value
+  // (including INFO), events with COST_EVENT_SEVERITY_UNSPECIFIED are excluded.
+  CostEventSeverity min_severity = 6;
+
+  // Optional case-insensitive exact filter on CostEvent.provider. At most 256 bytes.
+  string provider = 7;
+
+  // Optional exact filter on CostEvent.account_id. At most 256 bytes.
+  string account_id = 8;
+}
+
+// ListCostEventsResponse holds one chronologically ordered page of cost events.
+message ListCostEventsResponse {
+  // Events matching the request filters, ordered by (occurred_at ASC, id ASC).
+  // Contains at most the effective page_size entries with unique id values.
+  repeated CostEvent events = 1;
+
+  // Opaque continuation cursor for draining remaining pages within the current
+  // poll. Empty when no further pages are currently available (caught up);
+  // MUST NOT equal a non-empty request cursor. Across subsequent polls, hosts
+  // re-poll using since = last_seen_occurred_at - lookback and deduplicate by id.
+  string next_cursor = 2;
+}

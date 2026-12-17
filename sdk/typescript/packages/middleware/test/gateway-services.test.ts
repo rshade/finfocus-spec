@@ -26,6 +26,7 @@ import {
   GetStatsResponseSchema,
   GetSupportLifecyclesResponseSchema,
   GetVulnerabilitiesResponseSchema,
+  ListCostEventsResponseSchema,
   ScoreRecommendationsResponseSchema,
   GetRecommendationsResponseSchema,
   POLICY_EVALUATION_TYPE_URL,
@@ -33,6 +34,7 @@ import {
   unpackPolicyEvaluation,
   type ScoreRecommendationsRequest,
   type AllocatorClient,
+  type CostEventSourceClient,
   type CostSourceClient,
   type LicenseEntitlementSourceClient,
   type PolicySourceClient,
@@ -100,6 +102,11 @@ describe("RESTGateway service coverage", () => {
       policySourceClient: {
         evaluatePolicies: async () => create(EvaluatePoliciesResponseSchema),
       } as unknown as PolicySourceClient,
+    }],
+    ["/finfocus.v1.CostEventSourceService/ListCostEvents", "costEventSourceClient", {
+      costEventSourceClient: {
+        listCostEvents: async () => create(ListCostEventsResponseSchema),
+      } as unknown as CostEventSourceClient,
     }],
   ];
 

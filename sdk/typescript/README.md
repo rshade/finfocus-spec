@@ -16,6 +16,7 @@ error handling.
 - **Allocators** - `AllocatorClient` for splitting priced nodes across workloads (`AllocatorService.Allocate`)
 - **Supplemental Datasets** - `SupplementalDatasetClient` for FOCUS contract commitments
 - **Policy Source** - `PolicySourceClient` for rule outcomes per resource
+- **Cost Event Source** - `CostEventSourceClient` for cursor-polled normalized cost events (`listCostEvents`, `costEvents`)
 - **Source Services** - `SupportLifecycleSourceClient`, `LicenseEntitlementSourceClient`, and
   `VulnerabilitySourceClient` for price-free lifecycle, entitlement, and vulnerability sources
   (`SupplementalDatasetService.GetContractCommitments`)
@@ -460,6 +461,14 @@ window counts or a merge rejected for invalid ordering. Both inputs stay unchang
 `PolicySourceClient` calls `evaluatePolicies` with up to 100 resources. The source answers one result per
 resource, in order: an evaluation of the plugin's rules, a per-resource error, or neither, which means
 unknown and is not a pass. See [docs/policy-source.md](../../docs/policy-source.md).
+
+### Cost Event Source Client
+
+`CostEventSourceClient` calls `listCostEvents` for one chronologically ordered page and provides the
+`costEvents(request)` async generator to walk all pages via `nextCursor` (defaulting missing/zero `pageSize`
+to 50, rejecting repeated cursors and 10 consecutive empty cursor-bearing pages), plus `compareCostEvents`
+for canonical `(occurredAt ASC, id ASC)` ordering. See
+[docs/cost-event-source.md](../../docs/cost-event-source.md).
 
 ### Pagination
 

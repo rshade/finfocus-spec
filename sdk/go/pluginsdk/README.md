@@ -491,7 +491,7 @@ client := pluginsdk.NewClient(cfg)
 | `GetCarbonEmissions(ctx, req)`            | Get one page of historical emissions    |
 | `IterateRecommendations(ctx, req)`        | Walk every recommendations page         |
 | `IterateCarbonEmissions(ctx, req)`        | Walk every historical emissions page    |
-| `UsageSource()` and the other accessors   | Call the other nine plugin services     |
+| `UsageSource()` and the other accessors   | Call the other ten plugin services      |
 | `Inner()`                                 | Access underlying connect client        |
 
 `GetPluginInfo`, `DryRun`, `ResolveResourceTypes`, and `GetCarbonEmissions` use the same
@@ -501,10 +501,10 @@ fails before the client dials.
 ### Other services and page walks
 
 `UsageSource`, `Allocator`, `SupplementalDataset`, `RecommendationScorer`, `CostParse`,
-`SupportLifecycleSource`, `LicenseEntitlementSource`, `VulnerabilitySource`, and `PolicySource`
-each return a typed client on this same transport. `IterateRecommendations` and
-`IterateCarbonEmissions` send the caller's page size unchanged. The supplemental and license
-iterators send a zero page size as `DefaultPageSize` (50). Tokens stay opaque strings. A
+`SupportLifecycleSource`, `LicenseEntitlementSource`, `VulnerabilitySource`, `PolicySource`, and
+`CostEventSource` each return a typed client on this same transport. `IterateRecommendations` and
+`IterateCarbonEmissions` send the caller's page size unchanged. The supplemental, license, and cost
+event iterators send a zero page size as `DefaultPageSize` (50). Tokens stay opaque strings. A
 repeated next token stops the walk with `ErrRepeatedPageToken`, and the caller's request stays
 unchanged. The iterator returns an error after ten consecutive empty pages with continuation
 tokens. The guide is [Go client](../../../docs/go-client.md).
@@ -1462,6 +1462,16 @@ and [docs/vulnerability-source.md](../../../docs/vulnerability-source.md) for th
 `ValidateEvaluatePoliciesRequest` first, because `Serve` does not. Hosts call
 `ValidateEvaluatePoliciesResponse` on every answer. A source-only plugin should set
 `PluginInfo.Capabilities` explicitly. See [docs/policy-source.md](../../../docs/policy-source.md).
+
+## Cost Event Source
+
+`CostEventSourceProvider` (one method, `ListCostEvents`) serves a stateless, read-only, cursor-polled feed of
+normalized cost events. `Serve` registers `CostEventSourceService` and infers
+`PLUGIN_CAPABILITY_COST_EVENT_SOURCE` (26). Call `ValidateListCostEventsRequest` first, filter with
+`CostEventMatchesFilter`, sort with `SortCostEvents` (or `CompareCostEvents`), and paginate with keyset-based
+`PaginateCostEvents`. Hosts call `ValidateListCostEventsResponse` on every page and can walk pages with
+`client.CostEventSource().IterateCostEvents(ctx, req)`. Source-only plugins should set `PluginInfo.Capabilities`
+explicitly. See [docs/cost-event-source.md](../../../docs/cost-event-source.md).
 
 ## Environment Variables
 

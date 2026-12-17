@@ -60,6 +60,12 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 628-cost-event-source adds optional stateless `CostEventSourceService.ListCostEvents` (capability 26,
+  `CostEvent`, `CostEventType`, `CostEventSeverity`), Go zero-alloc validators, `PaginateCostEvents`,
+  `MockCostEventSource`, `RunCostEventSourceConformance`, `pluginsdk.CostEventSourceProvider` /
+  `CostEventSourceClient` (`IterateCostEvents`), TypeScript `CostEventSourceClient` (`costEvents`), and
+  `RESTGateway` support (issue 761).
+
 - 627-gpu-genai-usage adds GPU and token measurements, inference attribute readers and
   AllocationRow.cost_components (11). A populated map reconciles with the total on every row.
   Empty maps keep the legacy cluster exception. Usage metrics and units must be nonblank (issue 760).

@@ -51,7 +51,8 @@ This is **finfocus-spec**, a repository that provides the canonical protocol and
   BatchCost, ResolveResourceTypes, GetCarbonEmissions)
 - Optional services, each registered by `Serve` only when the plugin implements its provider interface:
   `UsageSourceService` (usage.proto), `AllocatorService` (allocation.proto), `SupplementalDatasetService`
-  (supplemental.proto), `RecommendationScorerService` (scoring.proto), and the ITAM sources
+  (supplemental.proto), `RecommendationScorerService` (scoring.proto), `PolicySourceService`
+  (policy_source.proto), `CostEventSourceService` (cost_event.proto), and the ITAM sources
   (`SupportLifecycleSourceService`, `VulnerabilitySourceService`, `LicenseEntitlementSourceService`)
 - Also: `PluginRegistryService` (registry.proto), `ObservabilityService`, `CostParseService`; FOCUS
   record messages live in `focus.proto`
@@ -1540,7 +1541,8 @@ parallel subtests complete.
 - Embedding `UnimplementedCostSourceServiceServer` promotes `GetRecommendationHistory` and does not
   implement `RecommendationHistorySupport`, so it does not advertise history.
 - `WithCapabilities` replaces the inferred list. Historical carbon stays explicit. `optionalCapabilities`
-  is 17. This correction does not change proto: `enums.proto` still says capability 25 is never inferred.
+  was 17 here (now 18 after adding `CostEventSourceProvider` in 628-cost-event-source). This correction
+  does not change proto: `enums.proto` still says capability 25 is never inferred.
 
 ## Active Technologies
 
@@ -1570,6 +1572,12 @@ A comprehensive migration guide is available in [MIGRATION.md](./MIGRATION.md) f
 See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable documentation.
 
 ## Recent Changes
+
+- 628-cost-event-source adds optional stateless `CostEventSourceService.ListCostEvents` (capability 26,
+  `CostEvent`, `CostEventType`, `CostEventSeverity`), Go zero-alloc validators, `PaginateCostEvents`,
+  `MockCostEventSource`, `RunCostEventSourceConformance`, `pluginsdk.CostEventSourceProvider` /
+  `CostEventSourceClient` (`IterateCostEvents`), TypeScript `CostEventSourceClient` (`costEvents`), and
+  `RESTGateway` support (issue 761).
 
 - 627-gpu-genai-usage adds GPU and token measurements, inference attribute readers and
   AllocationRow.cost_components (11). A populated map reconciles with the total on every row.

@@ -305,6 +305,18 @@ type LicenseEntitlementProvider interface {
 	) (*pbc.GetLicenseEntitlementsResponse, error)
 }
 
+// CostEventSourceProvider is an optional interface for plugins that serve
+// CostEventSourceService, a stateless, read-only, cursor-polled feed of
+// normalized cost events. It registers, reports health, and infers
+// PLUGIN_CAPABILITY_COST_EVENT_SOURCE the same way PolicySourceProvider does.
+// Implementations call ValidateListCostEventsRequest first, filter with
+// CostEventMatchesFilter, and page chronologically with PaginateCostEvents.
+type CostEventSourceProvider interface {
+	ListCostEvents(
+		ctx context.Context, req *pbc.ListCostEventsRequest,
+	) (*pbc.ListCostEventsResponse, error)
+}
+
 // RecommendationScorerProvider is an optional interface for plugins that serve
 // RecommendationScorerService, rating recommendations that other plugins
 // produced. When ServeConfig.Plugin implements it, Serve registers the service
@@ -1586,6 +1598,7 @@ type optionalServices struct {
 	licenses    LicenseEntitlementProvider
 	vulns       VulnerabilitySourceProvider
 	policies    PolicySourceProvider
+	costEvents  CostEventSourceProvider
 }
 
 func newOptionalServices(plugin Plugin) optionalServices {
@@ -1600,6 +1613,7 @@ func newOptionalServices(plugin Plugin) optionalServices {
 	services.licenses, _ = plugin.(LicenseEntitlementProvider)
 	services.vulns, _ = plugin.(VulnerabilitySourceProvider)
 	services.policies, _ = plugin.(PolicySourceProvider)
+	services.costEvents, _ = plugin.(CostEventSourceProvider)
 	return services
 }
 
@@ -1652,6 +1666,12 @@ func (s optionalServices) registerConnect(server *connect.Server) {
 	if s.policies != nil {
 		pbcconnect.RegisterPolicySourceServiceHandler(server, &policySourceConnectHandler{provider: s.policies})
 	}
+	if s.costEvents != nil {
+		pbcconnect.RegisterCostEventSourceServiceHandler(
+			server,
+			&costEventSourceConnectHandler{provider: s.costEvents},
+		)
+	}
 }
 
 // healthServiceNames lists CostSourceService and each optional service that is
@@ -1684,6 +1704,9 @@ func (s optionalServices) healthServiceNames() []string {
 	}
 	if s.policies != nil {
 		names = append(names, pbcconnect.PolicySourceServiceName)
+	}
+	if s.costEvents != nil {
+		names = append(names, pbcconnect.CostEventSourceServiceName)
 	}
 	return names
 }
@@ -1747,6 +1770,12 @@ func serveGRPC(
 	}
 	if services.policies != nil {
 		pbc.RegisterPolicySourceServiceServer(grpcServer, &policySourceGRPCServer{provider: services.policies})
+	}
+	if services.costEvents != nil {
+		pbc.RegisterCostEventSourceServiceServer(
+			grpcServer,
+			&costEventSourceGRPCServer{provider: services.costEvents},
+		)
 	}
 	reflection.Register(grpcServer)
 

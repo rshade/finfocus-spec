@@ -129,7 +129,8 @@
             "license_entitlements",
             "vulnerability_source",
             "policy_source",
-            "recommendation_history"
+            "recommendation_history",
+            "cost_event_source"
             ]
           },
           "uniqueItems": true

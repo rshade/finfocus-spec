@@ -101,6 +101,8 @@ finfocus-spec/
   with CVSS v3 band counts
 - **[Policy Source](docs/policy-source.md)**: PolicySourceService (EvaluatePolicies), where a plugin
   reports which of its own rules each resource passes or fails
+- **[Cost Event Source](docs/cost-event-source.md)**: CostEventSourceService (ListCostEvents), a stateless,
+  cursor-polled feed of normalized budget, spike, anomaly, and commitment-expiry events
 - **[JSON Schema](schemas/pricing_spec.schema.json)**: Comprehensive validation supporting all major cloud providers
 - **[Go SDK](sdk/go/)**: Production-ready SDK with automatic protobuf generation
 - **[Plugin SDK](sdk/go/pluginsdk/)**: Serve(), environment handling, logging, metrics, FOCUS builder
@@ -825,6 +827,12 @@ recommendation's resource info. See [docs/recommendation-scoring.md](docs/recomm
 `PolicySourceService` (`PolicySourceProvider`, `PLUGIN_CAPABILITY_POLICY_SOURCE`) lets a plugin evaluate
 its own rules against a batch of resources and report pass, fail, or not applicable per rule. No price is
 sent to the plugin. See [docs/policy-source.md](docs/policy-source.md).
+
+### Cost Event Source
+
+`CostEventSourceService` (`CostEventSourceProvider`, `PLUGIN_CAPABILITY_COST_EVENT_SOURCE`) exposes a
+stateless, read-only, cursor-polled feed of normalized discrete cost events for budget and runaway-spend
+guardrails. See [docs/cost-event-source.md](docs/cost-event-source.md).
 
 ### JSON Schema Validation
 

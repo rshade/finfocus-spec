@@ -18,6 +18,7 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { codeToHttpStatus, codeToString } from "@connectrpc/connect/protocol-connect";
 import {
   AllocatorService,
+  CostEventSourceService,
   CostParseService,
   CostSourceService,
   LicenseEntitlementSourceService,
@@ -32,6 +33,7 @@ import {
   finfocusJsonRegistry,
   VulnerabilitySourceService,
   type AllocatorClient,
+  type CostEventSourceClient,
   type CostParseClient,
   type CostSourceClient,
   type LicenseEntitlementSourceClient,
@@ -65,6 +67,7 @@ export interface RESTGatewayConfig {
   vulnerabilitySourceClient?: VulnerabilitySourceClient;
   licenseEntitlementSourceClient?: LicenseEntitlementSourceClient;
   policySourceClient?: PolicySourceClient;
+  costEventSourceClient?: CostEventSourceClient;
   /**
    * When true, a POST copies a valid trace id and credential set into the call context
    * before the upstream client runs. Malformed credential headers fail the request
@@ -138,6 +141,7 @@ function serviceEntries(config: RESTGatewayConfig): ReadonlyMap<string, ServiceE
       client: config.licenseEntitlementSourceClient,
     }],
     ["PolicySourceService", { service: PolicySourceService, client: config.policySourceClient }],
+    ["CostEventSourceService", { service: CostEventSourceService, client: config.costEventSourceClient }],
   ]);
 }
 

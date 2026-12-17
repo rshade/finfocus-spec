@@ -219,6 +219,9 @@ enum PluginCapability {
   // embed the generated unimplemented server already satisfy the RPC, the same
   // constraint as PLUGIN_CAPABILITY_HISTORICAL_CARBON. Advertise it explicitly.
   PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY = 25;
+  // Plugin implements CostEventSourceService.ListCostEvents: a stateless,
+  // read-only, cursor-polled feed of normalized cost events.
+  PLUGIN_CAPABILITY_COST_EVENT_SOURCE = 26;
 }
 
 // SupportPhase is the vendor support phase of a product version.

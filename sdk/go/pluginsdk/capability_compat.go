@@ -13,7 +13,7 @@ const capabilityTrue = "true"
 // Exhaustive Nolint Rationale:
 // This map intentionally excludes PLUGIN_CAPABILITY_UNSPECIFIED (value 0) because
 // it is the protobuf default sentinel value, not a real capability. All other
-// PluginCapability values (1-25) MUST be included in this map.
+// PluginCapability values (1-26) MUST be included in this map.
 //
 // When adding new capabilities to the proto definition:
 // 1. Add a corresponding entry to this map with a "supports_" prefix
@@ -47,6 +47,7 @@ var legacyCapabilityNames = map[pbc.PluginCapability]string{
 	pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE:    "supports_vulnerability_source",
 	pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE:           "supports_policy_source",
 	pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY:  "supports_recommendation_history",
+	pbc.PluginCapability_PLUGIN_CAPABILITY_COST_EVENT_SOURCE:       "supports_cost_event_source",
 }
 
 // CapabilityToLegacyName converts a PluginCapability enum to its legacy string name.

@@ -1,7 +1,7 @@
 # Go Plugin Client
 
 `pluginsdk.Client` is the host-side Go client for a plugin process. One `NewClient` call builds
-one HTTP transport and one connect client. Cost-source methods stay on `Client`. The other nine
+one HTTP transport and one connect client. Cost-source methods stay on `Client`. The other ten
 plugin-served services are typed accessors on that same client, so they share the protocol,
 timeout, read limit, and per-request credential headers.
 
@@ -61,6 +61,7 @@ These four sit beside the methods that were already on `Client`:
 | `LicenseEntitlementSource` | `GetLicenseEntitlements` |
 | `VulnerabilitySource` | `GetVulnerabilities` |
 | `PolicySource` | `EvaluatePolicies` |
+| `CostEventSource` | `ListCostEvents` |
 
 Each accessor builds its generated client from the stored connect client. The client does not
 check batch size or other request rules. The plugin validates those.
@@ -80,6 +81,7 @@ the walk finishes cleanly. One iterator is for one goroutine.
 | `SupplementalDatasetClient.IterateBillingPeriods` | 0 becomes 50 |
 | `SupplementalDatasetClient.IterateInvoiceDetails` | 0 becomes 50 |
 | `LicenseEntitlementSourceClient.IterateEntitlements` | 0 becomes 50 |
+| `CostEventSourceClient.IterateCostEvents` | 0 becomes 50 |
 
 A negative page size is forwarded as the caller set it. The iterator clones the request and
 writes the page token only on the clone. Supplemental and license walks also write the adjusted
@@ -119,8 +121,9 @@ return-all path on that iterator.
 
 The TypeScript `recommendationsIterator` also leaves page size alone, and it does not track
 repeated tokens. The Go recommendations and carbon walks do track them, because a stuck token
-must stop the walk. Supplemental and license walks match the TypeScript `followPages` helper:
-page size 0 becomes 50, and a repeated next token stops the walk before that page is yielded.
+must stop the walk. Supplemental, license, and cost event walks match the TypeScript `followPages`
+and `followCursorPages` helpers: page size 0 becomes 50, and a repeated next token or cursor stops
+the walk before that page is yielded.
 
 The TypeScript cost client substitutes an empty message when `getPluginInfo` or `dryRun` is
 called with no request. The Go client returns `request cannot be nil` instead.
