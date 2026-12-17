@@ -9,62 +9,14 @@ centered around the FinOps Foundation's FOCUS standard.
 
 ## Immediate Focus
 
-*No active items. Next candidate: [#758](https://github.com/rshade/finfocus-spec/issues/758) (`v0.8.3` Pre-Flight hygiene).*
+*No active items. Next candidate: [#762](https://github.com/rshade/finfocus-spec/issues/762) (`v0.8.4` multi-language
+authoring Stage 1; unblocks #763 and #764).*
 
 ---
 
 ## Near-Term Vision
 
-### In-Flight (v0.8.2 PRs Open)
-
-- [ ] **Add Optional cost_breakdown Map to EstimateCostResponse**
-  ([#734](https://github.com/rshade/finfocus-spec/issues/734)) [S] -
-  Fill held field 16+ on `EstimateCostResponse` with `cost_breakdown`, matching
-  `GetProjectedCostResponse.cost_breakdown` (PR [#754](https://github.com/rshade/finfocus-spec/pull/754)).
-- [ ] **Close Conformance Suite Gaps Across UsageSource, CostSource RPCs, and Connect**
-  ([#736](https://github.com/rshade/finfocus-spec/issues/736)) [M] -
-  Add `RunUsageSourceConformance`, wire the remaining 6 `CostSourceService` RPCs into
-  `RunStandardConformance`, and verify Connect/HTTP transport parity (PR [#752](https://github.com/rshade/finfocus-spec/pull/752)).
-- [ ] **Policy/Sustainability Scoring Context, ScorerInfo Cache Hint, and History Capability**
-  ([#738](https://github.com/rshade/finfocus-spec/issues/738)) [M] -
-  Attach `PolicyEvaluation` to `ResourceRecommendationInfo`, add sustainability recommendation
-  category, `ScorerInfo.valid_for`, and `RECOMMENDATION_HISTORY` capability (PR [#756](https://github.com/rshade/finfocus-spec/pull/756)).
-- [ ] **Enable regions and billing_modes Pre-Filtering in supported_resources**
-  ([#740](https://github.com/rshade/finfocus-spec/issues/740)) [M] -
-  Lift the reserved-empty restriction on `ProviderResources.regions` and `billing_modes` in
-  `GetPluginInfoResponse.supported_resources` (PR [#755](https://github.com/rshade/finfocus-spec/pull/755)).
-- [ ] **Support Terraform Plan JSON, OpenTofu, and CloudFormation ChangeSet Parsing**
-  ([#741](https://github.com/rshade/finfocus-spec/issues/741)) [M] -
-  Define conventions, validation, conformance tests, and SDK helpers for shift-left IaC plan/diff
-  parsing via `ParseAction` (PR [#753](https://github.com/rshade/finfocus-spec/pull/753)).
-
----
-
-## Future Vision (Long-Term)
-
-### Proposed Features
-
-#### Milestone v0.8.3
-
-- [ ] **Deprecate ObservabilityService, Fix Doc Drift, and Record v2.0 Checklist**
-  ([#758](https://github.com/rshade/finfocus-spec/issues/758)) [S] -
-  Deprecate unused `ObservabilityService` pointing to `/healthz` (`grpc.health.v1`) and `/metrics`,
-  update `docs/README.md` / `AGENTS.md` / `README.md` (`FOCUS 1.5 (Cost & Usage)`), and document
-  the v2.0 removal list (`spike-parent: #728`).
-- [ ] **Propagate `x-finfocus-trace-id` in `serveConnect` and Export `MergeSupportLifecycle`**
-  ([#759](https://github.com/rshade/finfocus-spec/issues/759)) [S] -
-  Add HTTP trace middleware in `serveConnect` and export `MergeSupportLifecycle` in Go and TypeScript
-  against shared test vectors (`spike-parent: #728`).
-- [ ] **Generalize `UsageRow` and `AllocationRow` for GPU and OTel GenAI Token Workloads**
-  ([#760](https://github.com/rshade/finfocus-spec/issues/760)) [M] -
-  Add optional `AllocationRow.cost_components` conservation map, extensible `UsageRow` GPU/token
-  metrics, and OTel GenAI/GPU mapping conventions (`spike-parent: #730`).
-- [ ] **Stateless `CostEventSourceService.ListCostEvents` for Budget and AI Guardrails**
-  ([#761](https://github.com/rshade/finfocus-spec/issues/761)) [M] -
-  Dedicated optional service with read-only cursor polling for normalized budget and runaway-spend
-  events (`spike-parent: #733`).
-
-#### Milestone v0.8.4
+### Milestone v0.8.4
 
 - [ ] **Black-Box TCP Binary Conformance Runner in `sdk/go/testing`**
   ([#762](https://github.com/rshade/finfocus-spec/issues/762)) [M] -
@@ -82,6 +34,12 @@ centered around the FinOps Foundation's FOCUS standard.
   ([#765](https://github.com/rshade/finfocus-spec/issues/765)) [M] -
   Batch ownership/virtual-tag lookup service and held field 10 (`LineageNode`) on `AllocationRow`
   (`spike-parent: #729`).
+
+---
+
+## Future Vision (Long-Term)
+
+### Proposed Features
 
 #### Milestone v0.8.5
 
@@ -180,6 +138,15 @@ centered around the FinOps Foundation's FOCUS standard.
 
 ### Q4 2026
 
+- [x] #761 `proto`: Stateless CostEventSourceService.ListCostEvents for budget guardrails. Closed 2026-12-17. [M]
+- [x] #760 `proto`: Generalize UsageRow and AllocationRow for GPU and token workloads. Closed 2026-12-17. [M]
+- [x] #758 `proto`: Deprecate ObservabilityService, fix doc drift, record v2.0 checklist. Closed 2026-12-17. [S]
+- [x] #759 `pluginsdk`: Connect trace-id propagation and exported MergeSupportLifecycle. Closed 2026-12-17. [S]
+- [x] #738 `proto`: Policy and sustainability scoring context plus history capability. Closed 2026-12-17. [M]
+- [x] #740 `proto`: Regions and billing_modes pre-filtering in supported_resources. Closed 2026-12-17. [M]
+- [x] #741 `pluginsdk`: Terraform, OpenTofu, and CloudFormation plan parsing via ParseAction. Closed 2026-12-15. [M]
+- [x] #734 `proto`: Optional cost_breakdown map on EstimateCostResponse. Closed 2026-12-15. [S]
+- [x] #736 `testing`: Close conformance gaps across UsageSource, CostSource, and Connect. Closed 2026-12-15. [M]
 - [x] #742 `jsonld`: Schema.org JSON-LD serializers for Carbon, Recommendation, and AllocationRow. Closed 2026-12-15. [M]
 - [x] #739 `ts-sdk`: Wire remaining 8 services into RESTGateway and add credential/trace helpers. Closed 2026-12-15. [M]
 - [x] #737 `pluginsdk`: Add manifest, info, and validate-config subcommands to pluginsdk.Run. Closed 2026-12-15. [S]
