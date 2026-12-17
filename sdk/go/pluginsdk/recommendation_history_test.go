@@ -49,6 +49,13 @@ type historySupportPlugin struct {
 
 func (p *historySupportPlugin) SupportsRecommendationHistory() bool { return p.enabled }
 
+// historyMarkerPlugin reports history support but does not serve GetRecommendationHistory.
+type historyMarkerPlugin struct {
+	connectTestPlugin
+}
+
+func (p *historyMarkerPlugin) SupportsRecommendationHistory() bool { return true }
+
 var (
 	_ pluginsdk.RecommendationHistoryProvider = (*historyTestPlugin)(nil)
 	_ pluginsdk.RecommendationHistorySupport  = (*historySupportPlugin)(nil)
@@ -71,6 +78,7 @@ func TestRecommendationHistoryDiscovery(t *testing.T) {
 		{name: "disabled", plugin: &historySupportPlugin{enabled: false}, implementsSupport: true},
 		{name: "provider only", plugin: &historyTestPlugin{}},
 		{name: "embedded stub", plugin: &mockDryRunHandler{}},
+		{name: "support method without the RPC", plugin: &historyMarkerPlugin{}},
 		{
 			name:              "explicit override adds history",
 			plugin:            &historySupportPlugin{enabled: false},
