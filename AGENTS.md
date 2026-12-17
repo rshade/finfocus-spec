@@ -33,8 +33,14 @@
 ## Key Rules
 
 - Never edit generated code (`sdk/go/proto/`, `bin/buf`)
+- Never commit or push directly to `main`; always work on a feature branch (and include `git checkout -b <branch>`
+  in any commit snippet when currently on `main`)
 - Run `make validate` before commits
 - Use conventional commits: `feat:`, `fix:`, `chore:`
+- Never repeat a conventional-commit header (or start any line with `<type>:` / `<type>(<scope>):`) in a PR
+  body, and never pass full `PR_MESSAGE.md` to `gh pr create --body-file` (strip lines 1–2 with
+  `tail -n +3 PR_MESSAGE.md`); GitHub squash-merges concatenate title + body and `release-please` will
+  emit duplicate `CHANGELOG.md` entries
 - Sanitize secrets in examples
 
 ## Active Technologies

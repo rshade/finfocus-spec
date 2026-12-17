@@ -437,6 +437,10 @@ Use conventional commits to ensure proper changelog generation:
 - Do NOT manually edit CHANGELOG.md - edits will be overwritten by release-please
 - Do NOT add entries to `## [Unreleased]` section manually
 - Do NOT modify version numbers or release dates
+- Do NOT repeat a conventional-commit header (or start any line with `<type>:` / `<type>(<scope>):`) in a PR
+  body, and do NOT pass full `PR_MESSAGE.md` to `gh pr create --body-file`. GitHub squash-merges concatenate PR
+  title + PR body, causing `release-please` to emit duplicate `CHANGELOG.md` entries for the same commit.
+  Strip lines 1–2 (`tail -n +3 PR_MESSAGE.md`) when passing the body to `gh pr create`.
 
 ### Changelog Commands
 
@@ -461,6 +465,17 @@ make validate-commit     # Validate PR_MESSAGE.md or last commit
 ```
 
 Configuration: `lefthook.yml`, `commitlint.config.js`
+
+- **Feature branches only**: Never commit or push directly to `main`. Create a feature branch before editing
+  (`git checkout -b <NNN>-<topic>`); if currently on `main` when presenting commit commands, include
+  `git checkout -b <branch>` first.
+- **PR creation from `PR_MESSAGE.md`**: Pass line 1 as `--title` and lines 3+ as `--body-file -` so the
+  conventional header is not duplicated in the squash-merge commit:
+
+```bash
+tail -n +3 PR_MESSAGE.md | gh pr create --base main --head "$BRANCH" \
+  --title "$(head -n 1 PR_MESSAGE.md)" --body-file -
+```
 
 ## Spec Kit
 

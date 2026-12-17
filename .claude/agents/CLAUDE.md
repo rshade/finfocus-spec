@@ -44,7 +44,9 @@ The FinFocus ecosystem uses **specialized agents** to handle different aspects o
 2. Engineering Status report (gaps, tech debt, architecture recommendations)
 3. Implementation plan with pseudocode and dependency analysis
 4. Complete implementation with tests and documentation
-5. CI validation and PR documentation
+5. CI validation and PR documentation (always on a feature branch—never commit/push to `main`—and never
+   repeat a conventional-commit header in a PR body, so `release-please` does not emit duplicate changelog
+   entries on squash merge)
 
 ### 2. FinFocus Technical Writer (`finfocus-technical-writer.md`)
 

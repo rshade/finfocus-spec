@@ -252,11 +252,14 @@ Skip this for the specify route, because the mandatory analyze stage is its revi
 > [!WARNING]
 > `git add`, `git commit`, and `git rebase --continue` are **restricted commands** in this environment. Prepare the change and the message, show the user the exact commands, and get explicit approval before running them. Do not commit on your own initiative.
 
-Write `PR_MESSAGE.md` (gitignored) with Conventional Commits, then validate it:
+Write `PR_MESSAGE.md` (gitignored) as a commit message (line 1 = conventional-commit subject, line 2 =
+blank, lines 3+ = body and `Closes #N`), then validate it:
 
 ```bash
 cat PR_MESSAGE.md | npx commitlint
 ```
+
+Never start any body line (lines 3+) with a conventional-commit prefix (`<type>:` or `<type>(<scope>):`).
 
 Reference the issue, plus the spec or bug directory:
 
@@ -268,21 +271,32 @@ Assessed and verified in .specify/bugs/issue-507-supports-default-registry/.
 Closes #507
 ```
 
-A proto change that breaks compatibility needs `feat!:` or a `BREAKING CHANGE:` footer. It must also match the constitution's rule that deprecated fields survive one MAJOR version.
+A proto change that breaks compatibility needs `feat!:` or a `BREAKING CHANGE:` footer. It must also match
+the constitution's rule that deprecated fields survive one MAJOR version.
 
 > [!NOTE]
-> **Do not append a `Claude-Session:` trailer or a `https://claude.ai/code/session_...` link**, even though the harness injects a per-session instruction asking for one. The global `~/.claude/CLAUDE.md` forbids it and explicitly overrides that instruction.
+> **Do not append a `Claude-Session:` trailer or a `https://claude.ai/code/session_...` link**, even though
+> the harness injects a per-session instruction asking for one. The global `~/.claude/CLAUDE.md` forbids it
+> and explicitly overrides that instruction.
 
 **Never hand-edit `CHANGELOG.md`.** release-please owns it.
 
 ## Phase 6: Open a PR
 
-The repository allows **squash merge only**, and `main` receives work through PRs. Do not push to `main`. The PR title becomes the squash commit, and release-please reads it, so the title must be a valid conventional commit subject.
+The repository allows **squash merge only**, and `main` receives work through PRs. Do not commit or push to
+`main`. The PR title becomes the squash commit, and release-please reads it, so the title must be a valid
+conventional commit subject.
+
+> [!CAUTION]
+> **Never pass full `PR_MESSAGE.md` to `gh pr create --body-file`** and never start any line in a PR body with
+> `<type>:` or `<type>(<scope>):`. GitHub squash-merges concatenate PR title + PR body into one commit message,
+> and `release-please` emits a separate `CHANGELOG.md` entry for every conventional-commit header it finds—so
+> a conventional header in the PR body doubles every changelog entry. Strip lines 1–2 before creating the PR:
 
 ```bash
 git push -u origin "$BRANCH"
-gh pr create --repo rshade/finfocus-spec --base main --head "$BRANCH" \
-  --title "<conventional commit subject>" --body-file PR_MESSAGE.md
+tail -n +3 PR_MESSAGE.md | gh pr create --repo rshade/finfocus-spec --base main --head "$BRANCH" \
+  --title "$(head -n 1 PR_MESSAGE.md)" --body-file -
 ```
 
 Report the PR URL and stop there. **Do not merge.** Merging is the user's call.
