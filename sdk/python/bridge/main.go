@@ -77,7 +77,9 @@ func main() {
 			}
 		}
 		if err = output.Encode(result); err != nil {
-			return
+			if err = output.Encode(reply{Error: err.Error()}); err != nil {
+				return
+			}
 		}
 	}
 }
@@ -103,10 +105,8 @@ func (c command) execute(rules checks) (any, error) {
 	case "billing_modes":
 		return pricing.GetAllBillingModes(), nil
 	case "growth":
-		if err := pricing.ValidateGrowthParams(c.Growth, c.Rate); err != nil {
-			return nil, err
-		}
-		return pricing.ApplyGrowth(c.Base, c.Growth, c.Rate, c.Periods), nil
+		cost, _, err := pricing.ProjectCostSafely(c.Base, c.Growth, c.Rate, c.Periods)
+		return cost, err
 	}
 	typ, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(c.Type))
 	if err != nil {

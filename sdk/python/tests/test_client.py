@@ -1,6 +1,10 @@
 import asyncio
+import io
 import json
 import re
+import struct
+import time
+from unittest import mock as umock
 
 import grpc
 import pytest
@@ -146,6 +150,7 @@ def _serve_http(status, headers, body):
         (200, "grpc-web", {}, b"\x00\x00", "INTERNAL", "malformed response"),
         (200, "connect", {}, b"[]", "INTERNAL", "malformed response"),
         (200, "connect", {"Content-Length": "100"}, b"{}", "INTERNAL", "incomplete response"),
+        (499, "connect", {}, b'{"code": "canceled", "message": "stop"}', "CANCELLED", "stop"),
     ],
 )
 def test_web_error_responses(status, protocol, headers, body, code, details):
@@ -236,3 +241,146 @@ def test_gateway_rejects_non_object_json():
 
     status, _, body = RESTGateway(None).dispatch("/finfocus.v1.CostSourceService/Supports", b"[]")
     assert (status, json.loads(body)["code"]) == (400, "invalid_argument")
+
+
+def test_web_rejects_excess_frames_quickly():
+    from finfocus.plugin.web import WebClient, WebError
+
+    body = struct.pack(">BI", 0, 0) * 400_000 + struct.pack(">BI", 128, 0)
+    server = _serve_http(200, {}, body)
+    try:
+        start = time.monotonic()
+        with pytest.raises(WebError) as err:
+            WebClient(f"http://127.0.0.1:{server.server_port}", protocol="grpc-web").supports()
+        assert time.monotonic() - start < 1
+        assert (err.value.code(), err.value.details()) == (
+            grpc.StatusCode.INTERNAL,
+            "invalid unary response",
+        )
+    finally:
+        server.shutdown()
+
+
+class _Recorder:
+    def __init__(self, error=None):
+        self.error = error
+        self.requests = []
+
+    def call(self, method, req, **options):
+        if self.error:
+            raise self.error
+        self.requests.append(req)
+        return pb.SupportsResponse()
+
+
+def _wsgi(gateway, body, **env):
+    seen = {}
+    environ = {
+        "REQUEST_METHOD": "POST",
+        "PATH_INFO": "/finfocus.v1.CostSourceService/Supports",
+        "CONTENT_TYPE": "application/json",
+        "wsgi.input": io.BytesIO(body),
+        **env,
+    }
+    payload = b"".join(gateway(environ, lambda status, headers: seen.update(status=status)))
+    return seen["status"], payload
+
+
+def test_gateway_maps_cancellation_to_connect():
+    from finfocus.plugin.web import RESTGateway, WebError
+
+    gateway = RESTGateway(_Recorder(WebError(grpc.StatusCode.CANCELLED, "stop")))
+    status, payload = _wsgi(gateway, b"{}", CONTENT_LENGTH="2")
+    assert status.startswith("499 ")
+    assert json.loads(payload) == {"code": "canceled", "message": "stop"}
+
+
+def test_gateway_reads_terminated_input_without_length(monkeypatch):
+    from finfocus.plugin import web
+
+    body = b'{"resource": {"provider": "custom"}}'
+    client = _Recorder()
+    gateway = web.RESTGateway(client)
+    status, _ = _wsgi(gateway, body, **{"wsgi.input_terminated": True})
+    assert status.startswith("200 ")
+    assert client.requests[0].resource.provider == "custom"
+    assert _wsgi(gateway, body)[0].startswith("411 ")
+    monkeypatch.setattr(web, "_LIMIT", len(body) - 1)
+    assert _wsgi(gateway, body, **{"wsgi.input_terminated": True})[0].startswith("413 ")
+    assert len(client.requests) == 1
+
+
+@pytest.mark.parametrize("tls", [None, "credentials"])
+def test_client_channel_ownership_and_tls(monkeypatch, tls):
+    secure = umock.MagicMock()
+    monkeypatch.setattr(grpc, "secure_channel", secure)
+    with running(MockPlugin()) as port:
+        target = f"127.0.0.1:{port}"
+        if tls:
+            with Client(target, tls=tls):
+                pass
+            assert secure.call_args.args == (target, tls)
+            secure.return_value.close.assert_called_once_with()
+            return
+        channel = grpc.insecure_channel(target)
+        with Client(channel) as client:
+            client.supports()
+        Client(channel).supports()
+        channel.close()
+        with Client(target) as client:
+            client.supports()
+        assert not secure.called
+        with pytest.raises(ValueError, match="closed"):
+            client.supports()
+
+
+@pytest.mark.parametrize("tls", [None, "credentials"])
+def test_async_client_channel_ownership_and_tls(monkeypatch, tls):
+    secure = umock.MagicMock()
+    secure.return_value.close = umock.AsyncMock()
+    monkeypatch.setattr(grpc.aio, "secure_channel", secure)
+
+    async def exercise(target):
+        if tls:
+            async with AsyncClient(target, tls=tls):
+                pass
+            assert secure.call_args.args == (target, tls)
+            secure.return_value.close.assert_awaited_once_with()
+            return
+        channel = grpc.aio.insecure_channel(target)
+        async with AsyncClient(channel) as client:
+            await client.supports()
+        await AsyncClient(channel).supports()
+        await channel.close()
+        async with AsyncClient(target) as client:
+            await client.supports()
+        assert not secure.called
+        with pytest.raises(grpc.aio.UsageError):
+            await client.supports()
+
+    with running(MockPlugin()) as port:
+        asyncio.run(exercise(f"127.0.0.1:{port}"))
+
+
+def test_async_iterate_walks_pages():
+    mock = MockPlugin()
+    cursors = []
+
+    def fetch(r, c):
+        cursors.append(r.cursor)
+        if not r.cursor:
+            return response("ListCostEvents", events=[{"id": "a"}, {"id": "b"}], next_cursor="p2")
+        return response("ListCostEvents", events=[{"id": "c"}])
+
+    mock.ListCostEvents.side_effect = fetch
+    req = request("ListCostEvents")
+    original = req.SerializeToString(deterministic=True)
+
+    async def walk(target):
+        async with AsyncClient(target) as client:
+            return [event.id async for event in client.iterate("ListCostEvents", req)]
+
+    with running(mock) as port:
+        assert asyncio.run(walk(f"127.0.0.1:{port}")) == ["a", "b", "c"]
+    assert cursors == ["", "p2"]
+    assert req.SerializeToString(deterministic=True) == original
