@@ -31,5 +31,12 @@ plugins:
       - target=ts
       - import_extension=none
 
+  - remote: buf.build/protocolbuffers/python:v33.5
+    out: sdk/python/src
+  - remote: buf.build/protocolbuffers/pyi:v33.5
+    out: sdk/python/src
+  - remote: buf.build/grpc/python:v1.78.0
+    out: sdk/python/src
+
 inputs:
   - directory: proto

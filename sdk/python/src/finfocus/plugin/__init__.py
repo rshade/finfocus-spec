@@ -1,0 +1,39 @@
+"""Build protobuf messages and serve a FinFocus cost source."""
+
+from collections.abc import Iterable
+from importlib.metadata import version
+
+from finfocus.v1 import costsource_pb2 as pb
+
+from .server import Plugin, serve
+
+__all__ = [
+    "Plugin",
+    "actual_cost",
+    "estimate_cost",
+    "plugin_info",
+    "projected_cost",
+    "resource",
+    "serve",
+]
+
+
+def resource(provider: str, resource_type: str, **fields) -> pb.ResourceDescriptor:
+    return pb.ResourceDescriptor(provider=provider, resource_type=resource_type, **fields)
+
+
+def plugin_info(name: str, plugin_version: str, **fields) -> pb.GetPluginInfoResponse:
+    fields.setdefault("spec_version", "v" + version("finfocus-plugin-sdk"))
+    return pb.GetPluginInfoResponse(name=name, version=plugin_version, **fields)
+
+
+def projected_cost(monthly: float, currency: str = "USD", **fields) -> pb.GetProjectedCostResponse:
+    return pb.GetProjectedCostResponse(cost_per_month=monthly, currency=currency, **fields)
+
+
+def estimate_cost(monthly: float, currency: str = "USD", **fields) -> pb.EstimateCostResponse:
+    return pb.EstimateCostResponse(cost_monthly=monthly, currency=currency, **fields)
+
+
+def actual_cost(results: Iterable[pb.ActualCostResult], **fields) -> pb.GetActualCostResponse:
+    return pb.GetActualCostResponse(results=results, **fields)
