@@ -1,4 +1,4 @@
-package pluginsdk
+package pluginsdk_test
 
 import (
 	"reflect"
@@ -11,68 +11,128 @@ import (
 	"google.golang.org/protobuf/reflect/protoregistry"
 	"google.golang.org/protobuf/types/descriptorpb"
 
+	"github.com/rshade/finfocus-spec/sdk/go/pluginsdk"
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
 
 // writeRPCs change plugin or host state and stay IDEMPOTENCY_UNKNOWN.
-var writeRPCs = map[string]bool{
-	"DismissRecommendation": true,
-	"InstallPlugin":         true,
-	"UpdatePlugin":          true,
-	"RemovePlugin":          true,
+func writeRPCs() map[string]bool {
+	return map[string]bool{
+		"DismissRecommendation": true,
+		"InstallPlugin":         true,
+		"UpdatePlugin":          true,
+		"RemovePlugin":          true,
+	}
 }
 
 // unscopedRPCs are served by every plugin or by the registry, so no capability gates them.
-var unscopedRPCs = map[string]bool{
-	"Name": true, "Supports": true, "GetPluginInfo": true,
-	"HealthCheck": true, "GetMetrics": true, "GetServiceLevelIndicators": true,
-	"DiscoverPlugins": true, "GetPluginManifest": true, "ValidatePlugin": true, "InstallPlugin": true,
-	"UpdatePlugin": true, "RemovePlugin": true, "ListInstalledPlugins": true, "CheckPluginHealth": true,
+func unscopedRPCs() map[string]bool {
+	return map[string]bool{
+		"Name": true, "Supports": true, "GetPluginInfo": true,
+		"HealthCheck": true, "GetMetrics": true, "GetServiceLevelIndicators": true,
+		"DiscoverPlugins": true, "GetPluginManifest": true, "ValidatePlugin": true, "InstallPlugin": true,
+		"UpdatePlugin": true, "RemovePlugin": true, "ListInstalledPlugins": true, "CheckPluginHealth": true,
+	}
 }
 
 // capabilityProviders ties each capability annotation to the interface inferCapabilities checks.
-var capabilityProviders = []struct {
+type providerRow struct {
 	capability pbc.PluginCapability
 	provider   reflect.Type
 	rpcs       []string
-}{
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_PROJECTED_COSTS, reflect.TypeFor[Plugin](),
-		[]string{"GetProjectedCost"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_ACTUAL_COSTS, reflect.TypeFor[Plugin](), []string{"GetActualCost"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_PRICING_SPEC, reflect.TypeFor[Plugin](), []string{"GetPricingSpec"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_ESTIMATE_COST, reflect.TypeFor[Plugin](), []string{"EstimateCost"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATIONS, reflect.TypeFor[RecommendationsProvider](),
-		[]string{"GetRecommendations"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY,
-		reflect.TypeFor[RecommendationHistoryProvider](), []string{"GetRecommendationHistory"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS, reflect.TypeFor[DismissProvider](),
-		[]string{"DismissRecommendation"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_BUDGETS, reflect.TypeFor[BudgetsProvider](), []string{"GetBudgets"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_DRY_RUN, reflect.TypeFor[DryRunHandler](), []string{"DryRun"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_BATCH_COST, reflect.TypeFor[BatchCostHandler](), []string{"BatchCost"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_RESOLVE_RESOURCE_TYPES,
-		reflect.TypeFor[ResolveResourceTypesProvider](), []string{"ResolveResourceTypes"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_HISTORICAL_CARBON, reflect.TypeFor[HistoricalCarbonProvider](),
-		[]string{"GetCarbonEmissions"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_USAGE_STATS, reflect.TypeFor[UsageSourceProvider](), []string{"GetStats"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_ALLOCATION, reflect.TypeFor[AllocatorProvider](), []string{"Allocate"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS, reflect.TypeFor[ContractCommitmentProvider](),
-		[]string{"GetContractCommitments"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_INVOICE_DATA, reflect.TypeFor[InvoiceDatasetProvider](),
-		[]string{"GetBillingPeriods", "GetInvoiceDetails"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_SCORING,
-		reflect.TypeFor[RecommendationScorerProvider](), []string{"ScoreRecommendations"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_COST_PARSE, reflect.TypeFor[CostParseProvider](), []string{"Parse"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_LIFECYCLE_SOURCE, reflect.TypeFor[SupportLifecycleSourceProvider](),
-		[]string{"GetSupportLifecycles"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS, reflect.TypeFor[LicenseEntitlementProvider](),
-		[]string{"GetLicenseEntitlements"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE, reflect.TypeFor[VulnerabilitySourceProvider](),
-		[]string{"GetVulnerabilities"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE, reflect.TypeFor[PolicySourceProvider](),
-		[]string{"EvaluatePolicies"}},
-	{pbc.PluginCapability_PLUGIN_CAPABILITY_COST_EVENT_SOURCE, reflect.TypeFor[CostEventSourceProvider](),
-		[]string{"ListCostEvents"}},
+}
+
+func capabilityProviders() []providerRow {
+	return []providerRow{
+		{pbc.PluginCapability_PLUGIN_CAPABILITY_PROJECTED_COSTS, reflect.TypeFor[pluginsdk.Plugin](),
+			[]string{"GetProjectedCost"}},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_ACTUAL_COSTS,
+			reflect.TypeFor[pluginsdk.Plugin](),
+			[]string{"GetActualCost"},
+		},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_PRICING_SPEC,
+			reflect.TypeFor[pluginsdk.Plugin](),
+			[]string{"GetPricingSpec"},
+		},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_ESTIMATE_COST,
+			reflect.TypeFor[pluginsdk.Plugin](),
+			[]string{"EstimateCost"},
+		},
+		{pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATIONS, reflect.TypeFor[pluginsdk.RecommendationsProvider](),
+			[]string{"GetRecommendations"}},
+		{pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY,
+			reflect.TypeFor[pluginsdk.RecommendationHistoryProvider](), []string{"GetRecommendationHistory"}},
+		{pbc.PluginCapability_PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS, reflect.TypeFor[pluginsdk.DismissProvider](),
+			[]string{"DismissRecommendation"}},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_BUDGETS,
+			reflect.TypeFor[pluginsdk.BudgetsProvider](),
+			[]string{"GetBudgets"},
+		},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_DRY_RUN,
+			reflect.TypeFor[pluginsdk.DryRunHandler](),
+			[]string{"DryRun"},
+		},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_BATCH_COST,
+			reflect.TypeFor[pluginsdk.BatchCostHandler](),
+			[]string{"BatchCost"},
+		},
+		{pbc.PluginCapability_PLUGIN_CAPABILITY_RESOLVE_RESOURCE_TYPES,
+			reflect.TypeFor[pluginsdk.ResolveResourceTypesProvider](), []string{"ResolveResourceTypes"}},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_HISTORICAL_CARBON,
+			reflect.TypeFor[pluginsdk.HistoricalCarbonProvider](),
+			[]string{"GetCarbonEmissions"},
+		},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_USAGE_STATS,
+			reflect.TypeFor[pluginsdk.UsageSourceProvider](),
+			[]string{"GetStats"},
+		},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_ALLOCATION,
+			reflect.TypeFor[pluginsdk.AllocatorProvider](),
+			[]string{"Allocate"},
+		},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS,
+			reflect.TypeFor[pluginsdk.ContractCommitmentProvider](),
+			[]string{"GetContractCommitments"},
+		},
+		{pbc.PluginCapability_PLUGIN_CAPABILITY_INVOICE_DATA, reflect.TypeFor[pluginsdk.InvoiceDatasetProvider](),
+			[]string{"GetBillingPeriods", "GetInvoiceDetails"}},
+		{pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_SCORING,
+			reflect.TypeFor[pluginsdk.RecommendationScorerProvider](), []string{"ScoreRecommendations"}},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_COST_PARSE,
+			reflect.TypeFor[pluginsdk.CostParseProvider](),
+			[]string{"Parse"},
+		},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_LIFECYCLE_SOURCE,
+			reflect.TypeFor[pluginsdk.SupportLifecycleSourceProvider](),
+			[]string{"GetSupportLifecycles"},
+		},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS,
+			reflect.TypeFor[pluginsdk.LicenseEntitlementProvider](),
+			[]string{"GetLicenseEntitlements"},
+		},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE,
+			reflect.TypeFor[pluginsdk.VulnerabilitySourceProvider](),
+			[]string{"GetVulnerabilities"},
+		},
+		{pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE, reflect.TypeFor[pluginsdk.PolicySourceProvider](),
+			[]string{"EvaluatePolicies"}},
+		{pbc.PluginCapability_PLUGIN_CAPABILITY_COST_EVENT_SOURCE, reflect.TypeFor[pluginsdk.CostEventSourceProvider](),
+			[]string{"ListCostEvents"}},
+	}
 }
 
 func finfocusMethods(t *testing.T) []protoreflect.MethodDescriptor {
@@ -92,9 +152,10 @@ func finfocusMethods(t *testing.T) []protoreflect.MethodDescriptor {
 }
 
 func TestMethodIdempotencyLevels(t *testing.T) {
+	writes := writeRPCs()
 	for _, method := range finfocusMethods(t) {
 		want := descriptorpb.MethodOptions_IDEMPOTENT
-		if writeRPCs[string(method.Name())] {
+		if writes[string(method.Name())] {
 			want = descriptorpb.MethodOptions_IDEMPOTENCY_UNKNOWN
 		}
 		got := method.Options().(*descriptorpb.MethodOptions).GetIdempotencyLevel()
@@ -104,7 +165,7 @@ func TestMethodIdempotencyLevels(t *testing.T) {
 
 func TestMethodCapabilitiesMatchProviders(t *testing.T) {
 	want := make(map[string]pbc.PluginCapability)
-	for _, row := range capabilityProviders {
+	for _, row := range capabilityProviders() {
 		for _, rpc := range row.rpcs {
 			_, direct := row.provider.MethodByName(rpc)
 			_, handler := row.provider.MethodByName("Handle" + rpc)
@@ -113,11 +174,12 @@ func TestMethodCapabilitiesMatchProviders(t *testing.T) {
 		}
 	}
 	seen := make(map[string]bool)
+	unscoped := unscopedRPCs()
 	for _, method := range finfocusMethods(t) {
 		name := string(method.Name())
 		seen[name] = true
 		got := proto.GetExtension(method.Options(), pbc.E_Capability).(pbc.PluginCapability)
-		if unscopedRPCs[name] {
+		if unscoped[name] {
 			assert.Equal(t, pbc.PluginCapability_PLUGIN_CAPABILITY_UNSPECIFIED, got, method.FullName())
 			continue
 		}
