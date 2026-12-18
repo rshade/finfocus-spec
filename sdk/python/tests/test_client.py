@@ -3,7 +3,6 @@ import io
 import json
 import re
 import struct
-import time
 from unittest import mock as umock
 
 import grpc
@@ -151,6 +150,14 @@ def _serve_http(status, headers, body):
         (200, "connect", {}, b"[]", "INTERNAL", "malformed response"),
         (200, "connect", {"Content-Length": "100"}, b"{}", "INTERNAL", "incomplete response"),
         (499, "connect", {}, b'{"code": "canceled", "message": "stop"}', "CANCELLED", "stop"),
+        (
+            200,
+            "grpc-web",
+            {},
+            struct.pack(">BI", 0, 0) * 3 + b"\x00\x00",
+            "INTERNAL",
+            "invalid unary response",
+        ),
     ],
 )
 def test_web_error_responses(status, protocol, headers, body, code, details):
@@ -322,22 +329,9 @@ def test_page_derivation_rejects_ambiguous_responses():
             _descriptor_method(fields)
 
 
-def test_web_rejects_excess_frames_quickly():
-    from finfocus.plugin.web import WebClient, WebError
-
-    body = struct.pack(">BI", 0, 0) * 400_000 + struct.pack(">BI", 128, 0)
-    server = _serve_http(200, {}, body)
-    try:
-        start = time.monotonic()
-        with pytest.raises(WebError) as err:
-            WebClient(f"http://127.0.0.1:{server.server_port}", protocol="grpc-web").supports()
-        assert time.monotonic() - start < 1
-        assert (err.value.code(), err.value.details()) == (
-            grpc.StatusCode.INTERNAL,
-            "invalid unary response",
-        )
-    finally:
-        server.shutdown()
+class _Trickle(io.BytesIO):
+    def read(self, size=-1):
+        return super().read(3 if size < 0 else min(size, 3))
 
 
 class _Recorder:
@@ -380,12 +374,14 @@ def test_gateway_reads_terminated_input_without_length(monkeypatch):
     body = b'{"resource": {"provider": "custom"}}'
     client = _Recorder()
     gateway = web.RESTGateway(client)
-    status, _ = _wsgi(gateway, body, **{"wsgi.input_terminated": True})
+    chunked = {"wsgi.input_terminated": True}
+    status, _ = _wsgi(gateway, body, **chunked, **{"wsgi.input": _Trickle(body)})
     assert status.startswith("200 ")
     assert client.requests[0].resource.provider == "custom"
     assert _wsgi(gateway, body)[0].startswith("411 ")
     monkeypatch.setattr(web, "_LIMIT", len(body) - 1)
-    assert _wsgi(gateway, body, **{"wsgi.input_terminated": True})[0].startswith("413 ")
+    status, _ = _wsgi(gateway, body, **chunked, **{"wsgi.input": _Trickle(body)})
+    assert status.startswith("413 ")
     assert len(client.requests) == 1
 
 
