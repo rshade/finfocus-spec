@@ -1,7 +1,17 @@
-import grpc
+from datetime import timedelta
 
-from finfocus.plugin import Plugin, estimate_cost, plugin_info, resource
-from finfocus.plugin.fallback import TypeRegistry
+import grpc
+import pytest
+
+from finfocus.plugin import (
+    Plugin,
+    actual_cost,
+    estimate_cost,
+    plugin_info,
+    projected_cost,
+    resource,
+)
+from finfocus.plugin.fallback import TypeRegistry, batch
 from finfocus.plugin.testing import loopback
 from finfocus.v1 import costsource_pb2 as pb
 from finfocus.v1 import enums_pb2 as enums
@@ -64,3 +74,97 @@ def test_batch_row_errors_stay_in_their_row():
         )
         row = client.BatchCost(req, timeout=2).results[0]
         assert (row.error.code, row.error.message) == (5, "no billing data")
+
+
+def test_batch_dispatches_each_query_type():
+    seen = {}
+
+    class PluginImpl(Plugin):
+        def GetProjectedCost(self, req, context):
+            seen["projected"] = req.resource.resource_type
+            return projected_cost(7)
+
+        def GetActualCost(self, req, context):
+            seen["actual"] = (req.resource_id, req.start.seconds, req.end.seconds)
+            return actual_cost([pb.ActualCostResult(cost=3, source="billing")])
+
+        def DryRun(self, req, context):
+            seen["dry_run"] = req.resource.resource_type
+            return pb.DryRunResponse(resource_type_supported=True)
+
+    with loopback(PluginImpl(plugin_info("test", "1.0.0"))) as client:
+        req = pb.BatchCostRequest(
+            resources=[resource("custom", "vm", id="vm-1")],
+            query_type=enums.COST_QUERY_TYPE_PROJECTED,
+        )
+        assert (
+            client.BatchCost(req, timeout=2).results[0].cost_data.projected_cost.cost_per_month == 7
+        )
+        req.query_type = enums.COST_QUERY_TYPE_ACTUAL
+        req.start.seconds, req.end.seconds = 1, 2
+        actual = client.BatchCost(req, timeout=2).results[0].cost_data.actual_cost
+        assert actual.results[0].cost == 3
+        req.dry_run = True
+        row = client.BatchCost(req, timeout=2).results[0]
+        assert row.cost_data.dry_run_result.resource_type_supported
+    assert seen == {"projected": "vm", "actual": ("vm-1", 1, 2), "dry_run": "vm"}
+
+
+def test_batch_enforces_its_size_and_redacts_handler_errors():
+    class PluginImpl(Plugin):
+        def EstimateCost(self, req, context):
+            raise RuntimeError("secret credential")
+
+    with loopback(PluginImpl(plugin_info("test", "1.0.0"), max_batch_size=1)) as client:
+        one = pb.BatchCostRequest(resources=[resource("custom", "vm")])
+        row = client.BatchCost(one, timeout=2).results[0]
+        assert (row.error.code, row.error.message) == (13, "cost handler failed")
+        two = pb.BatchCostRequest(resources=[resource("custom", "vm"), resource("custom", "db")])
+        with pytest.raises(grpc.RpcError) as err:
+            client.BatchCost(two, timeout=2)
+    assert err.value.code() == grpc.StatusCode.INVALID_ARGUMENT
+
+
+def test_batch_stops_dispatching_after_cancellation():
+    calls = []
+
+    class Context:
+        def is_active(self):
+            return not calls
+
+    class PluginImpl(Plugin):
+        def EstimateCost(self, req, context):
+            calls.append(req.resource_type)
+            return estimate_cost(1)
+
+    req = pb.BatchCostRequest(resources=[resource("custom", "a"), resource("custom", "b")])
+    rows = batch(PluginImpl(plugin_info("test", "1.0.0")), req, Context()).results
+    assert calls == ["a"]
+    assert (rows[1].error.code, rows[1].error.message) == (
+        grpc.StatusCode.CANCELLED.value[0],
+        "request canceled",
+    )
+
+
+def test_registry_resolution_and_inference():
+    registry = TypeRegistry(ttl=timedelta(minutes=5))
+    registry.register(
+        1, "vm", "custom:compute:Instance", property_mappings={"size": "instanceType"}
+    )
+    registry.register(0, "vm", "custom:compute:Unspecified")
+    found = registry.resolve(
+        pb.ResolveResourceTypesRequest(source_format=1, source_types=["vm", "x"])
+    )
+    assert list(found.mappings) == ["vm"]
+    assert found.mappings["vm"].property_mappings == {"size": "instanceType"}
+    assert found.HasField("expires_at")
+    unspecified = pb.ResolveResourceTypesRequest(source_format=0, source_types=["vm"])
+    assert registry.resolve(unspecified) == pb.ResolveResourceTypesResponse()
+
+    resolver = enums.PLUGIN_CAPABILITY_RESOLVE_RESOURCE_TYPES
+    info = plugin_info("test", "1.0.0")
+    assert resolver in Plugin(info, registry=registry).GetPluginInfo(None, None).capabilities
+    assert resolver not in Plugin(info).GetPluginInfo(None, None).capabilities
+    assert (
+        not Plugin(info, registry=registry, capabilities=[]).GetPluginInfo(None, None).capabilities
+    )
