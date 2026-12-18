@@ -333,9 +333,22 @@ func RunContractCommitmentConformance(t *testing.T, impl ContractCommitmentServe
 	harness.Start(t)
 	defer harness.Stop()
 
+	runCommitmentScenariosWithClient(t, harness.Client())
+}
+
+// RunContractCommitmentConformanceWithConn runs the contract commitment contract
+// scenarios over an existing gRPC client connection.
+func RunContractCommitmentConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
+	t.Helper()
+	requireConn(t, conn)
+	runCommitmentScenariosWithClient(t, pbc.NewSupplementalDatasetServiceClient(conn))
+}
+
+func runCommitmentScenariosWithClient(t *testing.T, client pbc.SupplementalDatasetServiceClient) {
+	t.Helper()
 	for _, s := range commitmentScenarios() {
 		t.Run(s.name, func(t *testing.T) {
-			if err := runCommitmentScenario(context.Background(), harness.Client(), s); err != nil {
+			if err := runCommitmentScenario(context.Background(), client, s); err != nil {
 				t.Error(err)
 			}
 		})

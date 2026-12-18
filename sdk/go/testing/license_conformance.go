@@ -84,7 +84,21 @@ func RunLicenseEntitlementConformance(t *testing.T, impl LicenseEntitlementSourc
 	harness.Start(t)
 	defer harness.Stop()
 
-	client := harness.Client()
+	runLicenseEntitlementScenariosWithClient(t, harness.Client())
+}
+
+// RunLicenseEntitlementConformanceWithConn runs the license entitlement contract
+// scenarios over an existing gRPC client connection.
+func RunLicenseEntitlementConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
+	t.Helper()
+	requireConn(t, conn)
+	runLicenseEntitlementScenariosWithClient(t, pbc.NewLicenseEntitlementSourceServiceClient(conn))
+}
+
+func runLicenseEntitlementScenariosWithClient(
+	t *testing.T, client pbc.LicenseEntitlementSourceServiceClient,
+) {
+	t.Helper()
 	scenarios := []struct {
 		name string
 		run  func(ctx context.Context) error

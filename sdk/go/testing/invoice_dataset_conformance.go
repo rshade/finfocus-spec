@@ -85,7 +85,19 @@ func RunInvoiceDatasetConformance(t *testing.T, impl InvoiceDatasetServer) {
 	harness.Start(t)
 	defer harness.Stop()
 
-	client := harness.Client()
+	runInvoiceDatasetScenariosWithClient(t, harness.Client())
+}
+
+// RunInvoiceDatasetConformanceWithConn runs the billing-period and invoice-detail
+// scenarios over an existing gRPC client connection.
+func RunInvoiceDatasetConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
+	t.Helper()
+	requireConn(t, conn)
+	runInvoiceDatasetScenariosWithClient(t, pbc.NewSupplementalDatasetServiceClient(conn))
+}
+
+func runInvoiceDatasetScenariosWithClient(t *testing.T, client pbc.SupplementalDatasetServiceClient) {
+	t.Helper()
 	t.Run("billing_periods", func(t *testing.T) {
 		runDatasetScenarios(t, func(ctx context.Context, name string) error {
 			return runBillingPeriodScenario(ctx, client, name)

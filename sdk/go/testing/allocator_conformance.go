@@ -633,9 +633,22 @@ func RunAllocatorConformance(t *testing.T, impl AllocateServer) {
 	harness.Start(t)
 	defer harness.Stop()
 
+	runAllocatorScenariosWithClient(t, harness.Client())
+}
+
+// RunAllocatorConformanceWithConn runs the allocator contract scenarios over an
+// existing gRPC client connection.
+func RunAllocatorConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
+	t.Helper()
+	requireConn(t, conn)
+	runAllocatorScenariosWithClient(t, pbc.NewAllocatorServiceClient(conn))
+}
+
+func runAllocatorScenariosWithClient(t *testing.T, client pbc.AllocatorServiceClient) {
+	t.Helper()
 	for _, s := range allocatorScenarios() {
 		t.Run(s.name, func(t *testing.T) {
-			if err := runAllocatorScenario(context.Background(), harness.Client(), s); err != nil {
+			if err := runAllocatorScenario(context.Background(), client, s); err != nil {
 				t.Error(err)
 			}
 		})

@@ -78,3 +78,85 @@ go test -v ./sdk/go/testing -run Conformance
 # Advanced conformance
 CONFORMANCE_LEVEL=advanced go test -v ./sdk/go/testing -run Conformance
 ```
+
+## Black-Box TCP and Binary Conformance
+
+To certify a compiled plugin binary in any language (Go, TypeScript, Python, Rust, etc.) or test an already-running
+gRPC TCP endpoint without importing Go server structs, `sdk/go/testing` (and re-exports in `sdk/go/pluginsdk`)
+provides black-box runners built around `grpc.ClientConnInterface`:
+
+| Entry Point | Purpose |
+| ----------- | ------- |
+| `RunBinaryConformance` / `RunBinaryConformanceContext` | Launch a binary via `PORT=<n>`, run conformance, send `SIGTERM` |
+| `RunConformanceOnAddress` / `RunConformanceOnAddressContext` | Dial a running `host:port` over TCP gRPC and run conformance |
+| `RunConformanceWithConn` / `ConformanceSuite.RunConn` | Run core conformance against any existing `grpc.ClientConnInterface` |
+| `NewBinaryHarness` | Manage binary lifecycle (`Start`, `Conn`, `Client`, `Port`, `Address`, `Stderr`, `Stop`) |
+| `DialTCP` / `ParsePortAnnouncement` | Open a ready TCP gRPC `ClientConn` or parse the `PORT=<n>` handshake line |
+
+### Certifying a Compiled Binary
+
+```go
+result, err := plugintesting.RunBinaryConformance(
+    plugintesting.BinaryConfig{
+        BinaryPath:      "./my-plugin",
+        Args:            []string{"--port=0"},
+        Env:             []string{"FINFOCUS_LOG_LEVEL=warn"},
+        StartupTimeout:  plugintesting.DefaultBinaryStartupTimeout,
+        ShutdownTimeout: plugintesting.DefaultBinaryShutdownTimeout,
+    },
+    plugintesting.ConformanceLevelStandard,
+    plugintesting.WithExpectedName("my-plugin"),
+)
+```
+
+`BinaryHarness` implements [the startup protocol](PLUGIN_STARTUP_PROTOCOL.md):
+
+1. Spawns the binary and reads the first line from stdout (`PORT=<n>`), rejecting missing or out-of-range ports,
+   and a first line over 64 bytes, with `ErrInvalidPortAnnouncement`.
+2. Continuously drains stdout and captures up to 64 KiB of stderr so long conformance runs never block on full pipes.
+3. Connects to `127.0.0.1:<n>` over gRPC TCP and waits for `connectivity.Ready`, failing immediately with
+   `ErrBinaryExited` if the child exits prematurely or `ErrStartupTimeout` on timeout.
+4. On `Stop()`, closes the client connection before sending `SIGTERM` so `GracefulStop()` is unblocked, waits up to
+   `ShutdownTimeout`, and escalates to `SIGKILL` (`ErrShutdownTimeout`) if needed. Non-zero exit returns
+   `ErrUncleanShutdown`, and so does a plugin that the `SIGTERM` itself ended because it installs no handler.
+   A `Stop()` while `Start` is still waiting cancels the start and stops the plugin; that `Start`, and any
+   later one, returns `ErrHarnessStopped`.
+5. On Unix, starts the plugin in its own process group and signals the whole group, so a plugin started by a
+   launcher (a shell script that does not `exec`, `npx`) is stopped too, and processes that outlive the plugin
+   are killed at `ShutdownTimeout`. Because the plugin leaves the terminal's foreground group, Ctrl-C does not
+   reach it; on Linux the kernel kills it if the test process dies first. On Windows only the launched process
+   is stopped, and it is killed rather than signaled, so a Windows run does not check graceful shutdown.
+
+### Certifying an External or Multi-Language Plugin
+
+Any plugin binary outside Go can run the exact same suite as long as it binds loopback TCP, flushes `PORT=<n>\n`
+on stdout before serving, logs to stderr, and handles `SIGTERM` gracefully with exit code `0`.
+
+For plugins already managed externally (for example, Docker containers or language-specific test fixtures), use
+`RunConformanceOnAddress(addr, level, opts...)` or `BinaryHarness.Conn()` with optional service `*WithConn` runners:
+
+- `RunAllocatorConformanceWithConn`
+- `RunContractCommitmentConformanceWithConn`
+- `RunCostEventSourceConformanceWithConn`
+- `RunCostParseConformanceWithConn`
+- `RunInvoiceDatasetConformanceWithConn`
+- `RunLicenseEntitlementConformanceWithConn`
+- `RunPolicySourceConformanceWithConn`
+- `RunScorerConformanceWithConn`
+- `RunSupportLifecycleSourceConformanceWithConn`
+- `RunUsageSourceConformanceWithConn`
+- `RunVulnerabilitySourceConformanceWithConn`
+
+### Spec-Version Check Against Compiled Binaries
+
+Pass `WithManifestSpecVersion` alongside `WithExpectedName` to verify both binary identity and
+`specification.spec_version` end-to-end:
+
+```go
+result, err := pluginsdk.RunBinaryConformance(
+    pluginsdk.BinaryConfig{BinaryPath: "./my-plugin"},
+    pluginsdk.ConformanceLevelStandard,
+    pluginsdk.WithExpectedName("my-plugin"),
+    pluginsdk.WithManifestSpecVersion("0.8.4"),
+)
+```

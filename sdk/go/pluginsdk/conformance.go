@@ -8,6 +8,8 @@ import (
 	"io"
 	"testing"
 
+	"google.golang.org/grpc"
+
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 	plugintesting "github.com/rshade/finfocus-spec/sdk/go/testing"
 )
@@ -29,6 +31,10 @@ type (
 
 	// ConformanceOption adjusts the configuration RunConformance uses for a level.
 	ConformanceOption = plugintesting.ConformanceOption
+
+	// BinaryConfig configures launching a compiled FinFocus plugin binary for
+	// black-box conformance testing using the PORT=<n> stdout startup protocol.
+	BinaryConfig = plugintesting.BinaryConfig
 )
 
 // Conformance level constants for convenient access.
@@ -91,6 +97,36 @@ func RunConformance(plugin Plugin, level ConformanceLevel, opts ...ConformanceOp
 	}
 
 	return plugintesting.RunConformance(NewServer(plugin), level, opts...)
+}
+
+// RunConformanceWithConn runs conformance checks for level against an existing gRPC
+// client connection, adjusted by opts.
+func RunConformanceWithConn(
+	conn grpc.ClientConnInterface,
+	level ConformanceLevel,
+	opts ...ConformanceOption,
+) (*ConformanceResult, error) {
+	return plugintesting.RunConformanceWithConn(conn, level, opts...)
+}
+
+// RunConformanceOnAddress dials a running plugin at address over TCP and runs
+// conformance checks for level, adjusted by opts.
+func RunConformanceOnAddress(
+	address string,
+	level ConformanceLevel,
+	opts ...ConformanceOption,
+) (*ConformanceResult, error) {
+	return plugintesting.RunConformanceOnAddress(address, level, opts...)
+}
+
+// RunBinaryConformance launches a compiled plugin binary described by cfg, runs
+// conformance checks for level over loopback TCP, and stops the binary cleanly.
+func RunBinaryConformance(
+	cfg BinaryConfig,
+	level ConformanceLevel,
+	opts ...ConformanceOption,
+) (*ConformanceResult, error) {
+	return plugintesting.RunBinaryConformance(cfg, level, opts...)
 }
 
 // RunBasicConformance runs basic conformance tests against a Plugin implementation.

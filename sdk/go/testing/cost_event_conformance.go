@@ -95,6 +95,14 @@ func RunCostEventSourceConformance(t *testing.T, impl CostEventSourceServer) {
 	runSourceScenarios(t, costEventConformanceScenarios(client))
 }
 
+// RunCostEventSourceConformanceWithConn runs the cost event source contract scenarios
+// over an existing gRPC client connection.
+func RunCostEventSourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
+	t.Helper()
+	requireConn(t, conn)
+	runSourceScenarios(t, costEventConformanceScenarios(pbc.NewCostEventSourceServiceClient(conn)))
+}
+
 func costEventConformanceScenarios(client pbc.CostEventSourceServiceClient) []sourceScenario {
 	scenarios := []sourceScenario{
 		{nameFullWalk, func(ctx context.Context) error { return runCostEventFullWalk(ctx, client) }},

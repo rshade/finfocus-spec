@@ -26,6 +26,16 @@ testing for CostSource plugins.
 - `Client()` - Get gRPC client for making test requests
 - **Validation suite**: `ValidateNameResponse`, `ValidateSupportsResponse`, `ValidateActualCostResponse`, etc.
 
+### Black-box Runner (`binary_runner.go`, `conn_conformance.go`)
+
+- `BinaryHarness` launches a compiled plugin, reads `PORT=<n>`, dials loopback TCP, and stops it with
+  SIGTERM, then SIGKILL at `ShutdownTimeout`. On Unix it signals the plugin's process group
+  (`binary_process_*.go`), so plugins behind a launcher script are stopped too.
+- `RunConformanceOnAddress`, `RunConformanceWithConn`, and the eleven `Run*ConformanceWithConn` runners
+  drive the same scenarios over any connection. Use `requireConn` / `checkConn` for a new conn runner.
+- `testdata/mockplugin` is the test binary; its `--mode` flag selects failure modes and `--pid-file`
+  lets tests assert the process is gone.
+
 ### Mock Plugin System (`mock_plugin.go`)
 
 **Configurable Mock Implementation**:

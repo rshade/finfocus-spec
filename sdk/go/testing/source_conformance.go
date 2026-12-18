@@ -19,11 +19,16 @@ import (
 	"fmt"
 	"testing"
 
+	"google.golang.org/grpc"
+
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
 
-// sourceConformanceProvider is the provider every source conformance lookup names.
-const sourceConformanceProvider = "custom"
+const (
+	// sourceConformanceProvider is the provider every source conformance lookup names.
+	sourceConformanceProvider      = "custom"
+	sourceScenarioCoverageMapValid = "coverage_map_valid"
+)
 
 // sourceScenario is one check of a source service, run as a subtest.
 type sourceScenario struct {
@@ -82,12 +87,50 @@ func runSourceConformance[C any, Resp any](
 	t.Helper()
 	harness.Start(t)
 	defer harness.Stop()
+	runSourceConformanceWithClient(t, harness.client, send, check)
+}
+
+// runSourceConformanceWithClient runs the shared batch scenarios against client.
+func runSourceConformanceWithClient[C any, Resp any](
+	t *testing.T,
+	client C,
+	send func(ctx context.Context, client C, items []*pbc.ProductLookup) (Resp, error),
+	check func(items []*pbc.ProductLookup, resp Resp) error,
+) {
+	t.Helper()
 	runSourceScenarios(t, sourceConformanceScenarios(
 		func(ctx context.Context, items []*pbc.ProductLookup) (Resp, error) {
-			return send(ctx, harness.client, items)
+			return send(ctx, client, items)
 		},
 		check,
 	))
+}
+
+// runServedCoverageCheck validates the coverage map a source serves through
+// GetPluginInfo. A source that does not implement GetPluginInfo, or serves no map, is
+// skipped; advertising coverage is optional.
+func runServedCoverageCheck(
+	t *testing.T,
+	conn grpc.ClientConnInterface,
+	coverage func(*pbc.GetPluginInfoResponse) map[string]*pbc.ProviderResources,
+	validate func(map[string]*pbc.ProviderResources) error,
+) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(context.Background(), pluginInfoTimeout)
+	defer cancel()
+	info, implemented, err := readPluginInfo(ctx, connPluginInfo(conn))
+	if err == nil && (!implemented || len(coverage(info)) == 0) {
+		return
+	}
+	t.Run(sourceScenarioCoverageMapValid, func(t *testing.T) {
+		if err != nil {
+			t.Error(err)
+			return
+		}
+		if valErr := validate(coverage(info)); valErr != nil {
+			t.Error(valErr)
+		}
+	})
 }
 
 // runSourceScenarios runs each scenario as a subtest under the commitment scenario timeout.

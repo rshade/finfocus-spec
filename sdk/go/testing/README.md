@@ -2061,3 +2061,26 @@ No advertised-limit-plus-one allocation or vendor-specific template is required.
 Shared ValidateParseRequest performs no filesystem I/O. WithParseResource clones neutral fixture descriptors;
 WithMockParseLimits controls small boundary cases. WithParseExpiration models a changing dependency, clones its
 callback timestamp, and requires a concurrency-safe callback when shared. Ordinary pure-input mock results have no expiry.
+
+## Black-Box TCP & Binary Conformance
+
+Use `RunBinaryConformance`, `RunConformanceOnAddress`, `RunConformanceWithConn`, or `BinaryHarness` when certifying
+compiled plugin binaries (including non-Go binaries implementing [PLUGIN_STARTUP_PROTOCOL.md](../../../docs/PLUGIN_STARTUP_PROTOCOL.md))
+or already-running TCP endpoints over `grpc.ClientConnInterface`:
+
+```go
+result, err := plugintesting.RunBinaryConformance(
+    plugintesting.BinaryConfig{
+        BinaryPath: "./my-plugin",
+    },
+    plugintesting.ConformanceLevelStandard,
+    plugintesting.WithExpectedName("my-plugin"),
+)
+```
+
+For optional services over the same binary or TCP connection, call the `Run*ConformanceWithConn` helpers
+(`RunPolicySourceConformanceWithConn`, `RunCostEventSourceConformanceWithConn`, `RunScorerConformanceWithConn`,
+`RunAllocatorConformanceWithConn`, `RunCostParseConformanceWithConn`, `RunUsageSourceConformanceWithConn`,
+`RunContractCommitmentConformanceWithConn`, `RunInvoiceDatasetConformanceWithConn`,
+`RunLicenseEntitlementConformanceWithConn`, `RunSupportLifecycleSourceConformanceWithConn`,
+`RunVulnerabilitySourceConformanceWithConn`). See [docs/conformance.md](../../../docs/conformance.md) for full details.
