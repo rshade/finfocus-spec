@@ -1616,6 +1616,9 @@ parallel subtests complete.
   through both stacks. Go only checks that the error text contains the last segment of `field`, so pick
   cases whose Go message names it (a zero-width prediction interval does not).
 - Python capability inference uses overridden methods only; it does not add Go's four base cost capabilities.
+- `_wire.deserializer` is the Python counterpart of Go's `parse_codec.go`: a `ParseRequest` whose raw bytes carry
+  both `input` members has the oneof cleared. `testing.conformance(sample_resource=...)` sends the descriptor to
+  the bridge in `Request`, which passes `WithSampleResource`.
 - `MockPlugin` wraps every RPC of every service (`services.METHODS`) in a `Mock`; `loopback(plugin, service=...)`
   yields the generated stub.
 - Tests are split by layer: `test_plugin.py` (core), `test_batch.py`, `test_observability.py`, `test_client.py`,

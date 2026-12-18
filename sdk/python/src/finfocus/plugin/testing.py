@@ -6,6 +6,8 @@ from unittest.mock import Mock
 import grpc
 from google.protobuf.message_factory import GetMessageClass
 
+from finfocus.v1 import costsource_pb2 as pb
+
 from . import Plugin, plugin_info
 from .server import running
 from .services import METHODS, STUBS
@@ -44,8 +46,11 @@ def loopback(plugin: Plugin, service="CostSourceService"):
         yield STUBS[service](channel)
 
 
-def conformance(*, address=None, command=None, level="basic", timeout=120):
-    """Run the Go suite against an isolated test plugin. Standard probes can change state."""
+def conformance(*, address=None, command=None, level="basic", timeout=120, sample_resource=None):
+    """Run the Go suite against an isolated test plugin. Standard probes can change state.
+
+    sample_resource is the ResourceDescriptor the suite sends in place of Go's default one.
+    """
     import json
     import subprocess
 
@@ -53,6 +58,8 @@ def conformance(*, address=None, command=None, level="basic", timeout=120):
 
     if bool(address) == bool(command) or isinstance(command, str):
         raise ValueError("provide one address or an executable argument list")
+    if sample_resource is not None and not isinstance(sample_resource, pb.ResourceDescriptor):
+        raise TypeError("sample_resource must be a ResourceDescriptor")
     # Use a dedicated process. A plugin in this interpreter can call the rules
     # worker while conformance is waiting for its RPCs.
     payload = json.dumps(
@@ -61,6 +68,7 @@ def conformance(*, address=None, command=None, level="basic", timeout=120):
             "Format": level,
             "Data": (address or "").encode(),
             "Tokens": list(command or []),
+            "Request": b"" if sample_resource is None else sample_resource.SerializeToString(),
         },
         default=_encode,
     )

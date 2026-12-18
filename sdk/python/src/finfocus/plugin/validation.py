@@ -263,16 +263,29 @@ def focus_errors(record):
     return invoke("focus_errors", record)
 
 
-def checked(fn):
-    """Validate an RPC with Go request and response rules before crossing the wire."""
-    from functools import wraps
+def checked(fn=None, *, metadata=None):
+    """Validate an RPC with Go request and response rules before crossing the wire.
+
+    Parse requests are checked against the parser limits in metadata. Without it, the
+    decorated object's own GetPluginInfo metadata is used, as Go's server does.
+    """
+    from functools import partial, wraps
 
     import grpc
+
+    if fn is None:
+        return partial(checked, metadata=metadata)
+
+    def advertised(self, request, context):
+        if metadata is not None or request.DESCRIPTOR.full_name != "finfocus.v1.ParseRequest":
+            return metadata
+        info = getattr(self, "GetPluginInfo", None)
+        return info(pb.GetPluginInfoRequest(), context).metadata if callable(info) else None
 
     @wraps(fn)
     def handler(self, request, context):
         try:
-            validate(request)
+            validate(request, metadata=advertised(self, request, context))
         except ValidationError as error:
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, str(error))
         response = fn(self, request, context)
