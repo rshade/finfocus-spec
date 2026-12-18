@@ -202,6 +202,8 @@ pricing, manifests, plan changes, pagination, lifecycle merges, policy packing, 
   implementations. Only the rules in [the shared cases](tests/cases.json) are checked for agreement.
 - Recommendation scoring and policy evaluation have pack, unpack and limit helpers only. The next
   candidates per #732 are typed scorer and policy builders plus their mocks.
+- Wheels exist for Linux x86-64, Linux arm64 and macOS arm64 only. Other platforms need Go to
+  build the embedded rules helper from source.
 
 The CostSource example passes Go's Basic conformance over TCP. `MockPlugin` answers every RPC
 of every service. Each plugin author is responsible for the business logic and
@@ -218,3 +220,7 @@ Run `make generate` after protobuf edits and check in regenerated bindings and t
 Update the service catalog, typed methods, capability mapping, and fixtures for new RPCs.
 CI checks generated drift, installs the wheel and exercises every RPC. Keep region currency
 codes aligned with `sdk/go/currency` and generator minimum versions aligned with wheel dependencies.
+
+The [wheel workflow](../../.github/workflows/python-wheels.yml) builds Linux x86-64,
+Linux arm64 and macOS arm64 wheels. Publication requires a matching version tag, explicit
+workflow dispatch with publishing enabled, and PyPI trusted publishing for the `pypi` environment.

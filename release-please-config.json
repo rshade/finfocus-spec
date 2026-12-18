@@ -38,6 +38,10 @@
         },
         {
           "type": "generic",
+          "path": "sdk/python/pyproject.toml"
+        },
+        {
+          "type": "generic",
           "path": "sdk/go/pluginsdk/version.go",
           "pattern": "const SpecVersion = \"{version}\""
         }
