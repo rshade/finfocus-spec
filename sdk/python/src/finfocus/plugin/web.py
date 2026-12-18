@@ -4,6 +4,7 @@ import json
 import struct
 from http import HTTPStatus
 from http.client import HTTPConnection, HTTPSConnection, IncompleteRead
+from itertools import islice
 from urllib.parse import quote, unquote, urlsplit
 
 import grpc
@@ -20,6 +21,7 @@ _WEB = "application/grpc-web+proto"
 _JSON = "application/json"
 _LIMIT = 16 * 1024 * 1024
 _STATUS = {
+    1: 499,
     3: 400,
     4: 504,
     5: 404,
@@ -41,14 +43,25 @@ def _frame(payload, kind=0):
 
 
 def _frames(data):
-    while data:
-        if len(data) < 5:
+    offset = 0
+    while offset < len(data):
+        if len(data) - offset < 5:
             raise ValueError("truncated frame")
-        kind, size = struct.unpack_from(">BI", data)
-        if kind not in (0, 128) or size > len(data) - 5:
+        kind, size = struct.unpack_from(">BI", data, offset)
+        offset += 5
+        if kind not in (0, 128) or size > len(data) - offset:
             raise ValueError("invalid frame")
-        yield kind, data[5 : 5 + size]
-        data = data[5 + size :]
+        yield kind, data[offset : offset + size]
+        offset += size
+
+
+def _code_name(code):
+    return "canceled" if code is grpc.StatusCode.CANCELLED else code.name.lower()
+
+
+def _status_line(status):
+    phrase = "Client Closed Request" if status == 499 else HTTPStatus(status).phrase
+    return f"{status} {phrase}"
 
 
 def _trailer(code=0, message=""):
@@ -139,18 +152,16 @@ class RESTGateway:
         return (
             _STATUS.get(number, 500),
             _JSON,
-            json.dumps({"code": code.name.lower(), "message": details}).encode(),
+            json.dumps({"code": _code_name(code), "message": details}).encode(),
         )
 
     def __call__(self, env, start_response):
-        try:
-            length = int(env.get("CONTENT_LENGTH") or 0)
-        except ValueError:
-            length = -1
         if env["REQUEST_METHOD"] != "POST":
-            status, ctype, payload = 405, _JSON, b"{}"
-        elif not 0 <= length <= _LIMIT:
-            status, ctype, payload = 413, _JSON, b"{}"
+            body, status = None, 405
+        else:
+            body, status = _read_body(env)
+        if body is None:
+            ctype, payload = _JSON, b"{}"
         else:
             headers = (
                 (key[5:].replace("_", "-"), value)
@@ -159,15 +170,40 @@ class RESTGateway:
             )
             status, ctype, payload = self.dispatch(
                 env["PATH_INFO"],
-                env["wsgi.input"].read(length),
+                body,
                 content_type=env.get("CONTENT_TYPE", _JSON).split(";")[0],
                 headers=headers,
             )
         start_response(
-            f"{status} {HTTPStatus(status).phrase}",
+            _status_line(status),
             [("Content-Type", ctype), ("Content-Length", str(len(payload)))],
         )
         return [payload]
+
+
+def _read_body(env):
+    """Return the request body and None, or None and the HTTP status rejecting the request."""
+    stream = env["wsgi.input"]
+    if env.get("CONTENT_LENGTH"):
+        try:
+            length = int(env["CONTENT_LENGTH"])
+        except ValueError:
+            length = -1
+        if not 0 <= length <= _LIMIT:
+            return None, 413
+        return stream.read(length), None
+    if not env.get("wsgi.input_terminated"):
+        return None, 411
+    chunks, size = [], 0
+    while size <= _LIMIT:
+        chunk = stream.read(_LIMIT + 1 - size)
+        if not chunk:
+            break
+        chunks.append(chunk)
+        size += len(chunk)
+    if size > _LIMIT:
+        return None, 413
+    return b"".join(chunks), None
 
 
 class WebClient(Client):
@@ -240,6 +276,8 @@ def _http_error(reply, data):
     if not isinstance(failure, dict):
         failure = {}
     name, message = failure.get("code"), failure.get("message")
+    if name == "canceled":
+        name = "cancelled"
     code = grpc.StatusCode.__members__.get(
         name.upper() if isinstance(name, str) else "", grpc.StatusCode.UNKNOWN
     )
@@ -254,7 +292,9 @@ def _unary_result(reply, data, result, web):
     if not data and reply.getheader("grpc-status") is not None:
         _check_status({key.lower(): value for key, value in reply.getheaders()})
         raise WebError(grpc.StatusCode.INTERNAL, "invalid unary response")
-    frames = list(_frames(data))
+    frames = list(islice(_frames(data), 3))
+    if len(frames) > 2:
+        raise WebError(grpc.StatusCode.INTERNAL, "invalid unary response")
     if not frames or frames[-1][0] != 128:
         raise WebError(grpc.StatusCode.UNKNOWN, "missing trailers")
     _check_status(
