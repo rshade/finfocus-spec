@@ -1,3 +1,4 @@
+import hashlib
 import json
 import subprocess
 import sys
@@ -7,8 +8,8 @@ import grpc
 import pytest
 from google.protobuf.json_format import ParseDict
 
-from finfocus.plugin import Client, Plugin, domain, metadata, plugin_info
-from finfocus.plugin.builders import FocusRecordBuilder, request, response
+from finfocus.plugin import Client, Plugin, _rules, domain, metadata, plugin_info
+from finfocus.plugin.builders import FocusRecordBuilder, recommendation, request, response
 from finfocus.plugin.server import running
 from finfocus.plugin.services import CAPABILITIES
 from finfocus.plugin.validation import ValidationError, focus_errors
@@ -72,6 +73,47 @@ def test_cli_manifest_validates(tmp_path):
         timeout=10,
     )
     domain.validate_manifest(json.loads(path.read_text()))
+
+
+def test_growth_overflow_is_a_rule_error():
+    assert domain.apply_growth(100, enums.GROWTH_TYPE_LINEAR, 0.1, 2) == 120
+    pid = _rules._worker.pid
+    with pytest.raises(ValueError, match="overflow"):
+        domain.apply_growth(100, enums.GROWTH_TYPE_EXPONENTIAL, 0.1, 10000)
+    assert domain.apply_growth(100, enums.GROWTH_TYPE_LINEAR, 0.1, 2) == 120
+    assert _rules._worker.pid == pid
+
+
+def test_jsonld_hashes_personal_and_requester_values():
+    def digest(value):
+        return "sha256:" + hashlib.sha256(value.encode()).hexdigest()
+
+    note = "Ask alice@example.com"
+    details = '[{"Type":"User","Name":"Alice","Email":"alice@example.com"}]'
+    rec = pb.Recommendation(id="r1", description=note)
+    cost = focus_pb2.FocusCostRecord(requester_details=details)
+
+    def render(**options):
+        rec_out, cost_out = (domain.jsonld(r, **options) for r in (rec, cost))
+        lines = [json.loads(line) for line in domain.ndjson([rec, cost], **options)]
+        assert lines == [rec_out, cost_out]
+        return rec_out, cost_out
+
+    rec_out, cost_out = render()
+    assert rec_out["description"] == digest(note)
+    assert cost_out["requesterDetailsHash"] == digest(details)
+    assert "requesterDetails" not in cost_out
+    assert "alice" not in json.dumps([rec_out, cost_out]).lower()
+
+    rec_out, cost_out = render(raw_personal=True)
+    assert rec_out["description"] == note
+    assert cost_out["requesterDetailsHash"] == digest(details)
+    assert "requesterDetails" not in cost_out
+
+    rec_out, cost_out = render(raw_requester=True)
+    assert rec_out["description"] == digest(note)
+    assert cost_out["requesterDetails"] == details
+    assert "requesterDetailsHash" not in cost_out
 
 
 def test_domain_helpers():
@@ -154,6 +196,20 @@ def test_focus_rules():
     assert len(focus_errors(focus_pb2.FocusCostRecord())) > 1
     with pytest.raises(ValidationError):
         FocusRecordBuilder().set(billed_cost=0).build()
+
+
+def test_recommendation_builder():
+    fields = {
+        "id": "r1",
+        "category": pb.RECOMMENDATION_CATEGORY_COST,
+        "action_type": pb.RECOMMENDATION_ACTION_TYPE_RIGHTSIZE,
+        "resource": pb.ResourceRecommendationInfo(id="vm-1", provider="custom", resource_type="vm"),
+        "impact": pb.RecommendationImpact(estimated_savings=10, currency="USD"),
+    }
+    assert recommendation(**fields).id == "r1"
+    fields["impact"] = pb.RecommendationImpact(estimated_savings=-5, currency="USD")
+    with pytest.raises(ValidationError, match="estimated_savings"):
+        recommendation(**fields)
 
 
 def test_limits():

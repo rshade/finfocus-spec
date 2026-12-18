@@ -115,6 +115,7 @@ Use `run(plugin)` for CLI support. Return its exit code with `raise SystemExit(r
 The commands `info`, `manifest`, and `validate-config` use the Go SDK's CLI on the
 reported info. Set `FINFOCUS_PLUGIN_PORT` or pass `--port` to choose a listening port.
 The CLI reads `FINFOCUS_LOG_LEVEL`, `FINFOCUS_LOG_FORMAT`, and `FINFOCUS_LOG_FILE`.
+Calling `configure_logging` again replaces the handler it added and keeps your own handlers.
 For Prometheus, install the `metrics` extra, pass `metrics=Metrics()` from
 `finfocus.plugin.observability` and wrap the server in `with metrics.listen(9090):`.
 Handlers read call credentials and the trace ID with `metadata.credentials(context)` and
@@ -153,6 +154,8 @@ For HTTP use `finfocus.plugin.web.WebClient(url, protocol="connect")` or
 `protocol="grpc-web"`. Mount `RESTGateway(client)` as a WSGI application. It routes
 unary POST requests to paths such as `/finfocus.v1.CostSourceService/GetPluginInfo`.
 The gateway accepts JSON, protobuf and binary gRPC-Web. Forwarding call headers is opt-in.
+A request needs a `Content-Length`, unless the WSGI server marks a chunked body complete with
+`wsgi.input_terminated`; otherwise the gateway answers 411. Bodies over 16 MiB get 413.
 WSGI normalizes underscores and hyphens in header names. Use gRPC directly for names that
 must distinguish those characters.
 
