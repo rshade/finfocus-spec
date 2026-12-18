@@ -24,9 +24,10 @@ _sym_db = _symbol_database.Default()
 
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 from finfocus.v1 import costsource_pb2 as finfocus_dot_v1_dot_costsource__pb2
+from finfocus.v1 import options_pb2 as finfocus_dot_v1_dot_options__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x17\x66infocus/v1/usage.proto\x12\x0b\x66infocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1c\x66infocus/v1/costsource.proto\"\xa6\x02\n\x0fGetStatsRequest\x12\x14\n\x05scope\x18\x01 \x01(\tR\x05scope\x12\x30\n\x05start\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05start\x12,\n\x03\x65nd\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x03\x65nd\x12\x46\n\x08selector\x18\x04 \x03(\x0b\x32*.finfocus.v1.GetStatsRequest.SelectorEntryR\x08selector\x12\x18\n\x07metrics\x18\x05 \x03(\tR\x07metrics\x1a;\n\rSelectorEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\xc4\x01\n\x10GetStatsResponse\x12)\n\x04rows\x18\x01 \x03(\x0b\x32\x15.finfocus.v1.UsageRowR\x04rows\x12=\n\tpriceable\x18\x02 \x03(\x0b\x32\x1f.finfocus.v1.ResourceDescriptorR\tpriceable\x12*\n\x04mode\x18\x03 \x01(\x0e\x32\x16.finfocus.v1.StatsModeR\x04mode\x12\x1a\n\x08warnings\x18\x04 \x03(\tR\x08warnings\"\xc8\x01\n\x08UsageRow\x12<\n\x07subject\x18\x01 \x03(\x0b\x32\".finfocus.v1.UsageRow.SubjectEntryR\x07subject\x12\x16\n\x06metric\x18\x02 \x01(\tR\x06metric\x12\x16\n\x06\x61mount\x18\x03 \x01(\x01R\x06\x61mount\x12\x12\n\x04unit\x18\x04 \x01(\tR\x04unit\x1a:\n\x0cSubjectEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01*[\n\tStatsMode\x12\x1a\n\x16STATS_MODE_UNSPECIFIED\x10\x00\x12\x17\n\x13STATS_MODE_RUN_RATE\x10\x01\x12\x19\n\x15STATS_MODE_HISTORICAL\x10\x02\x32]\n\x12UsageSourceService\x12G\n\x08GetStats\x12\x1c.finfocus.v1.GetStatsRequest\x1a\x1d.finfocus.v1.GetStatsResponseB\xa8\x01\n\x0f\x63om.finfocus.v1B\nUsageProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x17\x66infocus/v1/usage.proto\x12\x0b\x66infocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1c\x66infocus/v1/costsource.proto\x1a\x19\x66infocus/v1/options.proto\"\xa6\x02\n\x0fGetStatsRequest\x12\x14\n\x05scope\x18\x01 \x01(\tR\x05scope\x12\x30\n\x05start\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05start\x12,\n\x03\x65nd\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x03\x65nd\x12\x46\n\x08selector\x18\x04 \x03(\x0b\x32*.finfocus.v1.GetStatsRequest.SelectorEntryR\x08selector\x12\x18\n\x07metrics\x18\x05 \x03(\tR\x07metrics\x1a;\n\rSelectorEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\xc4\x01\n\x10GetStatsResponse\x12)\n\x04rows\x18\x01 \x03(\x0b\x32\x15.finfocus.v1.UsageRowR\x04rows\x12=\n\tpriceable\x18\x02 \x03(\x0b\x32\x1f.finfocus.v1.ResourceDescriptorR\tpriceable\x12*\n\x04mode\x18\x03 \x01(\x0e\x32\x16.finfocus.v1.StatsModeR\x04mode\x12\x1a\n\x08warnings\x18\x04 \x03(\tR\x08warnings\"\xc8\x01\n\x08UsageRow\x12<\n\x07subject\x18\x01 \x03(\x0b\x32\".finfocus.v1.UsageRow.SubjectEntryR\x07subject\x12\x16\n\x06metric\x18\x02 \x01(\tR\x06metric\x12\x16\n\x06\x61mount\x18\x03 \x01(\x01R\x06\x61mount\x12\x12\n\x04unit\x18\x04 \x01(\tR\x04unit\x1a:\n\x0cSubjectEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01*[\n\tStatsMode\x12\x1a\n\x16STATS_MODE_UNSPECIFIED\x10\x00\x12\x17\n\x13STATS_MODE_RUN_RATE\x10\x01\x12\x19\n\x15STATS_MODE_HISTORICAL\x10\x02\x32\x66\n\x12UsageSourceService\x12P\n\x08GetStats\x12\x1c.finfocus.v1.GetStatsRequest\x1a\x1d.finfocus.v1.GetStatsResponse\"\x07\x90\x02\x02\xe0\xe4\x18\x0e\x42\xa8\x01\n\x0f\x63om.finfocus.v1B\nUsageProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -38,18 +39,20 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['_GETSTATSREQUEST_SELECTORENTRY']._serialized_options = b'8\001'
   _globals['_USAGEROW_SUBJECTENTRY']._loaded_options = None
   _globals['_USAGEROW_SUBJECTENTRY']._serialized_options = b'8\001'
-  _globals['_STATSMODE']._serialized_start=802
-  _globals['_STATSMODE']._serialized_end=893
-  _globals['_GETSTATSREQUEST']._serialized_start=104
-  _globals['_GETSTATSREQUEST']._serialized_end=398
-  _globals['_GETSTATSREQUEST_SELECTORENTRY']._serialized_start=339
-  _globals['_GETSTATSREQUEST_SELECTORENTRY']._serialized_end=398
-  _globals['_GETSTATSRESPONSE']._serialized_start=401
-  _globals['_GETSTATSRESPONSE']._serialized_end=597
-  _globals['_USAGEROW']._serialized_start=600
-  _globals['_USAGEROW']._serialized_end=800
-  _globals['_USAGEROW_SUBJECTENTRY']._serialized_start=742
-  _globals['_USAGEROW_SUBJECTENTRY']._serialized_end=800
-  _globals['_USAGESOURCESERVICE']._serialized_start=895
-  _globals['_USAGESOURCESERVICE']._serialized_end=988
+  _globals['_USAGESOURCESERVICE'].methods_by_name['GetStats']._loaded_options = None
+  _globals['_USAGESOURCESERVICE'].methods_by_name['GetStats']._serialized_options = b'\220\002\002\340\344\030\016'
+  _globals['_STATSMODE']._serialized_start=829
+  _globals['_STATSMODE']._serialized_end=920
+  _globals['_GETSTATSREQUEST']._serialized_start=131
+  _globals['_GETSTATSREQUEST']._serialized_end=425
+  _globals['_GETSTATSREQUEST_SELECTORENTRY']._serialized_start=366
+  _globals['_GETSTATSREQUEST_SELECTORENTRY']._serialized_end=425
+  _globals['_GETSTATSRESPONSE']._serialized_start=428
+  _globals['_GETSTATSRESPONSE']._serialized_end=624
+  _globals['_USAGEROW']._serialized_start=627
+  _globals['_USAGEROW']._serialized_end=827
+  _globals['_USAGEROW_SUBJECTENTRY']._serialized_start=769
+  _globals['_USAGEROW_SUBJECTENTRY']._serialized_end=827
+  _globals['_USAGESOURCESERVICE']._serialized_start=922
+  _globals['_USAGESOURCESERVICE']._serialized_end=1024
 # @@protoc_insertion_point(module_scope)

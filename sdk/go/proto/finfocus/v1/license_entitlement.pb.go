@@ -294,7 +294,7 @@ var File_finfocus_v1_license_entitlement_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_license_entitlement_proto_rawDesc = "" +
 	"\n" +
-	"%finfocus/v1/license_entitlement.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17finfocus/v1/enums.proto\"\xb2\x02\n" +
+	"%finfocus/v1/license_entitlement.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17finfocus/v1/enums.proto\x1a\x19finfocus/v1/options.proto\"\xb2\x02\n" +
 	"\x12LicenseEntitlement\x12\x1c\n" +
 	"\tpublisher\x18\x01 \x01(\tR\tpublisher\x12\x18\n" +
 	"\aproduct\x18\x02 \x01(\tR\aproduct\x12\x18\n" +
@@ -319,9 +319,9 @@ const file_finfocus_v1_license_entitlement_proto_rawDesc = "" +
 	"\fentitlements\x18\x01 \x03(\v2\x1f.finfocus.v1.LicenseEntitlementR\fentitlements\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n" +
 	"\vtotal_count\x18\x03 \x01(\x05R\n" +
-	"totalCount2\x94\x01\n" +
-	"\x1fLicenseEntitlementSourceService\x12q\n" +
-	"\x16GetLicenseEntitlements\x12*.finfocus.v1.GetLicenseEntitlementsRequest\x1a+.finfocus.v1.GetLicenseEntitlementsResponseB\xb5\x01\n" +
+	"totalCount2\x9d\x01\n" +
+	"\x1fLicenseEntitlementSourceService\x12z\n" +
+	"\x16GetLicenseEntitlements\x12*.finfocus.v1.GetLicenseEntitlementsRequest\x1a+.finfocus.v1.GetLicenseEntitlementsResponse\"\a\xe0\xe4\x18\x16\x90\x02\x02B\xb5\x01\n" +
 	"\x0fcom.finfocus.v1B\x17LicenseEntitlementProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (
@@ -363,6 +363,7 @@ func file_finfocus_v1_license_entitlement_proto_init() {
 		return
 	}
 	file_finfocus_v1_enums_proto_init()
+	file_finfocus_v1_options_proto_init()
 	file_finfocus_v1_license_entitlement_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

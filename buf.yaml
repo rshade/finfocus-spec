@@ -13,6 +13,9 @@ breaking:
     # go_package path changes are not wire-breaking - they only affect Go import paths.
     # Existing gRPC clients continue to work. Ignored for connect-go support (PR #223).
     - FILE_SAME_GO_PACKAGE
+    # idempotency_level only tells clients which RPCs are safe to retry. Adding IDEMPOTENT
+    # changes no message or method, and Connect sends GET only for NO_SIDE_EFFECTS.
+    - RPC_SAME_IDEMPOTENCY_LEVEL
   # Ignore project rename from pulumicost to finfocus (035-project-rename-finfocus).
   # These files were moved from pulumicost/v1/ to finfocus/v1/ with package name changes.
   # finfocus/v1/focus.proto is checked: the FOCUS 1.2 renames (PR #99) are long released.

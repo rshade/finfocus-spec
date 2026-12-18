@@ -53,23 +53,26 @@ const (
 var (
 	pluginRegistryServiceDiscoverPluginsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_registry_proto.Services().ByName("PluginRegistryService").Methods().ByName("DiscoverPlugins"),
-			Procedure:  PluginRegistryServiceDiscoverPluginsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_registry_proto.Services().ByName("PluginRegistryService").Methods().ByName("DiscoverPlugins"),
+			Procedure:        PluginRegistryServiceDiscoverPluginsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	pluginRegistryServiceGetPluginManifestSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_registry_proto.Services().ByName("PluginRegistryService").Methods().ByName("GetPluginManifest"),
-			Procedure:  PluginRegistryServiceGetPluginManifestProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_registry_proto.Services().ByName("PluginRegistryService").Methods().ByName("GetPluginManifest"),
+			Procedure:        PluginRegistryServiceGetPluginManifestProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	pluginRegistryServiceValidatePluginSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_registry_proto.Services().ByName("PluginRegistryService").Methods().ByName("ValidatePlugin"),
-			Procedure:  PluginRegistryServiceValidatePluginProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_registry_proto.Services().ByName("PluginRegistryService").Methods().ByName("ValidatePlugin"),
+			Procedure:        PluginRegistryServiceValidatePluginProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	pluginRegistryServiceInstallPluginSpec = sync.OnceValue(func() connect.Spec {
@@ -95,16 +98,18 @@ var (
 	})
 	pluginRegistryServiceListInstalledPluginsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_registry_proto.Services().ByName("PluginRegistryService").Methods().ByName("ListInstalledPlugins"),
-			Procedure:  PluginRegistryServiceListInstalledPluginsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_registry_proto.Services().ByName("PluginRegistryService").Methods().ByName("ListInstalledPlugins"),
+			Procedure:        PluginRegistryServiceListInstalledPluginsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	pluginRegistryServiceCheckPluginHealthSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_registry_proto.Services().ByName("PluginRegistryService").Methods().ByName("CheckPluginHealth"),
-			Procedure:  PluginRegistryServiceCheckPluginHealthProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_registry_proto.Services().ByName("PluginRegistryService").Methods().ByName("CheckPluginHealth"),
+			Procedure:        PluginRegistryServiceCheckPluginHealthProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

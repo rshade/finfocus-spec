@@ -46,9 +46,10 @@ const (
 var (
 	licenseEntitlementSourceServiceGetLicenseEntitlementsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_license_entitlement_proto.Services().ByName("LicenseEntitlementSourceService").Methods().ByName("GetLicenseEntitlements"),
-			Procedure:  LicenseEntitlementSourceServiceGetLicenseEntitlementsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_license_entitlement_proto.Services().ByName("LicenseEntitlementSourceService").Methods().ByName("GetLicenseEntitlements"),
+			Procedure:        LicenseEntitlementSourceServiceGetLicenseEntitlementsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

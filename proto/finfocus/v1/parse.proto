@@ -18,6 +18,7 @@ package finfocus.v1;
 import "finfocus/v1/costsource.proto";
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "finfocus/v1/options.proto";
 
 option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
 
@@ -31,7 +32,10 @@ option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pb
 // advertised bytes. UNIMPLEMENTED: parsing is not implemented by this plugin.
 service CostParseService {
   // Parse returns the full result; streaming is not supported in this version.
-  rpc Parse(ParseRequest) returns (ParseResponse);
+  rpc Parse(ParseRequest) returns (ParseResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_COST_PARSE;
+  }
 }
 
 // ParseRequest selects exactly one input and an advertised format.

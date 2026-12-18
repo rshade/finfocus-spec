@@ -45,9 +45,10 @@ const (
 var (
 	usageSourceServiceGetStatsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_usage_proto.Services().ByName("UsageSourceService").Methods().ByName("GetStats"),
-			Procedure:  UsageSourceServiceGetStatsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_usage_proto.Services().ByName("UsageSourceService").Methods().ByName("GetStats"),
+			Procedure:        UsageSourceServiceGetStatsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

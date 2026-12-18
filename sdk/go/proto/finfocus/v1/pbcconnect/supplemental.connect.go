@@ -52,23 +52,26 @@ const (
 var (
 	supplementalDatasetServiceGetContractCommitmentsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_supplemental_proto.Services().ByName("SupplementalDatasetService").Methods().ByName("GetContractCommitments"),
-			Procedure:  SupplementalDatasetServiceGetContractCommitmentsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_supplemental_proto.Services().ByName("SupplementalDatasetService").Methods().ByName("GetContractCommitments"),
+			Procedure:        SupplementalDatasetServiceGetContractCommitmentsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	supplementalDatasetServiceGetBillingPeriodsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_supplemental_proto.Services().ByName("SupplementalDatasetService").Methods().ByName("GetBillingPeriods"),
-			Procedure:  SupplementalDatasetServiceGetBillingPeriodsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_supplemental_proto.Services().ByName("SupplementalDatasetService").Methods().ByName("GetBillingPeriods"),
+			Procedure:        SupplementalDatasetServiceGetBillingPeriodsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	supplementalDatasetServiceGetInvoiceDetailsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_supplemental_proto.Services().ByName("SupplementalDatasetService").Methods().ByName("GetInvoiceDetails"),
-			Procedure:  SupplementalDatasetServiceGetInvoiceDetailsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_supplemental_proto.Services().ByName("SupplementalDatasetService").Methods().ByName("GetInvoiceDetails"),
+			Procedure:        SupplementalDatasetServiceGetInvoiceDetailsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

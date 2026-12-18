@@ -10,9 +10,9 @@ import pytest
 
 from finfocus.plugin import AsyncClient, Client, metadata
 from finfocus.plugin.builders import request, response
-from finfocus.plugin.client import _UNPAGED_BY_DEFAULT, _WRITES, PaginationError
+from finfocus.plugin.client import _UNPAGED_BY_DEFAULT, PaginationError
 from finfocus.plugin.server import running
-from finfocus.plugin.services import METHODS, PAGES, SERVICES
+from finfocus.plugin.services import METHODS, PAGES, SERVICES, WRITES
 from finfocus.plugin.testing import MockPlugin
 from finfocus.v1 import costsource_pb2 as pb
 
@@ -179,7 +179,7 @@ def test_web_rejects_credentials_http_would_rename():
         WebClient("http://127.0.0.1:9", credentials={"api_key": "demo"}).supports()
 
 
-@pytest.mark.parametrize("method", sorted(_WRITES))
+@pytest.mark.parametrize("method", sorted(WRITES))
 def test_retries_skip_writes(method):
     mock = MockPlugin()
     calls = []
@@ -264,8 +264,8 @@ _RETRIED = {
 
 
 def test_hand_kept_method_sets():
-    assert _WRITES == {"DismissRecommendation", "InstallPlugin", "UpdatePlugin", "RemovePlugin"}
-    assert not _WRITES & _RETRIED and _WRITES | _RETRIED == set(METHODS)
+    assert WRITES == {"DismissRecommendation", "InstallPlugin", "UpdatePlugin", "RemovePlugin"}
+    assert not WRITES & _RETRIED and WRITES | _RETRIED == set(METHODS)
     assert _UNPAGED_BY_DEFAULT == {"GetActualCost", "GetRecommendations", "GetCarbonEmissions"}
     assert PAGES["ListCostEvents"] == ("cursor", "events")
     assert PAGES["GetActualCost"] == ("page_token", "results")

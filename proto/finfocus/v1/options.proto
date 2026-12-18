@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package finfocus.v1;
+
+import "finfocus/v1/enums.proto";
+import "google/protobuf/descriptor.proto";
+
+option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
+
+extend google.protobuf.MethodOptions {
+  // capability names the PluginCapability a plugin advertises in GetPluginInfo
+  // when it serves this RPC. Hosts may skip the RPC on plugins that advertise
+  // capabilities without it. Unset means no capability gates the RPC (Name,
+  // Supports, GetPluginInfo, observability, and registry RPCs).
+  //
+  // The option only names the gate. Whether an SDK infers the capability, and
+  // whether it needs every RPC that carries it, is SDK policy:
+  // RECOMMENDATION_HISTORY and HISTORICAL_CARBON are declared explicitly, and
+  // INVOICE_DATA covers both GetBillingPeriods and GetInvoiceDetails.
+  //
+  // Every finfocus.v1 RPC also sets idempotency_level: IDEMPOTENT when a
+  // repeated call changes no plugin or host state, so clients may retry it.
+  // RPCs that change state leave it unset.
+  PluginCapability capability = 50764;
+}

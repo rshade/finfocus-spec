@@ -46,9 +46,10 @@ const (
 var (
 	recommendationScorerServiceScoreRecommendationsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_scoring_proto.Services().ByName("RecommendationScorerService").Methods().ByName("ScoreRecommendations"),
-			Procedure:  RecommendationScorerServiceScoreRecommendationsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_scoring_proto.Services().ByName("RecommendationScorerService").Methods().ByName("ScoreRecommendations"),
+			Procedure:        RecommendationScorerServiceScoreRecommendationsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

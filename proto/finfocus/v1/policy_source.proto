@@ -18,6 +18,7 @@ package finfocus.v1;
 option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
 
 import "finfocus/v1/costsource.proto";
+import "finfocus/v1/options.proto";
 
 // PolicySourceService is a price-free source of policy outcomes. A plugin
 // evaluates its own rules; this specification defines no policy language, rule
@@ -26,7 +27,10 @@ import "finfocus/v1/costsource.proto";
 // Same error semantics as SupportLifecycleSourceService.
 service PolicySourceService {
   // EvaluatePolicies answers one result per resource, in order.
-  rpc EvaluatePolicies(EvaluatePoliciesRequest) returns (EvaluatePoliciesResponse);
+  rpc EvaluatePolicies(EvaluatePoliciesRequest) returns (EvaluatePoliciesResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_POLICY_SOURCE;
+  }
 }
 
 message EvaluatePoliciesRequest {

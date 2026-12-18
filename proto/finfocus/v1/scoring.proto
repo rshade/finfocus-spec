@@ -19,6 +19,7 @@ option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pb
 
 import "finfocus/v1/costsource.proto";
 import "google/protobuf/duration.proto";
+import "finfocus/v1/options.proto";
 
 // RecommendationScorerService is implemented by scorer plugins, which rate
 // recommendations that other plugins produced. A scorer adds judgement the
@@ -48,7 +49,10 @@ service RecommendationScorerService {
   // ScoreRecommendations rates each recommendation in the request. Results are
   // index-aligned: results[i] answers recommendations[i]. One failing entry
   // never fails the batch.
-  rpc ScoreRecommendations(ScoreRecommendationsRequest) returns (ScoreRecommendationsResponse);
+  rpc ScoreRecommendations(ScoreRecommendationsRequest) returns (ScoreRecommendationsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_RECOMMENDATION_SCORING;
+  }
 }
 
 // ScoreSignal names one kind of score a scorer can return.

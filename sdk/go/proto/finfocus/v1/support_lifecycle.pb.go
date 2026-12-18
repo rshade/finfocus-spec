@@ -214,7 +214,7 @@ var File_finfocus_v1_support_lifecycle_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_support_lifecycle_proto_rawDesc = "" +
 	"\n" +
-	"#finfocus/v1/support_lifecycle.proto\x12\vfinfocus.v1\x1a\x1cfinfocus/v1/costsource.proto\"O\n" +
+	"#finfocus/v1/support_lifecycle.proto\x12\vfinfocus.v1\x1a\x1cfinfocus/v1/costsource.proto\x1a\x19finfocus/v1/options.proto\"O\n" +
 	"\x1bGetSupportLifecyclesRequest\x120\n" +
 	"\x05items\x18\x01 \x03(\v2\x1a.finfocus.v1.ProductLookupR\x05items\"\x95\x01\n" +
 	"\x16SupportLifecycleResult\x12=\n" +
@@ -222,9 +222,9 @@ const file_finfocus_v1_support_lifecycle_proto_rawDesc = "" +
 	"\x05error\x18\x02 \x01(\v2\x1a.finfocus.v1.ResourceErrorH\x00R\x05errorB\b\n" +
 	"\x06result\"]\n" +
 	"\x1cGetSupportLifecyclesResponse\x12=\n" +
-	"\aresults\x18\x01 \x03(\v2#.finfocus.v1.SupportLifecycleResultR\aresults2\x8c\x01\n" +
-	"\x1dSupportLifecycleSourceService\x12k\n" +
-	"\x14GetSupportLifecycles\x12(.finfocus.v1.GetSupportLifecyclesRequest\x1a).finfocus.v1.GetSupportLifecyclesResponseB\xb3\x01\n" +
+	"\aresults\x18\x01 \x03(\v2#.finfocus.v1.SupportLifecycleResultR\aresults2\x95\x01\n" +
+	"\x1dSupportLifecycleSourceService\x12t\n" +
+	"\x14GetSupportLifecycles\x12(.finfocus.v1.GetSupportLifecyclesRequest\x1a).finfocus.v1.GetSupportLifecyclesResponse\"\a\xe0\xe4\x18\x15\x90\x02\x02B\xb3\x01\n" +
 	"\x0fcom.finfocus.v1B\x15SupportLifecycleProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (
@@ -268,6 +268,7 @@ func file_finfocus_v1_support_lifecycle_proto_init() {
 		return
 	}
 	file_finfocus_v1_costsource_proto_init()
+	file_finfocus_v1_options_proto_init()
 	file_finfocus_v1_support_lifecycle_proto_msgTypes[1].OneofWrappers = []any{
 		(*SupportLifecycleResult_Lifecycle)(nil),
 		(*SupportLifecycleResult_Error)(nil),

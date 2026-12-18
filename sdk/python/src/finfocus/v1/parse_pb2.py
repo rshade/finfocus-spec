@@ -25,9 +25,10 @@ _sym_db = _symbol_database.Default()
 from finfocus.v1 import costsource_pb2 as finfocus_dot_v1_dot_costsource__pb2
 from google.protobuf import struct_pb2 as google_dot_protobuf_dot_struct__pb2
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
+from finfocus.v1 import options_pb2 as finfocus_dot_v1_dot_options__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x17\x66infocus/v1/parse.proto\x12\x0b\x66infocus.v1\x1a\x1c\x66infocus/v1/costsource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb4\x01\n\x0cParseRequest\x12\x16\n\x06\x66ormat\x18\x01 \x01(\tR\x06\x66ormat\x12\x31\n\x05\x66iles\x18\x02 \x01(\x0b\x32\x19.finfocus.v1.ParseFileSetH\x00R\x05\x66iles\x12\x1d\n\troot_path\x18\x03 \x01(\tH\x00R\x08rootPath\x12\x31\n\x07options\x18\x04 \x01(\x0b\x32\x17.google.protobuf.StructR\x07optionsB\x07\n\x05input\"<\n\x0cParseFileSet\x12,\n\x05\x66iles\x18\x01 \x03(\x0b\x32\x16.finfocus.v1.ParseFileR\x05\x66iles\"9\n\tParseFile\x12\x12\n\x04path\x18\x01 \x01(\tR\x04path\x12\x18\n\x07\x63ontent\x18\x02 \x01(\x0cR\x07\x63ontent\"\xbc\x01\n\rParseResponse\x12\x39\n\tresources\x18\x01 \x03(\x0b\x32\x1b.finfocus.v1.ParsedResourceR\tresources\x12\x35\n\x08warnings\x18\x02 \x03(\x0b\x32\x19.finfocus.v1.ParseWarningR\x08warnings\x12\x39\n\nexpires_at\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\texpiresAt\"\xcb\x01\n\x0eParsedResource\x12;\n\x08resource\x18\x01 \x01(\x0b\x32\x1f.finfocus.v1.ResourceDescriptorR\x08resource\x12\x1b\n\tsource_id\x18\x02 \x01(\tR\x08sourceId\x12-\n\x12unknown_properties\x18\x03 \x03(\tR\x11unknownProperties\x12\x30\n\x06\x61\x63tion\x18\x04 \x01(\x0e\x32\x18.finfocus.v1.ParseActionR\x06\x61\x63tion\"\x98\x01\n\x0cParseWarning\x12=\n\x08severity\x18\x01 \x01(\x0e\x32!.finfocus.v1.ParseWarningSeverityR\x08severity\x12\x12\n\x04\x63ode\x18\x02 \x01(\tR\x04\x63ode\x12\x18\n\x07message\x18\x03 \x01(\tR\x07message\x12\x1b\n\tsource_id\x18\x04 \x01(\tR\x08sourceId*\xac\x01\n\x0bParseAction\x12\x1c\n\x18PARSE_ACTION_UNSPECIFIED\x10\x00\x12\x17\n\x13PARSE_ACTION_CREATE\x10\x01\x12\x17\n\x13PARSE_ACTION_UPDATE\x10\x02\x12\x17\n\x13PARSE_ACTION_DELETE\x10\x03\x12\x18\n\x14PARSE_ACTION_REPLACE\x10\x04\x12\x1a\n\x16PARSE_ACTION_NO_CHANGE\x10\x05*\x83\x01\n\x14ParseWarningSeverity\x12&\n\"PARSE_WARNING_SEVERITY_UNSPECIFIED\x10\x00\x12\x1f\n\x1bPARSE_WARNING_SEVERITY_INFO\x10\x01\x12\"\n\x1ePARSE_WARNING_SEVERITY_WARNING\x10\x02\x32R\n\x10\x43ostParseService\x12>\n\x05Parse\x12\x19.finfocus.v1.ParseRequest\x1a\x1a.finfocus.v1.ParseResponseB\xa8\x01\n\x0f\x63om.finfocus.v1B\nParseProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x17\x66infocus/v1/parse.proto\x12\x0b\x66infocus.v1\x1a\x1c\x66infocus/v1/costsource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x19\x66infocus/v1/options.proto\"\xb4\x01\n\x0cParseRequest\x12\x16\n\x06\x66ormat\x18\x01 \x01(\tR\x06\x66ormat\x12\x31\n\x05\x66iles\x18\x02 \x01(\x0b\x32\x19.finfocus.v1.ParseFileSetH\x00R\x05\x66iles\x12\x1d\n\troot_path\x18\x03 \x01(\tH\x00R\x08rootPath\x12\x31\n\x07options\x18\x04 \x01(\x0b\x32\x17.google.protobuf.StructR\x07optionsB\x07\n\x05input\"<\n\x0cParseFileSet\x12,\n\x05\x66iles\x18\x01 \x03(\x0b\x32\x16.finfocus.v1.ParseFileR\x05\x66iles\"9\n\tParseFile\x12\x12\n\x04path\x18\x01 \x01(\tR\x04path\x12\x18\n\x07\x63ontent\x18\x02 \x01(\x0cR\x07\x63ontent\"\xbc\x01\n\rParseResponse\x12\x39\n\tresources\x18\x01 \x03(\x0b\x32\x1b.finfocus.v1.ParsedResourceR\tresources\x12\x35\n\x08warnings\x18\x02 \x03(\x0b\x32\x19.finfocus.v1.ParseWarningR\x08warnings\x12\x39\n\nexpires_at\x18\x03 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\texpiresAt\"\xcb\x01\n\x0eParsedResource\x12;\n\x08resource\x18\x01 \x01(\x0b\x32\x1f.finfocus.v1.ResourceDescriptorR\x08resource\x12\x1b\n\tsource_id\x18\x02 \x01(\tR\x08sourceId\x12-\n\x12unknown_properties\x18\x03 \x03(\tR\x11unknownProperties\x12\x30\n\x06\x61\x63tion\x18\x04 \x01(\x0e\x32\x18.finfocus.v1.ParseActionR\x06\x61\x63tion\"\x98\x01\n\x0cParseWarning\x12=\n\x08severity\x18\x01 \x01(\x0e\x32!.finfocus.v1.ParseWarningSeverityR\x08severity\x12\x12\n\x04\x63ode\x18\x02 \x01(\tR\x04\x63ode\x12\x18\n\x07message\x18\x03 \x01(\tR\x07message\x12\x1b\n\tsource_id\x18\x04 \x01(\tR\x08sourceId*\xac\x01\n\x0bParseAction\x12\x1c\n\x18PARSE_ACTION_UNSPECIFIED\x10\x00\x12\x17\n\x13PARSE_ACTION_CREATE\x10\x01\x12\x17\n\x13PARSE_ACTION_UPDATE\x10\x02\x12\x17\n\x13PARSE_ACTION_DELETE\x10\x03\x12\x18\n\x14PARSE_ACTION_REPLACE\x10\x04\x12\x1a\n\x16PARSE_ACTION_NO_CHANGE\x10\x05*\x83\x01\n\x14ParseWarningSeverity\x12&\n\"PARSE_WARNING_SEVERITY_UNSPECIFIED\x10\x00\x12\x1f\n\x1bPARSE_WARNING_SEVERITY_INFO\x10\x01\x12\"\n\x1ePARSE_WARNING_SEVERITY_WARNING\x10\x02\x32[\n\x10\x43ostParseService\x12G\n\x05Parse\x12\x19.finfocus.v1.ParseRequest\x1a\x1a.finfocus.v1.ParseResponse\"\x07\x90\x02\x02\xe0\xe4\x18\x13\x42\xa8\x01\n\x0f\x63om.finfocus.v1B\nParseProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -35,22 +36,24 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'finfocus.v1.parse_pb2', _gl
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n\017com.finfocus.v1B\nParseProtoP\001Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\242\002\003FXX\252\002\013Finfocus.V1\312\002\013Finfocus\\V1\342\002\027Finfocus\\V1\\GPBMetadata\352\002\014Finfocus::V1'
-  _globals['_PARSEACTION']._serialized_start=990
-  _globals['_PARSEACTION']._serialized_end=1162
-  _globals['_PARSEWARNINGSEVERITY']._serialized_start=1165
-  _globals['_PARSEWARNINGSEVERITY']._serialized_end=1296
-  _globals['_PARSEREQUEST']._serialized_start=134
-  _globals['_PARSEREQUEST']._serialized_end=314
-  _globals['_PARSEFILESET']._serialized_start=316
-  _globals['_PARSEFILESET']._serialized_end=376
-  _globals['_PARSEFILE']._serialized_start=378
-  _globals['_PARSEFILE']._serialized_end=435
-  _globals['_PARSERESPONSE']._serialized_start=438
-  _globals['_PARSERESPONSE']._serialized_end=626
-  _globals['_PARSEDRESOURCE']._serialized_start=629
-  _globals['_PARSEDRESOURCE']._serialized_end=832
-  _globals['_PARSEWARNING']._serialized_start=835
-  _globals['_PARSEWARNING']._serialized_end=987
-  _globals['_COSTPARSESERVICE']._serialized_start=1298
-  _globals['_COSTPARSESERVICE']._serialized_end=1380
+  _globals['_COSTPARSESERVICE'].methods_by_name['Parse']._loaded_options = None
+  _globals['_COSTPARSESERVICE'].methods_by_name['Parse']._serialized_options = b'\220\002\002\340\344\030\023'
+  _globals['_PARSEACTION']._serialized_start=1017
+  _globals['_PARSEACTION']._serialized_end=1189
+  _globals['_PARSEWARNINGSEVERITY']._serialized_start=1192
+  _globals['_PARSEWARNINGSEVERITY']._serialized_end=1323
+  _globals['_PARSEREQUEST']._serialized_start=161
+  _globals['_PARSEREQUEST']._serialized_end=341
+  _globals['_PARSEFILESET']._serialized_start=343
+  _globals['_PARSEFILESET']._serialized_end=403
+  _globals['_PARSEFILE']._serialized_start=405
+  _globals['_PARSEFILE']._serialized_end=462
+  _globals['_PARSERESPONSE']._serialized_start=465
+  _globals['_PARSERESPONSE']._serialized_end=653
+  _globals['_PARSEDRESOURCE']._serialized_start=656
+  _globals['_PARSEDRESOURCE']._serialized_end=859
+  _globals['_PARSEWARNING']._serialized_start=862
+  _globals['_PARSEWARNING']._serialized_end=1014
+  _globals['_COSTPARSESERVICE']._serialized_start=1325
+  _globals['_COSTPARSESERVICE']._serialized_end=1416
 # @@protoc_insertion_point(module_scope)

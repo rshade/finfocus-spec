@@ -12,6 +12,7 @@ import "finfocus/v1/focus.proto";
 import "finfocus/v1/budget.proto";
 import "finfocus/v1/enums.proto";
 import "finfocus/v1/registry.proto";
+import "finfocus/v1/options.proto";
 
 // CostSourceService provides gRPC interface for cost source plugins to implement.
 // This service defines the contract for retrieving actual costs, projected costs,
@@ -19,22 +20,38 @@ import "finfocus/v1/registry.proto";
 service CostSourceService {
   // GetCarbonEmissions returns optional historical monthly inventory data.
   // Plugins without a historical provider return UNIMPLEMENTED.
-  rpc GetCarbonEmissions(GetCarbonEmissionsRequest) returns (GetCarbonEmissionsResponse);
+  rpc GetCarbonEmissions(GetCarbonEmissionsRequest) returns (GetCarbonEmissionsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_HISTORICAL_CARBON;
+  }
 
   // Name returns the display name of the cost source plugin.
-  rpc Name(NameRequest) returns (NameResponse);
+  rpc Name(NameRequest) returns (NameResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
   
   // Supports checks if the cost source supports pricing for a given resource type.
-  rpc Supports(SupportsRequest) returns (SupportsResponse);
+  rpc Supports(SupportsRequest) returns (SupportsResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
   
   // GetActualCost retrieves historical cost data for a specific resource.
-  rpc GetActualCost(GetActualCostRequest) returns (GetActualCostResponse);
+  rpc GetActualCost(GetActualCostRequest) returns (GetActualCostResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_ACTUAL_COSTS;
+  }
   
   // GetProjectedCost calculates projected cost information for a resource.
-  rpc GetProjectedCost(GetProjectedCostRequest) returns (GetProjectedCostResponse);
+  rpc GetProjectedCost(GetProjectedCostRequest) returns (GetProjectedCostResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_PROJECTED_COSTS;
+  }
   
   // GetPricingSpec returns detailed pricing specification for a resource type.
-  rpc GetPricingSpec(GetPricingSpecRequest) returns (GetPricingSpecResponse);
+  rpc GetPricingSpec(GetPricingSpecRequest) returns (GetPricingSpecResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_PRICING_SPEC;
+  }
 
   // EstimateCost returns an estimated monthly cost for a resource based on
   // its type and configuration attributes. This enables proactive cost
@@ -48,7 +65,10 @@ service CostSourceService {
   //   - InvalidArgument: Invalid resource_type format or missing required attributes
   //   - NotFound: Unsupported resource_type for this plugin
   //   - Unavailable: Pricing source temporarily unavailable
-  rpc EstimateCost(EstimateCostRequest) returns (EstimateCostResponse);
+  rpc EstimateCost(EstimateCostRequest) returns (EstimateCostResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_ESTIMATE_COST;
+  }
 
   // GetRecommendations retrieves cost optimization recommendations.
   // Returns recommendations from the underlying cost management service
@@ -60,7 +80,10 @@ service CostSourceService {
   // Error cases:
   //   - InvalidArgument: Invalid filter criteria or pagination token
   //   - Unavailable: Backend recommendation service unavailable
-  rpc GetRecommendations(GetRecommendationsRequest) returns (GetRecommendationsResponse);
+  rpc GetRecommendations(GetRecommendationsRequest) returns (GetRecommendationsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_RECOMMENDATIONS;
+  }
 
   // DismissRecommendation marks a recommendation as dismissed/ignored.
   // This is an optional RPC - plugins that support stateful recommendation
@@ -78,7 +101,9 @@ service CostSourceService {
   //   - InvalidArgument: Empty recommendation_id or invalid expiration
   //   - NotFound: Recommendation ID does not exist
   //   - Unimplemented: Plugin does not support recommendation dismissal
-  rpc DismissRecommendation(DismissRecommendationRequest) returns (DismissRecommendationResponse);
+  rpc DismissRecommendation(DismissRecommendationRequest) returns (DismissRecommendationResponse) {
+    option (capability) = PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS;
+  }
 
   // GetRecommendationHistory retrieves plugin-maintained lifecycle history for a
   // recommendation. Hosts may merge these events with their local history.
@@ -92,7 +117,10 @@ service CostSourceService {
   //   - NotFound: Recommendation ID does not exist
   //   - Unavailable: Backend history service unavailable
   //   - Unimplemented: Plugin does not support recommendation history
-  rpc GetRecommendationHistory(GetRecommendationHistoryRequest) returns (GetRecommendationHistoryResponse);
+  rpc GetRecommendationHistory(GetRecommendationHistoryRequest) returns (GetRecommendationHistoryResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY;
+  }
 
   // GetBudgets returns budget information from the cost management service.
   // This enables unified budget visibility across cloud providers (AWS, GCP, Azure, etc.).
@@ -108,7 +136,10 @@ service CostSourceService {
   //   - InvalidArgument: Invalid filter criteria or malformed request
   //   - Unavailable: Budget service temporarily unavailable
   //   - Unimplemented: Plugin does not support budget functionality
-  rpc GetBudgets(GetBudgetsRequest) returns (GetBudgetsResponse);
+  rpc GetBudgets(GetBudgetsRequest) returns (GetBudgetsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_BUDGETS;
+  }
 
   // GetPluginInfo returns metadata about the plugin for compatibility verification,
   // diagnostics, and graceful degradation handling.
@@ -144,7 +175,9 @@ service CostSourceService {
   //       SpecVersion: resp.GetSpecVersion(),
   //   }
   //
-  rpc GetPluginInfo(GetPluginInfoRequest) returns (GetPluginInfoResponse);
+  rpc GetPluginInfo(GetPluginInfoRequest) returns (GetPluginInfoResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
 
   // DryRun returns field mapping information for a resource type without
   // performing actual cost data retrieval. Useful for debugging plugin
@@ -178,7 +211,10 @@ service CostSourceService {
   //       log.Printf("%s: %v", fm.GetFieldName(), fm.GetSupportStatus())
   //   }
   //
-  rpc DryRun(DryRunRequest) returns (DryRunResponse);
+  rpc DryRun(DryRunRequest) returns (DryRunResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_DRY_RUN;
+  }
 
   // BatchCost queries cost data for multiple resources in a single request.
   // Supports estimate, actual, and projected cost queries via the query_type
@@ -192,7 +228,10 @@ service CostSourceService {
   // may be served via SDK fallback behavior.
   //
   // Returns INVALID_ARGUMENT if the batch exceeds the plugin's maximum size.
-  rpc BatchCost(BatchCostRequest) returns (BatchCostResponse);
+  rpc BatchCost(BatchCostRequest) returns (BatchCostResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_BATCH_COST;
+  }
 
   // ResolveResourceTypes translates IaC-format resource type strings
   // (e.g., Terraform resource types) into Pulumi type tokens.
@@ -206,8 +245,10 @@ service CostSourceService {
   // Error cases:
   //   - InvalidArgument: Malformed request (should not normally occur)
   //   - Internal: Unexpected error during type resolution
-  rpc ResolveResourceTypes(ResolveResourceTypesRequest)
-      returns (ResolveResourceTypesResponse);
+  rpc ResolveResourceTypes(ResolveResourceTypesRequest) returns (ResolveResourceTypesResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_RESOLVE_RESOURCE_TYPES;
+  }
 }
 
 // NameRequest is used for the Name RPC call (empty request).
@@ -1289,16 +1330,19 @@ service ObservabilityService {
   // Deprecated: Use grpc.health.v1.Health/Check or HTTP /healthz.
   rpc HealthCheck(HealthCheckRequest) returns (HealthCheckResponse) {
     option deprecated = true;
+    option idempotency_level = IDEMPOTENT;
   }
 
   // Deprecated: Scrape the Prometheus /metrics endpoint.
   rpc GetMetrics(GetMetricsRequest) returns (GetMetricsResponse) {
     option deprecated = true;
+    option idempotency_level = IDEMPOTENT;
   }
 
   // Deprecated: Derive service level indicators from Prometheus /metrics.
   rpc GetServiceLevelIndicators(GetServiceLevelIndicatorsRequest) returns (GetServiceLevelIndicatorsResponse) {
     option deprecated = true;
+    option idempotency_level = IDEMPOTENT;
   }
 }
 

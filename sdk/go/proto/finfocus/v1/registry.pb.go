@@ -3259,16 +3259,16 @@ const file_finfocus_v1_registry_proto_rawDesc = "" +
 	"\x13ERROR_SEVERITY_INFO\x10\x01\x12\x1a\n" +
 	"\x16ERROR_SEVERITY_WARNING\x10\x02\x12\x18\n" +
 	"\x14ERROR_SEVERITY_ERROR\x10\x03\x12\x1b\n" +
-	"\x17ERROR_SEVERITY_CRITICAL\x10\x042\x87\x06\n" +
-	"\x15PluginRegistryService\x12\\\n" +
-	"\x0fDiscoverPlugins\x12#.finfocus.v1.DiscoverPluginsRequest\x1a$.finfocus.v1.DiscoverPluginsResponse\x12b\n" +
-	"\x11GetPluginManifest\x12%.finfocus.v1.GetPluginManifestRequest\x1a&.finfocus.v1.GetPluginManifestResponse\x12Y\n" +
-	"\x0eValidatePlugin\x12\".finfocus.v1.ValidatePluginRequest\x1a#.finfocus.v1.ValidatePluginResponse\x12V\n" +
+	"\x17ERROR_SEVERITY_CRITICAL\x10\x042\xa0\x06\n" +
+	"\x15PluginRegistryService\x12a\n" +
+	"\x0fDiscoverPlugins\x12#.finfocus.v1.DiscoverPluginsRequest\x1a$.finfocus.v1.DiscoverPluginsResponse\"\x03\x90\x02\x02\x12g\n" +
+	"\x11GetPluginManifest\x12%.finfocus.v1.GetPluginManifestRequest\x1a&.finfocus.v1.GetPluginManifestResponse\"\x03\x90\x02\x02\x12^\n" +
+	"\x0eValidatePlugin\x12\".finfocus.v1.ValidatePluginRequest\x1a#.finfocus.v1.ValidatePluginResponse\"\x03\x90\x02\x02\x12V\n" +
 	"\rInstallPlugin\x12!.finfocus.v1.InstallPluginRequest\x1a\".finfocus.v1.InstallPluginResponse\x12S\n" +
 	"\fUpdatePlugin\x12 .finfocus.v1.UpdatePluginRequest\x1a!.finfocus.v1.UpdatePluginResponse\x12S\n" +
-	"\fRemovePlugin\x12 .finfocus.v1.RemovePluginRequest\x1a!.finfocus.v1.RemovePluginResponse\x12k\n" +
-	"\x14ListInstalledPlugins\x12(.finfocus.v1.ListInstalledPluginsRequest\x1a).finfocus.v1.ListInstalledPluginsResponse\x12b\n" +
-	"\x11CheckPluginHealth\x12%.finfocus.v1.CheckPluginHealthRequest\x1a&.finfocus.v1.CheckPluginHealthResponseB\xab\x01\n" +
+	"\fRemovePlugin\x12 .finfocus.v1.RemovePluginRequest\x1a!.finfocus.v1.RemovePluginResponse\x12p\n" +
+	"\x14ListInstalledPlugins\x12(.finfocus.v1.ListInstalledPluginsRequest\x1a).finfocus.v1.ListInstalledPluginsResponse\"\x03\x90\x02\x02\x12g\n" +
+	"\x11CheckPluginHealth\x12%.finfocus.v1.CheckPluginHealthRequest\x1a&.finfocus.v1.CheckPluginHealthResponse\"\x03\x90\x02\x02B\xab\x01\n" +
 	"\x0fcom.finfocus.v1B\rRegistryProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (

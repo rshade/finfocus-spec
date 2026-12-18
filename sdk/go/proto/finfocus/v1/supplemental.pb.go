@@ -483,7 +483,7 @@ var File_finfocus_v1_supplemental_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_supplemental_proto_rawDesc = "" +
 	"\n" +
-	"\x1efinfocus/v1/supplemental.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17finfocus/v1/focus.proto\"\xbb\x01\n" +
+	"\x1efinfocus/v1/supplemental.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17finfocus/v1/focus.proto\x1a\x19finfocus/v1/options.proto\"\xbb\x01\n" +
 	"\x1dGetContractCommitmentsRequest\x120\n" +
 	"\x05start\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x05start\x12,\n" +
 	"\x03end\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x03end\x12\x1b\n" +
@@ -516,11 +516,11 @@ const file_finfocus_v1_supplemental_proto_rawDesc = "" +
 	"\x0finvoice_details\x18\x01 \x03(\v2\x1a.finfocus.v1.InvoiceDetailR\x0einvoiceDetails\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n" +
 	"\vtotal_count\x18\x03 \x01(\x05R\n" +
-	"totalCount2\xd7\x02\n" +
-	"\x1aSupplementalDatasetService\x12q\n" +
-	"\x16GetContractCommitments\x12*.finfocus.v1.GetContractCommitmentsRequest\x1a+.finfocus.v1.GetContractCommitmentsResponse\x12b\n" +
-	"\x11GetBillingPeriods\x12%.finfocus.v1.GetBillingPeriodsRequest\x1a&.finfocus.v1.GetBillingPeriodsResponse\x12b\n" +
-	"\x11GetInvoiceDetails\x12%.finfocus.v1.GetInvoiceDetailsRequest\x1a&.finfocus.v1.GetInvoiceDetailsResponseB\xaf\x01\n" +
+	"totalCount2\xf2\x02\n" +
+	"\x1aSupplementalDatasetService\x12z\n" +
+	"\x16GetContractCommitments\x12*.finfocus.v1.GetContractCommitmentsRequest\x1a+.finfocus.v1.GetContractCommitmentsResponse\"\a\xe0\xe4\x18\x10\x90\x02\x02\x12k\n" +
+	"\x11GetBillingPeriods\x12%.finfocus.v1.GetBillingPeriodsRequest\x1a&.finfocus.v1.GetBillingPeriodsResponse\"\a\xe0\xe4\x18\x11\x90\x02\x02\x12k\n" +
+	"\x11GetInvoiceDetails\x12%.finfocus.v1.GetInvoiceDetailsRequest\x1a&.finfocus.v1.GetInvoiceDetailsResponse\"\a\xe0\xe4\x18\x11\x90\x02\x02B\xaf\x01\n" +
 	"\x0fcom.finfocus.v1B\x11SupplementalProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (
@@ -577,6 +577,7 @@ func file_finfocus_v1_supplemental_proto_init() {
 		return
 	}
 	file_finfocus_v1_focus_proto_init()
+	file_finfocus_v1_options_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
