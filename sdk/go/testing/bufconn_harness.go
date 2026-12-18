@@ -64,8 +64,12 @@ func (h *bufconnHarness[C]) dial() (*grpc.ClientConn, error) {
 	)
 }
 
-// Start initializes the client connection to the in-memory server.
+// Start initializes the client connection to the in-memory server. A harness built
+// on an external connection (NewTestHarnessWithConn) has no server and is already started.
 func (h *bufconnHarness[C]) Start(t testing.TB) {
+	if h.listener == nil {
+		return
+	}
 	conn, err := h.dial()
 	if err != nil {
 		t.Fatalf("Failed to dial bufnet: %v", err)

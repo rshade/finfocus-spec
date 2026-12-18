@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"time"
 
+	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
@@ -358,29 +359,102 @@ func (s *ConformanceSuite) AddTest(test ConformanceSuiteTest) {
 
 // Run executes all conformance tests against the plugin implementation.
 func (s *ConformanceSuite) Run(impl pbc.CostSourceServiceServer) (*ConformanceResult, error) {
+	harness, cleanup, err := s.startImplHarness(impl)
+	if err != nil {
+		return nil, err
+	}
+	defer cleanup()
+
+	return s.runWithHarness(harness)
+}
+
+// RunConn executes all conformance tests against an existing gRPC connection.
+// Returns ErrNilConnection if conn is nil. The caller retains ownership of conn.
+func (s *ConformanceSuite) RunConn(conn grpc.ClientConnInterface) (*ConformanceResult, error) {
+	harness, err := s.newConnHarness(conn)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.runWithHarness(harness)
+}
+
+// RunCategory executes tests for a specific category only.
+func (s *ConformanceSuite) RunCategory(
+	impl pbc.CostSourceServiceServer,
+	category TestCategory,
+) (*CategoryResult, error) {
+	harness, cleanup, err := s.startImplHarness(impl)
+	if err != nil {
+		return nil, err
+	}
+	defer cleanup()
+
+	return s.runCategoryWithHarness(harness, category)
+}
+
+// RunCategoryConn executes tests for a specific category against an existing gRPC
+// connection. Returns ErrNilConnection if conn is nil. The caller retains ownership
+// of conn.
+func (s *ConformanceSuite) RunCategoryConn(
+	conn grpc.ClientConnInterface,
+	category TestCategory,
+) (*CategoryResult, error) {
+	harness, err := s.newConnHarness(conn)
+	if err != nil {
+		return nil, err
+	}
+
+	return s.runCategoryWithHarness(harness, category)
+}
+
+func (s *ConformanceSuite) startImplHarness(impl pbc.CostSourceServiceServer) (*TestHarness, func(), error) {
+	sample, err := s.sampleResource()
+	if err != nil {
+		return nil, nil, err
+	}
+
+	harness := NewTestHarness(impl)
+	s.applyConfigToHarness(harness, sample)
+
+	conn, err := harness.createClientConnection()
+	if err != nil {
+		harness.Stop()
+		return nil, nil, fmt.Errorf("failed to create test connection: %w", err)
+	}
+	harness.client = pbc.NewCostSourceServiceClient(conn)
+
+	cleanup := func() {
+		_ = conn.Close()
+		harness.Stop()
+	}
+	return harness, cleanup, nil
+}
+
+func (s *ConformanceSuite) newConnHarness(conn grpc.ClientConnInterface) (*TestHarness, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
 	sample, err := s.sampleResource()
 	if err != nil {
 		return nil, err
 	}
 
-	harness := NewTestHarness(impl)
+	harness := NewTestHarnessWithConn(conn)
+	s.applyConfigToHarness(harness, sample)
+	return harness, nil
+}
+
+func (s *ConformanceSuite) applyConfigToHarness(harness *TestHarness, sample *pbc.ResourceDescriptor) {
 	harness.sampleResource = sample
 	harness.expectedName = s.config.ExpectedName
 	harness.manifestSpecVersion = s.config.ManifestSpecVersion
 	harness.billingModeHint = s.config.BillingMode
-	defer harness.Stop()
+}
 
-	conn, err := harness.createClientConnection()
-	if err != nil {
-		return nil, fmt.Errorf("failed to create test connection: %w", err)
-	}
-	defer conn.Close()
-
-	harness.client = pbc.NewCostSourceServiceClient(conn)
-
+func (s *ConformanceSuite) runWithHarness(harness *TestHarness) (*ConformanceResult, error) {
 	start := time.Now()
 
-	// Get plugin name
 	ctx := context.Background()
 	nameResp, err := harness.Client().Name(ctx, &pbc.NameRequest{})
 	pluginName := "unknown"
@@ -388,7 +462,6 @@ func (s *ConformanceSuite) Run(impl pbc.CostSourceServiceServer) (*ConformanceRe
 		pluginName = nameResp.GetName()
 	}
 
-	// Initialize result
 	result := &ConformanceResult{
 		Version:    ReportVersion,
 		Timestamp:  time.Now(),
@@ -396,11 +469,8 @@ func (s *ConformanceSuite) Run(impl pbc.CostSourceServiceServer) (*ConformanceRe
 		Categories: make(map[TestCategory]*CategoryResult),
 	}
 
-	// Run all tests
 	for _, test := range s.tests {
-		// Skip tests above target level
 		if test.MinLevel > s.config.TargetLevel {
-			// Initialize category if needed
 			if result.Categories[test.Category] == nil {
 				result.Categories[test.Category] = &CategoryResult{Name: test.Category}
 			}
@@ -410,16 +480,13 @@ func (s *ConformanceSuite) Run(impl pbc.CostSourceServiceServer) (*ConformanceRe
 			continue
 		}
 
-		// Run the test
 		testResult := test.TestFunc(harness)
 		testResult.Category = test.Category
 
-		// Initialize category if needed
 		if result.Categories[test.Category] == nil {
 			result.Categories[test.Category] = &CategoryResult{Name: test.Category}
 		}
 
-		// Record result
 		result.Categories[test.Category].Results = append(
 			result.Categories[test.Category].Results, testResult)
 
@@ -433,7 +500,6 @@ func (s *ConformanceSuite) Run(impl pbc.CostSourceServiceServer) (*ConformanceRe
 		result.Summary.Total++
 	}
 
-	// Determine level achieved
 	result.LevelAchieved = determineLevelAchieved(result, s.config.TargetLevel)
 	result.LevelAchievedStr = result.LevelAchieved.String()
 	result.Duration = time.Since(start)
@@ -442,49 +508,25 @@ func (s *ConformanceSuite) Run(impl pbc.CostSourceServiceServer) (*ConformanceRe
 	return result, nil
 }
 
-// RunCategory executes tests for a specific category only.
-func (s *ConformanceSuite) RunCategory(
-	impl pbc.CostSourceServiceServer,
+func (s *ConformanceSuite) runCategoryWithHarness(
+	harness *TestHarness,
 	category TestCategory,
 ) (*CategoryResult, error) {
-	sample, err := s.sampleResource()
-	if err != nil {
-		return nil, err
-	}
-
-	harness := NewTestHarness(impl)
-	harness.sampleResource = sample
-	harness.expectedName = s.config.ExpectedName
-	harness.manifestSpecVersion = s.config.ManifestSpecVersion
-	harness.billingModeHint = s.config.BillingMode
-	defer harness.Stop()
-
-	conn, err := harness.createClientConnection()
-	if err != nil {
-		return nil, fmt.Errorf("failed to create test connection: %w", err)
-	}
-	defer conn.Close()
-
-	harness.client = pbc.NewCostSourceServiceClient(conn)
-
 	result := &CategoryResult{Name: category}
 
-	// Run tests for the specified category
 	indices, ok := s.categories[category]
 	if !ok {
-		return result, nil // No tests for this category
+		return result, nil
 	}
 
 	for _, idx := range indices {
 		test := s.tests[idx]
 
-		// Skip tests above target level
 		if test.MinLevel > s.config.TargetLevel {
 			result.Skipped++
 			continue
 		}
 
-		// Run the test
 		testResult := test.TestFunc(harness)
 		testResult.Category = category
 		result.Results = append(result.Results, testResult)
@@ -541,6 +583,39 @@ func RunConformance(
 	level ConformanceLevel,
 	opts ...ConformanceOption,
 ) (*ConformanceResult, error) {
+	suite, err := buildConformanceSuite(level, opts...)
+	if err != nil {
+		return nil, err
+	}
+
+	return suite.Run(impl)
+}
+
+// RunConformanceWithConn runs the checks for level against an existing gRPC client
+// connection, using that level's preset configuration adjusted by opts. Options
+// cannot change the target level. It returns ErrNilConnection if conn is nil, or an
+// error for an unknown level or invalid sample resource.
+func RunConformanceWithConn(
+	conn grpc.ClientConnInterface,
+	level ConformanceLevel,
+	opts ...ConformanceOption,
+) (*ConformanceResult, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
+
+	suite, err := buildConformanceSuite(level, opts...)
+	if err != nil {
+		return nil, err
+	}
+
+	return suite.RunConn(conn)
+}
+
+func buildConformanceSuite(
+	level ConformanceLevel,
+	opts ...ConformanceOption,
+) (*ConformanceSuite, error) {
 	config, err := levelSuiteConfig(level)
 	if err != nil {
 		return nil, err
@@ -559,7 +634,7 @@ func RunConformance(
 		RegisterConcurrencyTests(suite)
 	}
 
-	return suite.Run(impl)
+	return suite, nil
 }
 
 // levelSuiteConfig returns the preset configuration for a conformance level.

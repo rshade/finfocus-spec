@@ -86,11 +86,34 @@ func RunCostParseConformance(t *testing.T, server ParseServer, config CostParseC
 	if err := validateConformanceConfig(config); err != nil {
 		t.Fatalf("invalid conformance fixture/configuration: %v", err)
 	}
-	crossCheckParseMetadata(t, server, &config.Limits)
+	if provider, ok := server.(pluginInfoServer); ok {
+		crossCheckParseMetadata(t, serverPluginInfo(provider), &config.Limits)
+	}
 	harness := NewCostParseHarness(server)
 	harness.Start(t)
 	defer harness.Stop()
-	client := harness.Client()
+	runCostParseScenariosWithClient(t, harness.Client(), config)
+}
+
+// RunCostParseConformanceWithConn runs structural and error parse scenarios over an
+// existing gRPC client connection. When CostSourceService.GetPluginInfo is implemented,
+// parser metadata is cross-checked against config.Limits.
+func RunCostParseConformanceWithConn(
+	t *testing.T, conn grpc.ClientConnInterface, config CostParseConformanceConfig,
+) {
+	t.Helper()
+	requireConn(t, conn)
+	if err := validateConformanceConfig(config); err != nil {
+		t.Fatalf("invalid conformance fixture/configuration: %v", err)
+	}
+	crossCheckParseMetadata(t, connPluginInfo(conn), &config.Limits)
+	runCostParseScenariosWithClient(t, pbc.NewCostParseServiceClient(conn), config)
+}
+
+func runCostParseScenariosWithClient(
+	t *testing.T, client pbc.CostParseServiceClient, config CostParseConformanceConfig,
+) {
+	t.Helper()
 	t.Run("format_rejected", func(t *testing.T) {
 		req := proto.CloneOf(config.ValidRequest)
 		for n := 0; ; n++ {
@@ -252,22 +275,16 @@ func requireParseCode(t *testing.T, err error, want codes.Code, reason string) {
 	t.Fatalf("Parse error missing ErrorInfo reason %s domain %s: %v", reason, ParseErrorDomain, err)
 }
 
-func crossCheckParseMetadata(t *testing.T, server ParseServer, limits *ParseLimits) {
+func crossCheckParseMetadata(t *testing.T, get pluginInfoFunc, limits *ParseLimits) {
 	t.Helper()
-	provider, ok := server.(interface {
-		GetPluginInfo(context.Context, *pbc.GetPluginInfoRequest) (*pbc.GetPluginInfoResponse, error)
-	})
-	if !ok {
-		return
-	}
 	ctx, cancel := context.WithTimeout(context.Background(), parseScenarioTimeout)
 	defer cancel()
-	info, err := provider.GetPluginInfo(ctx, &pbc.GetPluginInfoRequest{})
-	if status.Code(err) == codes.Unimplemented {
-		return
-	}
+	info, implemented, err := readPluginInfo(ctx, get)
 	if err != nil {
 		t.Fatalf("parser discovery: %v", err)
+	}
+	if !implemented {
+		return
 	}
 	advertised, err := ParseParseLimits(info.GetMetadata())
 	if err != nil || advertised == nil {

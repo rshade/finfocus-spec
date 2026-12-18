@@ -190,6 +190,8 @@ if err != nil {
 - `dry_run_conformance_test.go` - DryRun capability conformance tests
 - `focus13_conformance_test.go` - FOCUS 1.3 backward compatibility and feature tests
 - `focus14_conformance_test.go` - FOCUS 1.4 Cost and Usage columns, provider rule, and field-list parity
+- `binary_runner.go` - Black-box conformance: `BinaryHarness` (compiled binary, `PORT=<n>`), `DialTCP`,
+  `RunConformanceOnAddress`, `RunBinaryConformance`; `conn_conformance.go` holds the `*WithConn` helpers
 - `README.md` - Complete testing guide for plugin developers
 
 **FOCUS 1.3 Support (`sdk/go/pluginsdk/`)**
@@ -1559,6 +1561,38 @@ parallel subtests complete.
   was 17 here (now 18 after adding `CostEventSourceProvider` in 628-cost-event-source). This correction
   does not change proto: `enums.proto` still says capability 25 is never inferred.
 
+### Black-box Conformance Pattern (629-blackbox-conformance, issue 762)
+
+- `BinaryHarness.Start(ctx)` uses `ctx` only as the startup deadline; the child runs under the harness's own
+  context, so a canceled startup context never kills a plugin that already started. stdout keeps being drained
+  after the `PORT=` line, and stderr is captured up to 64 KiB, so a chatty plugin cannot block on a full pipe.
+- On Unix the plugin runs in its own process group (`binary_process_unix.go`): `Stop` sends SIGTERM to the
+  group, waits for every member, and SIGKILLs what remains at `ShutdownTimeout`. Without it, a launcher that
+  does not `exec` (`sh -c "plugin; :"`, npx) left the real plugin running. Ctrl-C no longer reaches the
+  plugin, so Linux also sets `Pdeathsig: SIGKILL`; macOS has no equivalent. Windows kills the process only.
+- A plugin with no SIGTERM handler dies by the signal and `Stop` returns `ErrUncleanShutdown`; the message
+  says so. The contract requires exit 0 on SIGTERM.
+- `checkConn` treats a nil `*grpc.ClientConn` inside the interface as nil (`BinaryHarness.Conn()` before
+  `Start`). Every `*WithConn` runner calls `requireConn`; `RunConformanceWithConn`/`RunConn` return the error.
+- `NewTestHarnessWithConn`: the caller owns the connection, and `Start`/`Stop` do nothing (the embedded
+  `bufconnHarness` has no listener).
+- Conn runners read optional metadata with `readPluginInfo` (`Unimplemented` means not advertised). The
+  in-process scorer still fails `advertised_limits` on any `GetPluginInfo` error; the conn runner passes on
+  `Unimplemented`, because a scorer-only binary need not serve `CostSourceService`.
+- TCP tests register optional services through `Register*ForTest` (`export_test.go`), which reuse the
+  harness adapters; only the combined supplemental adapter and the metadata cost source stay test-local.
+- `ParsePortAnnouncement` trims `\n` or `\r\n` only (a lone `\r` fails) and rejects leading zeros.
+- Failure-mode tests assert the process is gone: the mock writes `--pid-file`, and `requireProcessGone`
+  polls until the pid is gone or a zombie. A zombie still answers `kill(pid, 0)`; a launcher-wrapped plugin
+  orphaned under a PID 1 that never reaps (a container without `--init`, a GitHub job container) stays one. On
+  Linux `processGroupAlive` reads `/proc/<pid>/stat` and ignores zombies (`TestProcessGroupAliveIgnoresZombies`
+  makes a real one); other Unixes cannot tell and wait until `ShutdownTimeout`.
+- The example plugin (`pluginsdk/testdata/exampleplugin`) uses the `custom` provider and echoes the requested
+  resource in `GetPricingSpec`; its test passes `WithSampleResource`, per the 598 provider-neutral rule.
+- `pluginsdk/client_test.go` serves through `startClientTestServer`, whose cleanup calls `client.Close()` and
+  `http.DefaultClient.CloseIdleConnections()` before `cancel()`. The Connect client's own `http.Client` left
+  an unused pooled dial that held shutdown past the 1s deadline (3 failures in 30 race runs on main, 0 in 60).
+
 ## Active Technologies
 
 - Go 1.27.1 (go.mod; pinned with buf 1.32.1 and node in `mise.toml`), Protocol Buffers v3 via buf,
@@ -1587,6 +1621,13 @@ A comprehensive migration guide is available in [MIGRATION.md](./MIGRATION.md) f
 See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable documentation.
 
 ## Recent Changes
+
+- 629-blackbox-conformance adds the black-box TCP and compiled-binary conformance runner in
+  `sdk/go/testing`: `NewTestHarnessWithConn`, `ConformanceSuite.RunConn`/`RunCategoryConn`,
+  `RunConformanceWithConn`, `RunConformanceOnAddress*`, `DialTCP`, `ParsePortAnnouncement`,
+  `BinaryConfig`/`BinaryHarness` (`PORT=<n>` startup, bounded stderr, stdout drain, `SIGTERM` shutdown),
+  `RunBinaryConformance*`, 11 optional-service `Run*ConformanceWithConn` runners, and
+  `pluginsdk` re-exports (issue 762).
 
 - 628-cost-event-source adds optional stateless `CostEventSourceService.ListCostEvents` (capability 26,
   `CostEvent`, `CostEventType`, `CostEventSeverity`), Go zero-alloc validators, `PaginateCostEvents`,

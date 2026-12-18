@@ -17,6 +17,8 @@ package testing
 import (
 	"context"
 
+	"google.golang.org/grpc"
+
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
 
@@ -108,4 +110,44 @@ func SetSampleResourceForTest(h *TestHarness, resource *pbc.ResourceDescriptor) 
 // compares with an advertised list. An empty mode leaves that list unjudged.
 func SetBillingModeHintForTest(h *TestHarness, mode string) {
 	h.billingModeHint = mode
+}
+
+// CheckConnForTest exposes the nil-connection rule every *WithConn runner applies.
+//
+//nolint:gochecknoglobals // Test-only export of an unexported function.
+var CheckConnForTest = checkConn
+
+// The Register*ForTest functions serve an implementation on any gRPC server through the
+// adapter its in-process harness uses, so TCP tests need no adapters of their own.
+
+func RegisterAllocatorForTest(s *grpc.Server, impl AllocateServer) {
+	pbc.RegisterAllocatorServiceServer(s, &allocateAdapter{impl: impl})
+}
+
+func RegisterScorerForTest(s *grpc.Server, impl ScoreServer) {
+	pbc.RegisterRecommendationScorerServiceServer(s, &scoreAdapter{impl: impl})
+}
+
+func RegisterCostParseForTest(s *grpc.Server, impl ParseServer) {
+	pbc.RegisterCostParseServiceServer(s, &parseAdapter{impl: impl})
+}
+
+func RegisterPolicySourceForTest(s *grpc.Server, impl PolicySourceServer) {
+	pbc.RegisterPolicySourceServiceServer(s, &policySourceAdapter{impl: impl})
+}
+
+func RegisterCostEventSourceForTest(s *grpc.Server, impl CostEventSourceServer) {
+	pbc.RegisterCostEventSourceServiceServer(s, &costEventSourceAdapter{impl: impl})
+}
+
+func RegisterLicenseEntitlementSourceForTest(s *grpc.Server, impl LicenseEntitlementSourceServer) {
+	pbc.RegisterLicenseEntitlementSourceServiceServer(s, &licenseEntitlementSourceAdapter{impl: impl})
+}
+
+func RegisterSupportLifecycleSourceForTest(s *grpc.Server, impl SupportLifecycleSourceServer) {
+	pbc.RegisterSupportLifecycleSourceServiceServer(s, &supportLifecycleSourceAdapter{impl: impl})
+}
+
+func RegisterVulnerabilitySourceForTest(s *grpc.Server, impl VulnerabilitySourceServer) {
+	pbc.RegisterVulnerabilitySourceServiceServer(s, &vulnerabilitySourceAdapter{impl: impl})
 }

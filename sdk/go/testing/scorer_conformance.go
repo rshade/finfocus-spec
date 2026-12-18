@@ -31,7 +31,8 @@ import (
 )
 
 const (
-	scorerScenarioTimeout = 10 * time.Second
+	scorerScenarioTimeout          = 10 * time.Second
+	scorerScenarioAdvertisedLimits = "advertised_limits"
 	// maxOversizeProbe is the largest max_batch_size for which the
 	// oversize_batch scenario builds a request; larger limits are not probed.
 	maxOversizeProbe = 1000
@@ -339,34 +340,23 @@ type AdvertisedScorerMetadataSource interface {
 	AdvertisedScorerMetadata() map[string]string
 }
 
-// scorerPluginInfoServer is implemented by a scorer that also serves the
-// CostSourceService GetPluginInfo RPC, for example by embedding
-// pluginsdk.BasePlugin. sdk/go/testing cannot import pluginsdk (import cycle),
-// so RunScorerConformance reads the served metadata through this method set.
-type scorerPluginInfoServer interface {
-	GetPluginInfo(context.Context, *pbc.GetPluginInfoRequest) (*pbc.GetPluginInfoResponse, error)
-}
-
-// servedScorerMetadata reads the metadata server serves through GetPluginInfo,
-// so the check sees what hosts see.
-func servedScorerMetadata(ctx context.Context, server scorerPluginInfoServer) (map[string]string, error) {
-	resp, err := server.GetPluginInfo(ctx, &pbc.GetPluginInfoRequest{})
-	if err != nil {
-		return nil, fmt.Errorf("reading GetPluginInfo metadata: %w", err)
-	}
-	return resp.GetMetadata(), nil
-}
-
-// scorerCheckServedLimits runs scorerCheckAdvertisedLimits on the metadata
-// server serves. A GetPluginInfo that advertises neither key passes, because
-// advertising is optional.
+// scorerCheckServedLimits runs scorerCheckMetadataLimits on the metadata server
+// serves through GetPluginInfo, so the check sees what hosts see.
 func scorerCheckServedLimits(
-	ctx context.Context, client pbc.RecommendationScorerServiceClient, server scorerPluginInfoServer,
+	ctx context.Context, client pbc.RecommendationScorerServiceClient, server pluginInfoServer,
 ) error {
-	metadata, err := servedScorerMetadata(ctx, server)
+	info, err := server.GetPluginInfo(ctx, &pbc.GetPluginInfoRequest{})
 	if err != nil {
-		return err
+		return fmt.Errorf("reading GetPluginInfo metadata: %w", err)
 	}
+	return scorerCheckMetadataLimits(ctx, client, info.GetMetadata())
+}
+
+// scorerCheckMetadataLimits runs scorerCheckAdvertisedLimits on metadata. Metadata
+// that advertises neither key passes, because advertising is optional.
+func scorerCheckMetadataLimits(
+	ctx context.Context, client pbc.RecommendationScorerServiceClient, metadata map[string]string,
+) error {
 	_, hasLimit := metadata[ScorerMaxBatchSizeKey]
 	_, hasSignals := metadata[ScorerSupportedSignalsKey]
 	if !hasLimit && !hasSignals {
@@ -560,22 +550,45 @@ func RunScorerConformance(t *testing.T, impl ScoreServer) {
 	defer harness.Stop()
 
 	scenarios := scorerScenarios()
-	if server, ok := impl.(scorerPluginInfoServer); ok {
-		scenarios = append(scenarios, scorerScenario{"advertised_limits",
+	if server, ok := impl.(pluginInfoServer); ok {
+		scenarios = append(scenarios, scorerScenario{scorerScenarioAdvertisedLimits,
 			func(ctx context.Context, client pbc.RecommendationScorerServiceClient) error {
 				return scorerCheckServedLimits(ctx, client, server)
 			}})
 	} else if source, isSource := impl.(AdvertisedScorerMetadataSource); isSource {
-		scenarios = append(scenarios, scorerScenario{"advertised_limits",
+		scenarios = append(scenarios, scorerScenario{scorerScenarioAdvertisedLimits,
 			func(ctx context.Context, client pbc.RecommendationScorerServiceClient) error {
 				return scorerCheckAdvertisedLimits(ctx, client, source.AdvertisedScorerMetadata())
 			}})
 	}
+	runScorerScenarioSubtests(t, harness.Client(), scenarios)
+}
+
+// RunScorerConformanceWithConn runs scorer contract scenarios over an existing gRPC
+// client connection. When CostSourceService.GetPluginInfo is implemented and
+// declares scorer metadata, advertised_limits is also checked.
+func RunScorerConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
+	t.Helper()
+	requireConn(t, conn)
+	getInfo := connPluginInfo(conn)
+	scenarios := append(scorerScenarios(), scorerScenario{scorerScenarioAdvertisedLimits,
+		func(ctx context.Context, client pbc.RecommendationScorerServiceClient) error {
+			info, implemented, err := readPluginInfo(ctx, getInfo)
+			if err != nil || !implemented {
+				return err
+			}
+			return scorerCheckMetadataLimits(ctx, client, info.GetMetadata())
+		}})
+	runScorerScenarioSubtests(t, pbc.NewRecommendationScorerServiceClient(conn), scenarios)
+}
+
+func runScorerScenarioSubtests(t *testing.T, client pbc.RecommendationScorerServiceClient, scenarios []scorerScenario) {
+	t.Helper()
 	for _, s := range scenarios {
 		t.Run(s.name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), scorerScenarioTimeout)
 			defer cancel()
-			if err := s.run(ctx, harness.Client()); err != nil {
+			if err := s.run(ctx, client); err != nil {
 				t.Error(err)
 			}
 		})

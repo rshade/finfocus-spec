@@ -75,6 +75,14 @@ func RunPolicySourceConformance(t *testing.T, impl PolicySourceServer) {
 	runSourceScenarios(t, policySourceScenarios(harness.Client()))
 }
 
+// RunPolicySourceConformanceWithConn runs the policy source contract checks over an
+// existing gRPC client connection.
+func RunPolicySourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
+	t.Helper()
+	requireConn(t, conn)
+	runSourceScenarios(t, policySourceScenarios(pbc.NewPolicySourceServiceClient(conn)))
+}
+
 func policySourceScenarios(client pbc.PolicySourceServiceClient) []sourceScenario {
 	answers := func(ctx context.Context, resources []*pbc.ResourceDescriptor) error {
 		req := &pbc.EvaluatePoliciesRequest{Resources: resources}

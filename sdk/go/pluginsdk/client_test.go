@@ -29,6 +29,47 @@ func waitForServer(t *testing.T, addr string) {
 	t.Fatal("server did not start in time")
 }
 
+const clientTestShutdownTimeout = time.Second
+
+// startClientTestServer serves plugin over Connect with the health endpoint and returns
+// a client for it. Cleanup closes the client's and the health probe's idle connections
+// before stopping the server: http.Server.Shutdown waits up to 5s on a pooled dial that
+// never carried a request, which made these tests fail their shutdown deadline.
+func startClientTestServer(t *testing.T, plugin pluginsdk.Plugin) *pluginsdk.Client {
+	t.Helper()
+	listener, err := net.Listen("tcp", "127.0.0.1:0")
+	require.NoError(t, err)
+
+	ctx, cancel := context.WithCancel(context.Background())
+	errCh := make(chan error, 1)
+	go func() {
+		errCh <- pluginsdk.Serve(ctx, pluginsdk.ServeConfig{
+			Plugin:   plugin,
+			Listener: listener,
+			Web: pluginsdk.WebConfig{
+				Enabled:              true,
+				EnableHealthEndpoint: true,
+			},
+		})
+	}()
+
+	addr := listener.Addr().String()
+	client := pluginsdk.NewConnectClient("http://" + addr)
+	t.Cleanup(func() {
+		client.Close()
+		http.DefaultClient.CloseIdleConnections()
+		cancel()
+		select {
+		case <-errCh:
+		case <-time.After(clientTestShutdownTimeout):
+			t.Error("server did not shut down in time")
+		}
+	})
+
+	waitForServer(t, addr)
+	return client
+}
+
 // clientTestPlugin implements the pluginsdk.Plugin interface for client testing.
 type clientTestPlugin struct {
 	name string
@@ -68,73 +109,19 @@ func (m *clientTestPlugin) EstimateCost(
 }
 
 func TestClient_Name(t *testing.T) {
-	// Start server
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
-	require.NoError(t, err)
-
 	plugin := &clientTestPlugin{name: "client-test-plugin"}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- pluginsdk.Serve(ctx, pluginsdk.ServeConfig{
-			Plugin:   plugin,
-			Listener: listener,
-			Web: pluginsdk.WebConfig{
-				Enabled:              true,
-				EnableHealthEndpoint: true,
-			},
-		})
-	}()
-
-	// Wait for server to be ready
-	addr := listener.Addr().String()
-	waitForServer(t, addr)
-
-	// Create client and test
-	client := pluginsdk.NewConnectClient("http://" + addr)
+	client := startClientTestServer(t, plugin)
+	ctx := t.Context()
 
 	name, err := client.Name(ctx)
 	require.NoError(t, err)
 	assert.Equal(t, "client-test-plugin", name)
-
-	// Cleanup
-	cancel()
-	select {
-	case <-errCh:
-	case <-time.After(time.Second):
-		t.Fatal("server did not shut down in time")
-	}
 }
 
 func TestClient_EstimateCost(t *testing.T) {
-	// Start server
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
-	require.NoError(t, err)
-
 	plugin := &clientTestPlugin{name: "estimate-test-plugin"}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- pluginsdk.Serve(ctx, pluginsdk.ServeConfig{
-			Plugin:   plugin,
-			Listener: listener,
-			Web: pluginsdk.WebConfig{
-				Enabled:              true,
-				EnableHealthEndpoint: true,
-			},
-		})
-	}()
-
-	// Wait for server to be ready
-	addr := listener.Addr().String()
-	waitForServer(t, addr)
-
-	// Create client and test
-	client := pluginsdk.NewConnectClient("http://" + addr)
+	client := startClientTestServer(t, plugin)
+	ctx := t.Context()
 
 	resp, err := client.EstimateCost(ctx, &pbc.EstimateCostRequest{
 		ResourceType: "aws:ec2/instance:Instance",
@@ -142,14 +129,6 @@ func TestClient_EstimateCost(t *testing.T) {
 	require.NoError(t, err)
 	assert.InDelta(t, 50.0, resp.GetCostMonthly(), 0.01)
 	assert.Equal(t, "USD", resp.GetCurrency())
-
-	// Cleanup
-	cancel()
-	select {
-	case <-errCh:
-	case <-time.After(time.Second):
-		t.Fatal("server did not shut down in time")
-	}
 }
 
 // supportsClientTestPlugin adds a SupportsProvider implementation to clientTestPlugin.
@@ -168,32 +147,9 @@ func (m *supportsClientTestPlugin) Supports(
 }
 
 func TestClient_Supports(t *testing.T) {
-	// Start server
-	listener, err := net.Listen("tcp", "127.0.0.1:0")
-	require.NoError(t, err)
-
 	plugin := &supportsClientTestPlugin{clientTestPlugin{name: "supports-test-plugin"}}
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	errCh := make(chan error, 1)
-	go func() {
-		errCh <- pluginsdk.Serve(ctx, pluginsdk.ServeConfig{
-			Plugin:   plugin,
-			Listener: listener,
-			Web: pluginsdk.WebConfig{
-				Enabled:              true,
-				EnableHealthEndpoint: true,
-			},
-		})
-	}()
-
-	// Wait for server to be ready
-	addr := listener.Addr().String()
-	waitForServer(t, addr)
-
-	// Create client and test
-	client := pluginsdk.NewConnectClient("http://" + addr)
+	client := startClientTestServer(t, plugin)
+	ctx := t.Context()
 
 	// No Registry is configured, so Supports reaches the plugin's SupportsProvider.
 	resp, err := client.Supports(ctx, &pbc.ResourceDescriptor{
@@ -217,14 +173,6 @@ func TestClient_Supports(t *testing.T) {
 	supported, err := client.SupportsResourceType(ctx, "aws:ec2/instance:Instance")
 	require.NoError(t, err)
 	assert.False(t, supported)
-
-	// Cleanup
-	cancel()
-	select {
-	case <-errCh:
-	case <-time.After(time.Second):
-		t.Fatal("server did not shut down in time")
-	}
 }
 
 func TestClient_Protocol(t *testing.T) {

@@ -24,6 +24,7 @@ import (
 
 	connect "connectrpc.com/connect/v2"
 	"connectrpc.com/connect/v2/connecthttp"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -79,6 +80,14 @@ func RunUsageSourceConformance(t *testing.T, impl UsageStatsServer) {
 		defer stop()
 		reportUsageScenarios(t, client.GetStats)
 	})
+}
+
+// RunUsageSourceConformanceWithConn runs the usage source contract scenarios over
+// an existing gRPC client connection.
+func RunUsageSourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
+	t.Helper()
+	requireConn(t, conn)
+	reportUsageScenarios(t, grpcStats(pbc.NewUsageSourceServiceClient(conn)))
 }
 
 func serveUsageConnect(impl UsageStatsServer) (pbcconnect.UsageSourceServiceClient, func()) {

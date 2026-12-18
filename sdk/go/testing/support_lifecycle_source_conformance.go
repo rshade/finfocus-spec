@@ -78,21 +78,34 @@ func RunSupportLifecycleSourceConformance(t *testing.T, impl SupportLifecycleSou
 	t.Helper()
 	harness := NewSupportLifecycleSourceHarness(impl)
 	runSourceConformance(t, &harness.bufconnHarness,
-		func(ctx context.Context, client pbc.SupportLifecycleSourceServiceClient, items []*pbc.ProductLookup) (
-			*pbc.GetSupportLifecyclesResponse, error,
-		) {
-			return client.GetSupportLifecycles(ctx, &pbc.GetSupportLifecyclesRequest{Items: items})
-		},
-		func(items []*pbc.ProductLookup, resp *pbc.GetSupportLifecyclesResponse) error {
-			return ValidateGetSupportLifecyclesResponse(&pbc.GetSupportLifecyclesRequest{Items: items}, resp)
-		},
-	)
+		sendSupportLifecycles, checkSupportLifecycles)
 
 	if advertiser, ok := impl.(lifecycleCoverageAdvertiser); ok {
-		t.Run("coverage_map_valid", func(t *testing.T) {
+		t.Run(sourceScenarioCoverageMapValid, func(t *testing.T) {
 			if err := ValidateSupportedLifecycle(advertiser.SupportedLifecycle()); err != nil {
 				t.Error(err)
 			}
 		})
 	}
+}
+
+// RunSupportLifecycleSourceConformanceWithConn runs the support lifecycle source
+// scenarios over an existing gRPC client connection.
+func RunSupportLifecycleSourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
+	t.Helper()
+	requireConn(t, conn)
+	runSourceConformanceWithClient(t, pbc.NewSupportLifecycleSourceServiceClient(conn),
+		sendSupportLifecycles, checkSupportLifecycles)
+
+	runServedCoverageCheck(t, conn, (*pbc.GetPluginInfoResponse).GetSupportedLifecycle, ValidateSupportedLifecycle)
+}
+
+func sendSupportLifecycles(
+	ctx context.Context, client pbc.SupportLifecycleSourceServiceClient, items []*pbc.ProductLookup,
+) (*pbc.GetSupportLifecyclesResponse, error) {
+	return client.GetSupportLifecycles(ctx, &pbc.GetSupportLifecyclesRequest{Items: items})
+}
+
+func checkSupportLifecycles(items []*pbc.ProductLookup, resp *pbc.GetSupportLifecyclesResponse) error {
+	return ValidateGetSupportLifecyclesResponse(&pbc.GetSupportLifecyclesRequest{Items: items}, resp)
 }

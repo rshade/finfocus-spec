@@ -112,6 +112,21 @@ func NewTestHarness(impl pbc.CostSourceServiceServer) *TestHarness {
 	}, pbc.NewCostSourceServiceClient)}
 }
 
+// NewTestHarnessWithConn creates a test harness wrapping an existing gRPC client
+// connection. Start and Stop on the returned harness are no-ops; the caller retains
+// ownership of conn.
+func NewTestHarnessWithConn(conn grpc.ClientConnInterface) *TestHarness {
+	var client pbc.CostSourceServiceClient
+	if checkConn(conn) == nil {
+		client = pbc.NewCostSourceServiceClient(conn)
+	}
+	return &TestHarness{
+		bufconnHarness: bufconnHarness[pbc.CostSourceServiceClient]{
+			client: client,
+		},
+	}
+}
+
 // Client returns the gRPC client for making requests.
 func (h *TestHarness) Client() pbc.CostSourceServiceClient {
 	return h.client

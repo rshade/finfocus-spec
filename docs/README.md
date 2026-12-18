@@ -121,6 +121,11 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - Conformance testing (Basic/Standard/Advanced)
   - Performance benchmarks
 
+- **[SDK Conformance Testing](conformance.md)** - Conformance checks and black-box binary runner
+  - Opt-in spec version and standard cost RPC gates
+  - Connect transport parity checks
+  - Black-box TCP and compiled binary conformance (`PORT=<n>` startup protocol)
+
 ### Observability
 
 - **[Observability Guide](../OBSERVABILITY_GUIDE.md)** - Comprehensive observability implementation

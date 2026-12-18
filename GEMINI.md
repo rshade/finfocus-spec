@@ -66,6 +66,13 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 629-blackbox-conformance adds the black-box TCP and compiled-binary conformance runner in
+  `sdk/go/testing`: `NewTestHarnessWithConn`, `ConformanceSuite.RunConn`/`RunCategoryConn`,
+  `RunConformanceWithConn`, `RunConformanceOnAddress*`, `DialTCP`, `ParsePortAnnouncement`,
+  `BinaryConfig`/`BinaryHarness` (`PORT=<n>` startup, bounded stderr, stdout drain, `SIGTERM` shutdown),
+  `RunBinaryConformance*`, 11 optional-service `Run*ConformanceWithConn` runners, and
+  `pluginsdk` re-exports (issue 762).
+
 - 628-cost-event-source adds optional stateless `CostEventSourceService.ListCostEvents` (capability 26,
   `CostEvent`, `CostEventType`, `CostEventSeverity`), Go zero-alloc validators, `PaginateCostEvents`,
   `MockCostEventSource`, `RunCostEventSourceConformance`, `pluginsdk.CostEventSourceProvider` /
