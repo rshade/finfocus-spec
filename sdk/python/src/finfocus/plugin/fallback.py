@@ -24,6 +24,8 @@ class TypeRegistry:
         )
 
     def resolve(self, request):
+        if request.source_format == enums.SOURCE_FORMAT_UNSPECIFIED:
+            return pb.ResolveResourceTypesResponse()
         entries = self._by_format.get(request.source_format, {})
         result = pb.ResolveResourceTypesResponse(
             mappings={key: entries[key] for key in request.source_types if key in entries}
@@ -122,6 +124,11 @@ def batch(plugin, request, context):
     response = pb.BatchCostResponse(max_batch_size=plugin.max_batch_size)
     for resource in request.resources:
         row = response.results.add(resource=resource)
+        if not context.is_active():
+            # The caller is gone: like Go, stop calling handlers for the rows left.
+            row.error.code = grpc.StatusCode.CANCELLED.value[0]
+            row.error.message = "request canceled"
+            continue
         scoped = _RowContext(context)
         try:
             data = _cost(plugin, request, resource, scoped)
