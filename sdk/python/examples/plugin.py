@@ -2,7 +2,7 @@
 
 import grpc
 
-from finfocus.plugin import Plugin, actual_cost, estimate_cost, plugin_info, projected_cost, serve
+from finfocus.plugin import Plugin, actual_cost, estimate_cost, plugin_info, projected_cost, run
 from finfocus.plugin.validation import validate_actual_request, validate_projected_response
 from finfocus.v1 import costsource_pb2 as pb
 
@@ -40,4 +40,4 @@ class Example(Plugin):
 
 
 if __name__ == "__main__":
-    serve(Example(plugin_info("python-example", "1.0.0", providers=["custom"])))
+    raise SystemExit(run(Example(plugin_info("python-example", "1.0.0", providers=["custom"]))))

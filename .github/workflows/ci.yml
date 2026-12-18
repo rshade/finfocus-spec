@@ -53,7 +53,7 @@ jobs:
 
       - name: Build and test Python wheel
         run: |
-          python -m pip install build pytest
+          python -m pip install build pytest prometheus-client
           python -m build --wheel sdk/python
           python -m pip install sdk/python/dist/*.whl
           python -m pytest -q sdk/python/tests

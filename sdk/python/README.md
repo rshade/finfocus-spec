@@ -109,6 +109,25 @@ Requests above `max_batch_size` (default 100, at most 1000) fail with `INVALID_A
 Pass `registry=TypeRegistry()` from `finfocus.plugin.fallback` to answer
 `ResolveResourceTypes`; `ttl=` sets `expires_at` on answers.
 
+## Run from the command line
+
+Use `run(plugin)` for CLI support. Return its exit code with `raise SystemExit(run(plugin))`.
+The commands `info`, `manifest`, and `validate-config` use the Go SDK's CLI on the
+reported info. Set `FINFOCUS_PLUGIN_PORT` or pass `--port` to choose a listening port.
+The CLI reads `FINFOCUS_LOG_LEVEL`, `FINFOCUS_LOG_FORMAT`, and `FINFOCUS_LOG_FILE`.
+Calling `configure_logging` again replaces the handler it added and keeps your own handlers.
+For Prometheus, install the `metrics` extra, pass `metrics=Metrics()` from
+`finfocus.plugin.observability` and wrap the server in `with metrics.listen(9090):`.
+Handlers read call credentials and the trace ID with `metadata.credentials(context)` and
+`metadata.trace_id(context)`. Keep credentials out of logs.
+
+```sh
+python sdk/python/examples/plugin.py info --format json
+python sdk/python/examples/plugin.py validate-config
+python sdk/python/examples/plugin.py manifest --author Example --description "Example cost plugin" \
+    --installation-method binary --output /tmp/finfocus-example.json
+```
+
 ## Go parity and Principle XIII
 
 | Workflow | Python entry points |
@@ -118,6 +137,7 @@ Pass `registry=TypeRegistry()` from `finfocus.plugin.fallback` to answer
 | Cost | `resource`, `plugin_info`, `projected_cost`, `actual_cost`, `estimate_cost`, `Builder`, `impact_metric`, standalone cost validators |
 | Testing | `MockPlugin`, `loopback(plugin, service=...)`, `testing.conformance(command=[...])` or `address=...` |
 | Batch fallback | `Plugin.BatchCost`, `Plugin.ResolveResourceTypes`, `fallback.TypeRegistry` |
+| CLI and observability | `run`, `observability.Metrics`, `configure_logging`, `metadata.credentials`, `trace_id` |
 
 ### Gaps and follow-up candidates
 
