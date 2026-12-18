@@ -23,7 +23,11 @@ class _JSON(logging.Formatter):
         )
 
 
+_installed = []
+
+
 def configure_logging():
+    """Replace the handler an earlier call installed. Handlers added by others are kept."""
     log = logging.getLogger("finfocus")
     level = (
         os.getenv("FINFOCUS_LOG_LEVEL")
@@ -36,6 +40,10 @@ def configure_logging():
     handler = logging.FileHandler(path, encoding="utf8") if path else logging.StreamHandler()
     if (os.getenv("FINFOCUS_LOG_FORMAT") or os.getenv("PULUMICOST_LOG_FORMAT") or "json") == "json":
         handler.setFormatter(_JSON())
+    for previous in _installed:
+        log.removeHandler(previous)
+        previous.close()
+    _installed[:] = [handler]
     log.addHandler(handler)
     log.propagate = False
     return log

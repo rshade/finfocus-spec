@@ -115,6 +115,7 @@ Use `run(plugin)` for CLI support. Return its exit code with `raise SystemExit(r
 The commands `info`, `manifest`, and `validate-config` use the Go SDK's CLI on the
 reported info. Set `FINFOCUS_PLUGIN_PORT` or pass `--port` to choose a listening port.
 The CLI reads `FINFOCUS_LOG_LEVEL`, `FINFOCUS_LOG_FORMAT`, and `FINFOCUS_LOG_FILE`.
+Calling `configure_logging` again replaces the handler it added and keeps your own handlers.
 For Prometheus, install the `metrics` extra, pass `metrics=Metrics()` from
 `finfocus.plugin.observability` and wrap the server in `with metrics.listen(9090):`.
 Handlers read call credentials and the trace ID with `metadata.credentials(context)` and
