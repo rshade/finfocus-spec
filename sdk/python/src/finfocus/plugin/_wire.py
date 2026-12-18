@@ -1,5 +1,11 @@
 """Request decoding that keeps evidence the stock protobuf decoder discards."""
 
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from google.protobuf.descriptor import Descriptor
+from google.protobuf.message import Message
 from google.protobuf.message_factory import GetMessageClass
 
 _CONFLICT_CHECKED = {"finfocus.v1.ParseRequest": "input"}
@@ -42,7 +48,7 @@ def _top_level_fields(data):
             return
 
 
-def deserializer(message_type):
+def deserializer(message_type: Descriptor) -> Callable[[bytes], Message]:
     """FromString, except that a request carrying two members of a guarded oneof loses both.
 
     Binary oneof decoding keeps only the last member. Like Go's parse codec, clearing the
@@ -54,7 +60,7 @@ def deserializer(message_type):
         return cls.FromString
     members = frozenset(field.number for field in message_type.oneofs_by_name[oneof_name].fields)
 
-    def decode(data):
+    def decode(data: bytes) -> Message:
         message = cls.FromString(data)
         if len(members.intersection(_top_level_fields(data))) > 1:
             message.ClearField(oneof_name)

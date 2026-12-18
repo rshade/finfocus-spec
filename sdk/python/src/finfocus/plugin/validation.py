@@ -1,19 +1,27 @@
 """Standalone checks for CostSource messages. Paths use protobuf field names."""
 
+from __future__ import annotations
+
 import math
 import re
 from collections import namedtuple
+from collections.abc import Callable, Mapping
+from typing import Any, TypeVar, overload
 
 import grpc
+from google.protobuf.message import Message
 
 from finfocus.v1 import costsource_pb2 as pb
 from finfocus.v1 import enums_pb2 as enums
+from finfocus.v1 import focus_pb2
+
+_F = TypeVar("_F", bound=Callable[..., Any])
 
 
 class ValidationError(ValueError):
     """code and status hold the gRPC status a Go rule refused with, or 0 and b""."""
 
-    def __init__(self, field: str, reason: str, *, code=0, status=b""):
+    def __init__(self, field: str, reason: str, *, code: int = 0, status: bytes = b"") -> None:
         self.field = field
         self.reason = reason
         self.code = code
@@ -39,7 +47,7 @@ def _timestamp(value, field):
     return value.seconds, value.nanos
 
 
-def validate_actual_request(req: pb.GetActualCostRequest):
+def validate_actual_request(req: pb.GetActualCostRequest) -> None:
     _require(req is not None, "request")
     _require(req.resource_id, "resource_id")
     for name in ("start", "end"):
@@ -62,7 +70,7 @@ def validate_actual_request(req: pb.GetActualCostRequest):
     _require(r.attributes.ByteSize() <= 65536, "resource.attributes", "too large")
 
 
-def validate_projected_request(req: pb.GetProjectedCostRequest):
+def validate_projected_request(req: pb.GetProjectedCostRequest) -> None:
     _require(req is not None, "request")
     _require(req.HasField("resource"), "resource")
     for name in ("provider", "resource_type", "sku", "region"):
@@ -75,7 +83,7 @@ def validate_projected_request(req: pb.GetProjectedCostRequest):
         )
 
 
-def validate_actual_response(resp: pb.GetActualCostResponse):
+def validate_actual_response(resp: pb.GetActualCostResponse) -> None:
     _require(resp is not None, "response")
     for i, row in enumerate(resp.results):
         path = f"results[{i}]."
@@ -143,12 +151,12 @@ def _prices(resp, total, dry=False):
     _license(resp, dry)
 
 
-def validate_estimate_response(resp: pb.EstimateCostResponse):
+def validate_estimate_response(resp: pb.EstimateCostResponse) -> None:
     _require(resp is not None, "response")
     _prices(resp, resp.cost_monthly)
 
 
-def validate_projected_response(resp: pb.GetProjectedCostResponse):
+def validate_projected_response(resp: pb.GetProjectedCostResponse) -> None:
     _require(resp is not None, "response")
     _amount(resp.cost_per_month, "cost_per_month")
     lower, upper = "prediction_interval_lower", "prediction_interval_upper"
@@ -243,7 +251,13 @@ def _lifecycle(record):
             last_end = end
 
 
-def validate(message, *, request=None, limit=0, metadata=None):
+def validate(
+    message: Message,
+    *,
+    request: Message | None = None,
+    limit: int = 0,
+    metadata: Mapping[str, str] | None = None,
+) -> None:
     """Use the Go validator for a protobuf record, request or response.
 
     Supply the original request for paired response checks. Unknown record types
@@ -269,14 +283,23 @@ def validate(message, *, request=None, limit=0, metadata=None):
         ) from error
 
 
-def focus_errors(record):
+def focus_errors(record: focus_pb2.FocusCostRecord) -> list[str]:
     """Collect all FOCUS violations in one pass."""
     from ._rules import invoke
 
-    return invoke("focus_errors", record)
+    errors: list[str] = invoke("focus_errors", record)
+    return errors
 
 
-def checked(fn=None, *, metadata=None):
+@overload
+def checked(fn: _F, *, metadata: Mapping[str, str] | None = None) -> _F: ...
+@overload
+def checked(
+    fn: None = None, *, metadata: Mapping[str, str] | None = None
+) -> Callable[[_F], _F]: ...
+def checked(
+    fn: Callable[..., Any] | None = None, *, metadata: Mapping[str, str] | None = None
+) -> Any:
     """Validate an RPC with Go request and response rules before crossing the wire.
 
     Parse requests are checked against the parser limits in metadata. Without it, the

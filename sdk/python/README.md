@@ -48,6 +48,9 @@ Omit optional values to preserve absence. Use `HasField` to distinguish explicit
 Validators run independently and raise `ValidationError` with a `field` path.
 Map invalid input to `grpc.StatusCode.INVALID_ARGUMENT` as in the example.
 
+The package ships `py.typed`, and its public API is fully annotated, so plugins can type-check
+under `mypy --strict`. Install `types-grpcio` and `types-protobuf` alongside mypy.
+
 ## Build and validate records
 
 Use `builders.request` and `builders.response` for any RPC, or construct generated messages
