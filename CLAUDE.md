@@ -1624,12 +1624,25 @@ parallel subtests complete.
   `ErrorInfo`. Certify owns a `BinaryHarness` and stops it on SIGTERM; Python's timeout sends SIGTERM and waits
   10 s before SIGKILL, because `Pdeathsig` misses a plugin started through a launcher.
 - `services.PAGES` is derived from descriptors (a `page_token` or `cursor` request field, `next_<token>` and one
-  repeated message field in the response); an ambiguous response raises at import. `services.CAPABILITIES`, the
-  client's `_WRITES` (never retried) and typed methods stay hand-kept; each has a test that fails when a new RPC
-  is not placed in it. A new RPC without a capability goes in `test_capability_table_covers_every_rpc`.
+  repeated message field in the response); an ambiguous response raises at import. `services.CAPABILITIES` and
+  `services.WRITES` (never retried) come from the method options (see the Method Options Pattern); only the
+  typed client methods stay hand-kept. `test_capabilities_come_from_method_options` pins the table.
 - `MockPlugin` wraps every RPC of every service (`services.METHODS`) in a `Mock`; `loopback(plugin, service=...)`
   yields the generated stub.
 - Tests are split by layer: `test_plugin.py` (core), `test_batch.py`, `test_observability.py`, `test_client.py`,
   `test_services.py` (optional services and domain). A lower layer's test never imports a higher layer.
 - Conformance runs from Go: `go test -count=1 -tags python_conformance ./sdk/python` (the example uses the
   `custom` provider and passes `WithSampleResource`, per the 598 rule).
+
+### Method Options Pattern (764 follow-up, proto method options)
+
+- `options.proto` adds the `MethodOptions` extension `(finfocus.v1.capability) = 50764`. The 24 capability-gated
+  RPCs carry it; Name, Supports, GetPluginInfo, observability, and registry RPCs do not. The option only names the
+  gate: SDK inference policy (explicit history and carbon, INVOICE_DATA needing both invoice RPCs) is unchanged.
+- Every RPC sets `idempotency_level = IDEMPOTENT` except the four writes (DismissRecommendation, InstallPlugin,
+  UpdatePlugin, RemovePlugin). connect-go now emits `connect.IdempotencyIdempotent`; that does not enable HTTP GET,
+  which Connect uses only for `NO_SIDE_EFFECTS`. `buf.yaml` excepts `RPC_SAME_IDEMPOTENCY_LEVEL`, so a later change
+  to a level passes `buf breaking`: review it by hand.
+- A new RPC needs both options decided. `pluginsdk/method_options_test.go` fails until the RPC is in
+  `capabilityProviders` (with the provider interface that serves it) or `unscopedRPCs`, and until a non-idempotent
+  RPC is in `writeRPCs`. Python derives `services.CAPABILITIES` and `services.WRITES` from the same options.

@@ -8,6 +8,7 @@ from finfocus.v1 import focus_pb2 as _focus_pb2
 from finfocus.v1 import budget_pb2 as _budget_pb2
 from finfocus.v1 import enums_pb2 as _enums_pb2
 from finfocus.v1 import registry_pb2 as _registry_pb2
+from finfocus.v1 import options_pb2 as _options_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor

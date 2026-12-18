@@ -8554,7 +8554,7 @@ var File_finfocus_v1_costsource_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_costsource_proto_rawDesc = "" +
 	"\n" +
-	"\x1cfinfocus/v1/costsource.proto\x12\vfinfocus.v1\x1a\x18finfocus/v1/carbon.proto\x1a\x19google/protobuf/any.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x17finfocus/v1/focus.proto\x1a\x18finfocus/v1/budget.proto\x1a\x17finfocus/v1/enums.proto\x1a\x1afinfocus/v1/registry.proto\"\r\n" +
+	"\x1cfinfocus/v1/costsource.proto\x12\vfinfocus.v1\x1a\x18finfocus/v1/carbon.proto\x1a\x19google/protobuf/any.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x17finfocus/v1/focus.proto\x1a\x18finfocus/v1/budget.proto\x1a\x17finfocus/v1/enums.proto\x1a\x1afinfocus/v1/registry.proto\x1a\x19finfocus/v1/options.proto\"\r\n" +
 	"\vNameRequest\"\"\n" +
 	"\fNameResponse\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\xa2\x01\n" +
@@ -9334,30 +9334,30 @@ const file_finfocus_v1_costsource_proto_rawDesc = "" +
 	"\x18PLUGIN_SETTING_TYPE_BOOL\x10\x03\x12\x1c\n" +
 	"\x18PLUGIN_SETTING_TYPE_ENUM\x10\x04\x12\x1b\n" +
 	"\x17PLUGIN_SETTING_TYPE_URL\x10\x05\x12 \n" +
-	"\x1cPLUGIN_SETTING_TYPE_DURATION\x10\x062\xdc\n" +
+	"\x1cPLUGIN_SETTING_TYPE_DURATION\x10\x062\xd5\v\n" +
+	"\x11CostSourceService\x12n\n" +
+	"\x12GetCarbonEmissions\x12&.finfocus.v1.GetCarbonEmissionsRequest\x1a'.finfocus.v1.GetCarbonEmissionsResponse\"\a\xe0\xe4\x18\x14\x90\x02\x02\x12@\n" +
+	"\x04Name\x12\x18.finfocus.v1.NameRequest\x1a\x19.finfocus.v1.NameResponse\"\x03\x90\x02\x02\x12L\n" +
+	"\bSupports\x12\x1c.finfocus.v1.SupportsRequest\x1a\x1d.finfocus.v1.SupportsResponse\"\x03\x90\x02\x02\x12_\n" +
+	"\rGetActualCost\x12!.finfocus.v1.GetActualCostRequest\x1a\".finfocus.v1.GetActualCostResponse\"\a\xe0\xe4\x18\x02\x90\x02\x02\x12h\n" +
+	"\x10GetProjectedCost\x12$.finfocus.v1.GetProjectedCostRequest\x1a%.finfocus.v1.GetProjectedCostResponse\"\a\xe0\xe4\x18\x01\x90\x02\x02\x12b\n" +
+	"\x0eGetPricingSpec\x12\".finfocus.v1.GetPricingSpecRequest\x1a#.finfocus.v1.GetPricingSpecResponse\"\a\xe0\xe4\x18\t\x90\x02\x02\x12\\\n" +
+	"\fEstimateCost\x12 .finfocus.v1.EstimateCostRequest\x1a!.finfocus.v1.EstimateCostResponse\"\a\xe0\xe4\x18\n" +
+	"\x90\x02\x02\x12n\n" +
+	"\x12GetRecommendations\x12&.finfocus.v1.GetRecommendationsRequest\x1a'.finfocus.v1.GetRecommendationsResponse\"\a\xe0\xe4\x18\x04\x90\x02\x02\x12t\n" +
+	"\x15DismissRecommendation\x12).finfocus.v1.DismissRecommendationRequest\x1a*.finfocus.v1.DismissRecommendationResponse\"\x04\xe0\xe4\x18\v\x12\x80\x01\n" +
+	"\x18GetRecommendationHistory\x12,.finfocus.v1.GetRecommendationHistoryRequest\x1a-.finfocus.v1.GetRecommendationHistoryResponse\"\a\xe0\xe4\x18\x19\x90\x02\x02\x12V\n" +
 	"\n" +
-	"\x11CostSourceService\x12e\n" +
-	"\x12GetCarbonEmissions\x12&.finfocus.v1.GetCarbonEmissionsRequest\x1a'.finfocus.v1.GetCarbonEmissionsResponse\x12;\n" +
-	"\x04Name\x12\x18.finfocus.v1.NameRequest\x1a\x19.finfocus.v1.NameResponse\x12G\n" +
-	"\bSupports\x12\x1c.finfocus.v1.SupportsRequest\x1a\x1d.finfocus.v1.SupportsResponse\x12V\n" +
-	"\rGetActualCost\x12!.finfocus.v1.GetActualCostRequest\x1a\".finfocus.v1.GetActualCostResponse\x12_\n" +
-	"\x10GetProjectedCost\x12$.finfocus.v1.GetProjectedCostRequest\x1a%.finfocus.v1.GetProjectedCostResponse\x12Y\n" +
-	"\x0eGetPricingSpec\x12\".finfocus.v1.GetPricingSpecRequest\x1a#.finfocus.v1.GetPricingSpecResponse\x12S\n" +
-	"\fEstimateCost\x12 .finfocus.v1.EstimateCostRequest\x1a!.finfocus.v1.EstimateCostResponse\x12e\n" +
-	"\x12GetRecommendations\x12&.finfocus.v1.GetRecommendationsRequest\x1a'.finfocus.v1.GetRecommendationsResponse\x12n\n" +
-	"\x15DismissRecommendation\x12).finfocus.v1.DismissRecommendationRequest\x1a*.finfocus.v1.DismissRecommendationResponse\x12w\n" +
-	"\x18GetRecommendationHistory\x12,.finfocus.v1.GetRecommendationHistoryRequest\x1a-.finfocus.v1.GetRecommendationHistoryResponse\x12M\n" +
+	"GetBudgets\x12\x1e.finfocus.v1.GetBudgetsRequest\x1a\x1f.finfocus.v1.GetBudgetsResponse\"\a\xe0\xe4\x18\x06\x90\x02\x02\x12[\n" +
+	"\rGetPluginInfo\x12!.finfocus.v1.GetPluginInfoRequest\x1a\".finfocus.v1.GetPluginInfoResponse\"\x03\x90\x02\x02\x12J\n" +
+	"\x06DryRun\x12\x1a.finfocus.v1.DryRunRequest\x1a\x1b.finfocus.v1.DryRunResponse\"\a\xe0\xe4\x18\x05\x90\x02\x02\x12S\n" +
+	"\tBatchCost\x12\x1d.finfocus.v1.BatchCostRequest\x1a\x1e.finfocus.v1.BatchCostResponse\"\a\xe0\xe4\x18\f\x90\x02\x02\x12t\n" +
+	"\x14ResolveResourceTypes\x12(.finfocus.v1.ResolveResourceTypesRequest\x1a).finfocus.v1.ResolveResourceTypesResponse\"\a\xe0\xe4\x18\r\x90\x02\x022\xd1\x02\n" +
+	"\x14ObservabilityService\x12X\n" +
+	"\vHealthCheck\x12\x1f.finfocus.v1.HealthCheckRequest\x1a .finfocus.v1.HealthCheckResponse\"\x06\x88\x02\x01\x90\x02\x02\x12U\n" +
 	"\n" +
-	"GetBudgets\x12\x1e.finfocus.v1.GetBudgetsRequest\x1a\x1f.finfocus.v1.GetBudgetsResponse\x12V\n" +
-	"\rGetPluginInfo\x12!.finfocus.v1.GetPluginInfoRequest\x1a\".finfocus.v1.GetPluginInfoResponse\x12A\n" +
-	"\x06DryRun\x12\x1a.finfocus.v1.DryRunRequest\x1a\x1b.finfocus.v1.DryRunResponse\x12J\n" +
-	"\tBatchCost\x12\x1d.finfocus.v1.BatchCostRequest\x1a\x1e.finfocus.v1.BatchCostResponse\x12k\n" +
-	"\x14ResolveResourceTypes\x12(.finfocus.v1.ResolveResourceTypesRequest\x1a).finfocus.v1.ResolveResourceTypesResponse2\xc7\x02\n" +
-	"\x14ObservabilityService\x12U\n" +
-	"\vHealthCheck\x12\x1f.finfocus.v1.HealthCheckRequest\x1a .finfocus.v1.HealthCheckResponse\"\x03\x88\x02\x01\x12R\n" +
-	"\n" +
-	"GetMetrics\x12\x1e.finfocus.v1.GetMetricsRequest\x1a\x1f.finfocus.v1.GetMetricsResponse\"\x03\x88\x02\x01\x12\x7f\n" +
-	"\x19GetServiceLevelIndicators\x12-.finfocus.v1.GetServiceLevelIndicatorsRequest\x1a..finfocus.v1.GetServiceLevelIndicatorsResponse\"\x03\x88\x02\x01\x1a\x03\x88\x02\x01B\xad\x01\n" +
+	"GetMetrics\x12\x1e.finfocus.v1.GetMetricsRequest\x1a\x1f.finfocus.v1.GetMetricsResponse\"\x06\x88\x02\x01\x90\x02\x02\x12\x82\x01\n" +
+	"\x19GetServiceLevelIndicators\x12-.finfocus.v1.GetServiceLevelIndicatorsRequest\x1a..finfocus.v1.GetServiceLevelIndicatorsResponse\"\x06\x88\x02\x01\x90\x02\x02\x1a\x03\x88\x02\x01B\xad\x01\n" +
 	"\x0fcom.finfocus.v1B\x0fCostsourceProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (
@@ -9743,6 +9743,7 @@ func file_finfocus_v1_costsource_proto_init() {
 	file_finfocus_v1_budget_proto_init()
 	file_finfocus_v1_enums_proto_init()
 	file_finfocus_v1_registry_proto_init()
+	file_finfocus_v1_options_proto_init()
 	file_finfocus_v1_costsource_proto_msgTypes[7].OneofWrappers = []any{}
 	file_finfocus_v1_costsource_proto_msgTypes[8].OneofWrappers = []any{}
 	file_finfocus_v1_costsource_proto_msgTypes[14].OneofWrappers = []any{}

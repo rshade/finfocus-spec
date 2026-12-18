@@ -19,6 +19,7 @@ option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pb
 
 import "google/protobuf/timestamp.proto";
 import "finfocus/v1/enums.proto";
+import "finfocus/v1/options.proto";
 
 // LicenseEntitlementSourceService reports the licenses an organization owns.
 // It is not resource-scoped and has no coverage field. Records page like the
@@ -29,7 +30,10 @@ import "finfocus/v1/enums.proto";
 //     not issued by this source for the same filters and page size.
 //   - PERMISSION_DENIED / UNAUTHENTICATED: credentials.
 service LicenseEntitlementSourceService {
-  rpc GetLicenseEntitlements(GetLicenseEntitlementsRequest) returns (GetLicenseEntitlementsResponse);
+  rpc GetLicenseEntitlements(GetLicenseEntitlementsRequest) returns (GetLicenseEntitlementsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS;
+  }
 }
 
 // LicenseEntitlement is one record. The unique key is publisher, product,

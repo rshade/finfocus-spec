@@ -45,9 +45,10 @@ const (
 var (
 	policySourceServiceEvaluatePoliciesSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_policy_source_proto.Services().ByName("PolicySourceService").Methods().ByName("EvaluatePolicies"),
-			Procedure:  PolicySourceServiceEvaluatePoliciesProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_policy_source_proto.Services().ByName("PolicySourceService").Methods().ByName("EvaluatePolicies"),
+			Procedure:        PolicySourceServiceEvaluatePoliciesProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

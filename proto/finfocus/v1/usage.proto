@@ -19,6 +19,7 @@ option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pb
 
 import "google/protobuf/timestamp.proto";
 import "finfocus/v1/costsource.proto";
+import "finfocus/v1/options.proto";
 
 // UsageSourceService is implemented by usage-source plugins, which report how
 // workloads use CPU, memory, GPUs and tokens, backed by the Kubernetes
@@ -36,7 +37,10 @@ import "finfocus/v1/costsource.proto";
 service UsageSourceService {
   // GetStats returns pre-integrated usage for workloads and nodes, and the
   // priceable resources (nodes, control plane) that usage runs on.
-  rpc GetStats(GetStatsRequest) returns (GetStatsResponse);
+  rpc GetStats(GetStatsRequest) returns (GetStatsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_USAGE_STATS;
+  }
 }
 
 // StatsMode states how UsageRow amounts are to be interpreted.

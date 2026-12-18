@@ -220,9 +220,11 @@ go test -count=1 -tags python_conformance ./sdk/python
 ```
 
 Run `make generate` after protobuf edits and check in regenerated bindings and type hints.
-Services, RPCs and the paged RPCs with their item fields come from the generated descriptors.
-Three tables stay hand-kept, and a test fails until a new RPC is placed in each: the capability
-table (`services.CAPABILITIES`), the RPCs that are never retried, and the typed client methods.
+Services, RPCs and the paged RPCs with their item fields come from the generated descriptors, and
+so do the capability each RPC advertises (`services.CAPABILITIES`, from the `(finfocus.v1.capability)`
+method option) and the RPCs that are never retried (`services.WRITES`, every RPC whose
+`idempotency_level` is not `IDEMPOTENT`). The typed client methods stay hand-kept, and a test fails
+until a new RPC has one.
 Add `cases.json` fixtures for new validation rules: a test requires a valid and an invalid case
 for every `validate_*` function. Another compares the ISO currency list with `sdk/go/currency`.
 CI checks generated drift, installs the wheel and exercises every RPC. Keep generator minimum

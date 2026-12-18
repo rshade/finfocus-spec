@@ -45,9 +45,10 @@ const (
 var (
 	costEventSourceServiceListCostEventsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_cost_event_proto.Services().ByName("CostEventSourceService").Methods().ByName("ListCostEvents"),
-			Procedure:  CostEventSourceServiceListCostEventsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_cost_event_proto.Services().ByName("CostEventSourceService").Methods().ByName("ListCostEvents"),
+			Procedure:        CostEventSourceServiceListCostEventsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

@@ -44,9 +44,10 @@ const (
 var (
 	costParseServiceParseSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_parse_proto.Services().ByName("CostParseService").Methods().ByName("Parse"),
-			Procedure:  CostParseServiceParseProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_parse_proto.Services().ByName("CostParseService").Methods().ByName("Parse"),
+			Procedure:        CostParseServiceParseProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

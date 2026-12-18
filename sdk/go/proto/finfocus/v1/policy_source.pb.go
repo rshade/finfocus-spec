@@ -453,7 +453,7 @@ var File_finfocus_v1_policy_source_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_policy_source_proto_rawDesc = "" +
 	"\n" +
-	"\x1ffinfocus/v1/policy_source.proto\x12\vfinfocus.v1\x1a\x1cfinfocus/v1/costsource.proto\"X\n" +
+	"\x1ffinfocus/v1/policy_source.proto\x12\vfinfocus.v1\x1a\x1cfinfocus/v1/costsource.proto\x1a\x19finfocus/v1/options.proto\"X\n" +
 	"\x17EvaluatePoliciesRequest\x12=\n" +
 	"\tresources\x18\x01 \x03(\v2\x1f.finfocus.v1.ResourceDescriptorR\tresources\"O\n" +
 	"\x18EvaluatePoliciesResponse\x123\n" +
@@ -479,9 +479,9 @@ const file_finfocus_v1_policy_source_proto_rawDesc = "" +
 	"\x0ePolicySeverity\x12\x1f\n" +
 	"\x1bPOLICY_SEVERITY_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18POLICY_SEVERITY_ADVISORY\x10\x01\x12\x1d\n" +
-	"\x19POLICY_SEVERITY_MANDATORY\x10\x022v\n" +
-	"\x13PolicySourceService\x12_\n" +
-	"\x10EvaluatePolicies\x12$.finfocus.v1.EvaluatePoliciesRequest\x1a%.finfocus.v1.EvaluatePoliciesResponseB\xaf\x01\n" +
+	"\x19POLICY_SEVERITY_MANDATORY\x10\x022\x7f\n" +
+	"\x13PolicySourceService\x12h\n" +
+	"\x10EvaluatePolicies\x12$.finfocus.v1.EvaluatePoliciesRequest\x1a%.finfocus.v1.EvaluatePoliciesResponse\"\a\xe0\xe4\x18\x18\x90\x02\x02B\xaf\x01\n" +
 	"\x0fcom.finfocus.v1B\x11PolicySourceProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (
@@ -532,6 +532,7 @@ func file_finfocus_v1_policy_source_proto_init() {
 		return
 	}
 	file_finfocus_v1_costsource_proto_init()
+	file_finfocus_v1_options_proto_init()
 	file_finfocus_v1_policy_source_proto_msgTypes[2].OneofWrappers = []any{
 		(*PolicyResult_Evaluation)(nil),
 		(*PolicyResult_Error)(nil),

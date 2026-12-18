@@ -44,9 +44,10 @@ const (
 var (
 	allocatorServiceAllocateSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_allocation_proto.Services().ByName("AllocatorService").Methods().ByName("Allocate"),
-			Procedure:  AllocatorServiceAllocateProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_allocation_proto.Services().ByName("AllocatorService").Methods().ByName("Allocate"),
+			Procedure:        AllocatorServiceAllocateProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

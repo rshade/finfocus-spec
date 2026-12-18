@@ -24,9 +24,10 @@ _sym_db = _symbol_database.Default()
 
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 from finfocus.v1 import focus_pb2 as finfocus_dot_v1_dot_focus__pb2
+from finfocus.v1 import options_pb2 as finfocus_dot_v1_dot_options__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1e\x66infocus/v1/supplemental.proto\x12\x0b\x66infocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17\x66infocus/v1/focus.proto\"\xbb\x01\n\x1dGetContractCommitmentsRequest\x12\x30\n\x05start\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05start\x12,\n\x03\x65nd\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x03\x65nd\x12\x1b\n\tpage_size\x18\x03 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x04 \x01(\tR\tpageToken\"\xac\x01\n\x1eGetContractCommitmentsResponse\x12\x41\n\x0b\x63ommitments\x18\x01 \x03(\x0b\x32\x1f.finfocus.v1.ContractCommitmentR\x0b\x63ommitments\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n\x0btotal_count\x18\x03 \x01(\x05R\ntotalCount\"\xb6\x01\n\x18GetBillingPeriodsRequest\x12\x30\n\x05start\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05start\x12,\n\x03\x65nd\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x03\x65nd\x12\x1b\n\tpage_size\x18\x03 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x04 \x01(\tR\tpageToken\"\xa9\x01\n\x19GetBillingPeriodsResponse\x12\x43\n\x0f\x62illing_periods\x18\x01 \x03(\x0b\x32\x1a.finfocus.v1.BillingPeriodR\x0e\x62illingPeriods\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n\x0btotal_count\x18\x03 \x01(\x05R\ntotalCount\"\xb6\x01\n\x18GetInvoiceDetailsRequest\x12\x30\n\x05start\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05start\x12,\n\x03\x65nd\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x03\x65nd\x12\x1b\n\tpage_size\x18\x03 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x04 \x01(\tR\tpageToken\"\xa9\x01\n\x19GetInvoiceDetailsResponse\x12\x43\n\x0finvoice_details\x18\x01 \x03(\x0b\x32\x1a.finfocus.v1.InvoiceDetailR\x0einvoiceDetails\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n\x0btotal_count\x18\x03 \x01(\x05R\ntotalCount2\xd7\x02\n\x1aSupplementalDatasetService\x12q\n\x16GetContractCommitments\x12*.finfocus.v1.GetContractCommitmentsRequest\x1a+.finfocus.v1.GetContractCommitmentsResponse\x12\x62\n\x11GetBillingPeriods\x12%.finfocus.v1.GetBillingPeriodsRequest\x1a&.finfocus.v1.GetBillingPeriodsResponse\x12\x62\n\x11GetInvoiceDetails\x12%.finfocus.v1.GetInvoiceDetailsRequest\x1a&.finfocus.v1.GetInvoiceDetailsResponseB\xaf\x01\n\x0f\x63om.finfocus.v1B\x11SupplementalProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1e\x66infocus/v1/supplemental.proto\x12\x0b\x66infocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x17\x66infocus/v1/focus.proto\x1a\x19\x66infocus/v1/options.proto\"\xbb\x01\n\x1dGetContractCommitmentsRequest\x12\x30\n\x05start\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05start\x12,\n\x03\x65nd\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x03\x65nd\x12\x1b\n\tpage_size\x18\x03 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x04 \x01(\tR\tpageToken\"\xac\x01\n\x1eGetContractCommitmentsResponse\x12\x41\n\x0b\x63ommitments\x18\x01 \x03(\x0b\x32\x1f.finfocus.v1.ContractCommitmentR\x0b\x63ommitments\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n\x0btotal_count\x18\x03 \x01(\x05R\ntotalCount\"\xb6\x01\n\x18GetBillingPeriodsRequest\x12\x30\n\x05start\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05start\x12,\n\x03\x65nd\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x03\x65nd\x12\x1b\n\tpage_size\x18\x03 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x04 \x01(\tR\tpageToken\"\xa9\x01\n\x19GetBillingPeriodsResponse\x12\x43\n\x0f\x62illing_periods\x18\x01 \x03(\x0b\x32\x1a.finfocus.v1.BillingPeriodR\x0e\x62illingPeriods\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n\x0btotal_count\x18\x03 \x01(\x05R\ntotalCount\"\xb6\x01\n\x18GetInvoiceDetailsRequest\x12\x30\n\x05start\x18\x01 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x05start\x12,\n\x03\x65nd\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\x03\x65nd\x12\x1b\n\tpage_size\x18\x03 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x04 \x01(\tR\tpageToken\"\xa9\x01\n\x19GetInvoiceDetailsResponse\x12\x43\n\x0finvoice_details\x18\x01 \x03(\x0b\x32\x1a.finfocus.v1.InvoiceDetailR\x0einvoiceDetails\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n\x0btotal_count\x18\x03 \x01(\x05R\ntotalCount2\xf2\x02\n\x1aSupplementalDatasetService\x12z\n\x16GetContractCommitments\x12*.finfocus.v1.GetContractCommitmentsRequest\x1a+.finfocus.v1.GetContractCommitmentsResponse\"\x07\x90\x02\x02\xe0\xe4\x18\x10\x12k\n\x11GetBillingPeriods\x12%.finfocus.v1.GetBillingPeriodsRequest\x1a&.finfocus.v1.GetBillingPeriodsResponse\"\x07\x90\x02\x02\xe0\xe4\x18\x11\x12k\n\x11GetInvoiceDetails\x12%.finfocus.v1.GetInvoiceDetailsRequest\x1a&.finfocus.v1.GetInvoiceDetailsResponse\"\x07\x90\x02\x02\xe0\xe4\x18\x11\x42\xaf\x01\n\x0f\x63om.finfocus.v1B\x11SupplementalProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -34,18 +35,24 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'finfocus.v1.supplemental_pb
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n\017com.finfocus.v1B\021SupplementalProtoP\001Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\242\002\003FXX\252\002\013Finfocus.V1\312\002\013Finfocus\\V1\342\002\027Finfocus\\V1\\GPBMetadata\352\002\014Finfocus::V1'
-  _globals['_GETCONTRACTCOMMITMENTSREQUEST']._serialized_start=106
-  _globals['_GETCONTRACTCOMMITMENTSREQUEST']._serialized_end=293
-  _globals['_GETCONTRACTCOMMITMENTSRESPONSE']._serialized_start=296
-  _globals['_GETCONTRACTCOMMITMENTSRESPONSE']._serialized_end=468
-  _globals['_GETBILLINGPERIODSREQUEST']._serialized_start=471
-  _globals['_GETBILLINGPERIODSREQUEST']._serialized_end=653
-  _globals['_GETBILLINGPERIODSRESPONSE']._serialized_start=656
-  _globals['_GETBILLINGPERIODSRESPONSE']._serialized_end=825
-  _globals['_GETINVOICEDETAILSREQUEST']._serialized_start=828
-  _globals['_GETINVOICEDETAILSREQUEST']._serialized_end=1010
-  _globals['_GETINVOICEDETAILSRESPONSE']._serialized_start=1013
-  _globals['_GETINVOICEDETAILSRESPONSE']._serialized_end=1182
-  _globals['_SUPPLEMENTALDATASETSERVICE']._serialized_start=1185
-  _globals['_SUPPLEMENTALDATASETSERVICE']._serialized_end=1528
+  _globals['_SUPPLEMENTALDATASETSERVICE'].methods_by_name['GetContractCommitments']._loaded_options = None
+  _globals['_SUPPLEMENTALDATASETSERVICE'].methods_by_name['GetContractCommitments']._serialized_options = b'\220\002\002\340\344\030\020'
+  _globals['_SUPPLEMENTALDATASETSERVICE'].methods_by_name['GetBillingPeriods']._loaded_options = None
+  _globals['_SUPPLEMENTALDATASETSERVICE'].methods_by_name['GetBillingPeriods']._serialized_options = b'\220\002\002\340\344\030\021'
+  _globals['_SUPPLEMENTALDATASETSERVICE'].methods_by_name['GetInvoiceDetails']._loaded_options = None
+  _globals['_SUPPLEMENTALDATASETSERVICE'].methods_by_name['GetInvoiceDetails']._serialized_options = b'\220\002\002\340\344\030\021'
+  _globals['_GETCONTRACTCOMMITMENTSREQUEST']._serialized_start=133
+  _globals['_GETCONTRACTCOMMITMENTSREQUEST']._serialized_end=320
+  _globals['_GETCONTRACTCOMMITMENTSRESPONSE']._serialized_start=323
+  _globals['_GETCONTRACTCOMMITMENTSRESPONSE']._serialized_end=495
+  _globals['_GETBILLINGPERIODSREQUEST']._serialized_start=498
+  _globals['_GETBILLINGPERIODSREQUEST']._serialized_end=680
+  _globals['_GETBILLINGPERIODSRESPONSE']._serialized_start=683
+  _globals['_GETBILLINGPERIODSRESPONSE']._serialized_end=852
+  _globals['_GETINVOICEDETAILSREQUEST']._serialized_start=855
+  _globals['_GETINVOICEDETAILSREQUEST']._serialized_end=1037
+  _globals['_GETINVOICEDETAILSRESPONSE']._serialized_start=1040
+  _globals['_GETINVOICEDETAILSRESPONSE']._serialized_end=1209
+  _globals['_SUPPLEMENTALDATASETSERVICE']._serialized_start=1212
+  _globals['_SUPPLEMENTALDATASETSERVICE']._serialized_end=1582
 # @@protoc_insertion_point(module_scope)

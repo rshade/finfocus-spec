@@ -23,9 +23,10 @@ _sym_db = _symbol_database.Default()
 
 
 from finfocus.v1 import costsource_pb2 as finfocus_dot_v1_dot_costsource__pb2
+from finfocus.v1 import options_pb2 as finfocus_dot_v1_dot_options__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n#finfocus/v1/support_lifecycle.proto\x12\x0b\x66infocus.v1\x1a\x1c\x66infocus/v1/costsource.proto\"O\n\x1bGetSupportLifecyclesRequest\x12\x30\n\x05items\x18\x01 \x03(\x0b\x32\x1a.finfocus.v1.ProductLookupR\x05items\"\x95\x01\n\x16SupportLifecycleResult\x12=\n\tlifecycle\x18\x01 \x01(\x0b\x32\x1d.finfocus.v1.SupportLifecycleH\x00R\tlifecycle\x12\x32\n\x05\x65rror\x18\x02 \x01(\x0b\x32\x1a.finfocus.v1.ResourceErrorH\x00R\x05\x65rrorB\x08\n\x06result\"]\n\x1cGetSupportLifecyclesResponse\x12=\n\x07results\x18\x01 \x03(\x0b\x32#.finfocus.v1.SupportLifecycleResultR\x07results2\x8c\x01\n\x1dSupportLifecycleSourceService\x12k\n\x14GetSupportLifecycles\x12(.finfocus.v1.GetSupportLifecyclesRequest\x1a).finfocus.v1.GetSupportLifecyclesResponseB\xb3\x01\n\x0f\x63om.finfocus.v1B\x15SupportLifecycleProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n#finfocus/v1/support_lifecycle.proto\x12\x0b\x66infocus.v1\x1a\x1c\x66infocus/v1/costsource.proto\x1a\x19\x66infocus/v1/options.proto\"O\n\x1bGetSupportLifecyclesRequest\x12\x30\n\x05items\x18\x01 \x03(\x0b\x32\x1a.finfocus.v1.ProductLookupR\x05items\"\x95\x01\n\x16SupportLifecycleResult\x12=\n\tlifecycle\x18\x01 \x01(\x0b\x32\x1d.finfocus.v1.SupportLifecycleH\x00R\tlifecycle\x12\x32\n\x05\x65rror\x18\x02 \x01(\x0b\x32\x1a.finfocus.v1.ResourceErrorH\x00R\x05\x65rrorB\x08\n\x06result\"]\n\x1cGetSupportLifecyclesResponse\x12=\n\x07results\x18\x01 \x03(\x0b\x32#.finfocus.v1.SupportLifecycleResultR\x07results2\x95\x01\n\x1dSupportLifecycleSourceService\x12t\n\x14GetSupportLifecycles\x12(.finfocus.v1.GetSupportLifecyclesRequest\x1a).finfocus.v1.GetSupportLifecyclesResponse\"\x07\x90\x02\x02\xe0\xe4\x18\x15\x42\xb3\x01\n\x0f\x63om.finfocus.v1B\x15SupportLifecycleProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,12 +34,14 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'finfocus.v1.support_lifecyc
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n\017com.finfocus.v1B\025SupportLifecycleProtoP\001Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\242\002\003FXX\252\002\013Finfocus.V1\312\002\013Finfocus\\V1\342\002\027Finfocus\\V1\\GPBMetadata\352\002\014Finfocus::V1'
-  _globals['_GETSUPPORTLIFECYCLESREQUEST']._serialized_start=82
-  _globals['_GETSUPPORTLIFECYCLESREQUEST']._serialized_end=161
-  _globals['_SUPPORTLIFECYCLERESULT']._serialized_start=164
-  _globals['_SUPPORTLIFECYCLERESULT']._serialized_end=313
-  _globals['_GETSUPPORTLIFECYCLESRESPONSE']._serialized_start=315
-  _globals['_GETSUPPORTLIFECYCLESRESPONSE']._serialized_end=408
-  _globals['_SUPPORTLIFECYCLESOURCESERVICE']._serialized_start=411
-  _globals['_SUPPORTLIFECYCLESOURCESERVICE']._serialized_end=551
+  _globals['_SUPPORTLIFECYCLESOURCESERVICE'].methods_by_name['GetSupportLifecycles']._loaded_options = None
+  _globals['_SUPPORTLIFECYCLESOURCESERVICE'].methods_by_name['GetSupportLifecycles']._serialized_options = b'\220\002\002\340\344\030\025'
+  _globals['_GETSUPPORTLIFECYCLESREQUEST']._serialized_start=109
+  _globals['_GETSUPPORTLIFECYCLESREQUEST']._serialized_end=188
+  _globals['_SUPPORTLIFECYCLERESULT']._serialized_start=191
+  _globals['_SUPPORTLIFECYCLERESULT']._serialized_end=340
+  _globals['_GETSUPPORTLIFECYCLESRESPONSE']._serialized_start=342
+  _globals['_GETSUPPORTLIFECYCLESRESPONSE']._serialized_end=435
+  _globals['_SUPPORTLIFECYCLESOURCESERVICE']._serialized_start=438
+  _globals['_SUPPORTLIFECYCLESOURCESERVICE']._serialized_end=587
 # @@protoc_insertion_point(module_scope)

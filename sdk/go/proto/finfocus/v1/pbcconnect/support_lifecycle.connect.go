@@ -46,9 +46,10 @@ const (
 var (
 	supportLifecycleSourceServiceGetSupportLifecyclesSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_support_lifecycle_proto.Services().ByName("SupportLifecycleSourceService").Methods().ByName("GetSupportLifecycles"),
-			Procedure:  SupportLifecycleSourceServiceGetSupportLifecyclesProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_support_lifecycle_proto.Services().ByName("SupportLifecycleSourceService").Methods().ByName("GetSupportLifecycles"),
+			Procedure:        SupportLifecycleSourceServiceGetSupportLifecyclesProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

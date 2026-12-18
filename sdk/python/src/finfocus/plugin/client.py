@@ -29,11 +29,10 @@ from finfocus.v1 import (
 )
 
 from .metadata import call_metadata, merged_metadata
-from .services import METHODS, PAGES, STUBS
+from .services import METHODS, PAGES, STUBS, WRITES
 
 # Paged before page_size existed: an unset page_size still returns every result.
 _UNPAGED_BY_DEFAULT = frozenset({"GetActualCost", "GetRecommendations", "GetCarbonEmissions"})
-_WRITES = {"DismissRecommendation", "InstallPlugin", "UpdatePlugin", "RemovePlugin"}
 
 
 class PaginationError(RuntimeError):
@@ -76,7 +75,7 @@ def _options(attempts):
     methods = [
         {"service": m.containing_service.full_name, "method": m.name}
         for m in METHODS.values()
-        if m.name not in _WRITES
+        if m.name not in WRITES
     ]
     retry = {
         "maxAttempts": attempts,
