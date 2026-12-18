@@ -140,7 +140,10 @@ def test_batch_stops_dispatching_after_cancellation():
     req = pb.BatchCostRequest(resources=[resource("custom", "a"), resource("custom", "b")])
     rows = batch(PluginImpl(plugin_info("test", "1.0.0")), req, Context()).results
     assert calls == ["a"]
-    assert rows[1].error.code == grpc.StatusCode.CANCELLED.value[0]
+    assert (rows[1].error.code, rows[1].error.message) == (
+        grpc.StatusCode.CANCELLED.value[0],
+        "request canceled",
+    )
 
 
 def test_registry_resolution_and_inference():
