@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.16](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.15...finfocus-client-v0.7.16) (2026-12-18)
+
+
+### Features
+
+* **proto:** annotate RPCs with capability and idempotency options ([#792](https://github.com/rshade/finfocus-spec/issues/792)) ([6e8cece](https://github.com/rshade/finfocus-spec/commit/6e8cecebf4c60a10b608dc096321b1ead2515edf)), closes [#764](https://github.com/rshade/finfocus-spec/issues/764)
+
 ## [0.7.15](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.14...finfocus-client-v0.7.15) (2026-12-17)
 
 
