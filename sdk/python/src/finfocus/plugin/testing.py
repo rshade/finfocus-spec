@@ -1,5 +1,6 @@
 """Configurable RPC doubles and real loopback transport for tests."""
 
+import subprocess
 from contextlib import contextmanager
 from unittest.mock import Mock
 
@@ -11,6 +12,10 @@ from finfocus.v1 import costsource_pb2 as pb
 from . import Plugin, plugin_info
 from .server import running
 from .services import METHODS, STUBS
+
+# The bridge stops a launched plugin with SIGTERM, then SIGKILL after Go's 5 s
+# DefaultBinaryShutdownTimeout. Wait past that before forcing the bridge down.
+_STOP_GRACE = 10
 
 
 class MockPlugin(Plugin):
@@ -50,9 +55,10 @@ def conformance(*, address=None, command=None, level="basic", timeout=120, sampl
     """Run the Go suite against an isolated test plugin. Standard probes can change state.
 
     sample_resource is the ResourceDescriptor the suite sends in place of Go's default one.
+    On timeout or KeyboardInterrupt, a launched plugin is stopped before the exception
+    propagates.
     """
     import json
-    import subprocess
 
     from ._rules import _BINARY, _encode
 
@@ -72,10 +78,31 @@ def conformance(*, address=None, command=None, level="basic", timeout=120, sampl
         },
         default=_encode,
     )
-    result = subprocess.run(
-        [_BINARY], text=True, input=payload, capture_output=True, timeout=timeout, check=True
-    )
-    report = json.loads(result.stdout)
+    with subprocess.Popen(
+        [_BINARY],
+        text=True,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    ) as bridge:
+        try:
+            stdout, stderr = bridge.communicate(payload, timeout=timeout)
+        except BaseException:
+            _stop_bridge(bridge)
+            raise
+    if bridge.returncode:
+        raise subprocess.CalledProcessError(bridge.returncode, bridge.args, stdout, stderr)
+    report = json.loads(stdout)
     if report["Error"]:
         raise RuntimeError(report["Error"])
     return report["Value"]
+
+
+def _stop_bridge(bridge):
+    """Let the bridge stop the plugin's process group, then force it down."""
+    bridge.terminate()
+    try:
+        bridge.communicate(timeout=_STOP_GRACE)
+    except subprocess.TimeoutExpired:
+        bridge.kill()
+        bridge.communicate()
