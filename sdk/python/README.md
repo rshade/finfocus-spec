@@ -56,7 +56,10 @@ Use `validation.validate(response, request=req)` for rules that compare response
 requests. The [validator registrations](bridge/main.go) define supported standalone checks.
 Unregistered types raise an explicit error. Use `build(checked=False)` to construct records
 without a standalone rule. Apply `@validation.checked` only where both request and response
-checks exist.
+checks exist. On `Parse` it checks the request against the parser limits the plugin advertises
+in `GetPluginInfo` metadata, or against `@checked(metadata=...)` when given. As in Go, the
+server clears a `Parse` request's input when it carries both `files` and `root_path`, so
+validation rejects it instead of keeping whichever member came last.
 
 Shared Go rules execute locally over a private pipe. The first call starts the helper.
 Subsequent checks reuse that process and serialize access across threads.
@@ -87,6 +90,10 @@ with loopback(mock) as client:
         assert error.code() == grpc.StatusCode.UNAVAILABLE
     assert mock.Supports.call_count == 2
 ```
+
+`testing.conformance` runs Go's suite against a plugin command or address. Pass
+`sample_resource=resource(...)` with a descriptor the plugin supports. Without it, the suite
+sends Go's default AWS descriptor.
 
 ## Batch and resource-type fallback
 
