@@ -65,6 +65,7 @@ def _free_port():
         return sock.getsockname()[1]
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="select() needs a socket on Windows")
 @pytest.mark.parametrize(
     ("args", "env_port"),
     [(["serve", "--port"], None), (["--port"], None), (["--port"], "1")],
@@ -94,8 +95,10 @@ def test_configure_logging_twice(sdk_logger, monkeypatch, tmp_path):
     first, second = tmp_path / "first.log", tmp_path / "second.log"
     monkeypatch.setenv("FINFOCUS_LOG_FILE", str(first))
     configure_logging()
+    replaced = sdk_logger.handlers[-1]
     monkeypatch.setenv("FINFOCUS_LOG_FILE", str(second))
     configure_logging()
+    assert replaced.stream is None
     sdk_logger.warning("once")
     assert first.read_text() == ""
     assert len(second.read_text().splitlines()) == 1
