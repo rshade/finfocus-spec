@@ -94,6 +94,7 @@ def _options(attempts):
 
 _I = TypeVar("_I")
 _O = TypeVar("_O")
+_Channel = TypeVar("_Channel", grpc.Channel, grpc.aio.Channel)
 
 
 _Input_contra = TypeVar("_Input_contra", contravariant=True)
@@ -133,7 +134,7 @@ class _rpc(Generic[_I, _O]):
         return invoke
 
 
-class _Client:
+class _Client(Generic[_Channel]):
     allocate = _rpc("Allocate", allocation_pb2.AllocateRequest, allocation_pb2.AllocateResponse)
     list_cost_events = _rpc(
         "ListCostEvents",
@@ -277,7 +278,7 @@ class _Client:
 
     def __init__(
         self,
-        target: str | grpc.Channel | grpc.aio.Channel,
+        target: str | _Channel,
         *,
         timeout: float = 30,
         credentials: Mapping[str, str] | None = None,
@@ -325,7 +326,7 @@ class _Client:
         )
 
 
-class Client(_Client, AbstractContextManager["Client"]):
+class Client(_Client[grpc.Channel], AbstractContextManager["Client"]):
     def close(self) -> None:
         if self._own:
             self.channel.close()
@@ -345,7 +346,7 @@ class Client(_Client, AbstractContextManager["Client"]):
                 return
 
 
-class AsyncClient(_Client, AbstractAsyncContextManager["AsyncClient"]):
+class AsyncClient(_Client[grpc.aio.Channel], AbstractAsyncContextManager["AsyncClient"]):
     async def close(self) -> None:
         if self._own:
             await self.channel.close()

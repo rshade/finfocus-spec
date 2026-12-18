@@ -40,7 +40,7 @@ def apply_growth(base: float, growth_type: int, rate: float | None, periods: int
 
 
 def validate_manifest(manifest: Mapping[str, Any]) -> None:
-    invoke("manifest", Data=json.dumps(manifest).encode())
+    invoke("manifest", Data=json.dumps(dict(manifest)).encode())
 
 
 def validate_plugin_name(name: str) -> None:
