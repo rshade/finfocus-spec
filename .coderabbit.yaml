@@ -20,6 +20,9 @@ reviews:
     - "!**/bin/**"
     - "!**/*.pb.go"           # Generated protobuf Go code
     - "!**/*.pb_grpc.go"       # Generated gRPC Go code
+    - "!**/*.connect.go"       # Generated Connect Go code
+    - "!sdk/python/src/finfocus/v1/**"  # Generated Python bindings
+    - "!sdk/typescript/packages/client/src/generated/**"  # Generated TypeScript bindings
     - "!go.sum"
     - "!go.work.sum"
     - "!package-lock.json"
