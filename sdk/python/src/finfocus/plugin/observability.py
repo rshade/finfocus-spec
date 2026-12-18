@@ -3,6 +3,7 @@
 import json
 import logging
 import os
+import threading
 from contextlib import contextmanager
 from time import monotonic
 
@@ -24,6 +25,7 @@ class _JSON(logging.Formatter):
 
 
 _installed = []
+_installing = threading.Lock()
 
 
 def configure_logging():
@@ -40,11 +42,12 @@ def configure_logging():
     handler = logging.FileHandler(path, encoding="utf8") if path else logging.StreamHandler()
     if (os.getenv("FINFOCUS_LOG_FORMAT") or os.getenv("PULUMICOST_LOG_FORMAT") or "json") == "json":
         handler.setFormatter(_JSON())
-    for previous in _installed:
-        log.removeHandler(previous)
-        previous.close()
-    _installed[:] = [handler]
-    log.addHandler(handler)
+    with _installing:
+        for previous in _installed:
+            log.removeHandler(previous)
+            previous.close()
+        _installed[:] = [handler]
+        log.addHandler(handler)
     log.propagate = False
     return log
 
