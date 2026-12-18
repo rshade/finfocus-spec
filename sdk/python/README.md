@@ -153,6 +153,8 @@ For HTTP use `finfocus.plugin.web.WebClient(url, protocol="connect")` or
 `protocol="grpc-web"`. Mount `RESTGateway(client)` as a WSGI application. It routes
 unary POST requests to paths such as `/finfocus.v1.CostSourceService/GetPluginInfo`.
 The gateway accepts JSON, protobuf and binary gRPC-Web. Forwarding call headers is opt-in.
+A request needs a `Content-Length`, unless the WSGI server marks a chunked body complete with
+`wsgi.input_terminated`; otherwise the gateway answers 411. Bodies over 16 MiB get 413.
 WSGI normalizes underscores and hyphens in header names. Use gRPC directly for names that
 must distinguish those characters.
 
