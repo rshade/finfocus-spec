@@ -55,3 +55,8 @@ def invoke(op, message=None, **params):
     if result["Error"]:
         raise ValueError(result["Error"])
     return result["Value"]
+
+
+def cli(info, args):
+    payload = json.dumps({"Op": "cli", "Data": info.SerializeToString()}, default=_encode).encode()
+    return subprocess.run([_BINARY, *args], input=payload, check=False).returncode

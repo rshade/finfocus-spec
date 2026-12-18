@@ -1,8 +1,10 @@
-// Package main runs Go SDK validators and conformance for the Python SDK over a private pipe.
+// Package main runs Go SDK validators, conformance, and the plugin CLI for the Python SDK over a private pipe.
 package main
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 
@@ -40,6 +42,9 @@ func main() {
 		if err := input.Decode(&cmd); err != nil {
 			return
 		}
+		if cmd.Op == "cli" {
+			os.Exit(runCLI(cmd.Data))
+		}
 		value, err := cmd.execute(rules)
 		result := reply{Value: value}
 		if err != nil {
@@ -71,6 +76,28 @@ func (c command) message(msg proto.Message, rules checks) (any, error) {
 		return nil, c.validate(msg, rules)
 	}
 	return nil, fmt.Errorf("unsupported %s for %s", c.Op, c.Type)
+}
+
+type reportedPlugin struct {
+	*pluginsdk.BasePlugin
+
+	info *pbc.GetPluginInfoResponse
+}
+
+func (p reportedPlugin) GetPluginInfo(context.Context, *pbc.GetPluginInfoRequest) (*pbc.GetPluginInfoResponse, error) {
+	if p.info == nil {
+		return nil, errors.New("plugin info required")
+	}
+	return p.info, nil
+}
+
+func runCLI(data []byte) int {
+	info := new(pbc.GetPluginInfoResponse)
+	if err := proto.Unmarshal(data, info); err != nil {
+		return 1
+	}
+	plugin := reportedPlugin{pluginsdk.NewBasePlugin(info.GetName()), info}
+	return pluginsdk.Run(pluginsdk.ServeConfig{Plugin: plugin})
 }
 
 func withRequest[T proto.Message, R proto.Message](c command, req T, resp R, validate func(T, R) error) error {

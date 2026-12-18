@@ -15,6 +15,7 @@ from finfocus.v1 import costsource_pb2_grpc as rpc
 from finfocus.v1 import enums_pb2 as enums
 
 from .fallback import TypeRegistry, batch
+from .observability import instrument
 from .services import METHODS, SERVICES
 from .validation import ValidationError, validate
 
@@ -45,11 +46,13 @@ class Plugin(rpc.CostSourceServiceServicer):
         capabilities=None,
         registry=None,
         max_batch_size=100,
+        metrics=None,
     ):
         if not 1 <= max_batch_size <= 1000:
             raise ValueError("max_batch_size must be between 1 and 1000")
         self.max_batch_size = max_batch_size
         self.registry = registry
+        self.metrics = metrics
         self._info = pb.GetPluginInfoResponse()
         self._info.CopyFrom(info)
         if capabilities is None:
@@ -76,7 +79,7 @@ class Plugin(rpc.CostSourceServiceServicer):
                 fn = self.handler(method.name)
                 if callable(fn):
                     handlers[method.name] = grpc.unary_unary_rpc_method_handler(
-                        fn,
+                        instrument(fn, method.full_name, self.metrics),
                         request_deserializer=GetMessageClass(method.input_type).FromString,
                         response_serializer=GetMessageClass(method.output_type).SerializeToString,
                     )

@@ -5,6 +5,7 @@ from importlib.metadata import version
 
 from finfocus.v1 import costsource_pb2 as pb
 
+from .cli import run
 from .server import Plugin, serve
 
 __all__ = [
@@ -14,6 +15,7 @@ __all__ = [
     "plugin_info",
     "projected_cost",
     "resource",
+    "run",
     "serve",
 ]
 
