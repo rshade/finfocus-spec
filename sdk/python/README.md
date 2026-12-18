@@ -128,6 +128,37 @@ python sdk/python/examples/plugin.py manifest --author Example --description "Ex
     --installation-method binary --output /tmp/finfocus-example.json
 ```
 
+## Call a plugin
+
+Replace the example port with the announced port. Each client owns one channel unless you
+pass an existing channel. The async version supports `async with`, `await` and `async for`.
+
+```python
+from finfocus.plugin import Client
+from finfocus.plugin.builders import request
+from finfocus.plugin.metadata import new_trace_id
+
+with Client("127.0.0.1:50051", timeout=5, trace_id=new_trace_id()) as client:
+    print(client.get_plugin_info().name)
+    print(client.get_stats(request("GetStats", metrics=["tokens_input"])))
+```
+
+`Client` and `AsyncClient` expose snake_case methods and `call("GetStats", request)`.
+Use `client.iterate("ListCostEvents", req)` to walk pages. The iterator preserves the original
+request and stops on repeated tokens or ten consecutive empty continuation pages.
+`attempts=1` disables SDK retries. Higher values enable gRPC retries on UNAVAILABLE for reads.
+Use TLS credentials via `tls=` for remote channels. Call metadata accepts `credentials=`
+and `trace_id=`.
+
+For HTTP use `finfocus.plugin.web.WebClient(url, protocol="connect")` or
+`protocol="grpc-web"`. Mount `RESTGateway(client)` as a WSGI application. It routes
+unary POST requests to paths such as `/finfocus.v1.CostSourceService/GetPluginInfo`.
+The gateway accepts JSON, protobuf and binary gRPC-Web. Forwarding call headers is opt-in.
+A request needs a `Content-Length`, unless the WSGI server marks a chunked body complete with
+`wsgi.input_terminated`; otherwise the gateway answers 411. Bodies over 16 MiB get 413.
+WSGI normalizes underscores and hyphens in header names. Use gRPC directly for names that
+must distinguish those characters.
+
 ## Go parity and Principle XIII
 
 | Workflow | Python entry points |
@@ -138,6 +169,7 @@ python sdk/python/examples/plugin.py manifest --author Example --description "Ex
 | Testing | `MockPlugin`, `loopback(plugin, service=...)`, `testing.conformance(command=[...])` or `address=...` |
 | Batch fallback | `Plugin.BatchCost`, `Plugin.ResolveResourceTypes`, `fallback.TypeRegistry` |
 | CLI and observability | `run`, `observability.Metrics`, `configure_logging`, `metadata.credentials`, `trace_id` |
+| Clients | `Client`, `AsyncClient`, `web.WebClient`, `web.RESTGateway` |
 
 ### Gaps and follow-up candidates
 
