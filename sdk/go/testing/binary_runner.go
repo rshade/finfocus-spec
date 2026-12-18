@@ -54,6 +54,8 @@ const (
 	decimalBase            = 10
 	maxCapturedOutputBytes = 64 * 1024
 	earlyExitWaitWindow    = 100 * time.Millisecond
+	outputDrainTimeout     = time.Second
+	maxPortLineBytes       = 64
 	portAnnouncementPrefix = "PORT="
 	loopbackHost           = "127.0.0.1"
 )
@@ -85,6 +87,10 @@ var (
 
 	// ErrHarnessAlreadyStarted is returned when Start is called more than once on the same BinaryHarness.
 	ErrHarnessAlreadyStarted = errors.New("binary harness has already been started")
+
+	// ErrHarnessStopped is returned when Start is called after Stop, or when Stop ends a
+	// Start that was still waiting for the plugin to become ready.
+	ErrHarnessStopped = errors.New("binary harness has been stopped")
 )
 
 // BinaryConfig configures launching a compiled FinFocus plugin binary for black-box
@@ -281,26 +287,60 @@ func RunBinaryConformanceContext(
 type BinaryHarness struct {
 	cfg BinaryConfig
 
-	mu        sync.Mutex
-	started   bool
-	stopped   bool
-	stopErr   error
-	proc      *pluginProcess
-	exitErr   error
-	stderrBuf *boundedBuffer
-	port      int
-	address   string
-	conn      *grpc.ClientConn
-	client    pbc.CostSourceServiceClient
+	stopOnce sync.Once
+	stopErr  error
+
+	mu            sync.Mutex
+	started       bool
+	stopRequested bool
+	startDone     chan struct{}
+	cancelStart   context.CancelFunc
+	proc          *pluginProcess
+	exitErr       error
+	stderrBuf     *boundedBuffer
+	port          int
+	address       string
+	conn          *grpc.ClientConn
+	client        pbc.CostSourceServiceClient
 }
 
 // pluginProcess is one launched plugin binary. cancel kills it (and on Unix its whole
-// process group); done closes once cmd.Wait returns and stderrDone once stderr is drained.
+// process group); done closes once cmd.Wait returns. The harness owns the read ends of
+// the stdout and stderr pipes, so cmd.Wait cannot close them before they are drained;
+// stdoutDone and stderrDone close at EOF.
 type pluginProcess struct {
 	cmd        *exec.Cmd
 	cancel     context.CancelFunc
 	done       chan struct{}
+	stdout     *os.File
+	stderr     *os.File
+	stdoutDone chan struct{}
 	stderrDone chan struct{}
+}
+
+// waitStderr waits up to timeout for the plugin's stderr to reach EOF.
+func (p *pluginProcess) waitStderr(timeout time.Duration) {
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	select {
+	case <-p.stderrDone:
+	case <-timer.C:
+	}
+}
+
+// releaseOutput waits up to outputDrainTimeout for both pipes to reach EOF, then closes
+// them, so a descendant that keeps a pipe open cannot hold the harness.
+func (p *pluginProcess) releaseOutput() {
+	timer := time.NewTimer(outputDrainTimeout)
+	defer timer.Stop()
+	for _, done := range []chan struct{}{p.stdoutDone, p.stderrDone} {
+		select {
+		case <-done:
+		case <-timer.C:
+		}
+	}
+	_ = p.stdout.Close()
+	_ = p.stderr.Close()
 }
 
 // NewBinaryHarness constructs a new BinaryHarness for cfg. Call Start before
@@ -321,33 +361,42 @@ func (h *BinaryHarness) Start(ctx context.Context) error {
 	}
 
 	startupTimeout, shutdownTimeout := h.effectiveTimeouts()
-	procCtx, procCancel, err := h.beginStart()
+	startCtx, cancelStart, done, err := h.beginStart(ctx, startupTimeout)
 	if err != nil {
 		return err
 	}
+	defer close(done)
+	defer cancelStart()
 
+	procCtx, procCancel := context.WithCancel(context.Background())
 	proc, portCh, err := h.launchProcess(procCtx, procCancel)
 	if err != nil {
 		procCancel()
 		return err
 	}
 
-	startCtx, cancelStart := context.WithTimeout(ctx, startupTimeout)
-	defer cancelStart()
-
-	port, err := h.awaitPort(startCtx, portCh, proc.done)
+	port, err := h.awaitPort(startCtx, portCh, proc)
 	var addr string
 	var conn *grpc.ClientConn
 	if err == nil {
 		addr = net.JoinHostPort(loopbackHost, strconv.Itoa(port))
-		conn, err = h.dialBinaryConn(startCtx, addr, proc.done)
-	}
-	if err != nil {
-		_ = h.shutdown(proc, shutdownTimeout)
-		return err
+		conn, err = h.dialBinaryConn(startCtx, addr, proc)
 	}
 
 	h.mu.Lock()
+	stopRequested := h.stopRequested
+	if err == nil && stopRequested {
+		_ = conn.Close()
+		err = ErrHarnessStopped
+	}
+	if err != nil {
+		h.mu.Unlock()
+		_ = h.shutdown(proc, shutdownTimeout)
+		if stopRequested && !errors.Is(err, ErrHarnessStopped) {
+			return fmt.Errorf("%w: %w", ErrHarnessStopped, err)
+		}
+		return err
+	}
 	h.proc = proc
 	h.port = port
 	h.address = addr
@@ -360,37 +409,42 @@ func (h *BinaryHarness) Start(ctx context.Context) error {
 
 // Stop closes the gRPC client connection, sends SIGTERM for graceful shutdown, and
 // escalates to SIGKILL after ShutdownTimeout. Stop is idempotent and safe to call
-// even if Start was not called or failed.
+// even if Start was not called or failed. A Start still waiting for the plugin is
+// canceled, and Stop returns once it has cleaned up; Start after Stop returns
+// ErrHarnessStopped.
 func (h *BinaryHarness) Stop() error {
+	h.stopOnce.Do(func() {
+		h.stopErr = h.stop()
+	})
+	return h.stopErr
+}
+
+func (h *BinaryHarness) stop() error {
 	h.mu.Lock()
-	if h.stopped {
-		err := h.stopErr
-		h.mu.Unlock()
-		return err
+	h.stopRequested = true
+	startDone := h.startDone
+	if h.cancelStart != nil {
+		h.cancelStart()
 	}
-	if h.proc == nil {
-		h.stopped = true
-		h.mu.Unlock()
-		return nil
+	h.mu.Unlock()
+
+	if startDone != nil {
+		<-startDone
 	}
 
+	h.mu.Lock()
 	proc := h.proc
 	conn := h.conn
-	_, shutdownTimeout := h.effectiveTimeouts()
 	h.mu.Unlock()
+	if proc == nil {
+		return nil
+	}
 
 	if conn != nil {
 		_ = conn.Close()
 	}
-
-	err := h.shutdown(proc, shutdownTimeout)
-
-	h.mu.Lock()
-	h.stopped = true
-	h.stopErr = err
-	h.mu.Unlock()
-
-	return err
+	_, shutdownTimeout := h.effectiveTimeouts()
+	return h.shutdown(proc, shutdownTimeout)
 }
 
 // Conn returns the active gRPC client connection to the started plugin binary, or nil
@@ -441,22 +495,32 @@ func (h *BinaryHarness) effectiveTimeouts() (time.Duration, time.Duration) {
 	return startup, shutdown
 }
 
-func (h *BinaryHarness) beginStart() (context.Context, context.CancelFunc, error) {
+// beginStart claims the harness for one Start and returns the startup context and its
+// cancel, which Stop also holds, and a channel Start must close when it returns. The plugin itself
+// runs under its own context, so the caller's startup deadline never kills a healthy
+// plugin after Start returns.
+func (h *BinaryHarness) beginStart(
+	ctx context.Context, startupTimeout time.Duration,
+) (context.Context, context.CancelFunc, chan struct{}, error) {
 	if strings.TrimSpace(h.cfg.BinaryPath) == "" {
-		return nil, nil, ErrEmptyBinaryPath
+		return nil, nil, nil, ErrEmptyBinaryPath
 	}
 
 	h.mu.Lock()
 	defer h.mu.Unlock()
+	if h.stopRequested {
+		return nil, nil, nil, ErrHarnessStopped
+	}
 	if h.started {
-		return nil, nil, ErrHarnessAlreadyStarted
+		return nil, nil, nil, ErrHarnessAlreadyStarted
 	}
 	h.started = true
 
-	// Own a separate child lifecycle context so canceling the caller's startup deadline
-	// never kills a healthy running plugin after Start returns.
-	procCtx, procCancel := context.WithCancel(context.Background())
-	return procCtx, procCancel, nil
+	startCtx, cancelStart := context.WithTimeout(ctx, startupTimeout)
+	done := make(chan struct{})
+	h.cancelStart = cancelStart
+	h.startDone = done
+	return startCtx, cancelStart, done, nil
 }
 
 type portResult struct {
@@ -478,16 +542,24 @@ func (h *BinaryHarness) launchProcess(
 		cmd.Env = append(os.Environ(), h.cfg.Env...)
 	}
 
-	stdoutPipe, err := cmd.StdoutPipe()
+	// *os.File outputs are handed to the child directly: cmd.Wait neither copies nor
+	// closes them, so stdout and stderr are read to EOF even after the plugin exits.
+	stdoutR, stdoutW, err := os.Pipe()
 	if err != nil {
 		return nil, nil, fmt.Errorf("create stdout pipe: %w", err)
 	}
-	stderrPipe, err := cmd.StderrPipe()
+	stderrR, stderrW, err := os.Pipe()
 	if err != nil {
+		_, _ = stdoutR.Close(), stdoutW.Close()
 		return nil, nil, fmt.Errorf("create stderr pipe: %w", err)
 	}
+	cmd.Stdout = stdoutW
+	cmd.Stderr = stderrW
 
-	if startErr := cmd.Start(); startErr != nil {
+	startErr := cmd.Start()
+	_, _ = stdoutW.Close(), stderrW.Close()
+	if startErr != nil {
+		_, _ = stdoutR.Close(), stderrR.Close()
 		return nil, nil, fmt.Errorf("start plugin binary %q: %w", h.cfg.BinaryPath, startErr)
 	}
 
@@ -495,16 +567,22 @@ func (h *BinaryHarness) launchProcess(
 		cmd:        cmd,
 		cancel:     procCancel,
 		done:       make(chan struct{}),
+		stdout:     stdoutR,
+		stderr:     stderrR,
+		stdoutDone: make(chan struct{}),
 		stderrDone: make(chan struct{}),
 	}
 
 	go func() {
 		defer close(proc.stderrDone)
-		_, _ = io.Copy(h.stderrBuf, stderrPipe)
+		_, _ = io.Copy(h.stderrBuf, stderrR)
 	}()
 
 	portCh := make(chan portResult, 1)
-	go readAndDrainStdout(stdoutPipe, portCh)
+	go func() {
+		defer close(proc.stdoutDone)
+		readAndDrainStdout(stdoutR, portCh)
+	}()
 
 	go func() {
 		waitErr := cmd.Wait()
@@ -518,9 +596,13 @@ func (h *BinaryHarness) launchProcess(
 }
 
 func readAndDrainStdout(stdout io.Reader, portCh chan<- portResult) {
-	reader := bufio.NewReader(stdout)
-	line, readErr := reader.ReadString('\n')
+	reader := bufio.NewReaderSize(stdout, maxPortLineBytes)
+	raw, readErr := reader.ReadSlice('\n')
+	line := string(raw)
 	switch {
+	case errors.Is(readErr, bufio.ErrBufferFull):
+		portCh <- portResult{err: fmt.Errorf("%w: first stdout line is longer than %d bytes",
+			ErrInvalidPortAnnouncement, maxPortLineBytes)}
 	case readErr != nil && line == "":
 		portCh <- portResult{err: fmt.Errorf("%w: failed reading stdout line: %w", ErrInvalidPortAnnouncement, readErr)}
 	default:
@@ -534,29 +616,29 @@ func readAndDrainStdout(stdout io.Reader, portCh chan<- portResult) {
 func (h *BinaryHarness) awaitPort(
 	startCtx context.Context,
 	portCh <-chan portResult,
-	doneCh <-chan struct{},
+	proc *pluginProcess,
 ) (int, error) {
 	select {
 	case res := <-portCh:
 		if res.err != nil {
-			return 0, h.decorateStartupPortError(res.err, doneCh)
+			return 0, h.decorateStartupPortError(res.err, proc)
 		}
 		return res.port, nil
-	case <-doneCh:
-		return 0, h.earlyExitError(nil)
+	case <-proc.done:
+		return 0, h.earlyExitError(proc, nil)
 	case <-startCtx.Done():
 		return 0, fmt.Errorf("%w: %w (stderr=%q)", ErrStartupTimeout, startCtx.Err(), h.Stderr())
 	}
 }
 
-func (h *BinaryHarness) decorateStartupPortError(readErr error, doneCh <-chan struct{}) error {
+func (h *BinaryHarness) decorateStartupPortError(readErr error, proc *pluginProcess) error {
 	// If stdout hit EOF, wait briefly for cmd.Wait() to record any early process exit.
 	if errors.Is(readErr, io.EOF) {
 		timer := time.NewTimer(earlyExitWaitWindow)
 		defer timer.Stop()
 		select {
-		case <-doneCh:
-			return h.earlyExitError(readErr)
+		case <-proc.done:
+			return h.earlyExitError(proc, readErr)
 		case <-timer.C:
 		}
 	}
@@ -566,7 +648,7 @@ func (h *BinaryHarness) decorateStartupPortError(readErr error, doneCh <-chan st
 func (h *BinaryHarness) dialBinaryConn(
 	startCtx context.Context,
 	addr string,
-	doneCh <-chan struct{},
+	proc *pluginProcess,
 ) (*grpc.ClientConn, error) {
 	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
@@ -577,7 +659,7 @@ func (h *BinaryHarness) dialBinaryConn(
 	defer cancelWait()
 	go func() {
 		select {
-		case <-doneCh:
+		case <-proc.done:
 			cancelWait()
 		case <-waitCtx.Done():
 		}
@@ -586,8 +668,8 @@ func (h *BinaryHarness) dialBinaryConn(
 	if waitErr := waitForConnReady(waitCtx, conn); waitErr != nil {
 		_ = conn.Close()
 		select {
-		case <-doneCh:
-			return nil, h.earlyExitError(waitErr)
+		case <-proc.done:
+			return nil, h.earlyExitError(proc, waitErr)
 		default:
 		}
 		if startCtx.Err() != nil {
@@ -600,7 +682,8 @@ func (h *BinaryHarness) dialBinaryConn(
 	return conn, nil
 }
 
-func (h *BinaryHarness) earlyExitError(cause error) error {
+func (h *BinaryHarness) earlyExitError(proc *pluginProcess, cause error) error {
+	proc.waitStderr(earlyExitWaitWindow)
 	exitErr := h.processExitErr()
 	stderr := h.Stderr()
 	switch {
@@ -639,20 +722,25 @@ func (h *BinaryHarness) shutdown(proc *pluginProcess, timeout time.Duration) err
 	select {
 	case <-proc.done:
 	case <-timer.C:
+		// Kill explicitly: if cmd.Wait already returned, canceling the command context
+		// no longer reaches the process group.
+		_ = killProcess(proc.cmd)
 		proc.cancel()
 		<-proc.done
-		<-proc.stderrDone
+		awaitProcessGroupExit(proc.cmd, time.Now())
+		proc.releaseOutput()
 		return fmt.Errorf("%w after %s (stderr=%q)", ErrShutdownTimeout, timeout, h.Stderr())
 	}
 
 	if killedStragglers := awaitProcessGroupExit(proc.cmd, deadline); killedStragglers {
-		<-proc.stderrDone
+		proc.cancel()
+		proc.releaseOutput()
 		return fmt.Errorf("%w after %s: processes started by the plugin outlived it (stderr=%q)",
 			ErrShutdownTimeout, timeout, h.Stderr())
 	}
 
 	proc.cancel()
-	<-proc.stderrDone
+	proc.releaseOutput()
 
 	if exitErr := h.processExitErr(); exitErr != nil && !forcedKill {
 		return uncleanShutdownError(exitErr, h.Stderr())

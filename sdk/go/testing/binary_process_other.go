@@ -24,6 +24,10 @@ import (
 
 func configureProcess(*exec.Cmd) {}
 
+func killProcess(cmd *exec.Cmd) error {
+	return cmd.Process.Kill()
+}
+
 func terminateProcess(cmd *exec.Cmd) error {
 	return cmd.Process.Signal(syscall.SIGTERM)
 }

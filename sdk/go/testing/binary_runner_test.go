@@ -18,6 +18,7 @@ import (
 	"context"
 	"io/fs"
 	"net"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
@@ -338,6 +339,35 @@ func TestBinaryRunner(t *testing.T) {
 		}
 	})
 
+	t.Run("Start after Stop is rejected", func(t *testing.T) {
+		harness := plugintesting.NewBinaryHarness(plugintesting.BinaryConfig{BinaryPath: binPath})
+		require.NoError(t, harness.Stop())
+		require.ErrorIs(t, harness.Start(t.Context()), plugintesting.ErrHarnessStopped)
+		require.NoError(t, harness.Stop())
+	})
+
+	t.Run("Stop during Start cancels it and stops the plugin", func(t *testing.T) {
+		pidFile := pidFilePath(t)
+		harness := plugintesting.NewBinaryHarness(plugintesting.BinaryConfig{
+			BinaryPath:     binPath,
+			Args:           []string{"--mode=hang-startup", "--pid-file=" + pidFile},
+			StartupTimeout: time.Minute,
+		})
+		startErr := make(chan error, 1)
+		go func() { startErr <- harness.Start(t.Context()) }()
+		require.Eventually(t, func() bool {
+			_, err := os.Stat(pidFile)
+			return err == nil
+		}, testBinaryStartupTimeout, 10*time.Millisecond)
+
+		stopped := time.Now()
+		require.NoError(t, harness.Stop())
+		assert.Less(t, time.Since(stopped), testBinaryStartupTimeout, "Stop waited for the startup deadline")
+		require.ErrorIs(t, <-startErr, plugintesting.ErrHarnessStopped)
+		assert.Nil(t, harness.Conn())
+		requireProcessGone(t, pidFile)
+	})
+
 	t.Run("RunBinaryConformance returns the result with a shutdown error", func(t *testing.T) {
 		if runtime.GOOS == "windows" {
 			t.Skip("requires POSIX signals")
@@ -586,6 +616,12 @@ func binaryFailureCases(t *testing.T) []binaryFailureCase {
 			mode:         "bad-port",
 			wantStartErr: plugintesting.ErrInvalidPortAnnouncement,
 			wantStderr:   "wrote invalid port header",
+		},
+		{
+			name:         "oversized first stdout line",
+			mode:         "long-line",
+			wantStartErr: plugintesting.ErrInvalidPortAnnouncement,
+			wantStderr:   "wrote an oversized first line",
 		},
 		{
 			name:         "early exit without port",

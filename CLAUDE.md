@@ -1570,6 +1570,15 @@ parallel subtests complete.
   group, waits for every member, and SIGKILLs what remains at `ShutdownTimeout`. Without it, a launcher that
   does not `exec` (`sh -c "plugin; :"`, npx) left the real plugin running. Ctrl-C no longer reaches the
   plugin, so Linux also sets `Pdeathsig: SIGKILL`; macOS has no equivalent. Windows kills the process only.
+- The harness creates the stdout and stderr pipes with `os.Pipe` and passes the write ends as `*os.File`, so
+  `cmd.Wait` neither copies nor closes them. With `StdoutPipe`/`StderrPipe`, `Wait` closed the pipes while they
+  were still being read and lost the last stderr lines (5 failures in 40 race runs). `releaseOutput` closes them
+  after EOF or 1s. The first stdout line is capped at 64 bytes.
+- `Stop` runs once (`sync.Once`), cancels a `Start` still waiting and waits for it; `Start` checks for a stop
+  before publishing the process. A Start after Stop returns `ErrHarnessStopped`. The shutdown-timeout path kills
+  the group explicitly, because canceling the command context does nothing once `cmd.Wait` has returned.
+- Test fixtures must register their signal handler before writing any output: the harness may send SIGTERM as
+  soon as it reads a line, and an unregistered SIGTERM kills the process.
 - A plugin with no SIGTERM handler dies by the signal and `Stop` returns `ErrUncleanShutdown`; the message
   says so. The contract requires exit 0 on SIGTERM.
 - `checkConn` treats a nil `*grpc.ClientConn` inside the interface as nil (`BinaryHarness.Conn()` before

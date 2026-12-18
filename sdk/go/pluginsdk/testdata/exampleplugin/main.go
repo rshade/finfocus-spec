@@ -59,7 +59,8 @@ func (*examplePlugin) GetActualCost(
 		return nil, status.Error(codes.InvalidArgument, "end must be after start")
 	}
 	return &pbc.GetActualCostResponse{
-		Results: []*pbc.ActualCostResult{},
+		Results:      []*pbc.ActualCostResult{},
+		FallbackHint: pbc.FallbackHint_FALLBACK_HINT_RECOMMENDED,
 	}, nil
 }
 

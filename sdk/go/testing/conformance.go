@@ -455,8 +455,9 @@ func (s *ConformanceSuite) applyConfigToHarness(harness *TestHarness, sample *pb
 func (s *ConformanceSuite) runWithHarness(harness *TestHarness) (*ConformanceResult, error) {
 	start := time.Now()
 
-	ctx := context.Background()
+	ctx, cancel := context.WithTimeout(context.Background(), DefaultTestTimeoutSeconds*time.Second)
 	nameResp, err := harness.Client().Name(ctx, &pbc.NameRequest{})
+	cancel()
 	pluginName := "unknown"
 	if err == nil && nameResp != nil {
 		pluginName = nameResp.GetName()

@@ -111,19 +111,21 @@ result, err := plugintesting.RunBinaryConformance(
 
 `BinaryHarness` implements [the startup protocol](PLUGIN_STARTUP_PROTOCOL.md):
 
-1. Spawns the binary and reads the first line from stdout (`PORT=<n>`), rejecting missing or out-of-range ports
-   with `ErrInvalidPortAnnouncement`.
+1. Spawns the binary and reads the first line from stdout (`PORT=<n>`), rejecting missing or out-of-range ports,
+   and a first line over 64 bytes, with `ErrInvalidPortAnnouncement`.
 2. Continuously drains stdout and captures up to 64 KiB of stderr so long conformance runs never block on full pipes.
 3. Connects to `127.0.0.1:<n>` over gRPC TCP and waits for `connectivity.Ready`, failing immediately with
    `ErrBinaryExited` if the child exits prematurely or `ErrStartupTimeout` on timeout.
 4. On `Stop()`, closes the client connection before sending `SIGTERM` so `GracefulStop()` is unblocked, waits up to
    `ShutdownTimeout`, and escalates to `SIGKILL` (`ErrShutdownTimeout`) if needed. Non-zero exit returns
    `ErrUncleanShutdown`, and so does a plugin that the `SIGTERM` itself ended because it installs no handler.
+   A `Stop()` while `Start` is still waiting cancels the start and stops the plugin; that `Start`, and any
+   later one, returns `ErrHarnessStopped`.
 5. On Unix, starts the plugin in its own process group and signals the whole group, so a plugin started by a
    launcher (a shell script that does not `exec`, `npx`) is stopped too, and processes that outlive the plugin
    are killed at `ShutdownTimeout`. Because the plugin leaves the terminal's foreground group, Ctrl-C does not
    reach it; on Linux the kernel kills it if the test process dies first. On Windows only the launched process
-   is stopped.
+   is stopped, and it is killed rather than signaled, so a Windows run does not check graceful shutdown.
 
 ### Certifying an External or Multi-Language Plugin
 

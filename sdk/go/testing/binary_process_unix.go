@@ -31,8 +31,12 @@ const processGroupPollInterval = 10 * time.Millisecond
 func configureProcess(cmd *exec.Cmd) {
 	cmd.SysProcAttr = pluginProcAttr()
 	cmd.Cancel = func() error {
-		return signalProcessGroup(cmd, syscall.SIGKILL)
+		return killProcess(cmd)
 	}
+}
+
+func killProcess(cmd *exec.Cmd) error {
+	return signalProcessGroup(cmd, syscall.SIGKILL)
 }
 
 func terminateProcess(cmd *exec.Cmd) error {
@@ -57,7 +61,7 @@ func awaitProcessGroupExit(cmd *exec.Cmd, deadline time.Time) bool {
 			return false
 		}
 		if time.Now().After(deadline) {
-			_ = signalProcessGroup(cmd, syscall.SIGKILL)
+			_ = killProcess(cmd)
 			return true
 		}
 		time.Sleep(processGroupPollInterval)

@@ -25,6 +25,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"strings"
 	"syscall"
 	"time"
 
@@ -65,6 +66,13 @@ func main() {
 	pidFile := flag.String("pid-file", "", "Write the process ID to this file before starting")
 	flag.Parse()
 
+	// Register before any output: the harness may send SIGTERM as soon as it reads a line.
+	var sigCh chan os.Signal
+	if *mode != "no-signal-handler" {
+		sigCh = make(chan os.Signal, 1)
+		signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
+	}
+
 	if *pidFile != "" {
 		if err := os.WriteFile(*pidFile, []byte(strconv.Itoa(os.Getpid())), 0o600); err != nil {
 			fmt.Fprintf(os.Stderr, "write pid file: %v\n", err)
@@ -72,7 +80,7 @@ func main() {
 		}
 	}
 
-	if handled := runEarlyFailureMode(*mode); handled {
+	if handled := runEarlyFailureMode(*mode, sigCh); handled {
 		return
 	}
 
@@ -115,8 +123,6 @@ func main() {
 	}
 
 	if *mode == "ignore-sigterm" {
-		sigCh := make(chan os.Signal, 1)
-		signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
 		for {
 			select {
 			case <-sigCh:
@@ -131,8 +137,6 @@ func main() {
 		}
 	}
 
-	sigCh := make(chan os.Signal, 1)
-	signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
 	select {
 	case <-sigCh:
 		srv.GracefulStop()
@@ -148,7 +152,7 @@ func main() {
 	}
 }
 
-func runEarlyFailureMode(mode string) bool {
+func runEarlyFailureMode(mode string, sigCh <-chan os.Signal) bool {
 	switch mode {
 	case "empty-stdout":
 		fmt.Fprintln(os.Stderr, "boot configuration error on stderr")
@@ -156,8 +160,11 @@ func runEarlyFailureMode(mode string) bool {
 	case "bad-port":
 		fmt.Fprintln(os.Stdout, "NOT_A_PORT")
 		fmt.Fprintln(os.Stderr, "wrote invalid port header")
-		sigCh := make(chan os.Signal, 1)
-		signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
+		<-sigCh
+		os.Exit(0)
+	case "long-line":
+		fmt.Fprint(os.Stdout, strings.Repeat("x", 4096))
+		fmt.Fprintln(os.Stderr, "wrote an oversized first line")
 		<-sigCh
 		os.Exit(0)
 	case "exit-after-port":
@@ -166,8 +173,6 @@ func runEarlyFailureMode(mode string) bool {
 		os.Exit(3)
 	case "hang-startup":
 		fmt.Fprintln(os.Stderr, "hanging before PORT announcement")
-		sigCh := make(chan os.Signal, 1)
-		signal.Notify(sigCh, os.Interrupt, syscall.SIGTERM)
 		select {
 		case <-sigCh:
 			os.Exit(0)
