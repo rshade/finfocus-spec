@@ -22,7 +22,7 @@ from finfocus.plugin import (
 from finfocus.plugin import validation as v
 from finfocus.plugin.builders import Builder, impact_metric, request, response
 from finfocus.plugin.server import SERVICE, running
-from finfocus.plugin.services import CAPABILITIES, METHODS, SERVICES
+from finfocus.plugin.services import CAPABILITIES, SERVICES
 from finfocus.plugin.testing import MockPlugin, conformance, loopback
 from finfocus.v1 import costsource_pb2 as pb
 from finfocus.v1 import costsource_pb2_grpc as rpc
@@ -120,25 +120,33 @@ def test_mock():
         client.Supports(req, timeout=2)
 
 
-def test_capability_table_covers_every_rpc():
-    no_capability = {
-        "CostSourceService": {"GetPluginInfo", "Name", "Supports"},
-        "ObservabilityService": {"GetMetrics", "GetServiceLevelIndicators", "HealthCheck"},
-        "PluginRegistryService": {
-            "CheckPluginHealth",
-            "DiscoverPlugins",
-            "GetPluginManifest",
-            "InstallPlugin",
-            "ListInstalledPlugins",
-            "RemovePlugin",
-            "UpdatePlugin",
-            "ValidatePlugin",
-        },
+def test_capabilities_come_from_method_options():
+    assert CAPABILITIES == {
+        "GetProjectedCost": enums.PLUGIN_CAPABILITY_PROJECTED_COSTS,
+        "GetActualCost": enums.PLUGIN_CAPABILITY_ACTUAL_COSTS,
+        "GetPricingSpec": enums.PLUGIN_CAPABILITY_PRICING_SPEC,
+        "EstimateCost": enums.PLUGIN_CAPABILITY_ESTIMATE_COST,
+        "GetRecommendations": enums.PLUGIN_CAPABILITY_RECOMMENDATIONS,
+        "GetRecommendationHistory": enums.PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY,
+        "DismissRecommendation": enums.PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS,
+        "GetBudgets": enums.PLUGIN_CAPABILITY_BUDGETS,
+        "DryRun": enums.PLUGIN_CAPABILITY_DRY_RUN,
+        "BatchCost": enums.PLUGIN_CAPABILITY_BATCH_COST,
+        "ResolveResourceTypes": enums.PLUGIN_CAPABILITY_RESOLVE_RESOURCE_TYPES,
+        "GetCarbonEmissions": enums.PLUGIN_CAPABILITY_HISTORICAL_CARBON,
+        "GetStats": enums.PLUGIN_CAPABILITY_USAGE_STATS,
+        "Allocate": enums.PLUGIN_CAPABILITY_ALLOCATION,
+        "GetContractCommitments": enums.PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS,
+        "GetInvoiceDetails": enums.PLUGIN_CAPABILITY_INVOICE_DATA,
+        "GetBillingPeriods": enums.PLUGIN_CAPABILITY_INVOICE_DATA,
+        "ScoreRecommendations": enums.PLUGIN_CAPABILITY_RECOMMENDATION_SCORING,
+        "Parse": enums.PLUGIN_CAPABILITY_COST_PARSE,
+        "GetSupportLifecycles": enums.PLUGIN_CAPABILITY_LIFECYCLE_SOURCE,
+        "GetLicenseEntitlements": enums.PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS,
+        "GetVulnerabilities": enums.PLUGIN_CAPABILITY_VULNERABILITY_SOURCE,
+        "EvaluatePolicies": enums.PLUGIN_CAPABILITY_POLICY_SOURCE,
+        "ListCostEvents": enums.PLUGIN_CAPABILITY_COST_EVENT_SOURCE,
     }
-    assert set(METHODS) - set(CAPABILITIES) == set().union(*no_capability.values())
-    for service, names in no_capability.items():
-        assert {METHODS[name].containing_service.name for name in names} == {service}
-    assert set(CAPABILITIES.values()) <= set(enums.PluginCapability.values())
 
 
 def test_all_rpcs():

@@ -3,7 +3,9 @@
 from importlib import import_module
 from typing import NamedTuple
 
-from finfocus.v1 import enums_pb2 as enums
+from google.protobuf.descriptor_pb2 import MethodOptions
+
+from finfocus.v1 import options_pb2
 
 _MODULES = (
     "allocation",
@@ -58,32 +60,23 @@ def _page(method):
 
 PAGES = {name: page for name, method in METHODS.items() if (page := _page(method))}
 
-# The capability each RPC advertises when a plugin serves it. Name, Supports, GetPluginInfo and the
-# registry and observability RPCs advertise none; test_capability_table_covers_every_rpc fails
-# until a new RPC is given a capability or listed there.
-CAPABILITIES = {
-    "GetProjectedCost": enums.PLUGIN_CAPABILITY_PROJECTED_COSTS,
-    "GetActualCost": enums.PLUGIN_CAPABILITY_ACTUAL_COSTS,
-    "GetPricingSpec": enums.PLUGIN_CAPABILITY_PRICING_SPEC,
-    "EstimateCost": enums.PLUGIN_CAPABILITY_ESTIMATE_COST,
-    "GetRecommendations": enums.PLUGIN_CAPABILITY_RECOMMENDATIONS,
-    "GetRecommendationHistory": enums.PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY,
-    "DismissRecommendation": enums.PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS,
-    "GetBudgets": enums.PLUGIN_CAPABILITY_BUDGETS,
-    "DryRun": enums.PLUGIN_CAPABILITY_DRY_RUN,
-    "BatchCost": enums.PLUGIN_CAPABILITY_BATCH_COST,
-    "ResolveResourceTypes": enums.PLUGIN_CAPABILITY_RESOLVE_RESOURCE_TYPES,
-    "GetCarbonEmissions": enums.PLUGIN_CAPABILITY_HISTORICAL_CARBON,
-    "GetStats": enums.PLUGIN_CAPABILITY_USAGE_STATS,
-    "Allocate": enums.PLUGIN_CAPABILITY_ALLOCATION,
-    "GetContractCommitments": enums.PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS,
-    "GetInvoiceDetails": enums.PLUGIN_CAPABILITY_INVOICE_DATA,
-    "GetBillingPeriods": enums.PLUGIN_CAPABILITY_INVOICE_DATA,
-    "ScoreRecommendations": enums.PLUGIN_CAPABILITY_RECOMMENDATION_SCORING,
-    "Parse": enums.PLUGIN_CAPABILITY_COST_PARSE,
-    "GetSupportLifecycles": enums.PLUGIN_CAPABILITY_LIFECYCLE_SOURCE,
-    "GetLicenseEntitlements": enums.PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS,
-    "GetVulnerabilities": enums.PLUGIN_CAPABILITY_VULNERABILITY_SOURCE,
-    "EvaluatePolicies": enums.PLUGIN_CAPABILITY_POLICY_SOURCE,
-    "ListCostEvents": enums.PLUGIN_CAPABILITY_COST_EVENT_SOURCE,
-}
+
+# Both tables come from the method options in the protos: an RPC gated by a capability names it with
+# (finfocus.v1.capability), and every RPC that changes state leaves idempotency_level unset.
+def _capability(method):
+    options = method.GetOptions()
+    return (
+        options.Extensions[options_pb2.capability]
+        if options.HasExtension(options_pb2.capability)
+        else None
+    )
+
+
+CAPABILITIES = {name: cap for name, method in METHODS.items() if (cap := _capability(method))}
+"""The capability each RPC advertises when a plugin serves it."""
+WRITES = frozenset(
+    name
+    for name, method in METHODS.items()
+    if method.GetOptions().idempotency_level != MethodOptions.IDEMPOTENT
+)
+"""RPCs that change state, so clients never retry them."""

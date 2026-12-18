@@ -751,7 +751,7 @@ var File_finfocus_v1_scoring_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_scoring_proto_rawDesc = "" +
 	"\n" +
-	"\x19finfocus/v1/scoring.proto\x12\vfinfocus.v1\x1a\x1cfinfocus/v1/costsource.proto\x1a\x1egoogle/protobuf/duration.proto\"\xa4\x02\n" +
+	"\x19finfocus/v1/scoring.proto\x12\vfinfocus.v1\x1a\x1cfinfocus/v1/costsource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x19finfocus/v1/options.proto\"\xa4\x02\n" +
 	"\x1bScoreRecommendationsRequest\x12E\n" +
 	"\x0frecommendations\x18\x01 \x03(\v2\x1b.finfocus.v1.RecommendationR\x0frecommendations\x122\n" +
 	"\asignals\x18\x02 \x03(\x0e2\x18.finfocus.v1.ScoreSignalR\asignals\x12D\n" +
@@ -808,9 +808,9 @@ const file_finfocus_v1_scoring_proto_rawDesc = "" +
 	"\x1bIDENTIFIER_MODE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13IDENTIFIER_MODE_RAW\x10\x01\x12!\n" +
 	"\x1dIDENTIFIER_MODE_PSEUDONYMIZED\x10\x02\x12\x1b\n" +
-	"\x17IDENTIFIER_MODE_OMITTED\x10\x032\x8a\x01\n" +
-	"\x1bRecommendationScorerService\x12k\n" +
-	"\x14ScoreRecommendations\x12(.finfocus.v1.ScoreRecommendationsRequest\x1a).finfocus.v1.ScoreRecommendationsResponseB\xaa\x01\n" +
+	"\x17IDENTIFIER_MODE_OMITTED\x10\x032\x93\x01\n" +
+	"\x1bRecommendationScorerService\x12t\n" +
+	"\x14ScoreRecommendations\x12(.finfocus.v1.ScoreRecommendationsRequest\x1a).finfocus.v1.ScoreRecommendationsResponse\"\a\xe0\xe4\x18\x12\x90\x02\x02B\xaa\x01\n" +
 	"\x0fcom.finfocus.v1B\fScoringProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (
@@ -866,6 +866,7 @@ func file_finfocus_v1_scoring_proto_init() {
 		return
 	}
 	file_finfocus_v1_costsource_proto_init()
+	file_finfocus_v1_options_proto_init()
 	file_finfocus_v1_scoring_proto_msgTypes[2].OneofWrappers = []any{
 		(*RecommendationScoreResult_Scores)(nil),
 		(*RecommendationScoreResult_Error)(nil),

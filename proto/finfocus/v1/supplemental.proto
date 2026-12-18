@@ -19,6 +19,7 @@ option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pb
 
 import "google/protobuf/timestamp.proto";
 import "finfocus/v1/focus.proto";
+import "finfocus/v1/options.proto";
 
 // SupplementalDatasetService is implemented by plugins that deliver FOCUS
 // supplemental datasets: records that sit beside Cost and Usage rows and join
@@ -42,15 +43,24 @@ import "finfocus/v1/focus.proto";
 service SupplementalDatasetService {
   // GetContractCommitments returns a page of FOCUS Contract Commitment records
   // whose period overlaps the requested window.
-  rpc GetContractCommitments(GetContractCommitmentsRequest) returns (GetContractCommitmentsResponse);
+  rpc GetContractCommitments(GetContractCommitmentsRequest) returns (GetContractCommitmentsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS;
+  }
 
   // GetBillingPeriods returns a page of FOCUS Billing Period records whose
   // period overlaps the requested window.
-  rpc GetBillingPeriods(GetBillingPeriodsRequest) returns (GetBillingPeriodsResponse);
+  rpc GetBillingPeriods(GetBillingPeriodsRequest) returns (GetBillingPeriodsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_INVOICE_DATA;
+  }
 
   // GetInvoiceDetails returns a page of FOCUS Invoice Detail records whose
   // billing period overlaps the requested window.
-  rpc GetInvoiceDetails(GetInvoiceDetailsRequest) returns (GetInvoiceDetailsResponse);
+  rpc GetInvoiceDetails(GetInvoiceDetailsRequest) returns (GetInvoiceDetailsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_INVOICE_DATA;
+  }
 }
 
 // GetContractCommitmentsRequest selects commitments by time window and page.

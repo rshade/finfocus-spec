@@ -20,6 +20,7 @@ option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pb
 import "google/protobuf/timestamp.proto";
 import "finfocus/v1/costsource.proto";
 import "finfocus/v1/usage.proto";
+import "finfocus/v1/options.proto";
 
 // AllocatorService is implemented by allocator plugins, which divide priced
 // infrastructure (nodes, control plane) across the workloads that use it.
@@ -56,7 +57,10 @@ service AllocatorService {
   // Allocate divides the successfully priced resources across the workloads
   // in usage, reporting unclaimed capacity as idle rows and shared
   // infrastructure as cluster rows.
-  rpc Allocate(AllocateRequest) returns (AllocateResponse);
+  rpc Allocate(AllocateRequest) returns (AllocateResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_ALLOCATION;
+  }
 }
 
 // PricedResource is one priceable resource from GetStatsResponse.priceable

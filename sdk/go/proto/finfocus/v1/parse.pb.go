@@ -593,7 +593,7 @@ var File_finfocus_v1_parse_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_parse_proto_rawDesc = "" +
 	"\n" +
-	"\x17finfocus/v1/parse.proto\x12\vfinfocus.v1\x1a\x1cfinfocus/v1/costsource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xb4\x01\n" +
+	"\x17finfocus/v1/parse.proto\x12\vfinfocus.v1\x1a\x1cfinfocus/v1/costsource.proto\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x19finfocus/v1/options.proto\"\xb4\x01\n" +
 	"\fParseRequest\x12\x16\n" +
 	"\x06format\x18\x01 \x01(\tR\x06format\x121\n" +
 	"\x05files\x18\x02 \x01(\v2\x19.finfocus.v1.ParseFileSetH\x00R\x05files\x12\x1d\n" +
@@ -630,9 +630,9 @@ const file_finfocus_v1_parse_proto_rawDesc = "" +
 	"\x14ParseWarningSeverity\x12&\n" +
 	"\"PARSE_WARNING_SEVERITY_UNSPECIFIED\x10\x00\x12\x1f\n" +
 	"\x1bPARSE_WARNING_SEVERITY_INFO\x10\x01\x12\"\n" +
-	"\x1ePARSE_WARNING_SEVERITY_WARNING\x10\x022R\n" +
-	"\x10CostParseService\x12>\n" +
-	"\x05Parse\x12\x19.finfocus.v1.ParseRequest\x1a\x1a.finfocus.v1.ParseResponseB\xa8\x01\n" +
+	"\x1ePARSE_WARNING_SEVERITY_WARNING\x10\x022[\n" +
+	"\x10CostParseService\x12G\n" +
+	"\x05Parse\x12\x19.finfocus.v1.ParseRequest\x1a\x1a.finfocus.v1.ParseResponse\"\a\xe0\xe4\x18\x13\x90\x02\x02B\xa8\x01\n" +
 	"\x0fcom.finfocus.v1B\n" +
 	"ParseProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
@@ -688,6 +688,7 @@ func file_finfocus_v1_parse_proto_init() {
 		return
 	}
 	file_finfocus_v1_costsource_proto_init()
+	file_finfocus_v1_options_proto_init()
 	file_finfocus_v1_parse_proto_msgTypes[0].OneofWrappers = []any{
 		(*ParseRequest_Files)(nil),
 		(*ParseRequest_RootPath)(nil),

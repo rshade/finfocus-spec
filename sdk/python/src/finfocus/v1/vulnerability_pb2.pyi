@@ -1,4 +1,5 @@
 from finfocus.v1 import costsource_pb2 as _costsource_pb2
+from finfocus.v1 import options_pb2 as _options_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message

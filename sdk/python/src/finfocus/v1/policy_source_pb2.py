@@ -23,9 +23,10 @@ _sym_db = _symbol_database.Default()
 
 
 from finfocus.v1 import costsource_pb2 as finfocus_dot_v1_dot_costsource__pb2
+from finfocus.v1 import options_pb2 as finfocus_dot_v1_dot_options__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1f\x66infocus/v1/policy_source.proto\x12\x0b\x66infocus.v1\x1a\x1c\x66infocus/v1/costsource.proto\"X\n\x17\x45valuatePoliciesRequest\x12=\n\tresources\x18\x01 \x03(\x0b\x32\x1f.finfocus.v1.ResourceDescriptorR\tresources\"O\n\x18\x45valuatePoliciesResponse\x12\x33\n\x07results\x18\x01 \x03(\x0b\x32\x19.finfocus.v1.PolicyResultR\x07results\"\x8d\x01\n\x0cPolicyResult\x12?\n\nevaluation\x18\x01 \x01(\x0b\x32\x1d.finfocus.v1.PolicyEvaluationH\x00R\nevaluation\x12\x32\n\x05\x65rror\x18\x02 \x01(\x0b\x32\x1a.finfocus.v1.ResourceErrorH\x00R\x05\x65rrorB\x08\n\x06result\"N\n\x10PolicyEvaluation\x12:\n\x08outcomes\x18\x01 \x03(\x0b\x32\x1e.finfocus.v1.PolicyRuleOutcomeR\x08outcomes\"\xb5\x01\n\x11PolicyRuleOutcome\x12\x17\n\x07rule_id\x18\x01 \x01(\tR\x06ruleId\x12\x34\n\x07outcome\x18\x02 \x01(\x0e\x32\x1a.finfocus.v1.PolicyOutcomeR\x07outcome\x12\x37\n\x08severity\x18\x03 \x01(\x0e\x32\x1b.finfocus.v1.PolicySeverityR\x08severity\x12\x18\n\x07message\x18\x04 \x01(\tR\x07message*\x84\x01\n\rPolicyOutcome\x12\x1e\n\x1aPOLICY_OUTCOME_UNSPECIFIED\x10\x00\x12\x17\n\x13POLICY_OUTCOME_PASS\x10\x01\x12\x17\n\x13POLICY_OUTCOME_FAIL\x10\x02\x12!\n\x1dPOLICY_OUTCOME_NOT_APPLICABLE\x10\x03*n\n\x0ePolicySeverity\x12\x1f\n\x1bPOLICY_SEVERITY_UNSPECIFIED\x10\x00\x12\x1c\n\x18POLICY_SEVERITY_ADVISORY\x10\x01\x12\x1d\n\x19POLICY_SEVERITY_MANDATORY\x10\x02\x32v\n\x13PolicySourceService\x12_\n\x10\x45valuatePolicies\x12$.finfocus.v1.EvaluatePoliciesRequest\x1a%.finfocus.v1.EvaluatePoliciesResponseB\xaf\x01\n\x0f\x63om.finfocus.v1B\x11PolicySourceProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1f\x66infocus/v1/policy_source.proto\x12\x0b\x66infocus.v1\x1a\x1c\x66infocus/v1/costsource.proto\x1a\x19\x66infocus/v1/options.proto\"X\n\x17\x45valuatePoliciesRequest\x12=\n\tresources\x18\x01 \x03(\x0b\x32\x1f.finfocus.v1.ResourceDescriptorR\tresources\"O\n\x18\x45valuatePoliciesResponse\x12\x33\n\x07results\x18\x01 \x03(\x0b\x32\x19.finfocus.v1.PolicyResultR\x07results\"\x8d\x01\n\x0cPolicyResult\x12?\n\nevaluation\x18\x01 \x01(\x0b\x32\x1d.finfocus.v1.PolicyEvaluationH\x00R\nevaluation\x12\x32\n\x05\x65rror\x18\x02 \x01(\x0b\x32\x1a.finfocus.v1.ResourceErrorH\x00R\x05\x65rrorB\x08\n\x06result\"N\n\x10PolicyEvaluation\x12:\n\x08outcomes\x18\x01 \x03(\x0b\x32\x1e.finfocus.v1.PolicyRuleOutcomeR\x08outcomes\"\xb5\x01\n\x11PolicyRuleOutcome\x12\x17\n\x07rule_id\x18\x01 \x01(\tR\x06ruleId\x12\x34\n\x07outcome\x18\x02 \x01(\x0e\x32\x1a.finfocus.v1.PolicyOutcomeR\x07outcome\x12\x37\n\x08severity\x18\x03 \x01(\x0e\x32\x1b.finfocus.v1.PolicySeverityR\x08severity\x12\x18\n\x07message\x18\x04 \x01(\tR\x07message*\x84\x01\n\rPolicyOutcome\x12\x1e\n\x1aPOLICY_OUTCOME_UNSPECIFIED\x10\x00\x12\x17\n\x13POLICY_OUTCOME_PASS\x10\x01\x12\x17\n\x13POLICY_OUTCOME_FAIL\x10\x02\x12!\n\x1dPOLICY_OUTCOME_NOT_APPLICABLE\x10\x03*n\n\x0ePolicySeverity\x12\x1f\n\x1bPOLICY_SEVERITY_UNSPECIFIED\x10\x00\x12\x1c\n\x18POLICY_SEVERITY_ADVISORY\x10\x01\x12\x1d\n\x19POLICY_SEVERITY_MANDATORY\x10\x02\x32\x7f\n\x13PolicySourceService\x12h\n\x10\x45valuatePolicies\x12$.finfocus.v1.EvaluatePoliciesRequest\x1a%.finfocus.v1.EvaluatePoliciesResponse\"\x07\x90\x02\x02\xe0\xe4\x18\x18\x42\xaf\x01\n\x0f\x63om.finfocus.v1B\x11PolicySourceProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,20 +34,22 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'finfocus.v1.policy_source_p
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'\n\017com.finfocus.v1B\021PolicySourceProtoP\001Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\242\002\003FXX\252\002\013Finfocus.V1\312\002\013Finfocus\\V1\342\002\027Finfocus\\V1\\GPBMetadata\352\002\014Finfocus::V1'
-  _globals['_POLICYOUTCOME']._serialized_start=658
-  _globals['_POLICYOUTCOME']._serialized_end=790
-  _globals['_POLICYSEVERITY']._serialized_start=792
-  _globals['_POLICYSEVERITY']._serialized_end=902
-  _globals['_EVALUATEPOLICIESREQUEST']._serialized_start=78
-  _globals['_EVALUATEPOLICIESREQUEST']._serialized_end=166
-  _globals['_EVALUATEPOLICIESRESPONSE']._serialized_start=168
-  _globals['_EVALUATEPOLICIESRESPONSE']._serialized_end=247
-  _globals['_POLICYRESULT']._serialized_start=250
-  _globals['_POLICYRESULT']._serialized_end=391
-  _globals['_POLICYEVALUATION']._serialized_start=393
-  _globals['_POLICYEVALUATION']._serialized_end=471
-  _globals['_POLICYRULEOUTCOME']._serialized_start=474
-  _globals['_POLICYRULEOUTCOME']._serialized_end=655
-  _globals['_POLICYSOURCESERVICE']._serialized_start=904
-  _globals['_POLICYSOURCESERVICE']._serialized_end=1022
+  _globals['_POLICYSOURCESERVICE'].methods_by_name['EvaluatePolicies']._loaded_options = None
+  _globals['_POLICYSOURCESERVICE'].methods_by_name['EvaluatePolicies']._serialized_options = b'\220\002\002\340\344\030\030'
+  _globals['_POLICYOUTCOME']._serialized_start=685
+  _globals['_POLICYOUTCOME']._serialized_end=817
+  _globals['_POLICYSEVERITY']._serialized_start=819
+  _globals['_POLICYSEVERITY']._serialized_end=929
+  _globals['_EVALUATEPOLICIESREQUEST']._serialized_start=105
+  _globals['_EVALUATEPOLICIESREQUEST']._serialized_end=193
+  _globals['_EVALUATEPOLICIESRESPONSE']._serialized_start=195
+  _globals['_EVALUATEPOLICIESRESPONSE']._serialized_end=274
+  _globals['_POLICYRESULT']._serialized_start=277
+  _globals['_POLICYRESULT']._serialized_end=418
+  _globals['_POLICYEVALUATION']._serialized_start=420
+  _globals['_POLICYEVALUATION']._serialized_end=498
+  _globals['_POLICYRULEOUTCOME']._serialized_start=501
+  _globals['_POLICYRULEOUTCOME']._serialized_end=682
+  _globals['_POLICYSOURCESERVICE']._serialized_start=931
+  _globals['_POLICYSOURCESERVICE']._serialized_end=1058
 # @@protoc_insertion_point(module_scope)

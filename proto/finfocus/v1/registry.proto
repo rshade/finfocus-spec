@@ -10,13 +10,19 @@ import "google/protobuf/timestamp.proto";
 // registration, and lifecycle management within the FinFocus ecosystem.
 service PluginRegistryService {
   // DiscoverPlugins discovers available plugins from configured sources.
-  rpc DiscoverPlugins(DiscoverPluginsRequest) returns (DiscoverPluginsResponse);
+  rpc DiscoverPlugins(DiscoverPluginsRequest) returns (DiscoverPluginsResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
   
   // GetPluginManifest retrieves the manifest for a specific plugin.
-  rpc GetPluginManifest(GetPluginManifestRequest) returns (GetPluginManifestResponse);
+  rpc GetPluginManifest(GetPluginManifestRequest) returns (GetPluginManifestResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
   
   // ValidatePlugin validates a plugin's manifest and dependencies.
-  rpc ValidatePlugin(ValidatePluginRequest) returns (ValidatePluginResponse);
+  rpc ValidatePlugin(ValidatePluginRequest) returns (ValidatePluginResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
   
   // InstallPlugin installs a plugin from a specified source.
   rpc InstallPlugin(InstallPluginRequest) returns (InstallPluginResponse);
@@ -28,10 +34,14 @@ service PluginRegistryService {
   rpc RemovePlugin(RemovePluginRequest) returns (RemovePluginResponse);
   
   // ListInstalledPlugins lists all currently installed plugins.
-  rpc ListInstalledPlugins(ListInstalledPluginsRequest) returns (ListInstalledPluginsResponse);
+  rpc ListInstalledPlugins(ListInstalledPluginsRequest) returns (ListInstalledPluginsResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
   
   // CheckPluginHealth verifies plugin health and connectivity.
-  rpc CheckPluginHealth(CheckPluginHealthRequest) returns (CheckPluginHealthResponse);
+  rpc CheckPluginHealth(CheckPluginHealthRequest) returns (CheckPluginHealthResponse) {
+    option idempotency_level = IDEMPOTENT;
+  }
 }
 
 // DiscoverySource defines different plugin discovery mechanisms.

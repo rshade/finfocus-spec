@@ -18,6 +18,7 @@ package finfocus.v1;
 option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
 
 import "google/protobuf/timestamp.proto";
+import "finfocus/v1/options.proto";
 
 // CostEventSourceService is an optional, strictly read-only, stateless source of
 // normalized cost and spend-guardrail events (budget thresholds, runaway AI
@@ -43,7 +44,10 @@ import "google/protobuf/timestamp.proto";
 service CostEventSourceService {
   // ListCostEvents returns one chronologically ordered page of normalized
   // cost events matching the request filters, plus an opaque next_cursor.
-  rpc ListCostEvents(ListCostEventsRequest) returns (ListCostEventsResponse);
+  rpc ListCostEvents(ListCostEventsRequest) returns (ListCostEventsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_COST_EVENT_SOURCE;
+  }
 }
 
 // CostEventType classifies the category of a normalized cost event.

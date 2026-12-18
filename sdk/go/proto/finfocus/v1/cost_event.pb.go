@@ -572,7 +572,7 @@ var File_finfocus_v1_cost_event_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_cost_event_proto_rawDesc = "" +
 	"\n" +
-	"\x1cfinfocus/v1/cost_event.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd1\x06\n" +
+	"\x1cfinfocus/v1/cost_event.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x19finfocus/v1/options.proto\"\xd1\x06\n" +
 	"\tCostEvent\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12.\n" +
 	"\x04type\x18\x02 \x01(\x0e2\x1a.finfocus.v1.CostEventTypeR\x04type\x12:\n" +
@@ -632,9 +632,9 @@ const file_finfocus_v1_cost_event_proto_rawDesc = "" +
 	"\x1fCOST_EVENT_SEVERITY_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18COST_EVENT_SEVERITY_INFO\x10\x01\x12\x1f\n" +
 	"\x1bCOST_EVENT_SEVERITY_WARNING\x10\x02\x12 \n" +
-	"\x1cCOST_EVENT_SEVERITY_CRITICAL\x10\x032s\n" +
-	"\x16CostEventSourceService\x12Y\n" +
-	"\x0eListCostEvents\x12\".finfocus.v1.ListCostEventsRequest\x1a#.finfocus.v1.ListCostEventsResponseB\xac\x01\n" +
+	"\x1cCOST_EVENT_SEVERITY_CRITICAL\x10\x032|\n" +
+	"\x16CostEventSourceService\x12b\n" +
+	"\x0eListCostEvents\x12\".finfocus.v1.ListCostEventsRequest\x1a#.finfocus.v1.ListCostEventsResponse\"\a\xe0\xe4\x18\x1a\x90\x02\x02B\xac\x01\n" +
 	"\x0fcom.finfocus.v1B\x0eCostEventProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (
@@ -685,6 +685,7 @@ func file_finfocus_v1_cost_event_proto_init() {
 	if File_finfocus_v1_cost_event_proto != nil {
 		return
 	}
+	file_finfocus_v1_options_proto_init()
 	file_finfocus_v1_cost_event_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

@@ -24,9 +24,10 @@ _sym_db = _symbol_database.Default()
 
 from finfocus.v1 import costsource_pb2 as finfocus_dot_v1_dot_costsource__pb2
 from google.protobuf import duration_pb2 as google_dot_protobuf_dot_duration__pb2
+from finfocus.v1 import options_pb2 as finfocus_dot_v1_dot_options__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x19\x66infocus/v1/scoring.proto\x12\x0b\x66infocus.v1\x1a\x1c\x66infocus/v1/costsource.proto\x1a\x1egoogle/protobuf/duration.proto\"\xa4\x02\n\x1bScoreRecommendationsRequest\x12\x45\n\x0frecommendations\x18\x01 \x03(\x0b\x32\x1b.finfocus.v1.RecommendationR\x0frecommendations\x12\x32\n\x07signals\x18\x02 \x03(\x0e\x32\x18.finfocus.v1.ScoreSignalR\x07signals\x12\x44\n\x0fidentifier_mode\x18\x03 \x01(\x0e\x32\x1b.finfocus.v1.IdentifierModeR\x0eidentifierMode\x12\x1d\n\nsession_id\x18\x04 \x01(\tR\tsessionId\x12%\n\x0eomitted_fields\x18\x05 \x03(\tR\romittedFields\"\x9d\x02\n\x1cScoreRecommendationsResponse\x12@\n\x07results\x18\x01 \x03(\x0b\x32&.finfocus.v1.RecommendationScoreResultR\x07results\x12$\n\x0emax_batch_size\x18\x02 \x01(\x05R\x0cmaxBatchSize\x12/\n\x06scorer\x18\x03 \x01(\x0b\x32\x17.finfocus.v1.ScorerInfoR\x06scorer\x12\x45\n\x11supported_signals\x18\x04 \x03(\x0e\x32\x18.finfocus.v1.ScoreSignalR\x10supportedSignals\x12\x1d\n\nsession_id\x18\x05 \x01(\tR\tsessionId\"\xc3\x01\n\x19RecommendationScoreResult\x12+\n\x11recommendation_id\x18\x01 \x01(\tR\x10recommendationId\x12;\n\x06scores\x18\x02 \x01(\x0b\x32!.finfocus.v1.RecommendationScoresH\x00R\x06scores\x12\x32\n\x05\x65rror\x18\x03 \x01(\x0b\x32\x1a.finfocus.v1.ResourceErrorH\x00R\x05\x65rrorB\x08\n\x06result\"\xe0\x02\n\x14RecommendationScores\x12\x17\n\x04risk\x18\x01 \x01(\x01H\x00R\x04risk\x88\x01\x01\x12*\n\x0e\x66\x61lse_positive\x18\x02 \x01(\x01H\x01R\rfalsePositive\x88\x01\x01\x12&\n\x0cworth_acting\x18\x03 \x01(\x01H\x02R\x0bworthActing\x88\x01\x01\x12\x1f\n\x08priority\x18\x04 \x01(\x01H\x03R\x08priority\x88\x01\x01\x12\x38\n\x15insufficient_evidence\x18\x05 \x01(\x01H\x04R\x14insufficientEvidence\x88\x01\x01\x12,\n\x12\x64uplicate_group_id\x18\x06 \x01(\tR\x10\x64uplicateGroupIdB\x07\n\x05_riskB\x11\n\x0f_false_positiveB\x0f\n\r_worth_actingB\x0b\n\t_priorityB\x18\n\x16_insufficient_evidence\"\xad\x02\n\nScorerInfo\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05model\x18\x02 \x01(\tR\x05model\x12?\n\x0b\x63\x61libration\x18\x03 \x01(\x0e\x32\x1d.finfocus.v1.ScoreCalibrationR\x0b\x63\x61libration\x12\x32\n\x13provider_request_id\x18\x04 \x01(\tB\x02\x18\x01R\x11providerRequestId\x12\x30\n\x14provider_request_ids\x18\x05 \x03(\tR\x12providerRequestIds\x12\x16\n\x06models\x18\x06 \x03(\tR\x06models\x12\x36\n\tvalid_for\x18\x07 \x01(\x0b\x32\x19.google.protobuf.DurationR\x08validFor*\xe7\x01\n\x0bScoreSignal\x12\x1c\n\x18SCORE_SIGNAL_UNSPECIFIED\x10\x00\x12\x15\n\x11SCORE_SIGNAL_RISK\x10\x01\x12\x1f\n\x1bSCORE_SIGNAL_FALSE_POSITIVE\x10\x02\x12\x1d\n\x19SCORE_SIGNAL_WORTH_ACTING\x10\x03\x12\x19\n\x15SCORE_SIGNAL_PRIORITY\x10\x04\x12&\n\"SCORE_SIGNAL_INSUFFICIENT_EVIDENCE\x10\x05\x12 \n\x1cSCORE_SIGNAL_DUPLICATE_GROUP\x10\x06*|\n\x10ScoreCalibration\x12!\n\x1dSCORE_CALIBRATION_UNSPECIFIED\x10\x00\x12\"\n\x1eSCORE_CALIBRATION_RANKING_ONLY\x10\x01\x12!\n\x1dSCORE_CALIBRATION_PROBABILITY\x10\x02*\x8a\x01\n\x0eIdentifierMode\x12\x1f\n\x1bIDENTIFIER_MODE_UNSPECIFIED\x10\x00\x12\x17\n\x13IDENTIFIER_MODE_RAW\x10\x01\x12!\n\x1dIDENTIFIER_MODE_PSEUDONYMIZED\x10\x02\x12\x1b\n\x17IDENTIFIER_MODE_OMITTED\x10\x03\x32\x8a\x01\n\x1bRecommendationScorerService\x12k\n\x14ScoreRecommendations\x12(.finfocus.v1.ScoreRecommendationsRequest\x1a).finfocus.v1.ScoreRecommendationsResponseB\xaa\x01\n\x0f\x63om.finfocus.v1B\x0cScoringProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x19\x66infocus/v1/scoring.proto\x12\x0b\x66infocus.v1\x1a\x1c\x66infocus/v1/costsource.proto\x1a\x1egoogle/protobuf/duration.proto\x1a\x19\x66infocus/v1/options.proto\"\xa4\x02\n\x1bScoreRecommendationsRequest\x12\x45\n\x0frecommendations\x18\x01 \x03(\x0b\x32\x1b.finfocus.v1.RecommendationR\x0frecommendations\x12\x32\n\x07signals\x18\x02 \x03(\x0e\x32\x18.finfocus.v1.ScoreSignalR\x07signals\x12\x44\n\x0fidentifier_mode\x18\x03 \x01(\x0e\x32\x1b.finfocus.v1.IdentifierModeR\x0eidentifierMode\x12\x1d\n\nsession_id\x18\x04 \x01(\tR\tsessionId\x12%\n\x0eomitted_fields\x18\x05 \x03(\tR\romittedFields\"\x9d\x02\n\x1cScoreRecommendationsResponse\x12@\n\x07results\x18\x01 \x03(\x0b\x32&.finfocus.v1.RecommendationScoreResultR\x07results\x12$\n\x0emax_batch_size\x18\x02 \x01(\x05R\x0cmaxBatchSize\x12/\n\x06scorer\x18\x03 \x01(\x0b\x32\x17.finfocus.v1.ScorerInfoR\x06scorer\x12\x45\n\x11supported_signals\x18\x04 \x03(\x0e\x32\x18.finfocus.v1.ScoreSignalR\x10supportedSignals\x12\x1d\n\nsession_id\x18\x05 \x01(\tR\tsessionId\"\xc3\x01\n\x19RecommendationScoreResult\x12+\n\x11recommendation_id\x18\x01 \x01(\tR\x10recommendationId\x12;\n\x06scores\x18\x02 \x01(\x0b\x32!.finfocus.v1.RecommendationScoresH\x00R\x06scores\x12\x32\n\x05\x65rror\x18\x03 \x01(\x0b\x32\x1a.finfocus.v1.ResourceErrorH\x00R\x05\x65rrorB\x08\n\x06result\"\xe0\x02\n\x14RecommendationScores\x12\x17\n\x04risk\x18\x01 \x01(\x01H\x00R\x04risk\x88\x01\x01\x12*\n\x0e\x66\x61lse_positive\x18\x02 \x01(\x01H\x01R\rfalsePositive\x88\x01\x01\x12&\n\x0cworth_acting\x18\x03 \x01(\x01H\x02R\x0bworthActing\x88\x01\x01\x12\x1f\n\x08priority\x18\x04 \x01(\x01H\x03R\x08priority\x88\x01\x01\x12\x38\n\x15insufficient_evidence\x18\x05 \x01(\x01H\x04R\x14insufficientEvidence\x88\x01\x01\x12,\n\x12\x64uplicate_group_id\x18\x06 \x01(\tR\x10\x64uplicateGroupIdB\x07\n\x05_riskB\x11\n\x0f_false_positiveB\x0f\n\r_worth_actingB\x0b\n\t_priorityB\x18\n\x16_insufficient_evidence\"\xad\x02\n\nScorerInfo\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05model\x18\x02 \x01(\tR\x05model\x12?\n\x0b\x63\x61libration\x18\x03 \x01(\x0e\x32\x1d.finfocus.v1.ScoreCalibrationR\x0b\x63\x61libration\x12\x32\n\x13provider_request_id\x18\x04 \x01(\tB\x02\x18\x01R\x11providerRequestId\x12\x30\n\x14provider_request_ids\x18\x05 \x03(\tR\x12providerRequestIds\x12\x16\n\x06models\x18\x06 \x03(\tR\x06models\x12\x36\n\tvalid_for\x18\x07 \x01(\x0b\x32\x19.google.protobuf.DurationR\x08validFor*\xe7\x01\n\x0bScoreSignal\x12\x1c\n\x18SCORE_SIGNAL_UNSPECIFIED\x10\x00\x12\x15\n\x11SCORE_SIGNAL_RISK\x10\x01\x12\x1f\n\x1bSCORE_SIGNAL_FALSE_POSITIVE\x10\x02\x12\x1d\n\x19SCORE_SIGNAL_WORTH_ACTING\x10\x03\x12\x19\n\x15SCORE_SIGNAL_PRIORITY\x10\x04\x12&\n\"SCORE_SIGNAL_INSUFFICIENT_EVIDENCE\x10\x05\x12 \n\x1cSCORE_SIGNAL_DUPLICATE_GROUP\x10\x06*|\n\x10ScoreCalibration\x12!\n\x1dSCORE_CALIBRATION_UNSPECIFIED\x10\x00\x12\"\n\x1eSCORE_CALIBRATION_RANKING_ONLY\x10\x01\x12!\n\x1dSCORE_CALIBRATION_PROBABILITY\x10\x02*\x8a\x01\n\x0eIdentifierMode\x12\x1f\n\x1bIDENTIFIER_MODE_UNSPECIFIED\x10\x00\x12\x17\n\x13IDENTIFIER_MODE_RAW\x10\x01\x12!\n\x1dIDENTIFIER_MODE_PSEUDONYMIZED\x10\x02\x12\x1b\n\x17IDENTIFIER_MODE_OMITTED\x10\x03\x32\x93\x01\n\x1bRecommendationScorerService\x12t\n\x14ScoreRecommendations\x12(.finfocus.v1.ScoreRecommendationsRequest\x1a).finfocus.v1.ScoreRecommendationsResponse\"\x07\x90\x02\x02\xe0\xe4\x18\x12\x42\xaa\x01\n\x0f\x63om.finfocus.v1B\x0cScoringProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03\x46XX\xaa\x02\x0b\x46infocus.V1\xca\x02\x0b\x46infocus\\V1\xe2\x02\x17\x46infocus\\V1\\GPBMetadata\xea\x02\x0c\x46infocus::V1b\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -36,22 +37,24 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._serialized_options = b'\n\017com.finfocus.v1B\014ScoringProtoP\001Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\242\002\003FXX\252\002\013Finfocus.V1\312\002\013Finfocus\\V1\342\002\027Finfocus\\V1\\GPBMetadata\352\002\014Finfocus::V1'
   _globals['_SCORERINFO'].fields_by_name['provider_request_id']._loaded_options = None
   _globals['_SCORERINFO'].fields_by_name['provider_request_id']._serialized_options = b'\030\001'
-  _globals['_SCORESIGNAL']._serialized_start=1545
-  _globals['_SCORESIGNAL']._serialized_end=1776
-  _globals['_SCORECALIBRATION']._serialized_start=1778
-  _globals['_SCORECALIBRATION']._serialized_end=1902
-  _globals['_IDENTIFIERMODE']._serialized_start=1905
-  _globals['_IDENTIFIERMODE']._serialized_end=2043
-  _globals['_SCORERECOMMENDATIONSREQUEST']._serialized_start=105
-  _globals['_SCORERECOMMENDATIONSREQUEST']._serialized_end=397
-  _globals['_SCORERECOMMENDATIONSRESPONSE']._serialized_start=400
-  _globals['_SCORERECOMMENDATIONSRESPONSE']._serialized_end=685
-  _globals['_RECOMMENDATIONSCORERESULT']._serialized_start=688
-  _globals['_RECOMMENDATIONSCORERESULT']._serialized_end=883
-  _globals['_RECOMMENDATIONSCORES']._serialized_start=886
-  _globals['_RECOMMENDATIONSCORES']._serialized_end=1238
-  _globals['_SCORERINFO']._serialized_start=1241
-  _globals['_SCORERINFO']._serialized_end=1542
-  _globals['_RECOMMENDATIONSCORERSERVICE']._serialized_start=2046
-  _globals['_RECOMMENDATIONSCORERSERVICE']._serialized_end=2184
+  _globals['_RECOMMENDATIONSCORERSERVICE'].methods_by_name['ScoreRecommendations']._loaded_options = None
+  _globals['_RECOMMENDATIONSCORERSERVICE'].methods_by_name['ScoreRecommendations']._serialized_options = b'\220\002\002\340\344\030\022'
+  _globals['_SCORESIGNAL']._serialized_start=1572
+  _globals['_SCORESIGNAL']._serialized_end=1803
+  _globals['_SCORECALIBRATION']._serialized_start=1805
+  _globals['_SCORECALIBRATION']._serialized_end=1929
+  _globals['_IDENTIFIERMODE']._serialized_start=1932
+  _globals['_IDENTIFIERMODE']._serialized_end=2070
+  _globals['_SCORERECOMMENDATIONSREQUEST']._serialized_start=132
+  _globals['_SCORERECOMMENDATIONSREQUEST']._serialized_end=424
+  _globals['_SCORERECOMMENDATIONSRESPONSE']._serialized_start=427
+  _globals['_SCORERECOMMENDATIONSRESPONSE']._serialized_end=712
+  _globals['_RECOMMENDATIONSCORERESULT']._serialized_start=715
+  _globals['_RECOMMENDATIONSCORERESULT']._serialized_end=910
+  _globals['_RECOMMENDATIONSCORES']._serialized_start=913
+  _globals['_RECOMMENDATIONSCORES']._serialized_end=1265
+  _globals['_SCORERINFO']._serialized_start=1268
+  _globals['_SCORERINFO']._serialized_end=1569
+  _globals['_RECOMMENDATIONSCORERSERVICE']._serialized_start=2073
+  _globals['_RECOMMENDATIONSCORERSERVICE']._serialized_end=2220
 # @@protoc_insertion_point(module_scope)

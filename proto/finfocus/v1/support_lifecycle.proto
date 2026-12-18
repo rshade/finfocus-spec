@@ -18,6 +18,7 @@ package finfocus.v1;
 option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
 
 import "finfocus/v1/costsource.proto";
+import "finfocus/v1/options.proto";
 
 // SupportLifecycleSourceService is a price-free source of support dates.
 // A host sends the resource and the pricing plugin's product and version
@@ -30,7 +31,10 @@ import "finfocus/v1/costsource.proto";
 //   - UNAVAILABLE: the source is down.
 service SupportLifecycleSourceService {
   // GetSupportLifecycles answers one result per item, in order.
-  rpc GetSupportLifecycles(GetSupportLifecyclesRequest) returns (GetSupportLifecyclesResponse);
+  rpc GetSupportLifecycles(GetSupportLifecyclesRequest) returns (GetSupportLifecyclesResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_LIFECYCLE_SOURCE;
+  }
 }
 
 message GetSupportLifecyclesRequest {

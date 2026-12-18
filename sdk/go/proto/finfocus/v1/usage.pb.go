@@ -341,7 +341,7 @@ var File_finfocus_v1_usage_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_usage_proto_rawDesc = "" +
 	"\n" +
-	"\x17finfocus/v1/usage.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cfinfocus/v1/costsource.proto\"\xa6\x02\n" +
+	"\x17finfocus/v1/usage.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cfinfocus/v1/costsource.proto\x1a\x19finfocus/v1/options.proto\"\xa6\x02\n" +
 	"\x0fGetStatsRequest\x12\x14\n" +
 	"\x05scope\x18\x01 \x01(\tR\x05scope\x120\n" +
 	"\x05start\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x05start\x12,\n" +
@@ -367,9 +367,9 @@ const file_finfocus_v1_usage_proto_rawDesc = "" +
 	"\tStatsMode\x12\x1a\n" +
 	"\x16STATS_MODE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13STATS_MODE_RUN_RATE\x10\x01\x12\x19\n" +
-	"\x15STATS_MODE_HISTORICAL\x10\x022]\n" +
-	"\x12UsageSourceService\x12G\n" +
-	"\bGetStats\x12\x1c.finfocus.v1.GetStatsRequest\x1a\x1d.finfocus.v1.GetStatsResponseB\xa8\x01\n" +
+	"\x15STATS_MODE_HISTORICAL\x10\x022f\n" +
+	"\x12UsageSourceService\x12P\n" +
+	"\bGetStats\x12\x1c.finfocus.v1.GetStatsRequest\x1a\x1d.finfocus.v1.GetStatsResponse\"\a\xe0\xe4\x18\x0e\x90\x02\x02B\xa8\x01\n" +
 	"\x0fcom.finfocus.v1B\n" +
 	"UsageProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
@@ -420,6 +420,7 @@ func file_finfocus_v1_usage_proto_init() {
 		return
 	}
 	file_finfocus_v1_costsource_proto_init()
+	file_finfocus_v1_options_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

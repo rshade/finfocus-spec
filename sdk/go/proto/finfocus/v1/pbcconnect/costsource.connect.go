@@ -82,58 +82,66 @@ const (
 var (
 	costSourceServiceGetCarbonEmissionsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetCarbonEmissions"),
-			Procedure:  CostSourceServiceGetCarbonEmissionsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetCarbonEmissions"),
+			Procedure:        CostSourceServiceGetCarbonEmissionsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceNameSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("Name"),
-			Procedure:  CostSourceServiceNameProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("Name"),
+			Procedure:        CostSourceServiceNameProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceSupportsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("Supports"),
-			Procedure:  CostSourceServiceSupportsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("Supports"),
+			Procedure:        CostSourceServiceSupportsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceGetActualCostSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetActualCost"),
-			Procedure:  CostSourceServiceGetActualCostProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetActualCost"),
+			Procedure:        CostSourceServiceGetActualCostProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceGetProjectedCostSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetProjectedCost"),
-			Procedure:  CostSourceServiceGetProjectedCostProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetProjectedCost"),
+			Procedure:        CostSourceServiceGetProjectedCostProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceGetPricingSpecSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetPricingSpec"),
-			Procedure:  CostSourceServiceGetPricingSpecProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetPricingSpec"),
+			Procedure:        CostSourceServiceGetPricingSpecProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceEstimateCostSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("EstimateCost"),
-			Procedure:  CostSourceServiceEstimateCostProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("EstimateCost"),
+			Procedure:        CostSourceServiceEstimateCostProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceGetRecommendationsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetRecommendations"),
-			Procedure:  CostSourceServiceGetRecommendationsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetRecommendations"),
+			Procedure:        CostSourceServiceGetRecommendationsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceDismissRecommendationSpec = sync.OnceValue(func() connect.Spec {
@@ -145,44 +153,50 @@ var (
 	})
 	costSourceServiceGetRecommendationHistorySpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetRecommendationHistory"),
-			Procedure:  CostSourceServiceGetRecommendationHistoryProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetRecommendationHistory"),
+			Procedure:        CostSourceServiceGetRecommendationHistoryProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceGetBudgetsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetBudgets"),
-			Procedure:  CostSourceServiceGetBudgetsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetBudgets"),
+			Procedure:        CostSourceServiceGetBudgetsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceGetPluginInfoSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetPluginInfo"),
-			Procedure:  CostSourceServiceGetPluginInfoProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("GetPluginInfo"),
+			Procedure:        CostSourceServiceGetPluginInfoProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceDryRunSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("DryRun"),
-			Procedure:  CostSourceServiceDryRunProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("DryRun"),
+			Procedure:        CostSourceServiceDryRunProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceBatchCostSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("BatchCost"),
-			Procedure:  CostSourceServiceBatchCostProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("BatchCost"),
+			Procedure:        CostSourceServiceBatchCostProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	costSourceServiceResolveResourceTypesSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("ResolveResourceTypes"),
-			Procedure:  CostSourceServiceResolveResourceTypesProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("CostSourceService").Methods().ByName("ResolveResourceTypes"),
+			Procedure:        CostSourceServiceResolveResourceTypesProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )
@@ -948,23 +962,26 @@ func (h costSourceServiceHandler) resolveResourceTypes(ctx context.Context, _ co
 var (
 	observabilityServiceHealthCheckSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods().ByName("HealthCheck"),
-			Procedure:  ObservabilityServiceHealthCheckProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods().ByName("HealthCheck"),
+			Procedure:        ObservabilityServiceHealthCheckProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	observabilityServiceGetMetricsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods().ByName("GetMetrics"),
-			Procedure:  ObservabilityServiceGetMetricsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods().ByName("GetMetrics"),
+			Procedure:        ObservabilityServiceGetMetricsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 	observabilityServiceGetServiceLevelIndicatorsSpec = sync.OnceValue(func() connect.Spec {
 		return connect.Spec{
-			StreamType: connect.StreamTypeUnary,
-			Schema:     v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods().ByName("GetServiceLevelIndicators"),
-			Procedure:  ObservabilityServiceGetServiceLevelIndicatorsProcedure,
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_costsource_proto.Services().ByName("ObservabilityService").Methods().ByName("GetServiceLevelIndicators"),
+			Procedure:        ObservabilityServiceGetServiceLevelIndicatorsProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
 )

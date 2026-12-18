@@ -485,7 +485,7 @@ var File_finfocus_v1_allocation_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_allocation_proto_rawDesc = "" +
 	"\n" +
-	"\x1cfinfocus/v1/allocation.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cfinfocus/v1/costsource.proto\x1a\x17finfocus/v1/usage.proto\"\xa9\x01\n" +
+	"\x1cfinfocus/v1/allocation.proto\x12\vfinfocus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1cfinfocus/v1/costsource.proto\x1a\x17finfocus/v1/usage.proto\x1a\x19finfocus/v1/options.proto\"\xa9\x01\n" +
 	"\x0ePricedResource\x12;\n" +
 	"\bresource\x18\x01 \x01(\v2\x1f.finfocus.v1.ResourceDescriptorR\bresource\x12\x12\n" +
 	"\x04cost\x18\x02 \x01(\x01R\x04cost\x12\x1a\n" +
@@ -528,9 +528,9 @@ const file_finfocus_v1_allocation_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aA\n" +
 	"\x13CostComponentsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x012[\n" +
-	"\x10AllocatorService\x12G\n" +
-	"\bAllocate\x12\x1c.finfocus.v1.AllocateRequest\x1a\x1d.finfocus.v1.AllocateResponseB\xad\x01\n" +
+	"\x05value\x18\x02 \x01(\x01R\x05value:\x028\x012d\n" +
+	"\x10AllocatorService\x12P\n" +
+	"\bAllocate\x12\x1c.finfocus.v1.AllocateRequest\x1a\x1d.finfocus.v1.AllocateResponse\"\a\xe0\xe4\x18\x0f\x90\x02\x02B\xad\x01\n" +
 	"\x0fcom.finfocus.v1B\x0fAllocationProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (
@@ -588,6 +588,7 @@ func file_finfocus_v1_allocation_proto_init() {
 	}
 	file_finfocus_v1_costsource_proto_init()
 	file_finfocus_v1_usage_proto_init()
+	file_finfocus_v1_options_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
