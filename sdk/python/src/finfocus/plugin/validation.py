@@ -2,14 +2,22 @@
 
 import math
 import re
+from collections import namedtuple
+
+import grpc
 
 from finfocus.v1 import costsource_pb2 as pb
 from finfocus.v1 import enums_pb2 as enums
 
 
 class ValidationError(ValueError):
-    def __init__(self, field: str, reason: str):
+    """code and status hold the gRPC status a Go rule refused with, or 0 and b""."""
+
+    def __init__(self, field: str, reason: str, *, code=0, status=b""):
         self.field = field
+        self.reason = reason
+        self.code = code
+        self.status = status
         super().__init__(f"{field}: {reason}")
 
 
@@ -253,7 +261,12 @@ def validate(message, *, request=None, limit=0, metadata=None):
     try:
         invoke("validate", message, **params)
     except ValueError as error:
-        raise ValidationError(message.DESCRIPTOR.name, str(error)) from error
+        raise ValidationError(
+            message.DESCRIPTOR.name,
+            str(error),
+            code=getattr(error, "code", 0),
+            status=getattr(error, "status", b""),
+        ) from error
 
 
 def focus_errors(record):
@@ -271,8 +284,6 @@ def checked(fn=None, *, metadata=None):
     """
     from functools import partial, wraps
 
-    import grpc
-
     if fn is None:
         return partial(checked, metadata=metadata)
 
@@ -287,7 +298,7 @@ def checked(fn=None, *, metadata=None):
         try:
             validate(request, metadata=advertised(self, request, context))
         except ValidationError as error:
-            context.abort(grpc.StatusCode.INVALID_ARGUMENT, str(error))
+            _refuse(context, error)
         response = fn(self, request, context)
         try:
             validate(response, request=request)
@@ -296,3 +307,19 @@ def checked(fn=None, *, metadata=None):
         return response
 
     return handler
+
+
+class _Status(namedtuple("_Status", "code details trailing_metadata"), grpc.Status):
+    pass
+
+
+_CODES = {code.value[0]: code for code in grpc.StatusCode}
+
+
+def _refuse(context, error: ValidationError):
+    """Abort with the Go rule's status and details, as a Go plugin would, else INVALID_ARGUMENT."""
+    code = _CODES.get(error.code, grpc.StatusCode.UNKNOWN)
+    if not error.status or code in (grpc.StatusCode.OK, grpc.StatusCode.UNKNOWN):
+        context.abort(grpc.StatusCode.INVALID_ARGUMENT, str(error))
+    trailer = (("grpc-status-details-bin", error.status),)
+    context.abort_with_status(_Status(code, error.reason, trailer))
