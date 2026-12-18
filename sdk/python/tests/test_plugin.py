@@ -21,7 +21,7 @@ from finfocus.plugin import (
 )
 from finfocus.plugin import validation as v
 from finfocus.plugin.builders import Builder, impact_metric, request, response
-from finfocus.plugin.server import _CAPABILITIES, SERVICE
+from finfocus.plugin.server import _CAPABILITIES, SERVICE, running
 from finfocus.plugin.services import SERVICES
 from finfocus.plugin.testing import MockPlugin, conformance, loopback
 from finfocus.v1 import costsource_pb2 as pb
@@ -182,3 +182,103 @@ def test_all_generated_services_are_registered():
     for path in (ROOT / "src/finfocus/v1").glob("*_pb2.py"):
         generated.update(import_module("finfocus.v1." + path.stem).DESCRIPTOR.services_by_name)
     assert generated == set(SERVICES)
+
+
+_STRICT_PLUGIN = """
+import grpc
+
+from finfocus.plugin import Plugin, estimate_cost, plugin_info, projected_cost, serve
+from finfocus.v1 import costsource_pb2 as pb
+
+
+class Strict(Plugin):
+    def _custom_only(self, resource, context):
+        if resource.provider != "custom":
+            context.abort(grpc.StatusCode.NOT_FOUND, "only custom resources are priced")
+
+    def Supports(self, request, context):
+        return pb.SupportsResponse(supported=request.resource.provider == "custom")
+
+    def GetProjectedCost(self, request, context):
+        self._custom_only(request.resource, context)
+        return projected_cost(72, unit_price=0.1)
+
+    def GetPricingSpec(self, request, context):
+        self._custom_only(request.resource, context)
+        spec = pb.PricingSpec(
+            provider="custom",
+            resource_type=request.resource.resource_type,
+            billing_mode="per_hour",
+            rate_per_unit=0.1,
+            currency="USD",
+            unit="hour",
+        )
+        return pb.GetPricingSpecResponse(spec=spec)
+
+    def EstimateCost(self, request, context):
+        return estimate_cost(72)
+
+
+serve(Strict(plugin_info("strict", "1.0.0", providers=["custom"])))
+"""
+
+
+def test_conformance_sample_resource(tmp_path):
+    script = tmp_path / "strict.py"
+    script.write_text(_STRICT_PLUGIN)
+    command = [sys.executable, str(script)]
+    assert conformance(command=command)["summary"]["failed"] > 0
+    sample = resource("custom", "instance", sku="standard", region="region-1")
+    assert conformance(command=command, sample_resource=sample)["summary"]["failed"] == 0
+    with pytest.raises(TypeError):
+        conformance(command=command, sample_resource={"provider": "custom"})
+
+
+def test_checked_parse_uses_advertised_limits():
+    from finfocus.plugin.validation import checked
+    from finfocus.v1 import parse_pb2
+
+    info = plugin_info("parser", "1.0.0")
+    info.metadata.update(
+        parse_formats="fixture", parse_input_modes="content", parse_max_input_bytes="1024"
+    )
+
+    class Parser(Plugin):
+        @checked
+        def Parse(self, request, context):
+            return parse_pb2.ParseResponse()
+
+    valid = parse_pb2.ParseRequest(format="fixture")
+    valid.files.files.add(path="input.fixture", content=b"abc")
+    with loopback(Parser(info), service="CostParseService") as client:
+        client.Parse(valid, timeout=5)
+        with pytest.raises(grpc.RpcError) as err:
+            client.Parse(parse_pb2.ParseRequest(format="other", files=valid.files), timeout=5)
+    assert err.value.code() == grpc.StatusCode.INVALID_ARGUMENT
+
+
+def test_parse_conflicting_inputs_are_cleared_at_decoding():
+    from finfocus.v1 import parse_pb2
+
+    seen = []
+
+    class Parser(Plugin):
+        def Parse(self, request, context):
+            seen.append(request.WhichOneof("input"))
+            return parse_pb2.ParseResponse()
+
+    files = parse_pb2.ParseRequest(format="fixture")
+    files.files.files.add(path="input.fixture", content=b"abc")
+    root = parse_pb2.ParseRequest(root_path="root").SerializeToString()
+    with (
+        running(Parser(plugin_info("parser", "1.0.0")), grace=0) as port,
+        grpc.insecure_channel(f"127.0.0.1:{port}") as channel,
+    ):
+        call = channel.unary_unary(
+            "/finfocus.v1.CostParseService/Parse",
+            response_deserializer=parse_pb2.ParseResponse.FromString,
+        )
+        call(files.SerializeToString() + root, timeout=5)
+        call(root + files.SerializeToString(), timeout=5)
+        call(files.SerializeToString(), timeout=5)
+    assert seen == [None, None, "files"]

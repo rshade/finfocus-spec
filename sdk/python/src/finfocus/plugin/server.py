@@ -14,6 +14,7 @@ from finfocus.v1 import costsource_pb2 as pb
 from finfocus.v1 import costsource_pb2_grpc as rpc
 from finfocus.v1 import enums_pb2 as enums
 
+from ._wire import deserializer
 from .fallback import TypeRegistry, batch
 from .observability import instrument
 from .services import METHODS, OPTIONAL, SERVICES
@@ -99,7 +100,7 @@ class Plugin(rpc.CostSourceServiceServicer):
                 if callable(fn):
                     handlers[method.name] = grpc.unary_unary_rpc_method_handler(
                         instrument(fn, method.full_name, self.metrics),
-                        request_deserializer=GetMessageClass(method.input_type).FromString,
+                        request_deserializer=deserializer(method.input_type),
                         response_serializer=GetMessageClass(method.output_type).SerializeToString,
                     )
             if handlers:
