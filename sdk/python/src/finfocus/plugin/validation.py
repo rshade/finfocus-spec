@@ -269,6 +269,13 @@ def validate(message, *, request=None, limit=0, metadata=None):
         ) from error
 
 
+def focus_errors(record):
+    """Collect all FOCUS violations in one pass."""
+    from ._rules import invoke
+
+    return invoke("focus_errors", record)
+
+
 def checked(fn=None, *, metadata=None):
     """Validate an RPC with Go request and response rules before crossing the wire.
 

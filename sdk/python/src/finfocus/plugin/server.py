@@ -17,7 +17,7 @@ from finfocus.v1 import enums_pb2 as enums
 from ._wire import deserializer
 from .fallback import TypeRegistry, batch
 from .observability import instrument
-from .services import METHODS, SERVICES
+from .services import METHODS, OPTIONAL, SERVICES
 from .validation import ValidationError, validate
 
 SERVICE = pb.DESCRIPTOR.services_by_name["CostSourceService"]
@@ -45,6 +45,7 @@ class Plugin(rpc.CostSourceServiceServicer):
         info: pb.GetPluginInfoResponse,
         *,
         capabilities=None,
+        services=None,
         registry=None,
         max_batch_size=100,
         metrics=None,
@@ -54,6 +55,12 @@ class Plugin(rpc.CostSourceServiceServicer):
         self.max_batch_size = max_batch_size
         self.registry = registry
         self.metrics = metrics
+        self._services = dict(services or {})
+        for name, provider in self._services.items():
+            if name not in SERVICES or name == SERVICE.name:
+                raise ValueError(f"invalid optional service {name}")
+            if not any(callable(getattr(provider, m.name, None)) for m in SERVICES[name].methods):
+                raise TypeError(f"no handlers for {name}")
         self._info = pb.GetPluginInfoResponse()
         self._info.CopyFrom(info)
         if capabilities is None:
@@ -66,11 +73,23 @@ class Plugin(rpc.CostSourceServiceServicer):
                     or method == "ResolveResourceTypes"
                     and registry is not None
                 )
+            ] + [
+                cap
+                for method, cap in OPTIONAL.items()
+                if callable(self.handler(method))
+                and (
+                    cap != enums.PLUGIN_CAPABILITY_INVOICE_DATA
+                    or all(
+                        callable(self.handler(m))
+                        for m in ("GetBillingPeriods", "GetInvoiceDetails")
+                    )
+                )
             ]
         self._info.capabilities[:] = list(dict.fromkeys(capabilities))
 
     def handler(self, name):
-        return getattr(self, name, None) if name in METHODS else None
+        service = METHODS[name].containing_service.name
+        return getattr(self._services.get(service, self), name, None)
 
     def register(self, server):
         names = []

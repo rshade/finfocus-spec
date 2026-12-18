@@ -159,6 +159,22 @@ A request needs a `Content-Length`, unless the WSGI server marks a chunked body 
 WSGI normalizes underscores and hyphens in header names. Use gRPC directly for names that
 must distinguish those characters.
 
+## Combine services
+
+The [inference plugin](examples/multi_service.py) publishes a price and measures token usage.
+Run it with `python sdk/python/examples/multi_service.py`. Implement methods on the plugin
+itself or pass a mapping such as `services={"UsageSourceService": TokenMeter()}`.
+Use generated RPC names with the signature `(self, request, context)`. Handlers run in a
+thread pool and should protect shared mutable state. A plugin can expose any combination
+of services. The server reports service-specific health for each registered service, and the
+usage source has its own Go conformance check. A provider passed in `services=` has no
+`GetPluginInfo`, so decorate its `Parse` with `@checked(metadata=...)` to supply parser limits.
+
+`FocusRecordBuilder` exposes every FOCUS field as a keyword. See the
+[FOCUS example and tests](tests/test_services.py). Use `validation.focus_errors(record)`
+for aggregate violations. `finfocus.plugin.domain` wraps the Go helpers for currencies,
+pricing, manifests, plan changes, pagination, lifecycle merges, policy packing, and JSON-LD.
+
 ## Go parity and Principle XIII
 
 | Workflow | Python entry points |
@@ -170,6 +186,11 @@ must distinguish those characters.
 | Batch fallback | `Plugin.BatchCost`, `Plugin.ResolveResourceTypes`, `fallback.TypeRegistry` |
 | CLI and observability | `run`, `observability.Metrics`, `configure_logging`, `metadata.credentials`, `trace_id` |
 | Clients | `Client`, `AsyncClient`, `web.WebClient`, `web.RESTGateway` |
+| FOCUS and recommendations | `FocusRecordBuilder`, `recommendation`, `domain.recommendation_summary` |
+| Policy, parsing and scoring | `domain.pack_policy`, `unpack_policy`, `map_plan_change`, `builders.parse_limits`, `scorer_limits` |
+| Supplemental, licensing and events | `domain.paginate` on already filtered, ordered records, `merge_support_lifecycle` |
+| Registry and pricing | `domain.validate_manifest`, `advertises_resource`, `currency`, `providers`, `billing_modes`, `apply_growth`, `monthly_hours` |
+| Serialization | `domain.jsonld` and `ndjson` with Go privacy defaults for all seven record types |
 
 ### Gaps and follow-up candidates
 
@@ -179,6 +200,8 @@ must distinguish those characters.
   `GetActualCost` reports `PLUGIN_CAPABILITY_ACTUAL_COSTS` alone.
 - The pure-Python `validate_*` functions and the Go-backed `validation.validate` are separate
   implementations. Only the rules in [the shared cases](tests/cases.json) are checked for agreement.
+- Recommendation scoring and policy evaluation have pack, unpack and limit helpers only. The next
+  candidates per #732 are typed scorer and policy builders plus their mocks.
 
 The CostSource example passes Go's Basic conformance over TCP. `MockPlugin` answers every RPC
 of every service. Each plugin author is responsible for the business logic and

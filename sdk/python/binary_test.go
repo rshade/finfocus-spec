@@ -34,3 +34,22 @@ func TestPythonPlugin(t *testing.T) {
 	}
 	t.Logf("Basic checks passed: %d", result.Summary.Passed)
 }
+
+func TestPythonUsageSource(t *testing.T) {
+	python, err := exec.LookPath("python")
+	if err != nil {
+		t.Fatal(err)
+	}
+	harness := plugintesting.NewBinaryHarness(plugintesting.BinaryConfig{
+		BinaryPath: python, Args: []string{"examples/multi_service.py"},
+	})
+	if err = harness.Start(t.Context()); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		if stopErr := harness.Stop(); stopErr != nil {
+			t.Error(stopErr)
+		}
+	})
+	plugintesting.RunUsageSourceConformanceWithConn(t, harness.Conn())
+}

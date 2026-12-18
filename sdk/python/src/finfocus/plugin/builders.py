@@ -5,6 +5,7 @@ from typing import Generic, TypeVar
 from google.protobuf.message import Message
 
 from finfocus.v1 import costsource_pb2 as cost
+from finfocus.v1 import focus_pb2 as focus
 
 from .validation import validate
 
@@ -27,6 +28,11 @@ class Builder(Generic[T]):
         return result
 
 
+class FocusRecordBuilder(Builder[focus.FocusCostRecord]):
+    def __init__(self, **fields):
+        super().__init__(focus.FocusCostRecord, **fields)
+
+
 def impact_metric(kind: cost.MetricKind, value: float, **fields) -> cost.ImpactMetric:
     units = {
         cost.METRIC_KIND_CARBON_FOOTPRINT: "gCO2e",
@@ -35,6 +41,10 @@ def impact_metric(kind: cost.MetricKind, value: float, **fields) -> cost.ImpactM
     }
     fields.setdefault("unit", units.get(kind, ""))
     return cost.ImpactMetric(kind=kind, value=value, **fields)
+
+
+def recommendation(**fields) -> cost.Recommendation:
+    return Builder(cost.Recommendation, **fields).build()
 
 
 def request(method, **fields):
@@ -51,3 +61,23 @@ def response(method, **fields):
     from .services import METHODS
 
     return GetMessageClass(METHODS[method].output_type)(**fields)
+
+
+def parse_limits(formats, input_modes, max_input_bytes):
+    """Metadata for GetPluginInfoResponse on a parser."""
+    return {
+        "parse_formats": ",".join(formats),
+        "parse_input_modes": ",".join(input_modes),
+        "parse_max_input_bytes": str(max_input_bytes),
+    }
+
+
+def scorer_limits(max_batch_size, signals):
+    """Metadata for GetPluginInfoResponse on a scorer."""
+    from finfocus.v1.scoring_pb2 import ScoreSignal
+
+    names = [ScoreSignal.Name(s).removeprefix("SCORE_SIGNAL_").lower() for s in signals]
+    return {
+        "scorer_max_batch_size": str(max_batch_size),
+        "scorer_supported_signals": ",".join(names),
+    }
