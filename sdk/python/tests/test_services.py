@@ -11,7 +11,7 @@ from google.protobuf.json_format import ParseDict
 from finfocus.plugin import Client, Plugin, _rules, domain, metadata, plugin_info
 from finfocus.plugin.builders import FocusRecordBuilder, recommendation, request, response
 from finfocus.plugin.server import running
-from finfocus.plugin.services import OPTIONAL
+from finfocus.plugin.services import CAPABILITIES
 from finfocus.plugin.validation import ValidationError, focus_errors
 from finfocus.v1 import costsource_pb2 as pb
 from finfocus.v1 import enums_pb2 as enums
@@ -32,7 +32,7 @@ def test_optional_providers_and_metadata():
         running(plugin) as port,
         Client(f"127.0.0.1:{port}", credentials={"Token": "demo"}, trace_id="a" * 32) as client,
     ):
-        assert list(client.get_plugin_info().capabilities) == [OPTIONAL["ListCostEvents"]]
+        assert list(client.get_plugin_info().capabilities) == [CAPABILITIES["ListCostEvents"]]
         assert client.list_cost_events().next_cursor == "opaque"
         with pytest.raises(grpc.RpcError) as exc:
             client.allocate()
@@ -155,7 +155,7 @@ def test_multi_service_example():
 
     plugin = run_path(str(ROOT / "examples/multi_service.py"))["create_plugin"]()
     with running(plugin) as port, Client(f"127.0.0.1:{port}") as client:
-        assert OPTIONAL["GetStats"] in client.get_plugin_info().capabilities
+        assert CAPABILITIES["GetStats"] in client.get_plugin_info().capabilities
         assert client.get_stats().rows[0].metric == "tokens_input"
         assert client.get_stats(request("GetStats", metrics=["unknown"])).warnings
         with pytest.raises(grpc.RpcError) as exc:
@@ -247,3 +247,9 @@ def test_merge_support_lifecycle_reports_skipped():
     )
     _, skipped = domain.merge_support_lifecycle(plugin, ambiguous)
     assert skipped
+
+
+def test_currency_list_matches_go():
+    from finfocus.plugin.validation import _CURRENCIES
+
+    assert _CURRENCIES == {entry["Code"] for entry in domain.currencies()}

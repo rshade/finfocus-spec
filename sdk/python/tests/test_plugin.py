@@ -21,8 +21,8 @@ from finfocus.plugin import (
 )
 from finfocus.plugin import validation as v
 from finfocus.plugin.builders import Builder, impact_metric, request, response
-from finfocus.plugin.server import _CAPABILITIES, SERVICE, running
-from finfocus.plugin.services import SERVICES
+from finfocus.plugin.server import SERVICE, running
+from finfocus.plugin.services import CAPABILITIES, METHODS, SERVICES
 from finfocus.plugin.testing import MockPlugin, conformance, loopback
 from finfocus.v1 import costsource_pb2 as pb
 from finfocus.v1 import costsource_pb2_grpc as rpc
@@ -31,15 +31,26 @@ from finfocus.v1 import enums_pb2 as enums
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.mark.parametrize("case", json.loads((ROOT / "tests/cases.json").read_text()))
+CASES = json.loads((ROOT / "tests/cases.json").read_text())
+VALIDATORS = {
+    "GetProjectedCostRequest": v.validate_projected_request,
+    "GetActualCostRequest": v.validate_actual_request,
+    "GetProjectedCostResponse": v.validate_projected_response,
+    "GetActualCostResponse": v.validate_actual_response,
+    "EstimateCostResponse": v.validate_estimate_response,
+}
+
+
+def test_shared_cases_cover_every_validator():
+    public = {getattr(v, name) for name in dir(v) if name.startswith("validate_")}
+    assert public == set(VALIDATORS.values())
+    for kind in VALIDATORS:
+        assert {"field" in case for case in CASES if case["type"] == kind} == {True, False}, kind
+
+
+@pytest.mark.parametrize("case", CASES)
 def test_shared_cases(case):
-    validate = {
-        "GetProjectedCostRequest": v.validate_projected_request,
-        "GetActualCostRequest": v.validate_actual_request,
-        "GetProjectedCostResponse": v.validate_projected_response,
-        "GetActualCostResponse": v.validate_actual_response,
-        "EstimateCostResponse": v.validate_estimate_response,
-    }[case["type"]]
+    validate = VALIDATORS[case["type"]]
     msg = ParseDict(case["input"], getattr(pb, case["type"])())
     if "field" in case:
         with pytest.raises(v.ValidationError) as exc:
@@ -62,10 +73,20 @@ def test_inference():
         def GetActualCost(self, request, context):
             return actual_cost([])
 
+    class History(Plugin):
+        def GetCarbonEmissions(self, request, context):
+            return pb.GetCarbonEmissionsResponse()
+
+        def GetRecommendationHistory(self, request, context):
+            return pb.GetRecommendationHistoryResponse()
+
     info = plugin_info("sample", "1.0.0")
+    carbon = enums.PLUGIN_CAPABILITY_HISTORICAL_CARBON
     for plugin, expected in [
         (Sample(info), [enums.PLUGIN_CAPABILITY_ACTUAL_COSTS]),
         (Sample(info, capabilities=[]), []),
+        (History(info), []),
+        (History(info, capabilities=[carbon]), [carbon]),
     ]:
         with loopback(plugin) as client:
             assert (
@@ -99,12 +120,28 @@ def test_mock():
         client.Supports(req, timeout=2)
 
 
-def test_all_rpcs():
-    assert set(SERVICE.methods_by_name) == set(_CAPABILITIES) | {
-        "Name",
-        "GetPluginInfo",
-        "Supports",
+def test_capability_table_covers_every_rpc():
+    no_capability = {
+        "CostSourceService": {"GetPluginInfo", "Name", "Supports"},
+        "ObservabilityService": {"GetMetrics", "GetServiceLevelIndicators", "HealthCheck"},
+        "PluginRegistryService": {
+            "CheckPluginHealth",
+            "DiscoverPlugins",
+            "GetPluginManifest",
+            "InstallPlugin",
+            "ListInstalledPlugins",
+            "RemovePlugin",
+            "UpdatePlugin",
+            "ValidatePlugin",
+        },
     }
+    assert set(METHODS) - set(CAPABILITIES) == set().union(*no_capability.values())
+    for service, names in no_capability.items():
+        assert {METHODS[name].containing_service.name for name in names} == {service}
+    assert set(CAPABILITIES.values()) <= set(enums.PluginCapability.values())
+
+
+def test_all_rpcs():
     with loopback(MockPlugin()) as client:
         for method in SERVICE.methods:
             response = getattr(client, method.name)(GetMessageClass(method.input_type)(), timeout=2)
@@ -154,8 +191,7 @@ def test_example():
 
 
 def test_shared_rules():
-    cases = json.loads((ROOT / "tests/cases.json").read_text())
-    for case in cases:
+    for case in CASES:
         msg = ParseDict(case["input"], getattr(pb, case["type"])())
         if "field" in case:
             with pytest.raises(v.ValidationError, match=case["field"].split(".")[-1]):

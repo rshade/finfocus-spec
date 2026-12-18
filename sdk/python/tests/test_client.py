@@ -11,9 +11,9 @@ import pytest
 
 from finfocus.plugin import AsyncClient, Client, metadata
 from finfocus.plugin.builders import request, response
-from finfocus.plugin.client import _PAGES, _WRITES, PaginationError
+from finfocus.plugin.client import _UNPAGED_BY_DEFAULT, _WRITES, PaginationError
 from finfocus.plugin.server import running
-from finfocus.plugin.services import METHODS, SERVICES
+from finfocus.plugin.services import METHODS, PAGES, SERVICES
 from finfocus.plugin.testing import MockPlugin
 from finfocus.v1 import costsource_pb2 as pb
 
@@ -21,7 +21,7 @@ from finfocus.v1 import costsource_pb2 as pb
 def test_complete_services():
     assert len(METHODS) == sum(len(s.methods) for s in SERVICES.values()) == 38
     assert len(SERVICES) == 13
-    assert set(_PAGES) == {
+    assert set(PAGES) == {
         m.name for m in METHODS.values() if "page_size" in m.input_type.fields_by_name
     }
     mock = MockPlugin()
@@ -32,7 +32,7 @@ def test_complete_services():
                 rpc = getattr(client, re.sub("(?<!^)(?=[A-Z])", "_", method).lower())
                 result = await rpc(request(method))
                 assert result.DESCRIPTOR == desc.output_type
-            for name in _PAGES:
+            for name in PAGES:
                 assert [item async for item in client.iterate(name, request(name))] == []
 
     with running(mock) as port:
@@ -241,6 +241,85 @@ def test_gateway_rejects_non_object_json():
 
     status, _, body = RESTGateway(None).dispatch("/finfocus.v1.CostSourceService/Supports", b"[]")
     assert (status, json.loads(body)["code"]) == (400, "invalid_argument")
+
+
+# Every RPC is retried on UNAVAILABLE unless it is a write; a new RPC fails this until classified.
+_RETRIED = {
+    "Allocate", "BatchCost", "CheckPluginHealth", "DiscoverPlugins", "DryRun", "EstimateCost",
+    "EvaluatePolicies", "GetActualCost", "GetBillingPeriods", "GetBudgets", "GetCarbonEmissions",
+    "GetContractCommitments", "GetInvoiceDetails", "GetLicenseEntitlements", "GetMetrics",
+    "GetPluginInfo", "GetPluginManifest", "GetPricingSpec", "GetProjectedCost", "GetRecommendations",
+    "GetRecommendationHistory", "GetServiceLevelIndicators", "GetStats", "GetSupportLifecycles",
+    "GetVulnerabilities", "HealthCheck", "ListCostEvents", "ListInstalledPlugins", "Name", "Parse",
+    "ResolveResourceTypes",
+    "ScoreRecommendations", "Supports", "ValidatePlugin",
+}  # fmt: skip
+
+
+def test_hand_kept_method_sets():
+    assert _WRITES == {"DismissRecommendation", "InstallPlugin", "UpdatePlugin", "RemovePlugin"}
+    assert not _WRITES & _RETRIED and _WRITES | _RETRIED == set(METHODS)
+    assert _UNPAGED_BY_DEFAULT == {"GetActualCost", "GetRecommendations", "GetCarbonEmissions"}
+    assert PAGES["ListCostEvents"] == ("cursor", "events")
+    assert PAGES["GetActualCost"] == ("page_token", "results")
+
+
+@pytest.mark.parametrize("method", sorted(PAGES))
+def test_iterate_page_size_default(method):
+    mock = MockPlugin()
+    sizes = []
+
+    def page(request, context):
+        sizes.append(request.page_size)
+        return response(method)
+
+    getattr(mock, method).side_effect = page
+    with running(mock) as port, Client(f"127.0.0.1:{port}") as client:
+        assert list(client.iterate(method, request(method))) == []
+    assert sizes == [0 if method in _UNPAGED_BY_DEFAULT else 50]
+
+
+def _descriptor_method(response_fields):
+    from types import SimpleNamespace
+
+    from google.protobuf import descriptor_pb2, descriptor_pool
+
+    from finfocus.plugin.services import _page
+
+    file = descriptor_pb2.FileDescriptorProto(name="paging_probe.proto", package="probe")
+    file.message_type.add(name="Item")
+    request_message = file.message_type.add(name="Request")
+    request_message.field.add(name="page_token", number=1, type=9, label=1)
+    reply = file.message_type.add(name="Reply")
+    for number, (name, kind) in enumerate(response_fields, start=1):
+        if kind == "map":
+            entry = reply.nested_type.add(name="CountsEntry")
+            entry.options.map_entry = True
+            entry.field.add(name="key", number=1, type=9, label=1)
+            entry.field.add(name="value", number=2, type=5, label=1)
+            reply.field.add(
+                name=name, number=number, type=11, label=3, type_name=".probe.Reply.CountsEntry"
+            )
+        elif kind == "items":
+            reply.field.add(name=name, number=number, type=11, label=3, type_name=".probe.Item")
+        else:
+            reply.field.add(name=name, number=number, type=9, label=1)
+    pool = descriptor_pool.DescriptorPool()
+    pool.Add(file)
+    method = SimpleNamespace(
+        full_name="probe.Service.List",
+        input_type=pool.FindMessageTypeByName("probe.Request"),
+        output_type=pool.FindMessageTypeByName("probe.Reply"),
+    )
+    return _page(method)
+
+
+def test_page_derivation_rejects_ambiguous_responses():
+    token, items, counts = ("next_page_token", "token"), ("items", "items"), ("counts", "map")
+    assert _descriptor_method([token, items, counts]) == ("page_token", "items")
+    for fields in ([token], [token, items, ("more", "items")], [items]):
+        with pytest.raises(TypeError, match="no unambiguous page"):
+            _descriptor_method(fields)
 
 
 def test_web_rejects_excess_frames_quickly():

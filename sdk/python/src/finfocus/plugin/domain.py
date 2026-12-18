@@ -62,8 +62,7 @@ def merge_support_lifecycle(plugin, source):
 def paginate(request, records):
     """Return one page from filtered, stably ordered records, with Go-compatible tokens."""
     from .builders import response
-    from .client import _PAGES
-    from .services import METHODS
+    from .services import METHODS, PAGES
 
     method = next((m for m in METHODS.values() if m.input_type == request.DESCRIPTOR), None)
     if method is None or method.name not in (
@@ -74,7 +73,7 @@ def paginate(request, records):
         "GetBillingPeriods",
     ):
         raise ValueError("no Go paginator for this request type")
-    message = response(method.name, **{_PAGES[method.name]: records})
+    message = response(method.name, **{PAGES[method.name].items: records})
     scope = (
         request.SerializeToString()
         if method.name in ("ListCostEvents", "GetLicenseEntitlements")
