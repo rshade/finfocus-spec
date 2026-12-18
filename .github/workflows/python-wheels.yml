@@ -1,0 +1,70 @@
+name: Python SDK wheels
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Publish tested wheels to PyPI from a version tag
+        default: false
+  pull_request:
+    paths:
+      - 'sdk/python/**'
+      - '.github/workflows/python-wheels.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+        python: ['3.10', '3.13']
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build and install wheel
+        run: |
+          python -m pip install build pytest prometheus-client
+          python -m build --wheel sdk/python
+          python -m pip install sdk/python/dist/*.whl
+      - name: Check release tag against installed version
+        if: inputs.publish
+        run: |
+          python - <<'PY'
+          import os
+          from importlib.metadata import version
+          assert os.environ["GITHUB_REF"] == "refs/tags/v" + version("finfocus-plugin-sdk")
+          PY
+      - name: Test installed SDK
+        run: |
+          python -m pytest -q sdk/python/tests
+          go test -count=1 -tags python_conformance ./sdk/python
+      - uses: actions/upload-artifact@v4
+        if: matrix.python == '3.13'
+        with:
+          name: python-wheel-${{ matrix.os }}
+          path: sdk/python/dist/*.whl
+
+  publish:
+    needs: wheels
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: python-wheel-*
+          merge-multiple: true
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
