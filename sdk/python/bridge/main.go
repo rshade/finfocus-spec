@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"os"
 
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
@@ -44,9 +46,13 @@ type mergeResult struct {
 	Skipped   bool   `json:"Skipped"`
 }
 
+// reply carries a failure's gRPC status when the rule gave one, so Python
+// plugins refuse with the code and details a Go plugin would send.
 type reply struct {
-	Error string `json:"Error"`
-	Value any    `json:"Value"`
+	Error  string     `json:"Error"`
+	Code   codes.Code `json:"Code"`
+	Status []byte     `json:"Status"`
+	Value  any        `json:"Value"`
 }
 
 func main() {
@@ -65,6 +71,10 @@ func main() {
 		result := reply{Value: value}
 		if err != nil {
 			result.Error = err.Error()
+			if st, ok := status.FromError(err); ok {
+				result.Code = st.Code()
+				result.Status, _ = proto.Marshal(st.Proto())
+			}
 		}
 		if err = output.Encode(result); err != nil {
 			return
