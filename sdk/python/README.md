@@ -59,7 +59,10 @@ without a standalone rule. Apply `@validation.checked` only where both request a
 checks exist. On `Parse` it checks the request against the parser limits the plugin advertises
 in `GetPluginInfo` metadata, or against `@checked(metadata=...)` when given. As in Go, the
 server clears a `Parse` request's input when it carries both `files` and `root_path`, so
-validation rejects it instead of keeping whichever member came last.
+validation rejects it instead of keeping whichever member came last. A refused request gets
+the status Go's rule returns, with its details: an unadvertised format is
+`FAILED_PRECONDITION` with reason `UNSUPPORTED_FORMAT`, and oversized input is
+`RESOURCE_EXHAUSTED`. Rules without a status refuse with `INVALID_ARGUMENT`.
 
 Shared Go rules execute locally over a private pipe. The first call starts the helper.
 Subsequent checks reuse that process and serialize access across threads.
@@ -93,7 +96,9 @@ with loopback(mock) as client:
 
 `testing.conformance` runs Go's suite against a plugin command or address. Pass
 `sample_resource=resource(...)` with a descriptor the plugin supports. Without it, the suite
-sends Go's default AWS descriptor.
+sends Go's default AWS descriptor. On a timeout or `KeyboardInterrupt`, the helper stops a
+launched plugin and its whole process group before the exception propagates, including a
+plugin started through a wrapper such as `sh -c`.
 
 ## Batch and resource-type fallback
 
