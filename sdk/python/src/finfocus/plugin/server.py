@@ -1,0 +1,121 @@
+"""Synchronous loopback gRPC server for cost plugins."""
+
+import os
+import signal
+import threading
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+
+import grpc
+from google.protobuf.message_factory import GetMessageClass
+from grpc_health.v1 import health, health_pb2, health_pb2_grpc
+
+from finfocus.v1 import costsource_pb2 as pb
+from finfocus.v1 import costsource_pb2_grpc as rpc
+from finfocus.v1 import enums_pb2 as enums
+
+from .services import METHODS, SERVICES
+
+SERVICE = pb.DESCRIPTOR.services_by_name["CostSourceService"]
+_CAPABILITIES = {
+    "GetProjectedCost": enums.PLUGIN_CAPABILITY_PROJECTED_COSTS,
+    "GetActualCost": enums.PLUGIN_CAPABILITY_ACTUAL_COSTS,
+    "GetPricingSpec": enums.PLUGIN_CAPABILITY_PRICING_SPEC,
+    "EstimateCost": enums.PLUGIN_CAPABILITY_ESTIMATE_COST,
+    "GetRecommendations": enums.PLUGIN_CAPABILITY_RECOMMENDATIONS,
+    "GetRecommendationHistory": enums.PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY,
+    "DismissRecommendation": enums.PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS,
+    "GetBudgets": enums.PLUGIN_CAPABILITY_BUDGETS,
+    "DryRun": enums.PLUGIN_CAPABILITY_DRY_RUN,
+    "BatchCost": enums.PLUGIN_CAPABILITY_BATCH_COST,
+    "ResolveResourceTypes": enums.PLUGIN_CAPABILITY_RESOLVE_RESOURCE_TYPES,
+    "GetCarbonEmissions": enums.PLUGIN_CAPABILITY_HISTORICAL_CARBON,
+}
+
+
+class Plugin(rpc.CostSourceServiceServicer):
+    """Override generated RPC methods. An explicit capabilities list replaces inference."""
+
+    def __init__(
+        self,
+        info: pb.GetPluginInfoResponse,
+        *,
+        capabilities=None,
+    ):
+        self._info = pb.GetPluginInfoResponse()
+        self._info.CopyFrom(info)
+        if capabilities is None:
+            capabilities = info.capabilities or [
+                cap
+                for method, cap in _CAPABILITIES.items()
+                if method not in ("GetCarbonEmissions", "GetRecommendationHistory")
+                and getattr(type(self), method) is not getattr(Plugin, method)
+            ]
+        self._info.capabilities[:] = list(dict.fromkeys(capabilities))
+
+    def handler(self, name):
+        return getattr(self, name, None) if name in METHODS else None
+
+    def register(self, server):
+        names = []
+        for service in SERVICES.values():
+            handlers = {}
+            for method in service.methods:
+                fn = self.handler(method.name)
+                if callable(fn):
+                    handlers[method.name] = grpc.unary_unary_rpc_method_handler(
+                        fn,
+                        request_deserializer=GetMessageClass(method.input_type).FromString,
+                        response_serializer=GetMessageClass(method.output_type).SerializeToString,
+                    )
+            if handlers:
+                server.add_generic_rpc_handlers(
+                    (grpc.method_handlers_generic_handler(service.full_name, handlers),)
+                )
+                names.append(service.full_name)
+        return names
+
+    def Name(self, request, context):
+        return pb.NameResponse(name=self._info.name)
+
+    def GetPluginInfo(self, request, context):
+        snapshot = pb.GetPluginInfoResponse()
+        snapshot.CopyFrom(self._info)
+        return snapshot
+
+
+@contextmanager
+def running(plugin: Plugin, port: int = 0, grace: float = 5):
+    if not 0 <= port <= 65535:
+        raise ValueError("invalid TCP port")
+    with ThreadPoolExecutor(max_workers=10) as pool:
+        server = grpc.server(pool, options=(("grpc.so_reuseport", 0),))
+        names = plugin.register(server)
+        status = health.HealthServicer()
+        health_pb2_grpc.add_HealthServicer_to_server(status, server)
+        bound = server.add_insecure_port(f"127.0.0.1:{port}")
+        for name in ("", *names):
+            status.set(name, health_pb2.HealthCheckResponse.SERVING)
+        server.start()
+        try:
+            yield bound
+        finally:
+            status.enter_graceful_shutdown()
+            server.stop(grace).wait()
+
+
+def serve(plugin: Plugin, port: int | None = None, grace: float = 5):
+    """Run on the main thread until SIGINT or SIGTERM. Reserve stdout for the host."""
+    if port is None:
+        port = int(os.getenv("FINFOCUS_PLUGIN_PORT") or os.getenv("PULUMICOST_PLUGIN_PORT") or 0)
+    done = threading.Event()
+    previous = {}
+    try:
+        for sig in (signal.SIGINT, signal.SIGTERM):
+            previous[sig] = signal.signal(sig, lambda *_: done.set())
+        with running(plugin, port, grace) as bound:
+            print(f"PORT={bound}", flush=True)
+            done.wait()
+    finally:
+        for sig, handler in previous.items():
+            signal.signal(sig, handler)

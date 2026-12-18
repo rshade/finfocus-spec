@@ -392,6 +392,7 @@ sdk/go/registry           # Plugin registry enums and manifest name tables
 sdk/go/currency           # ISO 4217 validation and formatting
 sdk/go/jsonld             # JSON-LD 1.1 serialization of FOCUS data
 sdk/go/internal           # grpcconv, refalloc (reference allocator), semver, testutil, utilization
+sdk/python                # Python plugin SDK (finfocus.plugin); bindings in src/finfocus/v1, Go rules bridge
 ```
 
 `sdk/go/testing` cannot import `pluginsdk` (import cycle): shared rules live in `testing` and `pluginsdk`
@@ -1602,175 +1603,21 @@ parallel subtests complete.
   `http.DefaultClient.CloseIdleConnections()` before `cancel()`. The Connect client's own `http.Client` left
   an unused pooled dial that held shutdown past the 1s deadline (3 failures in 30 race runs on main, 0 in 60).
 
-## Active Technologies
+### Python SDK Pattern (764-python-sdk)
 
-- Go 1.27.1 (go.mod; pinned with buf 1.32.1 and node in `mise.toml`), Protocol Buffers v3 via buf,
-  google.golang.org/protobuf, google.golang.org/grpc, connectrpc.com/connect/v2, zerolog, ax-go (plugin CLI)
-- TypeScript SDK (`sdk/typescript/`, npm workspaces): protobuf-es v2, connect-es, tsup, vitest
-- Stateless contracts and SDK helpers; the only file I/O is the optional log file and plugin manifests
-
-## PulumiCost to FinFocus Migration Documentation
-
-A comprehensive migration guide is available in [MIGRATION.md](./MIGRATION.md) for users migrating from PulumiCost to FinFocus.
-
-**Key Documentation Files**:
-
-- **MIGRATION.md** - Human-readable migration guide with step-by-step instructions, backwards compatibility
-  details, rollback procedures, and deprecation timeline
-- **llm-migration.json** - Machine-readable migration manifest for automated tooling and AI assistants
-- **schemas/migration.schema.json** - JSON Schema defining the migration manifest structure
-
-- **Environment Variables**:
-  - **Port**: `--port` flag > `FINFOCUS_PLUGIN_PORT` > `PULUMICOST_PLUGIN_PORT` (deprecated) > ephemeral (0)
-  - **Log Level**: `FINFOCUS_LOG_LEVEL` > `PULUMICOST_LOG_LEVEL` (deprecated) > `LOG_LEVEL` (deprecated)
-  - **Other Vars**: `FINFOCUS_*` > `PULUMICOST_*` (deprecated)
-  - **Deprecation**: Using legacy `PULUMICOST_*` or `LOG_LEVEL` variables triggers
-    a warning log. Support will be removed in v1.0.
-
-See [sdk/go/CLAUDE.md](./sdk/go/CLAUDE.md) for detailed environment variable documentation.
-
-## Recent Changes
-
-- 629-blackbox-conformance adds the black-box TCP and compiled-binary conformance runner in
-  `sdk/go/testing`: `NewTestHarnessWithConn`, `ConformanceSuite.RunConn`/`RunCategoryConn`,
-  `RunConformanceWithConn`, `RunConformanceOnAddress*`, `DialTCP`, `ParsePortAnnouncement`,
-  `BinaryConfig`/`BinaryHarness` (`PORT=<n>` startup, bounded stderr, stdout drain, `SIGTERM` shutdown),
-  `RunBinaryConformance*`, 11 optional-service `Run*ConformanceWithConn` runners, and
-  `pluginsdk` re-exports (issue 762).
-
-- 628-cost-event-source adds optional stateless `CostEventSourceService.ListCostEvents` (capability 26,
-  `CostEvent`, `CostEventType`, `CostEventSeverity`), Go zero-alloc validators, `PaginateCostEvents`,
-  `MockCostEventSource`, `RunCostEventSourceConformance`, `pluginsdk.CostEventSourceProvider` /
-  `CostEventSourceClient` (`IterateCostEvents`), TypeScript `CostEventSourceClient` (`costEvents`), and
-  `RESTGateway` support (issue 761).
-
-- 627-gpu-genai-usage adds GPU and token measurements, inference attribute readers and
-  AllocationRow.cost_components (11). A populated map reconciles with the total on every row.
-  Empty maps keep the legacy cluster exception. Usage metrics and units must be nonblank (issue 760).
-
-- 626-deprecate-observability marks ObservabilityService and its three RPCs deprecated.
-  See OBSERVABILITY_GUIDE.md for health and Prometheus endpoints and docs/PLUGIN_MIGRATION_GUIDE.md
-  for the v2.0 removal checklist (issue 758).
-
-- 625-sdk-parity forwards trace IDs over Connect and gRPC-Web. Go MergeSupportLifecycle and
-  TypeScript mergeSupportLifecycle fill missing dates while retaining plugin prices (issue 759).
-
-- 624-scoring-context attaches a host PolicyEvaluation to scoring context as
-  an Any, adds a sustainability recommendation category, and lets a scorer
-  set valid_for (unset, zero, or a positive duration). Recommendation history
-  is capability 25, inferred when RecommendationHistorySupport returns true
-  from SupportsRecommendationHistory. WithCapabilities replaces inference
-  (issue 738).
-
-- 623-region-billing-filters lets a host skip a plugin before Supports when
-  supported_resources names regions or billing modes that exclude the request.
-  An omitted dimension still asks Supports. Lifecycle and vulnerability lists
-  stay type-only, and Supports stays the authority (issue 740).
-
-- 622-estimate-breakdown adds EstimateCostResponse.cost_breakdown (field 16),
-  an optional component split of cost_monthly. The projected breakdown rule now
-  lives in sdk/go/testing and both estimate validators use it. Projected dry-run
-  rejection is unchanged (issue 734).
-
-- 621-plan-formats maps terraform_plan, opentofu_plan, and cloudformation_changeset
-  onto the existing ParseAction values. Both replacement orders and plan identities
-  are shared by the Go and TypeScript helpers. Declared template results keep today's
-  rules. The shared parser conformance suite is unchanged (issue 741).
-
-- 620-conformance added Standard checks for DryRun, BatchCost, ResolveResourceTypes,
-  GetCarbonEmissions, DismissRecommendation, and GetRecommendationHistory. Dry run,
-  dismiss, and historical carbon follow the advertised capability. Batch cost and type
-  resolution still accept the SDK fallback. History stays ungated and uses a disposable id.
-  Each dismiss probe uses a fresh high-entropy id and belongs on an isolated test plugin.
-  An unknown usage metric must be run-rate, carry a non-empty warning, and must not be
-  returned. RunUsageSourceConformance covers the usage rules over gRPC and Connect.
-  RunConnectTransportConformance compares Name and those six status codes (issue 736).
-
-- 619-plugin-commands added pluginsdk.Run subcommands manifest, info, and validate-config.
-  manifest writes a schema-valid document from the binary's reported info and keeps author,
-  description, and installation method explicit. License, homepage, and repository follow
-  flag, then template, then metadata. info prints capabilities and settings without
-  secret values. validate-config checks advertised settings against the process environment and
-  does not print values. Handshake stdout stays `PORT=<n>` (issue 737).
-
-- 618-client-parity added GetPluginInfo, DryRun, ResolveResourceTypes, and
-  GetCarbonEmissions on pluginsdk.Client, nine typed service clients, and opaque
-  page iterators, all sharing that client's transport. Supplemental and license
-  walks send page size 50 when the caller sent 0; recommendations and carbon
-  forward 0. A repeated next token and ten empty tokened pages each stop the walk
-  (issue 735).
-
-- 616-rest-gateway added the eight remaining finfocus.v1 services on RESTGateway and
-  TypeScript helpers for x-finfocus-credential-* and x-finfocus-trace-id. Forwarding
-  stays off unless forwardCallHeaders is set. The Node transport installs the
-  call-header interceptor (issue 739). Credentials reject an unsealed constructor.
-  The first trace pair wins even when it is unusable. Fetch Headers that already
-  combined duplicates need raw tuples, and a credential Fetch would trim is refused.
-
-- 617-jsonld-records added JSON-LD serializers for CarbonEmissionRecord, Recommendation,
-  and AllocationRow, plus NDJSON lines, hashed personal text by default
-  (WithRawPersonalFields restores it), including allocation method details and
-  termination reasons, and impact-metric deltas (projected minus current
-  when both sides share a unit and are finite). Subject hash components escape
-  backslash, newline, and "=" so an ordinary subject keeps its id. A typed nil
-  action wrapper returns an error. Zero allocation costs are written (issue 742).
-
-- 615-manifest-version added opt-in Basic check RPCCorrectness_SpecVersionMatchesManifest,
-  comparing a supplied manifest spec version with the GetPluginInfo snapshot, and
-  pluginsdk.CheckManifestSpecVersion against the SDK version. One leading v is ignored.
-  Clearing the version with SetConfig after registration skips the comparison (issue 726).
-
-- 614-impact-only added ActualCostResult.cost_not_reported (11) and ImpactMetric.provenance (4),
-  ValidateActualCostImpact, MockPlugin.ImpactOnly and SDK readers (issue 725).
-
-- 612-focus-15-cost-usage-columns: Added the FOCUS 1.5 Cost and Usage columns allocated_service_name (69),
-  principal_id (70), credential_id (71), and requester_details (72) to FocusCostRecord (73 to 80 stay held), with
-  builder setters, ErrAllocatedServiceNameWithoutMethod, ErrRequesterDetailsMissing, ErrInvalidRequesterDetails,
-  a hashed JSON-LD requesterDetailsHash by default (WithRawRequesterDetails opts in), and TypeScript setters.
-  pricing_currency accepts a consumption currency (IsValidPricingCurrency); BuildFocus14 applies the FOCUS 1.5
-  duration rule. Gap decisions are in `docs/focus-columns.md` (issue 704)
-
-- 611-recommendation-impact-metrics: Added RecommendationImpact.current_impact_metrics (9) and
-  projected_impact_metrics (10), repeated ImpactMetric over projection_period (empty means unknown; a kind on
-  one side only has no comparison), the rule plugintesting.ValidateRecommendationImpactMetrics with five
-  ErrRecommendationImpactMetric* sentinels run from ValidateRecommendationImpact and the recommendation
-  conformance check, CanonicalImpactMetricUnit, NewImpactMetric, and NewImpactMetricsRecommendation (issue 708)
-
-- 613-policy-source-service: Added PolicySourceService.EvaluatePolicies (price-free rule outcomes per
-  resource), PolicyOutcome and PolicySeverity, capability 24, pluginsdk.PolicySourceProvider, the shared
-  validators, MockPolicySource, RunPolicySourceConformance, the TypeScript PolicySourceClient, and
-  `docs/policy-source.md` (issue 707)
-
-- 610-anomaly-action: Added AnomalyAction and the `anomaly` arm (field 23) of Recommendation.action_detail
-  (window, expected and observed cost, deviation and unit, scope by resource or dimensions), the rule
-  plugintesting.ValidateRecommendationAnomaly with six ErrAnomaly* sentinels run from ValidateRecommendation,
-  NewAnomalyRecommendation, typed anomalies in the mock plugin, the TypeScript AnomalyActionBuilder, and
-  `docs/anomaly-action.md`. A recommendation with the arm and dimensions may omit `resource` (issue 690)
-
-- 609-itam-support-lifecycle: Added the support lifecycle on projected and estimate responses (fields 19 and 9),
-  license model and prices (projected 20 to 25, estimate 10 to 15), and license recommendations
-  (`target_license_model`). Added the lifecycle, vulnerability, and license entitlement source services with
-  capabilities 21, 22, and 23, the coverage maps `supported_lifecycle` (9) and `supported_vulnerabilities` (10),
-  and scorer input fields (`support_lifecycle`, `vulnerabilities`). Docs are in `docs/support-lifecycle.md`,
-  `docs/license-model.md`, and `docs/vulnerability-source.md` (issues 692, 693, 694)
-
-- 608-actual-cost-provenance: Added the CostProvenance enum (UNSPECIFIED, BILLED, ESTIMATED) and
-  ActualCostResult.provenance (field 10) so hosts can prefer a billed result over an estimate;
-  ValidateCostProvenance in both actual-cost validators, pluginsdk.WithActualCostResultProvenance and
-  ActualCostProvenance, MockPlugin.ActualCostProvenance, the Standard conformance check
-  RPCCorrectness_GetActualCostProvenance, and the TS actualCostProvenance reader. An invalid
-  impact-only marker is not reported as undefined provenance (issue 686)
-
-- 607-plugin-info-supported-resources: Added GetPluginInfoResponse.supported_resources (field 8,
-  map<string, ProviderResources> from registry.proto), a pre-filter hint whose resource_types entries
-  are matched against ResourceDescriptor.resource_type with "*" and "?" globs; Supports stays final.
-  Added ValidateSupportedResources, MatchResourceTypePattern, pluginsdk.AdvertisesResourceType,
-  WithSupportedResources, WithSupportedResourceTypes, MockPlugin.AdvertisedResourceTypes, the TS
-  helpers, and the Standard check RPCCorrectness_SupportedResourcesMatchSupports (issue 685)
-
-- 606-supports-request-capability: Added SupportsRequest.capability (field 2, PluginCapability;
-  UNSPECIFIED means any capability), pluginsdk.RequestedCapability, Client.SupportsFor, the capability
-  in the Supports handler-error log, MockPlugin.UnsupportedCapabilities, and the Standard conformance
-  check RPCCorrectness_SupportsCapability (issue 675)
-
-- Older entries: see CHANGELOG.md (release-please), `git log`, and each `specs/<NNN>-*/spec.md`
+- `buf.gen.yaml` writes the Python bindings and `.pyi` stubs to `sdk/python/src/finfocus/v1`; `make generate`
+  regenerates them with the Go and TypeScript ones.
+- Shared Go rules reach Python through `sdk/python/bridge` (a Go binary built by `setup.py` into the wheel as
+  `finfocus/plugin/rules`), driven over a JSON-lines pipe by `_rules.invoke`. Building the wheel needs Go, and
+  wheels are platform-tagged. `execute` returns `any`, so an op can return a small struct.
+- Two validation stacks: pure-Python `validate_*` (`validation.py`) and Go-backed `validation.validate`.
+  `sdk/python/tests/cases.json` is the shared fixture: `parity_test.go` reads it, and `test_plugin.py` runs it
+  through both stacks. Go only checks that the error text contains the last segment of `field`, so pick
+  cases whose Go message names it (a zero-width prediction interval does not).
+- Python capability inference uses overridden methods only; it does not add Go's four base cost capabilities.
+- `MockPlugin` wraps every RPC of every service (`services.METHODS`) in a `Mock`; `loopback(plugin, service=...)`
+  yields the generated stub.
+- Tests are split by layer: `test_plugin.py` (core), `test_batch.py`, `test_observability.py`, `test_client.py`,
+  `test_services.py` (optional services and domain). A lower layer's test never imports a higher layer.
+- Conformance runs from Go: `go test -count=1 -tags python_conformance ./sdk/python` (the example uses the
+  `custom` provider and passes `WithSampleResource`, per the 598 rule).

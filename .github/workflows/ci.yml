@@ -34,7 +34,7 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Generate Go SDK
+      - name: Generate SDK bindings
         run: make generate
 
       - name: Verify generated code is up-to-date
@@ -46,6 +46,21 @@ jobs:
             git diff
             exit 1
           fi
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+
+      - name: Build and test Python wheel
+        run: |
+          python -m pip install build pytest
+          python -m build --wheel sdk/python
+          python -m pip install sdk/python/dist/*.whl
+          python -m pytest -q sdk/python/tests
+          go test ./sdk/python/...
+
+      - name: Certify Python example with the Stage 1 runner
+        run: go test -count=1 -tags python_conformance ./sdk/python
 
       - name: Tidy dependencies
         run: make tidy
@@ -91,7 +106,7 @@ jobs:
       - name: Install npm dependencies
         run: npm ci
 
-      - name: Generate Go SDK (required for linting)
+      - name: Generate SDK bindings (required for linting)
         run: make generate
 
       - name: Download Go module dependencies

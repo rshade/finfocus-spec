@@ -1,0 +1,123 @@
+# FinFocus Python plugin SDK
+
+Use Python 3.10 or later. Install a wheel matching your platform. The wheel contains the
+generated protobuf types, Python SDK, and a statically linked Go rules executable.
+Installed plugins need no Go toolchain. Building from source needs the full repository and
+the Go version in `go.mod`. Run these commands from the repository root.
+
+```sh
+python -m venv sdk/python/.venv
+. sdk/python/.venv/bin/activate
+python -m pip install build pytest
+python -m build --wheel sdk/python
+python -m pip install sdk/python/dist/*.whl
+python sdk/python/examples/plugin.py
+```
+
+The [example](examples/plugin.py) listens on IPv4 loopback. The first stdout line is
+`PORT=<n>`. Send logs to stderr. The server reports gRPC health for the whole process and
+`finfocus.v1.CostSourceService`. SIGINT and SIGTERM start graceful shutdown with a default
+five-second gRPC grace period. Long-running handlers should check `context.is_active()`.
+
+## Write a plugin
+
+Subclass `Plugin` and override the generated RPC methods you support. Call `serve` on the main
+thread. The SDK infers capabilities from handler overrides. Explicitly advertise historical carbon and
+recommendation history when implemented. Pass `capabilities=[]` to suppress inference
+or supply a complete list of enum values. Use an explicit list for capabilities such as energy
+that cannot be inferred from method names.
+
+```python
+from finfocus.plugin import Plugin, plugin_info, projected_cost, serve
+from finfocus.plugin.validation import validate_projected_response
+
+
+class Compute(Plugin):
+    def GetProjectedCost(self, request, context):
+        result = projected_cost(42, cost_breakdown={"compute": 40, "storage": 2})
+        validate_projected_response(result)
+        return result
+
+
+if __name__ == "__main__":
+    serve(Compute(plugin_info("compute", "1.0.0")))
+```
+
+Factories return generated messages. Additional keywords use protobuf field names.
+Omit optional values to preserve absence. Use `HasField` to distinguish explicit zero.
+Validators run independently and raise `ValidationError` with a `field` path.
+Map invalid input to `grpc.StatusCode.INVALID_ARGUMENT` as in the example.
+
+## Build and validate records
+
+Use `builders.request` and `builders.response` for any RPC, or construct generated messages
+directly. `Builder(MessageType, **fields).set(**updates).build()` validates the output.
+Use `validation.validate(response, request=req)` for rules that compare responses to their
+requests. The [validator registrations](bridge/main.go) define supported standalone checks.
+Unregistered types raise an explicit error. Use `build(checked=False)` to construct records
+without a standalone rule. Apply `@validation.checked` only where both request and response
+checks exist.
+
+Shared Go rules execute locally over a private pipe. The first call starts the helper.
+Subsequent checks reuse that process and serialize access across threads.
+Batch work when possible. Conformance uses a separate process to allow callbacks into the plugin.
+
+## Test a plugin
+
+```python
+import grpc
+from finfocus.plugin import resource
+from finfocus.plugin.testing import MockPlugin, loopback
+from finfocus.v1 import costsource_pb2 as pb
+
+mock = MockPlugin()
+request = pb.SupportsRequest(resource=resource("custom", "vm"))
+mock.Supports.return_value = pb.SupportsResponse(supported=True)
+assert mock.Supports(request, None).supported
+mock.Supports.assert_called_once_with(request, None)
+mock.reset()
+mock.Supports.side_effect = lambda req, ctx: pb.SupportsResponse(supported=req.HasField("resource"))
+with loopback(mock) as client:
+    assert client.Supports(request, timeout=2).supported
+    assert mock.Supports.call_args.args[0] == request
+    mock.fail("Supports", grpc.StatusCode.UNAVAILABLE, "try again")
+    try:
+        client.Supports(request, timeout=2)
+    except grpc.RpcError as error:
+        assert error.code() == grpc.StatusCode.UNAVAILABLE
+    assert mock.Supports.call_count == 2
+```
+
+## Go parity and Principle XIII
+
+| Workflow | Python entry points |
+| --- | --- |
+| Generated API | All 13 services and 38 unary RPCs, generated types in `finfocus.v1`, `services.METHODS` and `STUBS` |
+| Plugin | `Plugin`, `serve`, `server.running` |
+| Cost | `resource`, `plugin_info`, `projected_cost`, `actual_cost`, `estimate_cost`, `Builder`, `impact_metric`, standalone cost validators |
+| Testing | `MockPlugin`, `loopback(plugin, service=...)`, `testing.conformance(command=[...])` or `address=...` |
+
+### Gaps and follow-up candidates
+
+- Capability inference differs from Go on purpose. Go's `inferCapabilities` always adds the four
+  base cost capabilities, because a Go plugin must implement every CostSource method. A Python
+  `Plugin` advertises only the cost RPCs it overrides, so a plugin that overrides only
+  `GetActualCost` reports `PLUGIN_CAPABILITY_ACTUAL_COSTS` alone.
+- The pure-Python `validate_*` functions and the Go-backed `validation.validate` are separate
+  implementations. Only the rules in [the shared cases](tests/cases.json) are checked for agreement.
+
+The CostSource example passes Go's Basic conformance over TCP. `MockPlugin` answers every RPC
+of every service. Each plugin author is responsible for the business logic and
+service-specific conformance of their implementations. Run conformance on disposable
+instances. Standard and Advanced probes can modify state.
+
+```sh
+python -m pytest sdk/python/tests
+go test ./sdk/python/...
+go test -count=1 -tags python_conformance ./sdk/python
+```
+
+Run `make generate` after protobuf edits and check in regenerated bindings and type hints.
+Update the service catalog, typed methods, capability mapping, and fixtures for new RPCs.
+CI checks generated drift, installs the wheel and exercises every RPC. Keep region currency
+codes aligned with `sdk/go/currency` and generator minimum versions aligned with wheel dependencies.

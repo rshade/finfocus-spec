@@ -104,6 +104,7 @@ finfocus-spec/
 - **[Cost Event Source](docs/cost-event-source.md)**: CostEventSourceService (ListCostEvents), a stateless,
   cursor-polled feed of normalized budget, spike, anomaly, and commitment-expiry events
 - **[JSON Schema](schemas/pricing_spec.schema.json)**: Comprehensive validation supporting all major cloud providers
+- **[Python plugin SDK](sdk/python/)** supports serving, cost builders, validation, and loopback tests.
 - **[Go SDK](sdk/go/)**: Production-ready SDK with automatic protobuf generation
 - **[Plugin SDK](sdk/go/pluginsdk/)**: Serve(), environment handling, logging, metrics, FOCUS builder
 - **[Pricing Package](sdk/go/pricing/)**: 44+ billing modes, domain types, schema validation
