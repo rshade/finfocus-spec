@@ -5,6 +5,37 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.4](https://github.com/rshade/finfocus-spec/compare/v0.8.3...v0.8.4) (2026-12-18)
+
+
+### Added
+
+* **proto:** annotate RPCs with capability and idempotency options ([#792](https://github.com/rshade/finfocus-spec/issues/792)) ([6e8cece](https://github.com/rshade/finfocus-spec/commit/6e8cecebf4c60a10b608dc096321b1ead2515edf)), closes [#764](https://github.com/rshade/finfocus-spec/issues/764)
+* **sdk:** add Python batch and resource-type fallback ([#782](https://github.com/rshade/finfocus-spec/issues/782)) ([fff7a48](https://github.com/rshade/finfocus-spec/commit/fff7a48b5c13e4d5c0183d1c03b4af94defde053)), closes [#764](https://github.com/rshade/finfocus-spec/issues/764)
+* **sdk:** add Python gRPC, Connect, and gRPC-Web clients ([#784](https://github.com/rshade/finfocus-spec/issues/784)) ([47e39e0](https://github.com/rshade/finfocus-spec/commit/47e39e043c494f603cd972853cac6c1d95c307bd)), closes [#764](https://github.com/rshade/finfocus-spec/issues/764)
+* **sdk:** add Python optional services and domain helpers ([#785](https://github.com/rshade/finfocus-spec/issues/785)) ([f2aeeaa](https://github.com/rshade/finfocus-spec/commit/f2aeeaa3814b6696a002c1e234cab800624ec4ba))
+* **sdk:** add Python plugin CLI, logging, and metrics ([#783](https://github.com/rshade/finfocus-spec/issues/783)) ([2b81164](https://github.com/rshade/finfocus-spec/commit/2b8116433f29b99bb91dca5051d974bf1f690700))
+* **sdk:** add Python plugin SDK core ([#781](https://github.com/rshade/finfocus-spec/issues/781)) ([f8e5883](https://github.com/rshade/finfocus-spec/commit/f8e588338bca24fb47534670a4d44b6f5bb519a5))
+* **testing:** add black-box TCP binary conformance runner ([#780](https://github.com/rshade/finfocus-spec/issues/780)) ([1680af3](https://github.com/rshade/finfocus-spec/commit/1680af36ebcf944682cfdbeebbb42829589ca8e5))
+
+
+### Fixed
+
+* **sdk:** annotate the Python SDK public API for strict mypy ([#793](https://github.com/rshade/finfocus-spec/issues/793)) ([d33f746](https://github.com/rshade/finfocus-spec/commit/d33f7461dd9ff6c1429d88201c2714a8549bae2c)), closes [#764](https://github.com/rshade/finfocus-spec/issues/764)
+* **sdk:** serialize Python log handler swaps and fix bound tests ([#790](https://github.com/rshade/finfocus-spec/issues/790)) ([1cc07f0](https://github.com/rshade/finfocus-spec/commit/1cc07f018fa1943feb8a8b790b725dd5559fa556)), closes [#764](https://github.com/rshade/finfocus-spec/issues/764)
+* **sdk:** stop Python batch rows after cancellation ([#789](https://github.com/rshade/finfocus-spec/issues/789)) ([25cb1d8](https://github.com/rshade/finfocus-spec/commit/25cb1d8432e93fbe16d4626fc047bfd280530970)), closes [#764](https://github.com/rshade/finfocus-spec/issues/764)
+
+
+### Changed
+
+* **sdk:** derive Python page table from descriptors ([#788](https://github.com/rshade/finfocus-spec/issues/788)) ([6cc4e75](https://github.com/rshade/finfocus-spec/commit/6cc4e7523e8cb31eef25916963b50be423a8ccfb))
+
+
+### Documentation
+
+* deduplicate 0.8.3 and 0.7.15 changelog entries ([#777](https://github.com/rshade/finfocus-spec/issues/777)) ([839d2f5](https://github.com/rshade/finfocus-spec/commit/839d2f52df0878266190b5c06c1777707936c8be))
+* sync roadmap with v0.8.3 release ([#779](https://github.com/rshade/finfocus-spec/issues/779)) ([53cde1d](https://github.com/rshade/finfocus-spec/commit/53cde1dcfcc7a9618d0bfb3da848ee8160c0e435))
+
 ## [0.8.3](https://github.com/rshade/finfocus-spec/compare/v0.8.2...v0.8.3) (2026-12-17)
 
 
