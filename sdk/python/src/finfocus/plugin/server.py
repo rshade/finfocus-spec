@@ -14,7 +14,9 @@ from finfocus.v1 import costsource_pb2 as pb
 from finfocus.v1 import costsource_pb2_grpc as rpc
 from finfocus.v1 import enums_pb2 as enums
 
+from .fallback import TypeRegistry, batch
 from .services import METHODS, SERVICES
+from .validation import ValidationError, validate
 
 SERVICE = pb.DESCRIPTOR.services_by_name["CostSourceService"]
 _CAPABILITIES = {
@@ -41,7 +43,13 @@ class Plugin(rpc.CostSourceServiceServicer):
         info: pb.GetPluginInfoResponse,
         *,
         capabilities=None,
+        registry=None,
+        max_batch_size=100,
     ):
+        if not 1 <= max_batch_size <= 1000:
+            raise ValueError("max_batch_size must be between 1 and 1000")
+        self.max_batch_size = max_batch_size
+        self.registry = registry
         self._info = pb.GetPluginInfoResponse()
         self._info.CopyFrom(info)
         if capabilities is None:
@@ -49,7 +57,11 @@ class Plugin(rpc.CostSourceServiceServicer):
                 cap
                 for method, cap in _CAPABILITIES.items()
                 if method not in ("GetCarbonEmissions", "GetRecommendationHistory")
-                and getattr(type(self), method) is not getattr(Plugin, method)
+                and (
+                    getattr(type(self), method) is not getattr(Plugin, method)
+                    or method == "ResolveResourceTypes"
+                    and registry is not None
+                )
             ]
         self._info.capabilities[:] = list(dict.fromkeys(capabilities))
 
@@ -74,6 +86,18 @@ class Plugin(rpc.CostSourceServiceServicer):
                 )
                 names.append(service.full_name)
         return names
+
+    default_dry_run = staticmethod(rpc.CostSourceServiceServicer.DryRun)
+
+    def BatchCost(self, request, context):
+        return batch(self, request, context)
+
+    def ResolveResourceTypes(self, request, context):
+        try:
+            validate(request)
+        except ValidationError as err:
+            context.abort(grpc.StatusCode.INVALID_ARGUMENT, str(err))
+        return (self.registry or TypeRegistry()).resolve(request)
 
     def Name(self, request, context):
         return pb.NameResponse(name=self._info.name)
