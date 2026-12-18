@@ -32,6 +32,15 @@ if hasattr(os, "register_at_fork"):
 atexit.register(_stop)
 
 
+class RuleError(ValueError):
+    """A failed Go rule. code and status are the gRPC status it carries, or 0 and b""."""
+
+    def __init__(self, message, code=0, status=b""):
+        super().__init__(message)
+        self.code = code
+        self.status = status
+
+
 def _encode(value):
     if isinstance(value, bytes):
         return base64.b64encode(value).decode("ascii")
@@ -53,5 +62,5 @@ def invoke(op, message=None, **params):
         raise RuntimeError("FinFocus rule process exited unexpectedly")
     result = json.loads(line)
     if result["Error"]:
-        raise ValueError(result["Error"])
+        raise RuleError(result["Error"], result["Code"], base64.b64decode(result["Status"] or ""))
     return result["Value"]
