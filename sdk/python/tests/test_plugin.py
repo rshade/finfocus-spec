@@ -270,7 +270,14 @@ def test_conformance_sample_resource(tmp_path):
         conformance(command=command, sample_resource={"provider": "custom"})
 
 
-def test_checked_parse_uses_advertised_limits():
+@pytest.mark.parametrize(
+    ("fmt", "content", "code", "detail"),
+    [
+        ("other", b"abc", grpc.StatusCode.FAILED_PRECONDITION, b"UNSUPPORTED_FORMAT"),
+        ("fixture", b"x" * 1025, grpc.StatusCode.RESOURCE_EXHAUSTED, None),
+    ],
+)
+def test_checked_parse_refuses_with_go_status(fmt, content, code, detail):
     from finfocus.plugin.validation import checked
     from finfocus.v1 import parse_pb2
 
@@ -288,9 +295,57 @@ def test_checked_parse_uses_advertised_limits():
     valid.files.files.add(path="input.fixture", content=b"abc")
     with loopback(Parser(info), service="CostParseService") as client:
         client.Parse(valid, timeout=5)
+        refused = parse_pb2.ParseRequest(format=fmt)
+        refused.files.files.add(path="input.fixture", content=content)
         with pytest.raises(grpc.RpcError) as err:
-            client.Parse(parse_pb2.ParseRequest(format="other", files=valid.files), timeout=5)
-    assert err.value.code() == grpc.StatusCode.INVALID_ARGUMENT
+            client.Parse(refused, timeout=5)
+    assert err.value.code() == code
+    assert err.value.details().startswith(("invalid parse request", "input bytes exceed"))
+    trailer = dict(err.value.trailing_metadata())
+    assert detail is None or detail in trailer["grpc-status-details-bin"]
+
+
+_SLOW_PLUGIN = """
+import os
+import sys
+
+with open(sys.argv[1], "w") as pid_file:
+    pid_file.write(str(os.getpid()))
+
+import time
+
+from finfocus.plugin import Plugin, plugin_info, serve
+from finfocus.v1 import costsource_pb2 as pb
+
+
+class Slow(Plugin):
+    def Name(self, request, context):
+        time.sleep(60)
+        return pb.NameResponse(name="slow")
+
+
+serve(Slow(plugin_info("slow", "1.0.0")))
+"""
+
+
+def _running(pid):
+    try:
+        stat = Path(f"/proc/{pid}/stat").read_text()
+    except FileNotFoundError:
+        return False
+    return stat.rsplit(")", 1)[1].split()[0] != "Z"
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="reads /proc")
+def test_conformance_timeout_stops_wrapped_plugin(tmp_path):
+    script = tmp_path / "slow.py"
+    script.write_text(_SLOW_PLUGIN)
+    pid_file = tmp_path / "pid"
+    # A launcher that does not exec leaves the plugin outside parent-death signals.
+    launcher = ["sh", "-c", '"$0" "$1" "$2"; :', sys.executable, str(script), str(pid_file)]
+    with pytest.raises(subprocess.TimeoutExpired):
+        conformance(command=launcher, timeout=3)
+    assert not _running(int(pid_file.read_text()))
 
 
 def test_parse_conflicting_inputs_are_cleared_at_decoding():
