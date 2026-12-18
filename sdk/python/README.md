@@ -209,9 +209,13 @@ go test -count=1 -tags python_conformance ./sdk/python
 ```
 
 Run `make generate` after protobuf edits and check in regenerated bindings and type hints.
-Update the service catalog, typed methods, capability mapping, and fixtures for new RPCs.
-CI checks generated drift, installs the wheel and exercises every RPC. Keep region currency
-codes aligned with `sdk/go/currency` and generator minimum versions aligned with wheel dependencies.
+Services, RPCs and the paged RPCs with their item fields come from the generated descriptors.
+Three tables stay hand-kept, and a test fails until a new RPC is placed in each: the capability
+table (`services.CAPABILITIES`), the RPCs that are never retried, and the typed client methods.
+Add `cases.json` fixtures for new validation rules: a test requires a valid and an invalid case
+for every `validate_*` function. Another compares the ISO currency list with `sdk/go/currency`.
+CI checks generated drift, installs the wheel and exercises every RPC. Keep generator minimum
+versions aligned with wheel dependencies.
 
 The [wheel workflow](../../.github/workflows/python-wheels.yml) builds Linux x86-64,
 Linux arm64 and macOS arm64 wheels. Publication requires a matching version tag, explicit

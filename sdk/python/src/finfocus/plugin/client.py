@@ -26,18 +26,10 @@ from finfocus.v1 import (
 )
 
 from .metadata import call_metadata, merged_metadata
-from .services import METHODS, STUBS
+from .services import METHODS, PAGES, STUBS
 
-_PAGES = {
-    "GetActualCost": "results",
-    "GetRecommendations": "recommendations",
-    "GetCarbonEmissions": "records",
-    "GetContractCommitments": "commitments",
-    "GetBillingPeriods": "billing_periods",
-    "GetInvoiceDetails": "invoice_details",
-    "GetLicenseEntitlements": "entitlements",
-    "ListCostEvents": "events",
-}
+# Paged before page_size existed: an unset page_size still returns every result.
+_UNPAGED_BY_DEFAULT = frozenset({"GetActualCost", "GetRecommendations", "GetCarbonEmissions"})
 _WRITES = {"DismissRecommendation", "InstallPlugin", "UpdatePlugin", "RemovePlugin"}
 
 
@@ -46,23 +38,19 @@ class PaginationError(RuntimeError):
 
 
 def _pages(method, request):
-    if method not in _PAGES:
+    if method not in PAGES:
         raise ValueError(f"{method} is not paginated")
-    token = "cursor" if method == "ListCostEvents" else "page_token"
+    token, field = PAGES[method]
     current = GetMessageClass(METHODS[method].input_type)()
     current.CopyFrom(request)
-    if not current.page_size and method not in (
-        "GetActualCost",
-        "GetRecommendations",
-        "GetCarbonEmissions",
-    ):
+    if not current.page_size and method not in _UNPAGED_BY_DEFAULT:
         current.page_size = 50
     template = current
     seen = {getattr(current, token)}
     empty = 0
     while True:
         response = yield current
-        items = getattr(response, _PAGES[method])
+        items = getattr(response, field)
         next_token = getattr(response, "next_" + token)
         if not next_token:
             return
@@ -333,7 +321,7 @@ class Client(_Client, AbstractContextManager):
         page = next(pages)
         while True:
             response = self.call(method, page, **options)
-            yield from getattr(response, _PAGES[method])
+            yield from getattr(response, PAGES[method].items)
             try:
                 page = pages.send(response)
             except StopIteration:
@@ -353,7 +341,7 @@ class AsyncClient(_Client, AbstractAsyncContextManager):
         page = next(pages)
         while True:
             response = await self.call(method, page, **options)
-            for item in getattr(response, _PAGES[method]):
+            for item in getattr(response, PAGES[method].items):
                 yield item
             try:
                 page = pages.send(response)

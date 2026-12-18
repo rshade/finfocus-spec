@@ -17,23 +17,15 @@ from finfocus.v1 import enums_pb2 as enums
 from ._wire import deserializer
 from .fallback import TypeRegistry, batch
 from .observability import instrument
-from .services import METHODS, OPTIONAL, SERVICES
+from .services import CAPABILITIES, METHODS, SERVICES
 from .validation import ValidationError, validate
 
 SERVICE = pb.DESCRIPTOR.services_by_name["CostSourceService"]
-_CAPABILITIES = {
-    "GetProjectedCost": enums.PLUGIN_CAPABILITY_PROJECTED_COSTS,
-    "GetActualCost": enums.PLUGIN_CAPABILITY_ACTUAL_COSTS,
-    "GetPricingSpec": enums.PLUGIN_CAPABILITY_PRICING_SPEC,
-    "EstimateCost": enums.PLUGIN_CAPABILITY_ESTIMATE_COST,
-    "GetRecommendations": enums.PLUGIN_CAPABILITY_RECOMMENDATIONS,
-    "GetRecommendationHistory": enums.PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY,
-    "DismissRecommendation": enums.PLUGIN_CAPABILITY_DISMISS_RECOMMENDATIONS,
-    "GetBudgets": enums.PLUGIN_CAPABILITY_BUDGETS,
-    "DryRun": enums.PLUGIN_CAPABILITY_DRY_RUN,
-    "BatchCost": enums.PLUGIN_CAPABILITY_BATCH_COST,
-    "ResolveResourceTypes": enums.PLUGIN_CAPABILITY_RESOLVE_RESOURCE_TYPES,
-    "GetCarbonEmissions": enums.PLUGIN_CAPABILITY_HISTORICAL_CARBON,
+# Go never infers these either: both need the plugin to say it has the data.
+_NEVER_INFERRED = frozenset({"GetCarbonEmissions", "GetRecommendationHistory"})
+# A capability backed by several RPCs is inferred only when every one is served.
+_REQUIRED = {
+    enums.PLUGIN_CAPABILITY_INVOICE_DATA: ("GetBillingPeriods", "GetInvoiceDetails"),
 }
 
 
@@ -66,26 +58,18 @@ class Plugin(rpc.CostSourceServiceServicer):
         if capabilities is None:
             capabilities = info.capabilities or [
                 cap
-                for method, cap in _CAPABILITIES.items()
-                if method not in ("GetCarbonEmissions", "GetRecommendationHistory")
-                and (
-                    getattr(type(self), method) is not getattr(Plugin, method)
-                    or method == "ResolveResourceTypes"
-                    and registry is not None
-                )
-            ] + [
-                cap
-                for method, cap in OPTIONAL.items()
-                if callable(self.handler(method))
-                and (
-                    cap != enums.PLUGIN_CAPABILITY_INVOICE_DATA
-                    or all(
-                        callable(self.handler(m))
-                        for m in ("GetBillingPeriods", "GetInvoiceDetails")
-                    )
-                )
+                for method, cap in CAPABILITIES.items()
+                if method not in _NEVER_INFERRED
+                and all(self._serves(m) for m in _REQUIRED.get(cap, (method,)))
             ]
         self._info.capabilities[:] = list(dict.fromkeys(capabilities))
+
+    def _serves(self, name):
+        if METHODS[name].containing_service.full_name != SERVICE.full_name:
+            return callable(self.handler(name))
+        if name == "ResolveResourceTypes" and self.registry is not None:
+            return True
+        return getattr(type(self), name) is not getattr(Plugin, name)
 
     def handler(self, name):
         service = METHODS[name].containing_service.name

@@ -64,3 +64,11 @@ def test_batch_row_errors_stay_in_their_row():
         )
         row = client.BatchCost(req, timeout=2).results[0]
         assert (row.error.code, row.error.message) == (5, "no billing data")
+
+
+def test_registry_advertises_resource_type_resolution():
+    resolve = enums.PLUGIN_CAPABILITY_RESOLVE_RESOURCE_TYPES
+    for registry, expected in ((None, False), (TypeRegistry(), True)):
+        with loopback(Plugin(plugin_info("test", "1.0.0"), registry=registry)) as client:
+            info = client.GetPluginInfo(pb.GetPluginInfoRequest(), timeout=2)
+        assert (resolve in info.capabilities) is expected

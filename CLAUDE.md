@@ -1619,6 +1619,10 @@ parallel subtests complete.
 - `_wire.deserializer` is the Python counterpart of Go's `parse_codec.go`: a `ParseRequest` whose raw bytes carry
   both `input` members has the oneof cleared. `testing.conformance(sample_resource=...)` sends the descriptor to
   the bridge in `Request`, which passes `WithSampleResource`.
+- `services.PAGES` is derived from descriptors (a `page_token` or `cursor` request field, `next_<token>` and one
+  repeated message field in the response); an ambiguous response raises at import. `services.CAPABILITIES`, the
+  client's `_WRITES` (never retried) and typed methods stay hand-kept; each has a test that fails when a new RPC
+  is not placed in it. A new RPC without a capability goes in `test_capability_table_covers_every_rpc`.
 - `MockPlugin` wraps every RPC of every service (`services.METHODS`) in a `Mock`; `loopback(plugin, service=...)`
   yields the generated stub.
 - Tests are split by layer: `test_plugin.py` (core), `test_batch.py`, `test_observability.py`, `test_client.py`,
