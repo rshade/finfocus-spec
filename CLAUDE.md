@@ -1618,6 +1618,10 @@ parallel subtests complete.
 - `_wire.deserializer` is the Python counterpart of Go's `parse_codec.go`: a `ParseRequest` whose raw bytes carry
   both `input` members has the oneof cleared. `testing.conformance(sample_resource=...)` sends the descriptor to
   the bridge in `Request`, which passes `WithSampleResource`.
+- Bridge replies carry the rule's gRPC `Code` and marshaled `Status`; `checked` aborts with them through a
+  `grpc-status-details-bin` trailer (no `grpcio-status` dependency), so Parse refusals keep Go's code and
+  `ErrorInfo`. Certify owns a `BinaryHarness` and stops it on SIGTERM; Python's timeout sends SIGTERM and waits
+  10 s before SIGKILL, because `Pdeathsig` misses a plugin started through a launcher.
 - `MockPlugin` wraps every RPC of every service (`services.METHODS`) in a `Mock`; `loopback(plugin, service=...)`
   yields the generated stub.
 - Tests are split by layer: `test_plugin.py` (core), `test_batch.py`, `test_observability.py`, `test_client.py`,
