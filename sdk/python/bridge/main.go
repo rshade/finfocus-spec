@@ -1,4 +1,4 @@
-// Package main runs Go SDK validators, conformance, and the plugin CLI for the Python SDK over a private pipe.
+// Package main runs the same validators and serializers as Go plugins over private pipes.
 package main
 
 import (
@@ -12,22 +12,38 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
 
+	"github.com/rshade/finfocus-spec/sdk/go/currency"
+	"github.com/rshade/finfocus-spec/sdk/go/jsonld"
 	"github.com/rshade/finfocus-spec/sdk/go/pluginsdk"
+	"github.com/rshade/finfocus-spec/sdk/go/pricing"
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
+	"github.com/rshade/finfocus-spec/sdk/go/registry"
 	pt "github.com/rshade/finfocus-spec/sdk/go/testing"
 )
 
 type command struct {
-	Tokens []string `json:"Tokens"`
-	Format string   `json:"Format"`
+	Tokens  []string         `json:"Tokens"`
+	Format  string           `json:"Format"`
+	Profile pbc.UsageProfile `json:"Profile"`
 
-	Op       string            `json:"Op"`
-	Type     string            `json:"Type"`
-	Data     []byte            `json:"Data"`
-	Request  []byte            `json:"Request"`
-	Limit    int32             `json:"Limit"`
-	Metadata map[string]string `json:"Metadata"`
+	Op           string            `json:"Op"`
+	Type         string            `json:"Type"`
+	Data         []byte            `json:"Data"`
+	Request      []byte            `json:"Request"`
+	Limit        int32             `json:"Limit"`
+	Metadata     map[string]string `json:"Metadata"`
+	RawPersonal  bool              `json:"RawPersonal"`
+	RawRequester bool              `json:"RawRequester"`
+	Base         float64           `json:"Base"`
+	Rate         *float64          `json:"Rate"`
+	Growth       pbc.GrowthType    `json:"Growth"`
+	Periods      int               `json:"Periods"`
 }
+type mergeResult struct {
+	Lifecycle []byte `json:"Lifecycle"`
+	Skipped   bool   `json:"Skipped"`
+}
+
 type reply struct {
 	Error string `json:"Error"`
 	Value any    `json:"Value"`
@@ -57,8 +73,30 @@ func main() {
 }
 
 func (c command) execute(rules checks) (any, error) {
-	if c.Op == "certify" {
+	switch c.Op {
+	case "certify":
 		return c.certify()
+	case "plan_change":
+		return pluginsdk.MapPlanChange(c.Format, c.Tokens)
+	case "monthly_hours":
+		return pluginsdk.DefaultMonthlyHours(c.Profile), nil
+	case "manifest":
+		return nil, registry.ValidatePluginManifest(c.Data)
+	case "plugin_name":
+		return nil, registry.ValidatePluginName(string(c.Data))
+	case "currency":
+		return currency.GetCurrency(string(c.Data))
+	case "currencies":
+		return currency.AllCurrencies(), nil
+	case "providers":
+		return pricing.GetAllProviders(), nil
+	case "billing_modes":
+		return pricing.GetAllBillingModes(), nil
+	case "growth":
+		if err := pricing.ValidateGrowthParams(c.Growth, c.Rate); err != nil {
+			return nil, err
+		}
+		return pricing.ApplyGrowth(c.Base, c.Growth, c.Rate, c.Periods), nil
 	}
 	typ, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(c.Type))
 	if err != nil {
@@ -72,10 +110,76 @@ func (c command) execute(rules checks) (any, error) {
 }
 
 func (c command) message(msg proto.Message, rules checks) (any, error) {
-	if c.Op == "validate" {
+	switch c.Op {
+	case "validate":
 		return nil, c.validate(msg, rules)
+	case "jsonld":
+		return c.serialize(msg)
+	case "page":
+		return c.page(msg)
+	case "advertises":
+		if info, ok := msg.(*pbc.GetPluginInfoResponse); ok {
+			m := c.Metadata
+			return pluginsdk.AdvertisesResource(
+				info,
+				m["provider"],
+				m["resource_type"],
+				m["region"],
+				m["billing_mode"],
+			), nil
+		}
+	case "focus_errors":
+		if record, ok := msg.(*pbc.FocusCostRecord); ok {
+			problems := pluginsdk.ValidateFocusRecordWithOptions(
+				record,
+				pluginsdk.ValidationOptions{Mode: pluginsdk.ValidationModeAggregate},
+			)
+			out := make([]string, 0, len(problems))
+			for _, problem := range problems {
+				out = append(out, problem.Error())
+			}
+			return out, nil
+		}
+	case "summary":
+		if resp, ok := msg.(*pbc.GetRecommendationsResponse); ok {
+			return proto.Marshal(pluginsdk.CalculateRecommendationSummary(resp.GetRecommendations(), string(c.Request)))
+		}
+	case "merge":
+		if plugin, ok := msg.(*pbc.SupportLifecycle); ok {
+			source := new(pbc.SupportLifecycle)
+			if err := proto.Unmarshal(c.Request, source); err != nil {
+				return nil, err
+			}
+			merged, skipped := pluginsdk.MergeSupportLifecycle(plugin, source)
+			data, err := proto.Marshal(merged)
+			return mergeResult{Lifecycle: data, Skipped: skipped}, err
+		}
 	}
 	return nil, fmt.Errorf("unsupported %s for %s", c.Op, c.Type)
+}
+
+func (c command) serialize(msg proto.Message) ([]byte, error) {
+	s := jsonld.NewSerializer(
+		jsonld.WithRawPersonalFields(c.RawPersonal),
+		jsonld.WithRawRequesterDetails(c.RawRequester),
+	)
+	switch m := msg.(type) {
+	case *pbc.FocusCostRecord:
+		return s.Serialize(m)
+	case *pbc.ContractCommitment:
+		return s.SerializeCommitment(m)
+	case *pbc.BillingPeriod:
+		return s.SerializeBillingPeriod(m)
+	case *pbc.InvoiceDetail:
+		return s.SerializeInvoiceDetail(m)
+	case *pbc.AllocationRow:
+		return s.SerializeAllocationRow(m)
+	case *pbc.CarbonEmissionRecord:
+		return s.SerializeCarbonEmission(m)
+	case *pbc.Recommendation:
+		return s.SerializeRecommendation(m)
+	}
+	return nil, fmt.Errorf("unsupported JSON-LD record %T", msg)
 }
 
 type reportedPlugin struct {
