@@ -1,15 +1,19 @@
 """Unary Connect JSON, REST and binary gRPC-Web on the standard service paths."""
 
+from __future__ import annotations
+
 import json
 import struct
+from collections.abc import Callable, Iterable, Mapping
 from http import HTTPStatus
 from http.client import HTTPConnection, HTTPSConnection, IncompleteRead
 from itertools import islice
+from typing import Any, cast
 from urllib.parse import quote, unquote, urlsplit
 
 import grpc
 from google.protobuf.json_format import MessageToJson, ParseDict, ParseError
-from google.protobuf.message import DecodeError
+from google.protobuf.message import DecodeError, Message
 from google.protobuf.message_factory import GetMessageClass
 
 from .client import Client
@@ -88,26 +92,33 @@ def _check_status(fields):
 
 
 class WebError(grpc.RpcError):
-    def __init__(self, code, details):
+    def __init__(self, code: grpc.StatusCode, details: str) -> None:
         super().__init__(details)
         self._code = code
         self._details = details
 
-    def code(self):
+    def code(self) -> grpc.StatusCode:
         return self._code
 
-    def details(self):
+    def details(self) -> str:
         return self._details
 
 
 class RESTGateway:
     """WSGI application forwarding only known RPCs to a configured gRPC client."""
 
-    def __init__(self, client: Client, *, forward_call_headers=False):
+    def __init__(self, client: Client, *, forward_call_headers: bool = False) -> None:
         self.client = client
         self.forward = forward_call_headers
 
-    def dispatch(self, path, body, *, content_type=_JSON, headers=()):
+    def dispatch(
+        self,
+        path: str,
+        body: bytes,
+        *,
+        content_type: str = _JSON,
+        headers: Iterable[tuple[str, str]] = (),
+    ) -> tuple[int, str, bytes]:
         method = _PATHS.get(path.split("?")[0])
         if method is None:
             return 404, _JSON, b'{"code":"not_found"}'
@@ -115,7 +126,7 @@ class RESTGateway:
             return 415, _JSON, b'{"code":"invalid_argument"}'
         web = content_type.startswith("application/grpc-web")
         try:
-            options = {}
+            options: dict[str, Any] = {}
             if self.forward:
                 credentials = {}
                 for key, value in headers:
@@ -155,7 +166,7 @@ class RESTGateway:
             json.dumps({"code": _code_name(code), "message": details}).encode(),
         )
 
-    def __call__(self, env, start_response):
+    def __call__(self, env: Mapping[str, Any], start_response: Callable[..., Any]) -> list[bytes]:
         if env["REQUEST_METHOD"] != "POST":
             body, status = None, 405
         else:
@@ -209,7 +220,15 @@ def _read_body(env):
 class WebClient(Client):
     """Blocking Connect JSON or binary gRPC-Web client with the same typed methods."""
 
-    def __init__(self, url, *, protocol="connect", timeout=30, credentials=None, trace_id=None):
+    def __init__(
+        self,
+        url: str,
+        *,
+        protocol: str = "connect",
+        timeout: float = 30,
+        credentials: Mapping[str, str] | None = None,
+        trace_id: str | None = None,
+    ) -> None:
         self.url = urlsplit(url)
         if (
             self.url.scheme not in ("http", "https")
@@ -224,7 +243,15 @@ class WebClient(Client):
         self._metadata = call_metadata(credentials, trace_id)
         self._own = False
 
-    def call(self, method, request=None, *, timeout=None, credentials=None, trace_id=None):
+    def call(
+        self,
+        method: str,
+        request: Message | None = None,
+        *,
+        timeout: float | None = None,
+        credentials: Mapping[str, str] | None = None,
+        trace_id: str | None = None,
+    ) -> Any:
         desc = METHODS[method]
         cls = GetMessageClass(desc.input_type)
         if request is None:
@@ -245,7 +272,9 @@ class WebClient(Client):
         path = self.url.path.rstrip("/") + f"/{desc.containing_service.full_name}/{method}"
         factory = HTTPSConnection if self.url.scheme == "https" else HTTPConnection
         conn = factory(
-            self.url.hostname, self.url.port, timeout=self.timeout if timeout is None else timeout
+            cast(str, self.url.hostname),
+            self.url.port,
+            timeout=self.timeout if timeout is None else timeout,
         )
         try:
             conn.request("POST", path, body, headers)

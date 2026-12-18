@@ -1,7 +1,11 @@
 """Configurable RPC doubles and real loopback transport for tests."""
 
+from __future__ import annotations
+
 import subprocess
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
+from typing import Any
 from unittest.mock import Mock
 
 import grpc
@@ -21,7 +25,7 @@ _STOP_GRACE = 10
 class MockPlugin(Plugin):
     """Configure e.g. plugin.Supports.return_value or plugin.Supports.side_effect."""
 
-    def __init__(self, info=None):
+    def __init__(self, info: pb.GetPluginInfoResponse | None = None) -> None:
         super().__init__(info or plugin_info("mock", "1.0.0"))
         for method in METHODS.values():
             default = (
@@ -30,7 +34,7 @@ class MockPlugin(Plugin):
             setattr(self, method.name, Mock(name=method.name, wraps=default))
         self.reset()
 
-    def reset(self):
+    def reset(self) -> None:
         """Clear recorded calls, responses, and errors."""
         for method in METHODS.values():
             mock = getattr(self, method.name)
@@ -38,20 +42,27 @@ class MockPlugin(Plugin):
             if method.name not in ("Name", "GetPluginInfo"):
                 mock.return_value = GetMessageClass(method.output_type)()
 
-    def fail(self, method: str, code: grpc.StatusCode, details: str):
+    def fail(self, method: str, code: grpc.StatusCode, details: str) -> None:
         if method not in METHODS:
             raise ValueError(method)
         getattr(self, method).side_effect = lambda request, context: context.abort(code, details)
 
 
 @contextmanager
-def loopback(plugin: Plugin, service="CostSourceService"):
+def loopback(plugin: Plugin, service: str = "CostSourceService") -> Iterator[Any]:
     """Yield a generated client and close the channel and server on exit."""
     with running(plugin, grace=0) as port, grpc.insecure_channel(f"127.0.0.1:{port}") as channel:
         yield STUBS[service](channel)
 
 
-def conformance(*, address=None, command=None, level="basic", timeout=120, sample_resource=None):
+def conformance(
+    *,
+    address: str | None = None,
+    command: Sequence[str] | None = None,
+    level: str = "basic",
+    timeout: float = 120,
+    sample_resource: pb.ResourceDescriptor | None = None,
+) -> dict[str, Any]:
     """Run the Go suite against an isolated test plugin. Standard probes can change state.
 
     sample_resource is the ResourceDescriptor the suite sends in place of Go's default one.

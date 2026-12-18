@@ -1,9 +1,15 @@
 """Call metadata. Values are never included in error messages or log records."""
 
+from __future__ import annotations
+
 import logging
 import re
 import secrets
+from collections.abc import Iterable, Mapping
 from types import MappingProxyType
+from typing import Any
+
+import grpc
 
 TRACE = "x-finfocus-trace-id"
 PREFIX = "x-finfocus-credential-"
@@ -19,8 +25,10 @@ def _trace(value):
     return value
 
 
-def call_metadata(credentials=None, trace_id=None):
-    result = {}
+def call_metadata(
+    credentials: Mapping[str, str] | None = None, trace_id: str | None = None
+) -> tuple[tuple[str, str], ...]:
+    result: dict[str, str] = {}
     total = 0
     for name, value in (credentials or {}).items():
         if not re.fullmatch("[a-zA-Z][A-Za-z0-9_-]{0,63}", name):
@@ -39,8 +47,8 @@ def call_metadata(credentials=None, trace_id=None):
     return tuple(result.items())
 
 
-def credentials(context):
-    values = {}
+def credentials(context: grpc.ServicerContext) -> Mapping[str, str]:
+    values: dict[str, Any] = {}
     for key, value in context.invocation_metadata():
         if key.startswith(PREFIX):
             name = key[len(PREFIX) :]
@@ -51,7 +59,7 @@ def credentials(context):
     return MappingProxyType(values)
 
 
-def trace_id(context):
+def trace_id(context: grpc.ServicerContext) -> str | None:
     for key, value in context.invocation_metadata():
         if key == TRACE:
             try:
@@ -61,11 +69,17 @@ def trace_id(context):
     return None
 
 
-def logger(context, name="finfocus"):
+def logger(
+    context: grpc.ServicerContext, name: str = "finfocus"
+) -> logging.LoggerAdapter[logging.Logger]:
     return logging.LoggerAdapter(logging.getLogger(name), {"trace_id": trace_id(context)})
 
 
-def merged_metadata(defaults, credentials, trace_id):
+def merged_metadata(
+    defaults: Iterable[tuple[str, str]],
+    credentials: Mapping[str, str] | None,
+    trace_id: str | None,
+) -> tuple[tuple[str, str], ...]:
     combined = dict(defaults)
     combined.update(call_metadata(credentials, trace_id))
     entries = {k[len(PREFIX) :]: v for k, v in combined.items() if k.startswith(PREFIX)}

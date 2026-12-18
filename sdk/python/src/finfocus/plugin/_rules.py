@@ -1,5 +1,7 @@
 """One private rules process per interpreter, with serialized request/response pairs."""
 
+from __future__ import annotations
+
 import atexit
 import base64
 import json
@@ -7,6 +9,9 @@ import os
 import subprocess
 import threading
 from pathlib import Path
+from typing import Any
+
+from google.protobuf.message import Message
 
 _BINARY = Path(__file__).with_name("rules.exe" if os.name == "nt" else "rules")
 _lock = threading.Lock()
@@ -47,7 +52,7 @@ def _encode(value):
     raise TypeError(type(value).__name__)
 
 
-def invoke(op, message=None, **params):
+def invoke(op: str, message: Message | None = None, **params: Any) -> Any:
     global _worker
     if message is not None:
         params.update(Type=message.DESCRIPTOR.full_name, Data=message.SerializeToString())
@@ -55,9 +60,11 @@ def invoke(op, message=None, **params):
     with _lock:
         if _worker is None or _worker.poll() is not None:
             _worker = subprocess.Popen([_BINARY], stdin=subprocess.PIPE, stdout=subprocess.PIPE)
-        _worker.stdin.write(payload)
-        _worker.stdin.flush()
-        line = _worker.stdout.readline()
+        stdin, stdout = _worker.stdin, _worker.stdout
+        assert stdin is not None and stdout is not None
+        stdin.write(payload)
+        stdin.flush()
+        line = stdout.readline()
     if not line:
         raise RuntimeError("FinFocus rule process exited unexpectedly")
     result = json.loads(line)
@@ -66,6 +73,6 @@ def invoke(op, message=None, **params):
     return result["Value"]
 
 
-def cli(info, args):
+def cli(info: Message, args: list[str]) -> int:
     payload = json.dumps({"Op": "cli", "Data": info.SerializeToString()}, default=_encode).encode()
     return subprocess.run([_BINARY, *args], input=payload, check=False).returncode

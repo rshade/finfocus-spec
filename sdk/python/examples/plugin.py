@@ -8,22 +8,30 @@ from finfocus.v1 import costsource_pb2 as pb
 
 
 class Example(Plugin):
-    def Supports(self, request, context):
+    def Supports(
+        self, request: pb.SupportsRequest, context: grpc.ServicerContext
+    ) -> pb.SupportsResponse:
         return pb.SupportsResponse(supported=request.HasField("resource"))
 
-    def GetProjectedCost(self, request, context):
+    def GetProjectedCost(
+        self, request: pb.GetProjectedCostRequest, context: grpc.ServicerContext
+    ) -> pb.GetProjectedCostResponse:
         response = projected_cost(72, unit_price=0.1, cost_breakdown={"compute": 72})
         validate_projected_response(response)
         return response
 
-    def GetActualCost(self, request, context):
+    def GetActualCost(
+        self, request: pb.GetActualCostRequest, context: grpc.ServicerContext
+    ) -> pb.GetActualCostResponse:
         try:
             validate_actual_request(request)
         except ValueError as exc:
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, str(exc))
         return actual_cost([])
 
-    def GetPricingSpec(self, request, context):
+    def GetPricingSpec(
+        self, request: pb.GetPricingSpecRequest, context: grpc.ServicerContext
+    ) -> pb.GetPricingSpecResponse:
         return pb.GetPricingSpecResponse(
             spec=pb.PricingSpec(
                 provider=request.resource.provider,
@@ -35,7 +43,9 @@ class Example(Plugin):
             )
         )
 
-    def EstimateCost(self, request, context):
+    def EstimateCost(
+        self, request: pb.EstimateCostRequest, context: grpc.ServicerContext
+    ) -> pb.EstimateCostResponse:
         return estimate_cost(72)
 
 

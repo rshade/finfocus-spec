@@ -1,11 +1,14 @@
 """Sync and asyncio clients for every FinFocus RPC on one channel."""
 
+from __future__ import annotations
+
 import json
-from collections.abc import Awaitable
+from collections.abc import AsyncIterator, Awaitable, Iterator, Mapping
 from contextlib import AbstractAsyncContextManager, AbstractContextManager
-from typing import Generic, Protocol, TypeVar, overload
+from typing import Any, Generic, Protocol, TypeVar, overload
 
 import grpc
+from google.protobuf.message import Message
 from google.protobuf.message_factory import GetMessageClass
 
 from finfocus.v1 import (
@@ -91,6 +94,7 @@ def _options(attempts):
 
 _I = TypeVar("_I")
 _O = TypeVar("_O")
+_Channel = TypeVar("_Channel", grpc.Channel, grpc.aio.Channel)
 
 
 _Input_contra = TypeVar("_Input_contra", contravariant=True)
@@ -103,7 +107,7 @@ class _Invocation(Protocol[_Input_contra, _Output_co]):
         request: _Input_contra | None = None,
         *,
         timeout: float | None = None,
-        credentials: dict[str, str] | None = None,
+        credentials: Mapping[str, str] | None = None,
         trace_id: str | None = None,
     ) -> _Output_co: ...
 
@@ -117,9 +121,9 @@ class _rpc(Generic[_I, _O]):
         self.response = response
 
     @overload
-    def __get__(self, instance: "AsyncClient", owner: type) -> _Invocation[_I, Awaitable[_O]]: ...
+    def __get__(self, instance: AsyncClient, owner: type) -> _Invocation[_I, Awaitable[_O]]: ...
     @overload
-    def __get__(self, instance: "Client", owner: type) -> _Invocation[_I, _O]: ...
+    def __get__(self, instance: Client, owner: type) -> _Invocation[_I, _O]: ...
     def __get__(self, instance, owner):
         if instance is None:
             return self
@@ -130,7 +134,7 @@ class _rpc(Generic[_I, _O]):
         return invoke
 
 
-class _Client:
+class _Client(Generic[_Channel]):
     allocate = _rpc("Allocate", allocation_pb2.AllocateRequest, allocation_pb2.AllocateResponse)
     list_cost_events = _rpc(
         "ListCostEvents",
@@ -273,13 +277,20 @@ class _Client:
     )
 
     def __init__(
-        self, target, *, timeout=30, credentials=None, trace_id=None, tls=None, attempts=1
-    ):
+        self,
+        target: str | _Channel,
+        *,
+        timeout: float = 30,
+        credentials: Mapping[str, str] | None = None,
+        trace_id: str | None = None,
+        tls: grpc.ChannelCredentials | None = None,
+        attempts: int = 1,
+    ) -> None:
         api = grpc.aio if isinstance(self, AsyncClient) else grpc
         self._own = isinstance(target, str)
         self.timeout = timeout
         self._metadata = call_metadata(credentials, trace_id)
-        self.channel = target
+        self.channel: Any = target
         if self._own:
             options = _options(attempts)
             self.channel = (
@@ -291,7 +302,15 @@ class _Client:
             raise ValueError("configure TLS and retry options on the supplied channel")
         self.services = {name: stub(self.channel) for name, stub in STUBS.items()}
 
-    def call(self, method, request=None, *, timeout=None, credentials=None, trace_id=None):
+    def call(
+        self,
+        method: str,
+        request: Message | None = None,
+        *,
+        timeout: float | None = None,
+        credentials: Mapping[str, str] | None = None,
+        trace_id: str | None = None,
+    ) -> Any:
         desc = METHODS[method]
         cls = GetMessageClass(desc.input_type)
         if request is None:
@@ -307,15 +326,15 @@ class _Client:
         )
 
 
-class Client(_Client, AbstractContextManager):
-    def close(self):
+class Client(_Client[grpc.Channel], AbstractContextManager["Client"]):
+    def close(self) -> None:
         if self._own:
             self.channel.close()
 
-    def __exit__(self, *args):
+    def __exit__(self, *args: object) -> None:
         self.close()
 
-    def iterate(self, method, request, **options):
+    def iterate(self, method: str, request: Message, **options: Any) -> Iterator[Any]:
         pages = _pages(method, request)
         page = next(pages)
         while True:
@@ -327,15 +346,15 @@ class Client(_Client, AbstractContextManager):
                 return
 
 
-class AsyncClient(_Client, AbstractAsyncContextManager):
-    async def close(self):
+class AsyncClient(_Client[grpc.aio.Channel], AbstractAsyncContextManager["AsyncClient"]):
+    async def close(self) -> None:
         if self._own:
             await self.channel.close()
 
-    async def __aexit__(self, *args):
+    async def __aexit__(self, *args: object) -> None:
         await self.close()
 
-    async def iterate(self, method, request, **options):
+    async def iterate(self, method: str, request: Message, **options: Any) -> AsyncIterator[Any]:
         pages = _pages(method, request)
         page = next(pages)
         while True:

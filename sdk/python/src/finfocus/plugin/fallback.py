@@ -1,6 +1,10 @@
 """CostSource defaults for plugins implementing individual cost methods."""
 
-from datetime import datetime, timezone
+from __future__ import annotations
+
+from collections.abc import Mapping
+from datetime import datetime, timedelta, timezone
+from typing import TYPE_CHECKING
 
 import grpc
 
@@ -10,20 +14,29 @@ from finfocus.v1 import focus_pb2
 
 from .validation import ValidationError, validate
 
+if TYPE_CHECKING:
+    from .server import Plugin
+
 
 class TypeRegistry:
-    def __init__(self, ttl=None):
-        self._by_format = {}
+    def __init__(self, ttl: timedelta | None = None) -> None:
+        self._by_format: dict[int, dict[str, pb.ResourceTypeMapping]] = {}
         self.ttl = ttl
 
     def register(
-        self, source_format, source_type, pulumi_token, *, supported=True, property_mappings=None
-    ):
+        self,
+        source_format: int,
+        source_type: str,
+        pulumi_token: str,
+        *,
+        supported: bool = True,
+        property_mappings: Mapping[str, str] | None = None,
+    ) -> None:
         self._by_format.setdefault(source_format, {})[source_type] = pb.ResourceTypeMapping(
             pulumi_token=pulumi_token, supported=supported, property_mappings=property_mappings
         )
 
-    def resolve(self, request):
+    def resolve(self, request: pb.ResolveResourceTypesRequest) -> pb.ResolveResourceTypesResponse:
         if request.source_format == enums.SOURCE_FORMAT_UNSPECIFIED:
             return pb.ResolveResourceTypesResponse()
         entries = self._by_format.get(request.source_format, {})
@@ -116,7 +129,9 @@ def _cost(plugin, request, resource, context):
     )
 
 
-def batch(plugin, request, context):
+def batch(
+    plugin: Plugin, request: pb.BatchCostRequest, context: grpc.ServicerContext
+) -> pb.BatchCostResponse:
     try:
         validate(request, limit=plugin.max_batch_size)
     except ValidationError as error:

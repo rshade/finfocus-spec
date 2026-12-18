@@ -1,11 +1,15 @@
 """Opt-in Prometheus metrics and structured logging without request bodies."""
 
+from __future__ import annotations
+
 import json
 import logging
 import os
 import threading
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from time import monotonic
+from typing import Any
 
 import grpc
 
@@ -24,11 +28,11 @@ class _JSON(logging.Formatter):
         )
 
 
-_installed = []
+_installed: list[logging.Handler] = []
 _installing = threading.Lock()
 
 
-def configure_logging():
+def configure_logging() -> logging.Logger:
     """Replace the handler an earlier call installed. Handlers added by others are kept."""
     log = logging.getLogger("finfocus")
     level = (
@@ -53,7 +57,7 @@ def configure_logging():
 
 
 class Metrics:
-    def __init__(self):
+    def __init__(self) -> None:
         from prometheus_client import CollectorRegistry, Counter, Histogram
 
         self.registry = CollectorRegistry()
@@ -65,7 +69,7 @@ class Metrics:
         )
 
     @contextmanager
-    def listen(self, port=0):
+    def listen(self, port: int = 0) -> Iterator[int]:
         from prometheus_client import start_http_server
 
         server, thread = start_http_server(port, addr="127.0.0.1", registry=self.registry)
@@ -77,8 +81,11 @@ class Metrics:
             thread.join()
 
 
-def instrument(fn, method, metrics):
-    def call(request, context):
+_Handler = Callable[[Any, grpc.ServicerContext], Any]
+
+
+def instrument(fn: _Handler, method: str, metrics: Metrics | None) -> _Handler:
+    def call(request: Any, context: Any) -> Any:
         started = monotonic()
         code = grpc.StatusCode.OK
         try:

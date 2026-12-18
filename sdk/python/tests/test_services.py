@@ -3,6 +3,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from types import MappingProxyType
 
 import grpc
 import pytest
@@ -72,7 +73,9 @@ def test_cli_manifest_validates(tmp_path):
         check=True,
         timeout=10,
     )
-    domain.validate_manifest(json.loads(path.read_text()))
+    manifest = json.loads(path.read_text())
+    domain.validate_manifest(manifest)
+    domain.validate_manifest(MappingProxyType(manifest))
 
 
 def test_growth_overflow_is_a_rule_error():

@@ -1,10 +1,14 @@
 """Synchronous loopback gRPC server for cost plugins."""
 
+from __future__ import annotations
+
 import os
 import signal
 import threading
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
+from typing import Any, cast
 
 import grpc
 from google.protobuf.message_factory import GetMessageClass
@@ -16,7 +20,7 @@ from finfocus.v1 import enums_pb2 as enums
 
 from ._wire import deserializer
 from .fallback import TypeRegistry, batch
-from .observability import instrument
+from .observability import Metrics, instrument
 from .services import CAPABILITIES, METHODS, SERVICES
 from .validation import ValidationError, validate
 
@@ -36,12 +40,12 @@ class Plugin(rpc.CostSourceServiceServicer):
         self,
         info: pb.GetPluginInfoResponse,
         *,
-        capabilities=None,
-        services=None,
-        registry=None,
-        max_batch_size=100,
-        metrics=None,
-    ):
+        capabilities: Iterable[int] | None = None,
+        services: Mapping[str, object] | None = None,
+        registry: TypeRegistry | None = None,
+        max_batch_size: int = 100,
+        metrics: Metrics | None = None,
+    ) -> None:
         if not 1 <= max_batch_size <= 1000:
             raise ValueError("max_batch_size must be between 1 and 1000")
         self.max_batch_size = max_batch_size
@@ -62,7 +66,8 @@ class Plugin(rpc.CostSourceServiceServicer):
                 if method not in _NEVER_INFERRED
                 and all(self._serves(m) for m in _REQUIRED.get(cap, (method,)))
             ]
-        self._info.capabilities[:] = list(dict.fromkeys(capabilities))
+        unique = dict.fromkeys(cast("Iterable[enums.PluginCapability]", capabilities))
+        self._info.capabilities[:] = list(unique)
 
     def _serves(self, name):
         if METHODS[name].containing_service.full_name != SERVICE.full_name:
@@ -71,11 +76,11 @@ class Plugin(rpc.CostSourceServiceServicer):
             return True
         return getattr(type(self), name) is not getattr(Plugin, name)
 
-    def handler(self, name):
+    def handler(self, name: str) -> Callable[..., Any] | None:
         service = METHODS[name].containing_service.name
         return getattr(self._services.get(service, self), name, None)
 
-    def register(self, server):
+    def register(self, server: grpc.Server) -> list[str]:
         names = []
         for service in SERVICES.values():
             handlers = {}
@@ -96,27 +101,33 @@ class Plugin(rpc.CostSourceServiceServicer):
 
     default_dry_run = staticmethod(rpc.CostSourceServiceServicer.DryRun)
 
-    def BatchCost(self, request, context):
+    def BatchCost(
+        self, request: pb.BatchCostRequest, context: grpc.ServicerContext
+    ) -> pb.BatchCostResponse:
         return batch(self, request, context)
 
-    def ResolveResourceTypes(self, request, context):
+    def ResolveResourceTypes(
+        self, request: pb.ResolveResourceTypesRequest, context: grpc.ServicerContext
+    ) -> pb.ResolveResourceTypesResponse:
         try:
             validate(request)
         except ValidationError as err:
             context.abort(grpc.StatusCode.INVALID_ARGUMENT, str(err))
         return (self.registry or TypeRegistry()).resolve(request)
 
-    def Name(self, request, context):
+    def Name(self, request: pb.NameRequest, context: grpc.ServicerContext) -> pb.NameResponse:
         return pb.NameResponse(name=self._info.name)
 
-    def GetPluginInfo(self, request, context):
+    def GetPluginInfo(
+        self, request: pb.GetPluginInfoRequest, context: grpc.ServicerContext
+    ) -> pb.GetPluginInfoResponse:
         snapshot = pb.GetPluginInfoResponse()
         snapshot.CopyFrom(self._info)
         return snapshot
 
 
 @contextmanager
-def running(plugin: Plugin, port: int = 0, grace: float = 5):
+def running(plugin: Plugin, port: int = 0, grace: float = 5) -> Iterator[int]:
     if not 0 <= port <= 65535:
         raise ValueError("invalid TCP port")
     with ThreadPoolExecutor(max_workers=10) as pool:
@@ -135,7 +146,7 @@ def running(plugin: Plugin, port: int = 0, grace: float = 5):
             server.stop(grace).wait()
 
 
-def serve(plugin: Plugin, port: int | None = None, grace: float = 5):
+def serve(plugin: Plugin, port: int | None = None, grace: float = 5) -> None:
     """Run on the main thread until SIGINT or SIGTERM. Reserve stdout for the host."""
     if port is None:
         port = int(os.getenv("FINFOCUS_PLUGIN_PORT") or os.getenv("PULUMICOST_PLUGIN_PORT") or 0)
