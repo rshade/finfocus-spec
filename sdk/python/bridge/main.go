@@ -77,9 +77,7 @@ func main() {
 			}
 		}
 		if err = output.Encode(result); err != nil {
-			if err = output.Encode(reply{Error: err.Error()}); err != nil {
-				return
-			}
+			return
 		}
 	}
 }
