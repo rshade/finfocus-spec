@@ -6,9 +6,12 @@ from importlib.metadata import version
 from finfocus.v1 import costsource_pb2 as pb
 
 from .cli import run
+from .client import AsyncClient, Client
 from .server import Plugin, serve
 
 __all__ = [
+    "AsyncClient",
+    "Client",
     "Plugin",
     "actual_cost",
     "estimate_cost",
