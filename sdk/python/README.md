@@ -100,6 +100,15 @@ sends Go's default AWS descriptor. On a timeout or `KeyboardInterrupt`, the help
 launched plugin and its whole process group before the exception propagates, including a
 plugin started through a wrapper such as `sh -c`.
 
+## Batch and resource-type fallback
+
+`Plugin` answers `BatchCost` from the single-resource methods it overrides: projected, actual,
+estimate, and dry-run queries each call the matching handler once per resource. A failing row
+gets its own `ResourceError`, and handler exceptions are reported without their details.
+Requests above `max_batch_size` (default 100, at most 1000) fail with `INVALID_ARGUMENT`.
+Pass `registry=TypeRegistry()` from `finfocus.plugin.fallback` to answer
+`ResolveResourceTypes`; `ttl=` sets `expires_at` on answers.
+
 ## Go parity and Principle XIII
 
 | Workflow | Python entry points |
@@ -108,6 +117,7 @@ plugin started through a wrapper such as `sh -c`.
 | Plugin | `Plugin`, `serve`, `server.running` |
 | Cost | `resource`, `plugin_info`, `projected_cost`, `actual_cost`, `estimate_cost`, `Builder`, `impact_metric`, standalone cost validators |
 | Testing | `MockPlugin`, `loopback(plugin, service=...)`, `testing.conformance(command=[...])` or `address=...` |
+| Batch fallback | `Plugin.BatchCost`, `Plugin.ResolveResourceTypes`, `fallback.TypeRegistry` |
 
 ### Gaps and follow-up candidates
 
