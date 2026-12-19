@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.5](https://github.com/rshade/finfocus-spec/compare/v0.8.4...v0.8.5) (2026-12-19)
+
+
+### Added
+
+* **sdk:** add a shared rate card format with Go and Python parsers ([#795](https://github.com/rshade/finfocus-spec/issues/795)) ([69a4dc6](https://github.com/rshade/finfocus-spec/commit/69a4dc6d073fb3617d60cc96ddae6933228c4022))
+* **sdk:** add the lenient projected request rule to the python sdk ([#794](https://github.com/rshade/finfocus-spec/issues/794)) ([02e4e39](https://github.com/rshade/finfocus-spec/commit/02e4e393c84af8ca55f61cfd5d221802d2772dbd))
+
+
+### Fixed
+
+* **sdk:** label the macOS Python wheel with its real architecture ([#797](https://github.com/rshade/finfocus-spec/issues/797)) ([074649c](https://github.com/rshade/finfocus-spec/commit/074649c849251ef210ed19bc5e1e8945c6114fb7))
+
 ## [0.8.4](https://github.com/rshade/finfocus-spec/compare/v0.8.3...v0.8.4) (2026-12-18)
 
 
