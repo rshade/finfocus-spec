@@ -1620,6 +1620,10 @@ parallel subtests complete.
   cases whose Go message names it (a zero-width prediction interval does not). The bridge keys rules by
   message type, so a second rule for one type needs a flag on `command`, as `Lenient` does for
   `ValidateProjectedCostRequestLenient`; a second `register` silently replaces the first.
+- `python-wheels.yml` attaches the wheels to each `v*` GitHub release and never replaces one already there. If the
+  release event did not fire (expired `RELEASE_PLEASE_TOKEN`), run it by hand on the tag (tags after v0.8.5:
+  GitHub uses the workflow file from the tag). PyPI is a separate, manual `publish=true` dispatch and is deferred,
+  so docs must install by release URL, never by package name.
 - Python capability inference uses overridden methods only; it does not add Go's four base cost capabilities.
 - `_wire.deserializer` is the Python counterpart of Go's `parse_codec.go`: a `ParseRequest` whose raw bytes carry
   both `input` members has the oneof cleared. `testing.conformance(sample_resource=...)` sends the descriptor to

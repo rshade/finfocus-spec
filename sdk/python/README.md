@@ -1,9 +1,35 @@
 # FinFocus Python plugin SDK
 
-Use Python 3.10 or later. Install a wheel matching your platform. The wheel contains the
-generated protobuf types, Python SDK, and a statically linked Go rules executable.
-Installed plugins need no Go toolchain. Building from source needs the full repository and
-the Go version in `go.mod`. Run these commands from the repository root.
+Use Python 3.10 or later. The wheel contains the generated protobuf types, Python SDK, and a
+statically linked Go rules executable, so installed plugins need no Go toolchain.
+
+## Install
+
+Every [`v*` release](https://github.com/rshade/finfocus-spec/releases) from v0.8.5 on has a wheel for
+each supported platform:
+
+| Platform | `PLATFORM` |
+| --- | --- |
+| Linux x86-64 | `manylinux_2_17_x86_64` |
+| Linux arm64 | `manylinux_2_17_aarch64` |
+| macOS arm64 (macOS 13 or later) | `macosx_13_0_arm64` |
+
+Set `VERSION` to a release without its leading `v`, and `PLATFORM` to the value for your machine:
+
+```sh
+VERSION=<version>
+PLATFORM=manylinux_2_17_x86_64
+RELEASE="https://github.com/rshade/finfocus-spec/releases/download/v$VERSION"
+python -m pip install "$RELEASE/finfocus_plugin_sdk-$VERSION-py3-none-$PLATFORM.whl"
+```
+
+The SDK is not on PyPI, so always install it by URL and not by name. The same URL works in a
+plugin's requirements: `finfocus-plugin-sdk @ <wheel URL>`.
+
+## Build from source
+
+Building needs the full repository and the Go version in `go.mod`. Run these commands from the
+repository root.
 
 ```sh
 python -m venv sdk/python/.venv
@@ -281,5 +307,8 @@ CI checks generated drift, installs the wheel and exercises every RPC. Keep gene
 versions aligned with wheel dependencies.
 
 The [wheel workflow](../../.github/workflows/python-wheels.yml) builds Linux x86-64,
-Linux arm64 and macOS arm64 wheels. Publication requires a matching version tag, explicit
+Linux arm64 and macOS arm64 wheels, tests them, and attaches them to each `v*` GitHub release. If a
+release after v0.8.5 is missing wheels, run the workflow by hand on its tag: it adds the missing files
+and never replaces one already there. GitHub uses the workflow file from the tag, so this does not
+work for v0.8.5 and earlier. PyPI publication is separate. It requires a matching version tag, explicit
 workflow dispatch with publishing enabled, and PyPI trusted publishing for the `pypi` environment.

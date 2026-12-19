@@ -1,6 +1,9 @@
 name: Python SDK wheels
 
 on:
+  release:
+    types: [published]
+  # Run by hand on a version tag to attach wheels that a release is missing.
   workflow_dispatch:
     inputs:
       publish:
@@ -17,6 +20,8 @@ permissions:
 
 jobs:
   wheels:
+    # finfocus-client-v* releases are the TypeScript client and carry no Python wheel.
+    if: github.event_name != 'release' || startsWith(github.ref, 'refs/tags/v')
     strategy:
       fail-fast: false
       matrix:
@@ -37,7 +42,7 @@ jobs:
           python -m build --wheel sdk/python
           python -m pip install sdk/python/dist/*.whl
       - name: Check release tag against installed version
-        if: inputs.publish
+        if: inputs.publish || startsWith(github.ref, 'refs/tags/v')
         run: |
           python - <<'PY'
           import os
@@ -53,6 +58,41 @@ jobs:
         with:
           name: python-wheel-${{ matrix.os }}
           path: sdk/python/dist/*.whl
+
+  release-assets:
+    needs: wheels
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    # Two runs for one tag must not both see a wheel as missing.
+    concurrency:
+      group: python-wheel-assets-${{ github.ref }}
+      cancel-in-progress: false
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: python-wheel-*
+          merge-multiple: true
+          path: dist
+      # A published wheel is never replaced: plugins may pin its checksum. --clobber only
+      # clears an upload that stopped partway, which GitHub keeps in another state.
+      - name: Attach missing wheels to the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          attached=$(gh release view "$TAG" --json assets \
+            --jq '.assets[] | select(.state == "uploaded") | .name')
+          for wheel in dist/*.whl; do
+            if grep -qxF "$(basename "$wheel")" <<<"$attached"; then
+              echo "Already attached: $(basename "$wheel")"
+            else
+              gh release upload "$TAG" "$wheel" --clobber
+            fi
+          done
 
   publish:
     needs: wheels
