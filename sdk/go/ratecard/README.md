@@ -30,7 +30,7 @@ if err != nil {
     return
 }
 
-// The plugin does the arithmetic. This one takes a month to be 730 hours.
+// The plugin does the arithmetic. A full month is 730 hours in the protocol.
 monthly := new(big.Rat).Mul(line.Rate.Rat(), big.NewRat(730, 1))
 fmt.Printf("%s %s a month from %s, stale: %t\n",
     monthly.FloatString(2), card.Currency(), card.Name(), card.IsStale(on))
@@ -62,7 +62,8 @@ Read [what your plugin must do](../../../docs/rate-card.md#what-your-plugin-must
 ## Write a parser in another language
 
 [testdata/cases.json](testdata/cases.json) is the contract for every parser, in any language. A parser conforms when it
-gives the expected result for every case.
+gives the expected result for every case. The Python SDK already has one:
+[finfocus.ratecard](../../python/README.md#read-a-rate-card).
 
 1. Follow the [card format](../../../specs/630-rate-card-format/contracts/card-format.md). Read the text of each YAML
    value, not the type your library gives it: YAML libraries disagree on values such as `010` and `no`.

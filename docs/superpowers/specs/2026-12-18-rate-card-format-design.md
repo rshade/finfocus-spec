@@ -176,6 +176,9 @@ month to be and converts.
    the test cases use invented SKUs and regions, per this repository's provider-neutral rule. Vendor cards belong in
    the vendor's plugin.
 
+**Changed on 2026-12-19:** the owner decided that the Python SDK ships a parser too. It is `finfocus.ratecard`, written
+in Python, so the concerns about a Go process below don't apply to it. The original text was:
+
 No Python or TypeScript parser ships in v0.8.5. The VM plugin is the only Python user and already has a loader; it
 adapts that loader and runs the shared cases. Sending its card through the Python SDK's Go helper would put a Go process
 in its serving path, and the SDK has no Windows wheel while the plugin ships a Windows executable. A second Python

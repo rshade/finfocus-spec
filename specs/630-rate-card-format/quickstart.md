@@ -34,7 +34,17 @@ Run `sdk/go/ratecard/testdata/cases.json` through a separately written parser in
 
 Expected: the same result for every case (SC-002). Record the language, YAML library and case count in the PR.
 
-## 5 Schema and the rest of the repository
+## 5 The Python SDK's parser
+
+With the Python SDK's wheel and `pytest` installed, as [its README](../../sdk/python/README.md) describes:
+
+```bash
+python -m pytest sdk/python/tests/test_ratecard.py
+```
+
+Expected: pass. This runs the same cases as step 1 on each PyYAML scanner that is installed (FR-027).
+
+## 6 Schema and the rest of the repository
 
 ```bash
 npm run validate
@@ -44,7 +54,7 @@ make lint
 
 Expected: all pass.
 
-## 6 Write a card by hand
+## 7 Write a card by hand
 
 Follow `docs/rate-card.md` to change one example. Then mistype a unit, and check that the error names `rates[i].unit`
 and the right line.

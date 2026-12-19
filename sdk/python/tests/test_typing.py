@@ -1,5 +1,6 @@
 """The package ships py.typed, so every public callable needs a complete signature."""
 
+import dataclasses
 import importlib
 import inspect
 
@@ -17,6 +18,7 @@ MODULES = (
     "finfocus.plugin.testing",
     "finfocus.plugin.validation",
     "finfocus.plugin.web",
+    "finfocus.ratecard",
 )
 
 
@@ -25,7 +27,14 @@ def _public(name):
 
 
 def _own(obj):
-    return getattr(obj, "__module__", "").startswith("finfocus.plugin")
+    return getattr(obj, "__module__", "").startswith(("finfocus.plugin", "finfocus.ratecard"))
+
+
+def _generated(owner, member):
+    """Type checkers know the methods that dataclass writes, which carry no annotations."""
+    return dataclasses.is_dataclass(owner) and (
+        inspect.unwrap(member).__code__.co_filename == "<string>"
+    )
 
 
 def _callables():
@@ -42,7 +51,12 @@ def _callables():
                         continue
                     for attr, member in vars(owner).items():
                         member = getattr(member, "__func__", member)
-                        if _public(attr) and inspect.isfunction(member) and _own(member):
+                        if (
+                            _public(attr)
+                            and inspect.isfunction(member)
+                            and _own(member)
+                            and not _generated(owner, member)
+                        ):
                             yield f"{member.__module__}.{member.__qualname__}", member
 
 
@@ -74,4 +88,6 @@ def test_walk_reaches_inherited_and_wrapped_callables():
         "finfocus.plugin.server.running",
         "finfocus.plugin.testing.MockPlugin.fail",
         "finfocus.plugin.observability.Metrics.listen",
+        "finfocus.ratecard.Card.lookup",
+        "finfocus.ratecard.parse",
     } <= names

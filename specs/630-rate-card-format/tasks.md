@@ -191,6 +191,20 @@ Each card holds one mistake and would load without the rule it tests.
 
 ---
 
+## Phase 8: Python SDK parser (FR-027)
+
+Added on 2026-12-19, when the owner decided that Python support belongs in this feature.
+
+- [X] T037 [US3] Write `sdk/python/tests/test_ratecard.py` first: every shared case on both PyYAML scanners, then the
+  Python-only behavior, such as time zones, `Decimal`, exceptions and wrong arguments
+- [X] T038 [US3] Write `sdk/python/src/finfocus/ratecard.py`, share the currency list through
+  `sdk/python/src/finfocus/_currencies.py`, and add PyYAML to `sdk/python/pyproject.toml`
+- [X] T039 [US3] Compare it with the Go parser on randomly changed cards, and break each rule in turn. Add a shared case
+  for any rule that no case covers, and record new differences in `contracts/card-format.md`
+- [X] T040 [US4] Document it in `sdk/python/README.md`, with an example that a test runs, and in `docs/rate-card.md`
+
+---
+
 ## Dependencies & Execution Order
 
 - **Setup (T001 to T002)**, then **Foundational (T003 to T006)**, which blocks every story.
@@ -200,6 +214,7 @@ Each card holds one mistake and would load without the rule it tests.
 - **User Story 4 (T025 to T030)** needs `Parse` from User Story 2. T028 is best written after T023, when the rules are
   final.
 - **Polish (T031 to T036)** comes last. T031 can start after T021.
+- **Python SDK parser (T037 to T040)** needs the finished cases.
 
 ## Parallel Opportunities
 

@@ -1,6 +1,6 @@
 # Research: Shared Rate Card Format
 
-The design choices (one table of final rates, no protobuf message, no Python or TypeScript parser) are in the
+The design choices (one table of final rates, no protobuf message) are in the
 [approved design](../../docs/superpowers/specs/2026-12-18-rate-card-format-design.md). This file covers what the plan
 still had to settle. Probes ran on 2026-12-18 with `yaml.v3` v3.0.1 and PyYAML 6.0.5.
 
@@ -68,9 +68,9 @@ still had to settle. Probes ran on 2026-12-18 with `yaml.v3` v3.0.1 and PyYAML 6
 
 ## R10 Result of the second parser
 
-An agent that saw only `contracts/`, `data-model.md` and `cases.json` wrote a parser in Python with PyYAML 6.0.5. It gave
-the expected result for all 163 cases on its first run. Eight cases were added later, for
-rules that changed or lacked a case in review. Both parsers pass all 171.
+An agent that saw only `contracts/`, `data-model.md` and `cases.json` wrote a parser in Python with PyYAML 6.0.5. It
+gave the expected result for all 163 cases on its first run. Eleven cases were added later, for rules that changed or
+lacked a case.
 
 Both parsers then read 160,000 randomly changed cards. They never loaded the same card with different contents. Where
 one loaded a card that the other refused, the cause was one of these, now in the contract:
@@ -92,3 +92,22 @@ and where a rate line starts.
   message says "near line N".
 - **Not changed.** `sdk/go/currency` has withdrawn codes such as `HRK` and lacks `ZWG` and `XCG`. It predates this
   feature, and other packages use it. The contract allows parsers to differ on such codes.
+
+## R12 The Python SDK's parser
+
+- **Decision**: `finfocus.ratecard` is written in Python on PyYAML, and runs the shared cases from this repository. It
+  doesn't call the Go rules executable, as the SDK's other shared rules do.
+- **Rationale**: A card is read when a plugin starts, and looked up while it serves. A native module needs no helper
+  process, and gives a Python developer a `Decimal`, real exceptions and typed fields. The risk is that the two parsers
+  drift, and the shared cases are there to stop that.
+- **Cost**: `PyYAML>=6.0.2,<7` is a new dependency of the Python SDK. It has wheels for every platform the SDK supports.
+- **How it reads YAML**: From parser events, which keep the text as written. The shared cases run on both of PyYAML's
+  scanners, libyaml and pure Python, because an installation may have either.
+- **Nesting**: The pure Python scanner took about 20 seconds to refuse 20,000 nested lists, so the parser stops at 1,000
+  levels. libyaml has its own limit near that. The contract lets a parser refuse anything deeper than 100 levels.
+- **Result**: Go and Python read 100,000 randomly changed cards and never loaded the same card with different contents.
+  One new difference is in the contract: Go's library refuses unquoted text that contains `?` inside `{ }`.
+- **Speed**: 1,000 lines load in about 16 ms with libyaml, and in about 117 ms with the pure Python scanner. SC-006 is
+  met with libyaml, which PyYAML's wheels include.
+- **Byte order mark.** A review found that libyaml skips U+FEFF at the start of a later line, while Go and the pure Python
+  scanner refuse the card. U+FEFF is now refused everywhere but at the start of the card.

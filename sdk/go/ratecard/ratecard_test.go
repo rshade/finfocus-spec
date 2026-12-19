@@ -121,12 +121,14 @@ func TestArgumentErrors(t *testing.T) {
 		"unit": func(q *ratecard.Query) { q.Unit = "" },
 		"date": func(q *ratecard.Query) { q.On = time.Time{} },
 	} {
-		query := sampleQuery(day(t, "2027-01-01"))
-		change(&query)
-		_, err = card.Lookup(query)
-		require.ErrorIs(t, err, ratecard.ErrInvalidQuery, name)
-		require.ErrorContains(t, err, name)
-		require.NotErrorIs(t, err, ratecard.ErrNoRate, name)
+		t.Run(name, func(t *testing.T) {
+			query := sampleQuery(day(t, "2027-01-01"))
+			change(&query)
+			_, lookupErr := card.Lookup(query)
+			require.ErrorIs(t, lookupErr, ratecard.ErrInvalidQuery)
+			require.ErrorContains(t, lookupErr, name)
+			require.NotErrorIs(t, lookupErr, ratecard.ErrNoRate)
+		})
 	}
 }
 
@@ -156,6 +158,20 @@ func TestInvalidYAMLSaysWhereToLook(t *testing.T) {
 	require.ErrorAs(t, err, &cardErr)
 	require.Empty(t, cardErr.Lines, "the library's line is only a hint")
 	require.ErrorContains(t, err, "not valid YAML near line 2: ")
+}
+
+func TestHiddenCharacterNamesItsLine(t *testing.T) {
+	card := strings.Replace(sampleCard, "name: sample", "name: sam\u2028ple", 1)
+	for name, lineEnd := range map[string]string{"LF": "\n", "CRLF": "\r\n", "CR": "\r"} {
+		t.Run(name, func(t *testing.T) {
+			data := []byte("\ufeff" + strings.ReplaceAll(card, "\n", lineEnd))
+			_, err := ratecard.Parse(data, sampleVocabulary())
+			var cardErr *ratecard.CardError
+			require.ErrorAs(t, err, &cardErr)
+			require.Equal(t, []int{3}, cardErr.Lines)
+			require.ErrorContains(t, err, "hidden character")
+		})
+	}
 }
 
 func TestUnusualFieldNamesStayOnOneShortLine(t *testing.T) {

@@ -37,7 +37,7 @@ regions it knows.
 | `version` | Yes | Always `1` |
 | `kind` | Yes | Always `catalog` |
 | `name` | Yes | A name for the card. The plugin shows it beside your prices |
-| `currency` | Yes | One [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) code, such as `USD`, for every rate |
+| `currency` | Yes | One [ISO 4217](https://www.iso.org/iso-4217-currency-codes.html) code, such as `USD`, for every rate. A very new code may not be supported yet |
 | `review_due` | Yes | Check your rates by this day. After it they still apply, and prices are marked stale |
 | `rates` | Yes | One or more rate lines |
 
@@ -133,14 +133,15 @@ or a unit the plugin doesn't support.
 ## Use cards in a plugin
 
 A card gives your plugin a rate. Your plugin finds out what the resource uses, does the arithmetic, and explains the
-result. In Go, use the [ratecard package](../sdk/go/ratecard/README.md). In another language, write a parser from the
+result. In Go, use the [ratecard package](../sdk/go/ratecard/README.md). In Python, use
+[finfocus.ratecard](../sdk/python/README.md#read-a-rate-card). In another language, write a parser from the
 [format contract](../specs/630-rate-card-format/contracts/card-format.md) and test it with the
 [shared cases](../sdk/go/ratecard/README.md#write-a-parser-in-another-language).
 
 ### What your plugin must do
 
-1. **Do all the arithmetic.** Multiply the quantity by the rate, convert units, and decide how many hours are in a
-   month. Document that number. The SDK only supplies the rate.
+1. **Do all the arithmetic.** Multiply the quantity by the rate and convert units. The SDK only supplies the rate. A
+   full month is 730 hours in `cost_per_month` and `cost_monthly`, for anything billed by the hour.
 2. **Price everything or nothing.** List each part of a resource that you claim to price, such as vCPU, memory and disk.
    If any part has no rate, report no price. A total that leaves out memory looks cheap, not incomplete.
 3. **Never try another key.** When a lookup finds nothing, don't retry it with a default plan, another region or an
@@ -173,7 +174,7 @@ instead of a missing price later.
 Leave a list empty when users choose the names, as with their own hosts and tiers. Use the standard units where they
 fit, and add your own, such as `credit`, where they don't.
 
-Document which provider identifier goes in `sku`, what each plan means, and how long your month is.
+Document which provider identifier goes in `sku`, and what each plan means.
 
 ### Rate cards and `PricingSpec`
 

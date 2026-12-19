@@ -18,7 +18,7 @@
 // matches exactly and returns one rate or an error. It never falls back to another line and never reports a missing
 // rate as zero.
 //
-// The package does no arithmetic. The plugin multiplies quantities, converts units and decides how long a month is.
+// The package does no arithmetic. The plugin multiplies quantities and converts units, including hours to months.
 // See docs/rate-card.md for the format and for what a plugin must do with a card.
 package ratecard
 

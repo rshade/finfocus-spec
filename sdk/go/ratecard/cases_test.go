@@ -149,9 +149,15 @@ func checkRefused(t *testing.T, tc sharedCase, card *ratecard.Card, err error) {
 func checkLookup(t *testing.T, card *ratecard.Card, want caseLookup) {
 	t.Helper()
 	label := fmt.Sprintf("%+v", want)
-	line, err := card.Lookup(ratecard.Query{
+	query := ratecard.Query{
 		SKU: want.SKU, Plan: want.Plan, Unit: want.Unit, Region: want.Region, On: day(t, want.On),
-	})
+	}
+	line, err := card.Lookup(query)
+	if want.Error != "" {
+		var lookupErr *ratecard.LookupError
+		require.ErrorAs(t, err, &lookupErr, label)
+		require.Equal(t, query, lookupErr.Query, label)
+	}
 	switch want.Error {
 	case "":
 		require.NoError(t, err, label)

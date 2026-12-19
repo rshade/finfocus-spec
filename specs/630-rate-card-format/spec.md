@@ -66,8 +66,8 @@ the right field and line.
 The author of a plugin in another language writes or adapts a loader and runs the shared test cases against it. When
 every case passes, the same card gives the same result in both plugins.
 
-**Why this priority**: The self-hosted VM plugin is written in Python and keeps its own loader. The shared cases are
-what makes this one format instead of two.
+**Why this priority**: Plugins are written in Go and in Python, and the SDK supports both. The shared cases are what
+makes this one format instead of two.
 
 **Independent Test**: Run the published cases through a second, independently written parser in another language and
 compare every result.
@@ -139,7 +139,8 @@ field names. A plugin author reads the same page to learn what their plugin must
   block (`|` or `>`). Unquoted text MUST start with a letter and MUST
   NOT be `y`, `n`, `yes`, `no`, `on`, `off`, `true`, `false` or `null` in any case. Comparison is exact, including case.
 - **FR-010**: The parser MUST refuse unknown fields, duplicate keys, anchors, aliases, merge keys, explicit tags, more
-  than one document, hidden line break characters (U+0085, U+2028, U+2029), and a card over 1 MiB.
+  than one document, hidden characters (U+0085, U+2028, U+2029, and U+FEFF after the start of the card), and a card over
+  1 MiB.
 - **FR-011**: For one SKU, plan and unit, the parser MUST refuse a card where some lines name a region and others do not.
 - **FR-012**: The parser MUST refuse a card where two lines for the same SKU, plan, unit and region are in force on the
   same day.
@@ -163,6 +164,8 @@ field names. A plugin author reads the same page to learn what their plugin must
 
 #### Shared cases, schema and documentation
 
+- **FR-027**: The Go SDK and the Python SDK MUST each ship a parser and lookup that pass every shared case. The Python
+  one MUST keep every digit of a rate, and MUST NOT need gRPC or a helper process.
 - **FR-021**: The shared cases MUST be the contract for parsers in every language. Each case MUST hold the card as raw
   text, the plugin's lists, and the expected error path and lines or lookup result.
 - **FR-022**: Every rule in FR-001 to FR-002 and FR-005 to FR-019 MUST have at least one case that a parser without the
@@ -171,7 +174,7 @@ field names. A plugin author reads the same page to learn what their plugin must
 - **FR-023**: A schema for editors MUST describe the fields. The documentation MUST say that the schema does not replace
   the parser.
 - **FR-024**: The documentation MUST tell plugin authors to:
-  - do all arithmetic in the plugin, including month length and unit conversion
+  - do all arithmetic in the plugin, including unit conversion, with the protocol's month of 730 hours
   - report no price when any part the plugin claims to price has no rate
   - never retry a failed lookup with a different key
   - split usage at a UTC date where a rate changes, or decline it
@@ -208,8 +211,12 @@ field names. A plugin author reads the same page to learn what their plugin must
 
 - The owner approved the design on 2026-12-18. The spec is the source of truth, and plugins do the calculations. One
   final rate times a quantity is not the "complex pricing logic" that Constitution III excludes.
-- The reference parser is part of the Go SDK. No Python or TypeScript parser ships in v0.8.5.
-- The self-hosted VM plugin moves to this format in its own repository and tests its loader with the shared cases.
+- The reference parser is part of the Go SDK, and the Python SDK has an equal one. The owner decided on 2026-12-19 that
+  Python support belongs in this feature. There is no TypeScript parser, because the TypeScript SDK is for hosts and a
+  card is read only by a plugin.
+- The self-hosted VM plugin moves to this format in its own repository. It can use the Python SDK's parser, or keep its
+  own loader and test it with the shared cases.
 - A card never crosses the plugin protocol, so there is no protobuf, RPC, capability or manifest change.
 - Out of scope: fetching a card, merging cards, live spot prices, volume tiers, discounts and multipliers.
-- The second parser in SC-002 can be throwaway code. It does not have to ship.
+- The second parser in SC-002 was throwaway code, written from the contract alone to test the contract. The Python
+  SDK's parser is separate from it.

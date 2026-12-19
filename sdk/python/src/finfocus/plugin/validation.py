@@ -11,6 +11,7 @@ from typing import Any, TypeVar, overload
 import grpc
 from google.protobuf.message import Message
 
+from finfocus._currencies import CURRENCIES
 from finfocus.v1 import costsource_pb2 as pb
 from finfocus.v1 import enums_pb2 as enums
 from finfocus.v1 import focus_pb2
@@ -161,7 +162,7 @@ def _prices(resp, total, dry=False):
         _require(row.region, path + "region")
         _amount(row.unit_price, path + "unit_price")
         _amount(row.monthly_cost, path + "monthly_cost")
-        _require(row.currency in _CURRENCIES, path + "currency", "unknown ISO currency")
+        _require(row.currency in CURRENCIES, path + "currency", "unknown ISO currency")
     _license(resp, dry)
 
 
@@ -212,22 +213,6 @@ def _license(resp, dry):
                 _lifecycle(value)
             else:
                 _require(len(value.encode()) <= 128, name, "too long")
-
-
-# ISO codes accepted by sdk/go/currency.
-_CURRENCIES = frozenset(
-    """
-AED AFN ALL AMD ANG AOA ARS AUD AWG AZN BAM BBD BDT BGN BHD BIF BMD BND BOB BOV BRL BSD
-BTN BWP BYN BZD CAD CDF CHE CHF CHW CLF CLP CNY COP COU CRC CUC CUP CVE CZK DJF DKK DOP
-DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HRK HTG HUF IDR ILS
-INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD
-MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MXV MYR MZN NAD NGN NIO NOK NPR NZD OMR
-PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD
-SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD USN UYI UYU UYW UZS
-VED VES VND VUV WST XAF XAG XAU XBA XBB XBC XBD XCD XDR XOF XPD XPF XPT XSU XTS XUA XXX
-YER ZAR ZMW ZWL
-""".split()  # noqa: SIM905
-)
 
 
 def _lifecycle(record):

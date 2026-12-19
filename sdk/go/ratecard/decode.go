@@ -37,9 +37,11 @@ func (f field) errorf(format string, args ...any) error {
 	return &CardError{Path: f.path, Lines: []int{f.line}, Reason: fmt.Sprintf(format, args...)}
 }
 
-// hiddenLineBreaks are characters that YAML libraries read as line breaks and most editors don't show. They can change
-// quoted text and shift every later line number.
-const hiddenLineBreaks = "\u0085\u2028\u2029"
+// hiddenCharacters are characters that most editors don't show. YAML libraries read the first three as line breaks, which
+// can change quoted text and shift every later line number, and disagree on the last one, the byte order mark.
+const hiddenCharacters = "\u0085\u2028\u2029" + byteOrderMark
+
+const byteOrderMark = "\ufeff"
 
 // decode returns the card's top-level node. It works on nodes because decoding into Go values would lose the text of a
 // number and hide repeated keys.
@@ -50,10 +52,11 @@ func decode(data []byte) (*yaml.Node, error) {
 	if !utf8.Valid(data) {
 		return nil, &CardError{Reason: "the card is not UTF-8 text"}
 	}
-	if at := bytes.IndexAny(data, hiddenLineBreaks); at >= 0 {
+	body := bytes.TrimPrefix(data, []byte(byteOrderMark))
+	if at := bytes.IndexAny(body, hiddenCharacters); at >= 0 {
 		return nil, &CardError{
-			Lines:  []int{bytes.Count(data[:at], []byte("\n")) + 1},
-			Reason: "the card contains a hidden line break (U+0085, U+2028 or U+2029); delete it and type a space",
+			Lines:  []int{lineAfter(body[:at])},
+			Reason: "the card contains a hidden character (U+0085, U+2028, U+2029 or U+FEFF); delete it",
 		}
 	}
 	decoder := yaml.NewDecoder(bytes.NewReader(data))
@@ -72,6 +75,11 @@ func decode(data []byte) (*yaml.Node, error) {
 		return nil, err
 	}
 	return document.Content[0], nil
+}
+
+// lineAfter returns the number of the line that follows on from text. Lines can end in LF, CRLF or a lone CR.
+func lineAfter(text []byte) int {
+	return 1 + bytes.Count(text, []byte("\n")) + bytes.Count(text, []byte("\r")) - bytes.Count(text, []byte("\r\n"))
 }
 
 var yamlError = regexp.MustCompile(`(?s)^yaml: (?:line ([0-9]+): )?(.*)$`)

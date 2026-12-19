@@ -55,7 +55,7 @@ func Example() {
 		return
 	}
 
-	// The plugin does the arithmetic. This one takes a month to be 730 hours.
+	// The plugin does the arithmetic. A full month is 730 hours in the protocol.
 	monthly := new(big.Rat).Mul(line.Rate.Rat(), big.NewRat(730, 1))
 	fmt.Printf("%s %s a month from %s, stale: %t\n",
 		monthly.FloatString(2), card.Currency(), card.Name(), card.IsStale(on))

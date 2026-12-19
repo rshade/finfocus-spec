@@ -6,7 +6,8 @@ gives them.
 ## Document
 
 1. A card is UTF-8 text of at most 1 MiB (1,048,576 bytes) holding one YAML document. JSON is accepted as YAML.
-2. The card doesn't contain U+0085, U+2028 or U+2029. YAML libraries read them as line breaks, and editors hide them.
+2. The card doesn't contain U+0085, U+2028 or U+2029, which YAML libraries read as line breaks and editors hide. It also
+   doesn't contain U+FEFF, the byte order mark, except as its first character.
    One could change quoted text or turn part of a comment into a rate line.
 3. Anchors, aliases, explicit tags and more than one document are errors. A merge key (`<<`) is an unknown field.
 4. `version` and `kind` are checked first. A parser reports a wrong one before any other mistake in the card's fields.
@@ -52,7 +53,7 @@ mistakes, a parser may report any of them first, except that rule 4 under [Docum
 | Region mix | `rates[i].region`, where `i` is the first line that differs from the first one | Both lines, ascending |
 | Overlap | `rates[i]`, the later of the two in the card | Both lines, ascending |
 | Anchor, alias or tag | Empty | Where it is |
-| Too large, empty, not UTF-8, hidden line break, invalid YAML, second document, not a mapping | Empty | Not part of the contract |
+| Too large, empty, not UTF-8, hidden character, invalid YAML, second document, not a mapping | Empty | Not part of the contract |
 
 An alias without an anchor, and a tag with an undefined prefix, count as invalid YAML. A rate line's number is where
 its mapping starts: its first key, or the `{`.
@@ -68,7 +69,9 @@ YAML libraries disagree on a few rare spellings. No parser may read a different 
 cases don't use them.
 
 - A parser may refuse the JSON escapes `\/` and surrogate pairs, `%YAML` directives, tabs between YAML tokens, and
-  unquoted text that ends in a colon inside `{ }`.
+  inside `{ }`, unquoted text that ends in a colon or contains `?`.
 - A parser may ignore a bare `!` with no tag name.
+- A parser may refuse values nested more than 100 levels deep before it checks any field, with any path and lines. A
+  valid card needs three.
 - Parsers may disagree on a currency code that ISO 4217 added or withdrew recently, because each has its own copy of the
-  list. The shared cases use only long-standing codes. The Go parser's list is `sdk/go/currency`.
+  list. The shared cases use only long-standing codes. The list for the SDK parsers is `sdk/go/currency`.

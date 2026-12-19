@@ -12,10 +12,11 @@ adds an editor schema, a docs page and two examples. Nothing in it takes a quant
 
 ## Technical Context
 
-**Language/Version**: Go 1.27.1 (`go.mod`)
+**Language/Version**: Go 1.27.1 (`go.mod`); Python 3.10 or later for the Python SDK
 
 **Primary Dependencies**: `gopkg.in/yaml.v3` (already direct), the standard library, and `sdk/go/currency` for ISO 4217.
-Tests use `testify` and `santhosh-tekuri/jsonschema/v6`, both already direct. No new dependency.
+Tests use `testify` and `santhosh-tekuri/jsonschema/v6`, both already direct. No new Go dependency. The Python
+SDK gains `PyYAML>=6.0.2,<7`.
 
 **Storage**: N/A. The caller reads the card and passes its bytes.
 
@@ -49,7 +50,7 @@ Tests use `testify` and `santhosh-tekuri/jsonschema/v6`, both already direct. No
 | X Patterns | Pass | Pass | Typed errors and a schema drift test, as in `registry` and `pluginsdk` |
 | XI Copyright headers | Pass | Pass | Every new Go file has the header. JSON cannot hold comments |
 | XII Capabilities | N/A | N/A | No capability |
-| XIII Multi-language | Pass | Pass | No gRPC change. Other languages follow the shared cases |
+| XIII Multi-language | Pass | Pass | Go and Python parsers pass the same cases. TypeScript is for hosts, which read no cards |
 
 ## Project Structure
 
@@ -65,7 +66,8 @@ specs/630-rate-card-format/
 ├── contracts/
 │   ├── card-format.md     # The rules every parser follows
 │   ├── cases-format.md    # The shape of cases.json
-│   └── go-api.md          # Exported Go symbols
+│   ├── go-api.md          # Exported Go symbols
+│   └── python-api.md      # Public Python names
 ├── checklists/requirements.md
 └── tasks.md               # Written by /speckit-tasks
 ```
@@ -88,6 +90,11 @@ sdk/go/ratecard/
 ├── fuzz_test.go
 ├── benchmark_test.go
 └── testdata/cases.json
+
+sdk/python/
+├── src/finfocus/ratecard.py      # Parser and lookup
+├── src/finfocus/_currencies.py   # ISO 4217 codes, shared with plugin/validation.py
+└── tests/test_ratecard.py        # Runs the same cases.json, on both PyYAML scanners
 
 schemas/rate_card.schema.json
 examples/rate-cards/{gpu-cloud.yaml,self-hosted-vm.yaml,README.md}

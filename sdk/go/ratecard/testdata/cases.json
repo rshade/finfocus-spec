@@ -2102,6 +2102,26 @@
       }
     },
     {
+      "name": "text starting with a letter outside A to Z",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: \u00e9lan\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
       "name": "text true",
       "rules": [
         "FR-009",
@@ -3116,6 +3136,38 @@
         ]
       },
       "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: \"gpu\u0085a\", plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "byte order mark inside the card",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n\ufeff  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "byte order mark inside text",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: \"gpu\ufeffa\", plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
       "error": {
         "path": ""
       }

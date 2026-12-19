@@ -106,8 +106,8 @@ finfocus-spec/
   reports which of its own rules each resource passes or fails
 - **[Cost Event Source](docs/cost-event-source.md)**: CostEventSourceService (ListCostEvents), a stateless,
   cursor-polled feed of normalized budget, spike, anomaly, and commitment-expiry events
-- **[Rate Cards](docs/rate-card.md)**: one strict file format for prices that users write, with a Go parser in
-  [sdk/go/ratecard](sdk/go/ratecard/) and shared test cases for parsers in other languages
+- **[Rate Cards](docs/rate-card.md)**: one strict file format for prices that users write, with parsers for
+  [Go](sdk/go/ratecard/) and [Python](sdk/python/README.md#read-a-rate-card) and shared test cases for other languages
 - **[JSON Schema](schemas/pricing_spec.schema.json)**: Comprehensive validation supporting all major cloud providers
 - **[Python plugin SDK](sdk/python/)** supports serving, cost builders, validation, and loopback tests.
 - **[Go SDK](sdk/go/)**: Production-ready SDK with automatic protobuf generation
