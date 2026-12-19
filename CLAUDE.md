@@ -1615,7 +1615,9 @@ parallel subtests complete.
 - Two validation stacks: pure-Python `validate_*` (`validation.py`) and Go-backed `validation.validate`.
   `sdk/python/tests/cases.json` is the shared fixture: `parity_test.go` reads it, and `test_plugin.py` runs it
   through both stacks. Go only checks that the error text contains the last segment of `field`, so pick
-  cases whose Go message names it (a zero-width prediction interval does not).
+  cases whose Go message names it (a zero-width prediction interval does not). The bridge keys rules by
+  message type, so a second rule for one type needs a flag on `command`, as `Lenient` does for
+  `ValidateProjectedCostRequestLenient`; a second `register` silently replaces the first.
 - Python capability inference uses overridden methods only; it does not add Go's four base cost capabilities.
 - `_wire.deserializer` is the Python counterpart of Go's `parse_codec.go`: a `ParseRequest` whose raw bytes carry
   both `input` members has the oneof cleared. `testing.conformance(sample_resource=...)` sends the descriptor to
