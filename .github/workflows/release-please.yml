@@ -29,9 +29,10 @@ jobs:
 
           fallback_note="The release PR and GitHub Release will still be created \
           under GITHUB_TOKEN, but the 'release: published' event will NOT trigger \
-          publish-ts-client.yml, so the npm package will not publish \
-          automatically. Rotate the PAT, or run the 'Publish TypeScript SDK' \
-          workflow manually."
+          publish-ts-client.yml or python-wheels.yml, so the npm package will \
+          not publish and the release will have no Python wheels. Rotate the \
+          PAT, or run 'Publish TypeScript SDK' and 'Python SDK wheels' (on the \
+          version tag) manually."
 
           use_pat=false
           if [ -z "${RELEASE_PLEASE_TOKEN}" ]; then
@@ -51,7 +52,7 @@ jobs:
       - uses: googleapis/release-please-action@v5.0.2
         with:
           # Prefer a PAT so the release event can trigger other workflows (e.g.
-          # publish-ts-client). GITHUB_TOKEN events don't trigger other
+          # publish-ts-client, python-wheels). GITHUB_TOKEN events don't trigger other
           # workflows by design.
           # See: https://github.com/googleapis/release-please-action#github-credentials
           #
