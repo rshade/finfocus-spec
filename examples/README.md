@@ -76,6 +76,11 @@ demonstrating various cloud provider pricing models and billing patterns.
 dimension-scoped (GCP is ongoing), Azure and Kubernetes are resource-scoped. See
 [docs/anomaly-action.md](../docs/anomaly-action.md).
 
+## Rate Card Examples
+
+The [rate-cards/](rate-cards/README.md) directory has two price lists of the kind a user writes: a GPU cloud contract and
+internal rates for self-hosted VMs. Every name and rate is made up. See the [rate card guide](../docs/rate-card.md).
+
 ## Billing Models Demonstrated
 
 ### Time-Based Billing

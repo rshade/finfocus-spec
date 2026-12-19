@@ -5,13 +5,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Overview
 
 This is the **Go SDK** for the FinFocus specification, providing a complete runtime library for implementing and testing
-cost source plugins. The SDK consists of six main packages:
+cost source plugins. The SDK consists of seven main packages:
 
 - **`currency/`** - ISO 4217 currency validation, metadata, symbols, and amount formatting
 - **`pluginsdk/`** - Plugin development SDK with environment variable handling and gRPC server utilities
   - **`pluginsdk/mapping/`** - Property extraction helpers for AWS, Azure, GCP (SKU, region)
 - **`pricing/`** - Domain types, validation, and billing mode enumerations
 - **`proto/`** - Generated gRPC code from protobuf definitions (do not edit manually)
+- **`ratecard/`** - Strict parser and exact lookup for rate cards that users write (no price calculation)
 - **`registry/`** - Plugin registry domain types with optimized zero-allocation validation
 - **`testing/`** - Comprehensive testing framework with harness, mocks, and conformance tests
 

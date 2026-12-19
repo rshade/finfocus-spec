@@ -83,6 +83,10 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - Stateless, read-only, cursor-polled feed of normalized cost events
   - Request filters, chronological ordering, deduplication, and conformance
 
+- **[Rate Cards](rate-card.md)** - A price list that the user writes, for prices a plugin can't get any other way
+  - Write a card: fields, units, dates, regions, and how to fix mistakes
+  - Use cards in a plugin: what the plugin must calculate, check, and show
+
 - **[Plugin commands](plugin-commands.md)** - `manifest`, `info`, and `validate-config` on `pluginsdk.Run`
   - Canonical manifest from reported plugin info
   - Capability and setting inspection that omits secret values
@@ -160,6 +164,7 @@ The Go SDK consists of these packages:
 | `sdk/go/pluginsdk` | Plugin development SDK | [README](../sdk/go/pluginsdk/README.md) |
 | `sdk/go/pluginsdk/mapping` | Property extraction helpers | [Property Mapping](PROPERTY_MAPPING.md) |
 | `sdk/go/pricing` | Domain types and validation | [SDK CLAUDE.md](../sdk/go/CLAUDE.md) |
+| `sdk/go/ratecard` | Rate card parser and lookup | [README](../sdk/go/ratecard/README.md) |
 | `sdk/go/currency` | ISO 4217 currency validation | [SDK CLAUDE.md](../sdk/go/CLAUDE.md) |
 | `sdk/go/registry` | Plugin registry domain types | [SDK CLAUDE.md](../sdk/go/CLAUDE.md) |
 | `sdk/go/testing` | Testing framework | [README](../sdk/go/testing/README.md) |

@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=../../schemas/rate_card.schema.json
+#
+# A GPU cloud contract. Every SKU, region and rate here is made up: replace them with your own.
+version: 1
+kind: catalog
+name: example-gpu-contract
+currency: USD
+review_due: 2027-06-30
+rates:
+  # The reserved price ends with the contract. From 1 January 2028 these nodes have no reserved price.
+  - { sku: node-8gpu, plan: on-demand, unit: instance-hour, rate: 1.00 }
+  - { sku: node-8gpu, plan: reserved, unit: instance-hour, rate: 1.00, effective_until: 2028-01-01 }
+
+  # This price differs by region, so every line for the same SKU, plan and unit names one.
+  # In north-1 it changes on 1 April 2027: one line ends on the day the next one starts.
+  - { sku: gpu-small, plan: on-demand, unit: gpu-hour, rate: 1.00, region: north-1, effective_until: 2027-04-01 }
+  - { sku: gpu-small, plan: on-demand, unit: gpu-hour, rate: 1.00, region: north-1, effective_from: 2027-04-01 }
+  - { sku: gpu-small, plan: on-demand, unit: gpu-hour, rate: 1.00, region: south-1 }
+
+  # Prices without a region apply in every region.
+  - { sku: block-storage, plan: on-demand, unit: gib-month, rate: 1.00 }
+  - { sku: object-storage, plan: on-demand, unit: gb-month, rate: 1.00 }
+  - { sku: object-storage, plan: on-demand, unit: thousand-requests, rate: 1.00 }
+  - { sku: public-ip, plan: on-demand, unit: ip-hour, rate: 1.00 }

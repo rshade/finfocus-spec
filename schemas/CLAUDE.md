@@ -5,8 +5,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## Overview
 
 This is the **schemas directory** containing the canonical JSON Schema definition for PricingSpec validation in the FinFocus
-ecosystem. The single file `pricing_spec.schema.json` serves as the authoritative specification for all pricing data structures
-across cloud providers and billing models.
+ecosystem. `pricing_spec.schema.json` serves as the authoritative specification for all pricing data structures
+across cloud providers and billing models. `rate_card.schema.json` describes rate card fields for editors only: the rules
+are in `sdk/go/ratecard`, and its `schema_test.go` fails when the two disagree on a field.
 
 ## Schema Architecture
 
