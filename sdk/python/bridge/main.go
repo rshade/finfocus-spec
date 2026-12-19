@@ -34,6 +34,7 @@ type command struct {
 	Request      []byte            `json:"Request"`
 	Limit        int32             `json:"Limit"`
 	Metadata     map[string]string `json:"Metadata"`
+	Lenient      bool              `json:"Lenient"`
 	RawPersonal  bool              `json:"RawPersonal"`
 	RawRequester bool              `json:"RawRequester"`
 	Base         float64           `json:"Base"`
@@ -222,6 +223,13 @@ func withRequest[T proto.Message, R proto.Message](c command, req T, resp R, val
 	return validate(req, resp)
 }
 func (c command) validate(msg proto.Message, rules checks) error {
+	if c.Lenient {
+		req, ok := msg.(*pbc.GetProjectedCostRequest)
+		if !ok {
+			return fmt.Errorf("no lenient Go validator for %T", msg)
+		}
+		return pluginsdk.ValidateProjectedCostRequestLenient(req)
+	}
 	if check := rules[msg.ProtoReflect().Descriptor().FullName()]; check != nil {
 		return check(msg)
 	}

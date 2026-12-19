@@ -749,7 +749,7 @@ if requestCount == "" {
 For sparse property scenarios, use **lenient validation** that allows missing SKU and region. The SDK server
 calls neither validator; each caller chooses. A host that applies the strict validator, as the reference host
 does, never sends a resource with an empty SKU or region to your plugin, so lenient validation only helps for
-callers that opt into it:
+callers that opt into it. The Python SDK has the same rule as `validate_projected_request_lenient`:
 
 ```go
 // Use lenient validation for old-state baseline lookups

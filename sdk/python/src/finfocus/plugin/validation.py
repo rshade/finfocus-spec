@@ -70,10 +70,10 @@ def validate_actual_request(req: pb.GetActualCostRequest) -> None:
     _require(r.attributes.ByteSize() <= 65536, "resource.attributes", "too large")
 
 
-def validate_projected_request(req: pb.GetProjectedCostRequest) -> None:
+def _projected_request(req, required):
     _require(req is not None, "request")
     _require(req.HasField("resource"), "resource")
-    for name in ("provider", "resource_type", "sku", "region"):
+    for name in required:
         _require(getattr(req.resource, name), "resource." + name)
     for prefix, item in (("", req), ("resource.", req.resource)):
         _require(
@@ -81,6 +81,20 @@ def validate_projected_request(req: pb.GetProjectedCostRequest) -> None:
             prefix + "utilization_percentage",
             "outside [0,1]",
         )
+
+
+def validate_projected_request(req: pb.GetProjectedCostRequest) -> None:
+    """Require provider, resource type, SKU and region, like Go's ValidateProjectedCostRequest."""
+    _projected_request(req, ("provider", "resource_type", "sku", "region"))
+
+
+def validate_projected_request_lenient(req: pb.GetProjectedCostRequest) -> None:
+    """Accept a resource without a SKU or region, like Go's ValidateProjectedCostRequestLenient.
+
+    Use it for resources that have neither, and for sparse old-state properties. The
+    plugin must then report a missing input it needs, never a misleading cost.
+    """
+    _projected_request(req, ("provider", "resource_type"))
 
 
 def validate_actual_response(resp: pb.GetActualCostResponse) -> None:
@@ -257,16 +271,18 @@ def validate(
     request: Message | None = None,
     limit: int = 0,
     metadata: Mapping[str, str] | None = None,
+    lenient: bool = False,
 ) -> None:
     """Use the Go validator for a protobuf record, request or response.
 
     Supply the original request for paired response checks. Unknown record types
-    fail explicitly instead of silently passing.
+    fail explicitly instead of silently passing. lenient=True accepts a
+    GetProjectedCostRequest without a SKU or region; other types have no lenient rule.
     """
     from ._rules import invoke
     from .services import METHODS
 
-    params = {"Limit": limit, "Metadata": dict(metadata or {})}
+    params = {"Limit": limit, "Metadata": dict(metadata or {}), "Lenient": lenient}
     if request is not None:
         method = next((m for m in METHODS.values() if m.output_type == message.DESCRIPTOR), None)
         if method is None or method.input_type != request.DESCRIPTOR:
