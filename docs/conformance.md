@@ -150,13 +150,19 @@ For plugins already managed externally (for example, Docker containers or langua
 ### Spec-Version Check Against Compiled Binaries
 
 Pass `WithManifestSpecVersion` alongside `WithExpectedName` to verify both binary identity and
-`specification.spec_version` end-to-end:
+`specification.spec_version` end-to-end. Read the version from the plugin's own manifest, so that the
+check compares the two values the plugin ships:
 
 ```go
+manifest, err := pluginsdk.LoadManifest("plugin.json")
+if err != nil {
+    t.Fatal(err)
+}
+
 result, err := pluginsdk.RunBinaryConformance(
     pluginsdk.BinaryConfig{BinaryPath: "./my-plugin"},
     pluginsdk.ConformanceLevelStandard,
     pluginsdk.WithExpectedName("my-plugin"),
-    pluginsdk.WithManifestSpecVersion("0.8.4"),
+    pluginsdk.WithManifestSpecVersion(manifest.GetSpecification().GetSpecVersion()),
 )
 ```

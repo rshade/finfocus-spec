@@ -9,27 +9,19 @@ centered around the FinOps Foundation's FOCUS standard.
 
 ## Immediate Focus
 
-*No active items. Next candidate: [#762](https://github.com/rshade/finfocus-spec/issues/762) (`v0.8.4` multi-language
-authoring Stage 1; unblocks #763 and #764).*
+*No active items. Next candidate: [#763](https://github.com/rshade/finfocus-spec/issues/763) (`v0.8.6` TypeScript
+`servePlugin`; #762, which it depends on, is done).*
 
 ---
 
 ## Near-Term Vision
 
-### Milestone v0.8.4
+### Milestone v0.8.6
 
-- [ ] **Black-Box TCP Binary Conformance Runner in `sdk/go/testing`**
-  ([#762](https://github.com/rshade/finfocus-spec/issues/762)) [M] -
-  Stage 1 of multi-language authoring: launch plugin binaries via `PORT=<n>` and run conformance over
-  TCP (`spike-parent: #732`).
 - [ ] **TypeScript `servePlugin` Helper for Plugin Authoring**
   ([#763](https://github.com/rshade/finfocus-spec/issues/763)) [M] -
-  Stage 2 of multi-language authoring: Connect/Node plugin server lifecycle helper certified by `#762`
-  (`spike-parent: #732`).
-- [ ] **Thin Python Plugin Authoring Wedge (`buf` Stubs + `serve()` Handshake)**
-  ([#764](https://github.com/rshade/finfocus-spec/issues/764)) [M] -
-  Stage 3 of multi-language authoring: automated `buf` Python stubs and minimal `serve()` helper
-  certified by `#762` (`spike-parent: #732`).
+  Stage 2 of multi-language authoring: Connect/Node plugin server lifecycle helper certified by the
+  conformance runner from #762 (`spike-parent: #732`).
 - [ ] **Price-Free `OwnershipSourceService.ResolveOwnership` and `AllocationRow.lineage`**
   ([#765](https://github.com/rshade/finfocus-spec/issues/765)) [M] -
   Batch ownership/virtual-tag lookup service and held field 10 (`LineageNode`) on `AllocationRow`
@@ -41,7 +33,7 @@ authoring Stage 1; unblocks #763 and #764).*
 
 ### Proposed Features
 
-#### Milestone v0.8.5
+#### Milestone v0.8.7
 
 - [ ] **Cost and Forecast for an Account, Service, or Workspace Scope**
   ([#724](https://github.com/rshade/finfocus-spec/issues/724)) [L] -
@@ -65,7 +57,7 @@ authoring Stage 1; unblocks #763 and #764).*
   ([#723](https://github.com/rshade/finfocus-spec/issues/723)) (spike) -
   Verdict: GO (Low Priority, Option 2 stable core + opaque preview JSON on
   `SupplementalDatasetService`). Successor: [#768](https://github.com/rshade/finfocus-spec/issues/768)
-  (`v0.8.5`). Dec 2026.
+  (`v0.8.7`). Dec 2026.
 - [x] **Contract and Transport Hygiene Audit**
   ([#728](https://github.com/rshade/finfocus-spec/issues/728)) (spike) -
   Verdict: GO in 2 PRs — deprecate `ObservabilityService` pointing to `/healthz` + `/metrics`,
@@ -76,7 +68,7 @@ authoring Stage 1; unblocks #763 and #764).*
   ([#729](https://github.com/rshade/finfocus-spec/issues/729)) (spike) -
   Verdict: GO (Option A) — dedicated price-free `OwnershipSourceService.ResolveOwnership` +
   `AllocationRow` field 10 (`LineageNode`). Successor:
-  [#765](https://github.com/rshade/finfocus-spec/issues/765) (`v0.8.4`). Dec 2026.
+  [#765](https://github.com/rshade/finfocus-spec/issues/765) (`v0.8.6`). Dec 2026.
 - [x] **AI/GPU/Token Usage and Allocation Generalization**
   ([#730](https://github.com/rshade/finfocus-spec/issues/730)) (spike) -
   Verdict: GO (Option 1 + 2) — `AllocationRow.cost_components`, extensible `UsageRow` GPU/token
@@ -86,14 +78,14 @@ authoring Stage 1; unblocks #763 and #764).*
   ([#731](https://github.com/rshade/finfocus-spec/issues/731)) (spike) -
   Verdict: GO (Option C, phased) — pass-through `UnitCost`/`SciMetric`
   ([#766](https://github.com/rshade/finfocus-spec/issues/766)) and price-free
-  `UnitMetricSourceService` ([#767](https://github.com/rshade/finfocus-spec/issues/767)) (`v0.8.5`).
+  `UnitMetricSourceService` ([#767](https://github.com/rshade/finfocus-spec/issues/767)) (`v0.8.7`).
   Dec 2026.
 - [x] **Multi-Language Plugin Authoring (Python SDK & TypeScript Server)**
   ([#732](https://github.com/rshade/finfocus-spec/issues/732)) (spike) -
   Verdict: GO (staged) — Go TCP conformance runner
-  ([#762](https://github.com/rshade/finfocus-spec/issues/762)), TS `servePlugin`
-  ([#763](https://github.com/rshade/finfocus-spec/issues/763)), and thin Python wedge
-  ([#764](https://github.com/rshade/finfocus-spec/issues/764)) (`v0.8.4`). Dec 2026.
+  ([#762](https://github.com/rshade/finfocus-spec/issues/762)) and Python SDK
+  ([#764](https://github.com/rshade/finfocus-spec/issues/764)) (`v0.8.4`), then TS `servePlugin`
+  ([#763](https://github.com/rshade/finfocus-spec/issues/763)) (`v0.8.6`). Dec 2026.
 - [x] **Stateless CostEvent Contract for Budget and Runaway-Spend Guardrails**
   ([#733](https://github.com/rshade/finfocus-spec/issues/733)) (spike) -
   Verdict: GO (Option A) — read-only cursor-polled `CostEventSourceService.ListCostEvents`.
@@ -120,7 +112,7 @@ authoring Stage 1; unblocks #763 and #764).*
   ([#192](https://github.com/rshade/finfocus-spec/issues/192)) - Closed Jan 2026.
 - [x] **Cross-Language SDKs (Python/TS)**
   ([#196](https://github.com/rshade/finfocus-spec/issues/196)) -
-  TypeScript SDK delivered; Python SDK remains future work.
+  TypeScript SDK delivered, then the Python SDK in [#764](https://github.com/rshade/finfocus-spec/issues/764).
 - [x] **Standardized Recommendation Reasoning** ([#188](https://github.com/rshade/finfocus-spec/issues/188)) -
   Closed Jan 2026.
 - [x] **Validation Bypass Protocol** ([#216](https://github.com/rshade/finfocus-spec/issues/216)) -
@@ -138,6 +130,9 @@ authoring Stage 1; unblocks #763 and #764).*
 
 ### Q4 2026
 
+- [x] #795 `sdk`: Shared rate card format with Go and Python parsers (`v0.8.5`). Merged 2026-12-19. [L]
+- [x] #764 `python-sdk`: Plugin serving, clients, builders, validators, and mocks. Closed 2026-12-18. [M]
+- [x] #762 `testing`: Black-box TCP conformance runner for compiled plugins. Closed 2026-12-18. [M]
 - [x] #761 `proto`: Stateless CostEventSourceService.ListCostEvents for budget guardrails. Closed 2026-12-17. [M]
 - [x] #760 `proto`: Generalize UsageRow and AllocationRow for GPU and token workloads. Closed 2026-12-17. [M]
 - [x] #758 `proto`: Deprecate ObservabilityService, fix doc drift, record v2.0 checklist. Closed 2026-12-17. [S]

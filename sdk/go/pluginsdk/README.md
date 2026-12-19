@@ -2180,8 +2180,13 @@ ignored. A mismatch wraps `ErrSpecVersionMismatch` and quotes both versions. A p
 no plugin info passes without a comparison.
 
 ```go
+manifest, err := pluginsdk.LoadManifest("plugin.json")
+if err != nil {
+    t.Fatal(err)
+}
+
 result, err := pluginsdk.RunConformance(NewMyPlugin(), pluginsdk.ConformanceLevelBasic,
-    pluginsdk.WithManifestSpecVersion("0.8.1"))
+    pluginsdk.WithManifestSpecVersion(manifest.GetSpecification().GetSpecVersion()))
 ```
 
 A test that only loads the manifest compares it with the SDK version the binary was built with:
@@ -2218,7 +2223,8 @@ var result *pluginsdk.ConformanceResult
 var summary pluginsdk.ResultSummary
 var option pluginsdk.ConformanceOption = pluginsdk.WithSampleResource(nil) // nil keeps the default
 var nameOption pluginsdk.ConformanceOption = pluginsdk.WithExpectedName("my-plugin")
-var specOption pluginsdk.ConformanceOption = pluginsdk.WithManifestSpecVersion("0.8.1")
+var specOption pluginsdk.ConformanceOption = pluginsdk.WithManifestSpecVersion(
+    manifest.GetSpecification().GetSpecVersion())
 ```
 
 **Complete Example**:
