@@ -1,0 +1,102 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://spec.finfocus.dev/schemas/rate_card.schema.json",
+  "title": "Rate Card v1",
+  "description": "Field names and descriptions for editors. It does not replace a parser: it cannot find repeated fields, overlapping dates, a mix of lines with and without a region, or a unit that the plugin does not support. See docs/rate-card.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "kind", "name", "currency", "review_due", "rates"],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "The format version. Always 1, without quotes."
+    },
+    "kind": {
+      "const": "catalog",
+      "description": "The kind of card. Always catalog."
+    },
+    "name": {
+      "$ref": "#/$defs/text",
+      "description": "A name for this card. Plugins show it beside prices that come from the card.",
+      "examples": ["gpu-contract-2027"]
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "One ISO 4217 code for every rate in the card.",
+      "examples": ["USD", "EUR"]
+    },
+    "review_due": {
+      "$ref": "#/$defs/date",
+      "description": "Check the rates by this day. From the next day (UTC) the rates still apply, and plugins mark the prices stale."
+    },
+    "rates": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The rate lines. Each gives the final rate for one SKU, plan and unit.",
+      "items": { "$ref": "#/$defs/rate_line" }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "examples": ["2027-06-30"]
+    },
+    "rate_line": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sku", "plan", "unit", "rate"],
+      "properties": {
+        "sku": {
+          "$ref": "#/$defs/text",
+          "description": "What is priced. The plugin's documentation says which identifier to use."
+        },
+        "plan": {
+          "$ref": "#/$defs/text",
+          "description": "How it is bought or tiered, in the plugin's words.",
+          "examples": ["on-demand", "reserved", "gold"]
+        },
+        "unit": {
+          "$ref": "#/$defs/text",
+          "description": "What the rate is for. The plugin's documentation lists the units it supports. GB is 10^9 bytes and GiB is 2^30 bytes.",
+          "examples": [
+            "instance-hour",
+            "gpu-hour",
+            "vcpu-hour",
+            "gib-hour",
+            "gib-month",
+            "gb-month",
+            "gib",
+            "ip-hour",
+            "ip-month",
+            "thousand-requests"
+          ]
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The final price of one unit, as a plain decimal without quotes. Zero means free.",
+          "examples": [0.04]
+        },
+        "region": {
+          "$ref": "#/$defs/text",
+          "description": "The region this rate is for. For one SKU, plan and unit, give a region on every line or on none."
+        },
+        "effective_from": {
+          "$ref": "#/$defs/date",
+          "description": "The first day the rate applies, from 00:00 UTC."
+        },
+        "effective_until": {
+          "$ref": "#/$defs/date",
+          "description": "The first day the rate no longer applies, from 00:00 UTC."
+        }
+      }
+    }
+  }
+}

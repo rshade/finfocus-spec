@@ -61,16 +61,19 @@ finfocus-spec/
 │  ├─ vulnerability.proto         # Vulnerability source (CVSS v3 band counts)
 │  └─ policy_source.proto         # Policy source (rule outcomes per resource)
 ├─ schemas/                       # JSON schema validation
-│  └─ pricing_spec.schema.json    # Comprehensive pricing schema (44+ billing modes)
+│  ├─ pricing_spec.schema.json    # Comprehensive pricing schema (44+ billing modes)
+│  └─ rate_card.schema.json       # Rate card fields, for editors
 ├─ sdk/go/                        # Production Go SDK
 │  ├─ proto/                      # Generated protobuf bindings (auto-generated)
 │  ├─ pluginsdk/                  # Plugin development SDK with Serve(), logging, metrics
 │  │  └─ mapping/                 # Property extraction helpers (AWS, Azure, GCP)
 │  ├─ pricing/                    # Domain types, billing modes, and validation
 │  ├─ currency/                   # ISO 4217 currency validation (180+ currencies)
+│  ├─ ratecard/                   # Strict parser for rate cards that users write
 │  ├─ registry/                   # Plugin registry domain types (8 enum types)
 │  └─ testing/                    # Complete testing framework with conformance
 ├─ examples/                      # Cross-vendor examples
+│  ├─ rate-cards/                 # Example rate cards
 │  ├─ specs/                      # 9 comprehensive pricing examples
 │  └─ requests/                   # Sample gRPC request payloads
 ├─ docs/                          # Comprehensive documentation
@@ -103,6 +106,8 @@ finfocus-spec/
   reports which of its own rules each resource passes or fails
 - **[Cost Event Source](docs/cost-event-source.md)**: CostEventSourceService (ListCostEvents), a stateless,
   cursor-polled feed of normalized budget, spike, anomaly, and commitment-expiry events
+- **[Rate Cards](docs/rate-card.md)**: one strict file format for prices that users write, with a Go parser in
+  [sdk/go/ratecard](sdk/go/ratecard/) and shared test cases for parsers in other languages
 - **[JSON Schema](schemas/pricing_spec.schema.json)**: Comprehensive validation supporting all major cloud providers
 - **[Python plugin SDK](sdk/python/)** supports serving, cost builders, validation, and loopback tests.
 - **[Go SDK](sdk/go/)**: Production-ready SDK with automatic protobuf generation
