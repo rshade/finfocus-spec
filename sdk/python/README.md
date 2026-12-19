@@ -56,6 +56,49 @@ The plugin must then report a missing input it needs instead of returning a misl
 The package ships `py.typed`, and its public API is fully annotated, so plugins can type-check
 under `mypy --strict`. Install `types-grpcio` and `types-protobuf` alongside mypy.
 
+## Read a rate card
+
+A [rate card](../../docs/rate-card.md) is a price list that a user writes. `finfocus.ratecard`
+checks it strictly and looks up one exact rate. It calculates no prices: your plugin does that.
+
+```python
+from datetime import date
+
+from finfocus import ratecard
+
+contract = """
+version: 1
+kind: catalog
+name: example-contract
+currency: USD
+review_due: 2027-06-30
+rates:
+  - { sku: gpu-a, plan: reserved, unit: gpu-hour, rate: 1.10 }
+"""
+card = ratecard.parse(
+    contract, units=[ratecard.UNIT_GPU_HOUR], plans=["on-demand", "reserved"]
+)  # raises CardError, which names the field and the line to fix
+
+on = date(2027, 3, 1)
+try:
+    line = card.lookup(sku="gpu-a", plan="reserved", unit=ratecard.UNIT_GPU_HOUR, on=on)
+except ratecard.RateLookupError as error:
+    print("no price:", error)  # never report zero, and never try another key
+else:
+    monthly = line.rate * 730  # the protocol's month for hourly prices
+    print(f"{monthly:.2f} {card.currency} a month from {card.name}, stale: {card.is_stale(on)}")
+```
+
+- Read [what your plugin must do](../../docs/rate-card.md#what-your-plugin-must-do) before you
+  report a price.
+- `rate` is a `Decimal` with every digit in the card. Decimal arithmetic rounds to 28 digits by
+  default. Convert to a float only when you fill in a response.
+- `NoRateError` and `RegionRequiredError` are the two kinds of `RateLookupError`. Report no price
+  for either one. A `ValueError` or `TypeError` that isn't a `CardError` is a bug in the plugin.
+- `on` is a date, or a datetime with a time zone, which is converted to its UTC day. Check that a
+  protobuf timestamp is set before you convert it: an unset one becomes 1970-01-01.
+- The module doesn't import gRPC or start the Go rules executable.
+
 ## Build and validate records
 
 Use `builders.request` and `builders.response` for any RPC, or construct generated messages
@@ -197,6 +240,7 @@ pricing, manifests, plan changes, pagination, lifecycle merges, policy packing, 
 | FOCUS and recommendations | `FocusRecordBuilder`, `recommendation`, `domain.recommendation_summary` |
 | Policy, parsing and scoring | `domain.pack_policy`, `unpack_policy`, `map_plan_change`, `builders.parse_limits`, `scorer_limits` |
 | Supplemental, licensing and events | `domain.paginate` on already filtered, ordered records, `merge_support_lifecycle` |
+| Rate cards | `finfocus.ratecard`: `parse`, `Card.lookup`, `Card.is_stale`, checked by the same [shared cases](../go/ratecard/testdata/cases.json) as Go |
 | Registry and pricing | `domain.validate_manifest`, `advertises_resource`, `currency`, `providers`, `billing_modes`, `apply_growth`, `monthly_hours` |
 | Serialization | `domain.jsonld` and `ndjson` with Go privacy defaults for all seven record types |
 

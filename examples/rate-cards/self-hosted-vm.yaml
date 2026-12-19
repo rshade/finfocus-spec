@@ -1,0 +1,17 @@
+# yaml-language-server: $schema=../../schemas/rate_card.schema.json
+#
+# Internal rates for virtual machines on your own hosts. Every name and rate here is made up: replace them with your
+# own. The SKU is a host or a datastore, and the plan is a service tier.
+version: 1
+kind: catalog
+name: example-vm-rates
+currency: USD
+review_due: 2027-06-30
+rates:
+  - { sku: host-a, plan: standard, unit: vcpu-hour, rate: 1.00 }
+  - { sku: host-a, plan: standard, unit: gib-hour, rate: 1.00 }
+  - { sku: host-a, plan: gold, unit: vcpu-hour, rate: 1.00 }
+  - { sku: host-a, plan: gold, unit: gib-hour, rate: 1.00 }
+
+  # Leave a line out when you don't know a price. A rate of 0 means free.
+  - { sku: fast-ssd, plan: standard, unit: gib-month, rate: 1.00 }

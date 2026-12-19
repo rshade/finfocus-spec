@@ -66,6 +66,10 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 630-rate-card-format adds `sdk/go/ratecard` and Python's `finfocus.ratecard` (strict rate card parsers and
+  exact lookup, no price calculation), `testdata/cases.json` as the contract for parsers in every language,
+  `schemas/rate_card.schema.json` for editors, `examples/rate-cards/` and `docs/rate-card.md`. No proto change.
+
 - 629-blackbox-conformance adds the black-box TCP and compiled-binary conformance runner in
   `sdk/go/testing`: `NewTestHarnessWithConn`, `ConformanceSuite.RunConn`/`RunCategoryConn`,
   `RunConformanceWithConn`, `RunConformanceOnAddress*`, `DialTCP`, `ParsePortAnnouncement`,

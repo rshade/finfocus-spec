@@ -14,7 +14,7 @@
 - `proto/finfocus/v1/` - 13 services with 38 RPCs, including 15 on `CostSourceService` in `costsource.proto`
 - `sdk/go/proto/finfocus/v1/` - generated Go code, package `pbc` (never edit)
 - `sdk/go/pluginsdk` (Serve, builders, validators, client), `sdk/go/testing` (conformance, harnesses,
-  mocks, shared rules; cannot import `pluginsdk`), `pricing`, `registry`, `currency`, `jsonld`, `internal`
+  mocks, shared rules; cannot import `pluginsdk`), `pricing`, `ratecard`, `registry`, `currency`, `jsonld`, `internal`
 - `sdk/typescript/` - TypeScript SDK workspaces; `schemas/` and `examples/` - JSON schemas and examples
 - Detailed per-feature patterns are in CLAUDE.md
 
@@ -51,6 +51,10 @@
 - Stateless contracts and SDK helpers; the only file I/O is the optional log file and plugin manifests
 
 ## Recent Changes
+
+- 630-rate-card-format adds `sdk/go/ratecard` and Python's `finfocus.ratecard` (strict rate card parsers and
+  exact lookup, no price calculation), `testdata/cases.json` as the contract for parsers in every language,
+  `schemas/rate_card.schema.json` for editors, `examples/rate-cards/` and `docs/rate-card.md`. No proto change.
 
 - 629-blackbox-conformance adds the black-box TCP and compiled-binary conformance runner in
   `sdk/go/testing`: `NewTestHarnessWithConn`, `ConformanceSuite.RunConn`/`RunCategoryConn`,

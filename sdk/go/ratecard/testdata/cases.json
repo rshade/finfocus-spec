@@ -1,0 +1,3923 @@
+{
+  "format_version": 1,
+  "cases": [
+    {
+      "name": "smallest valid card",
+      "rules": [
+        "FR-001",
+        "FR-002",
+        "FR-015"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "name": "gpu cloud card",
+      "rules": [
+        "FR-001",
+        "FR-002",
+        "FR-006",
+        "FR-015"
+      ],
+      "vocabulary": {
+        "units": [
+          "instance-hour",
+          "gb-month"
+        ],
+        "plans": [
+          "on_demand",
+          "reserved"
+        ],
+        "skus": [
+          "node-8x",
+          "object-hot"
+        ]
+      },
+      "card": "# A contract with a price that ends.\nversion: 1\nkind: catalog\nname: gpu-contract\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: node-8x, plan: on_demand, unit: instance-hour, rate: 40.00 }\n  - { sku: node-8x, plan: reserved, unit: instance-hour, rate: 28.50, effective_until: 2028-01-01 }\n\n  - sku: object-hot      # block style\n    plan: on_demand\n    unit: gb-month\n    rate: 0.06\n",
+      "lookups": [
+        {
+          "sku": "node-8x",
+          "plan": "on_demand",
+          "unit": "instance-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "40.00",
+          "line": 8
+        },
+        {
+          "sku": "node-8x",
+          "plan": "reserved",
+          "unit": "instance-hour",
+          "region": "",
+          "on": "2027-12-31",
+          "rate": "28.50",
+          "line": 9
+        },
+        {
+          "sku": "node-8x",
+          "plan": "reserved",
+          "unit": "instance-hour",
+          "region": "",
+          "on": "2028-01-01",
+          "error": "no_rate"
+        },
+        {
+          "sku": "object-hot",
+          "plan": "on_demand",
+          "unit": "gb-month",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "0.06",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "name": "card with regions",
+      "rules": [
+        "FR-002",
+        "FR-006",
+        "FR-011",
+        "FR-015",
+        "FR-017"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ],
+        "regions": [
+          "north-1",
+          "south-1",
+          "west-1"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 3.20, region: north-1 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 3.80, region: south-1 }\n  - { sku: disk, plan: on-demand, unit: gib-month, rate: 0.08 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "north-1",
+          "on": "2027-01-01",
+          "rate": "3.20",
+          "line": 7
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "south-1",
+          "on": "2027-01-01",
+          "rate": "3.80",
+          "line": 8
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "west-1",
+          "on": "2027-01-01",
+          "error": "no_rate"
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "error": "region_required"
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "North-1",
+          "on": "2027-01-01",
+          "error": "no_rate"
+        },
+        {
+          "sku": "disk",
+          "plan": "on-demand",
+          "unit": "gib-month",
+          "region": "north-1",
+          "on": "2027-01-01",
+          "rate": "0.08",
+          "line": 9
+        },
+        {
+          "sku": "disk",
+          "plan": "on-demand",
+          "unit": "gib-month",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "0.08",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "name": "self-hosted card with names the user invents",
+      "rules": [
+        "FR-006",
+        "FR-015"
+      ],
+      "vocabulary": {
+        "units": [
+          "vcpu-hour",
+          "gib-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: host-2, plan: gold, unit: vcpu-hour, rate: 0.06 }\n  - { sku: host-2, plan: gold, unit: gib-hour, rate: 0.0075 }\n  - { sku: fast-ssd, plan: standard, unit: gib-month, rate: 0.10 }\n",
+      "lookups": [
+        {
+          "sku": "host-2",
+          "plan": "gold",
+          "unit": "vcpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "0.06",
+          "line": 7
+        },
+        {
+          "sku": "host-2",
+          "plan": "gold",
+          "unit": "gib-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "0.0075",
+          "line": 8
+        },
+        {
+          "sku": "fast-ssd",
+          "plan": "standard",
+          "unit": "gib-month",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "0.10",
+          "line": 9
+        },
+        {
+          "sku": "host-9",
+          "plan": "gold",
+          "unit": "vcpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "error": "no_rate"
+        },
+        {
+          "sku": "host-2",
+          "plan": "glod",
+          "unit": "vcpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "error": "no_rate"
+        }
+      ]
+    },
+    {
+      "name": "unit that is not a standard one",
+      "rules": [
+        "FR-006"
+      ],
+      "vocabulary": {
+        "units": [
+          "credit"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: credit, rate: 1.00 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "credit",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "name": "Windows line endings",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\r\nkind: catalog\r\nname: sample\r\ncurrency: USD\r\nreview_due: 2027-06-30\r\nrates:\r\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\r\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "name": "byte order mark",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "\ufeffversion: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "name": "document start and end markers",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "---\nversion: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n...\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "name": "JSON card",
+      "rules": [
+        "FR-014",
+        "FR-018"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "{\"version\": 1, \"kind\": \"catalog\", \"name\": \"sample\", \"currency\": \"USD\", \"review_due\": \"2027-06-30\",\n \"rates\": [\n  {\"sku\": \"gpu-a\", \"plan\": \"on-demand\", \"unit\": \"gpu-hour\", \"rate\": 0.123456789012345678}\n ]}\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "0.123456789012345678",
+          "line": 3
+        }
+      ]
+    },
+    {
+      "name": "quoted text that looks like another type",
+      "rules": [
+        "FR-009",
+        "FR-016"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: \"00123\", plan: on-demand, unit: gpu-hour, rate: 1.00, region: \"no\" }\n",
+      "lookups": [
+        {
+          "sku": "00123",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "no",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        },
+        {
+          "sku": "123",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "no",
+          "on": "2027-01-01",
+          "error": "no_rate"
+        }
+      ]
+    },
+    {
+      "name": "text with spaces, punctuation and other scripts inside",
+      "rules": [
+        "FR-009"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu a/b:c#d, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: caf\u00e9, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "lookups": [
+        {
+          "sku": "gpu a/b:c#d",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        },
+        {
+          "sku": "caf\u00e9",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "name": "quoted dates",
+      "rules": [
+        "FR-008"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: \"2027-06-30\"\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: \"2027-01-01\" }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "name": "earliest and latest dates",
+      "rules": [
+        "FR-008"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 9999-12-31\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 0001-01-01, effective_until: 9999-12-31 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "0001-01-02",
+          "rate": "1.00",
+          "line": 7
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "9999-12-30",
+          "rate": "1.00",
+          "line": 7
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "9999-12-31",
+          "error": "no_rate"
+        }
+      ]
+    },
+    {
+      "name": "leap day",
+      "rules": [
+        "FR-008"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2028-02-29 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2028-02-28",
+          "error": "no_rate"
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2028-02-29",
+          "rate": "1.00",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "name": "zero is a real price",
+      "rules": [
+        "FR-007",
+        "FR-015"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 0 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 0.00 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "0",
+          "line": 7
+        },
+        {
+          "sku": "gpu-b",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "0.00",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "name": "longest rates keep every digit",
+      "rules": [
+        "FR-007",
+        "FR-018"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 999999999999.999999999999999999 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 0.000000000000000001 }\n  - { sku: gpu-c, plan: on-demand, unit: gpu-hour, rate: 1.10 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "999999999999.999999999999999999",
+          "line": 7
+        },
+        {
+          "sku": "gpu-b",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "0.000000000000000001",
+          "line": 8
+        },
+        {
+          "sku": "gpu-c",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.10",
+          "line": 9
+        }
+      ]
+    },
+    {
+      "name": "card at the size limit",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n# ",
+      "pad_to_bytes": 1048576,
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "name": "rate changes on a date",
+      "rules": [
+        "FR-002",
+        "FR-012",
+        "FR-015"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.50, effective_until: 2027-07-01 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.80, effective_from: 2027-07-01 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-06-30",
+          "rate": "1.50",
+          "line": 7
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-07-01",
+          "rate": "1.80",
+          "line": 8
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2030-01-01",
+          "rate": "1.80",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "name": "lines out of date order",
+      "rules": [
+        "FR-012",
+        "FR-015"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.80, effective_from: 2027-07-01 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.50, effective_until: 2027-07-01 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-06-30",
+          "rate": "1.50",
+          "line": 8
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-07-01",
+          "rate": "1.80",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "name": "before the first day, in a gap, and after the last day",
+      "rules": [
+        "FR-002",
+        "FR-015"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.50, effective_from: 2027-02-01, effective_until: 2027-03-01 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.80, effective_from: 2027-04-01, effective_until: 2027-05-01 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-31",
+          "error": "no_rate"
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-02-28",
+          "rate": "1.50",
+          "line": 7
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-03-01",
+          "error": "no_rate"
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-03-31",
+          "error": "no_rate"
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-04-30",
+          "rate": "1.80",
+          "line": 8
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-05-01",
+          "error": "no_rate"
+        }
+      ]
+    },
+    {
+      "name": "a line without a region applies everywhere",
+      "rules": [
+        "FR-016"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "north-1",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "anywhere",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        }
+      ]
+    },
+    {
+      "name": "a change in one region does not affect another",
+      "rules": [
+        "FR-011",
+        "FR-012",
+        "FR-015"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 3.20, region: north-1, effective_until: 2027-07-01 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 3.80, region: south-1 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 3.40, region: north-1, effective_from: 2027-07-01 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "north-1",
+          "on": "2027-06-30",
+          "rate": "3.20",
+          "line": 7
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "north-1",
+          "on": "2027-07-01",
+          "rate": "3.40",
+          "line": 9
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "south-1",
+          "on": "2027-07-01",
+          "rate": "3.80",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "name": "region is required even when no line is in force",
+      "rules": [
+        "FR-017"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, region: north-1, effective_until: 2027-01-01 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-02-01",
+          "error": "region_required"
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "north-1",
+          "on": "2027-02-01",
+          "error": "no_rate"
+        }
+      ]
+    },
+    {
+      "name": "each part of a lookup must match",
+      "rules": [
+        "FR-015"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-b",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "error": "no_rate"
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "spot",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "error": "no_rate"
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gib-month",
+          "region": "",
+          "on": "2027-01-01",
+          "error": "no_rate"
+        },
+        {
+          "sku": "GPU-A",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "error": "no_rate"
+        },
+        {
+          "sku": "gpu-a",
+          "plan": "On-Demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "error": "no_rate"
+        }
+      ]
+    },
+    {
+      "name": "names that run together stay separate",
+      "rules": [
+        "FR-015"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: a b, plan: c, unit: gpu-hour, rate: 1.00 }\n  - { sku: a, plan: b c, unit: gpu-hour, rate: 2.00 }\n",
+      "lookups": [
+        {
+          "sku": "a b",
+          "plan": "c",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "1.00",
+          "line": 7
+        },
+        {
+          "sku": "a",
+          "plan": "b c",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-01-01",
+          "rate": "2.00",
+          "line": 8
+        }
+      ]
+    },
+    {
+      "name": "stale from the day after the review date",
+      "rules": [
+        "FR-019"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "lookups": [
+        {
+          "sku": "gpu-a",
+          "plan": "on-demand",
+          "unit": "gpu-hour",
+          "region": "",
+          "on": "2027-07-01",
+          "rate": "1.00",
+          "line": 7
+        }
+      ],
+      "stale": [
+        {
+          "on": "2027-06-29",
+          "stale": false
+        },
+        {
+          "on": "2027-06-30",
+          "stale": false
+        },
+        {
+          "on": "2027-07-01",
+          "stale": true
+        }
+      ]
+    },
+    {
+      "name": "rate 010",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 010\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 0_10",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 0_10\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 1_50",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1_50\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 0o10",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 0o10\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 0b10",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 0b10\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 0x10",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 0x10\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 1:30",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1:30\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 4e-2",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 4e-2\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate +1.00",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: +1.00\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate -1",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: -1\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate -0",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: -0\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate .5",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: .5\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 1.",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 00.10",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 00.10\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate .inf",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: .inf\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate .nan",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: .nan\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate true",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: true\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate ~",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: ~\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate null",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: null\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate left empty",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate:\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate \"1.00\"",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: \"1.00\"\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate '1.00'",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: '1.00'\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 1234567890123",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1234567890123\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 0.1234567890123456789",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 0.1234567890123456789\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate 1 000",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1 000\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate \uff11",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: \uff11\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate [1.00]",
+      "rules": [
+        "FR-007",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: [1.00]\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "rate in a block",
+      "rules": [
+        "FR-007"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: |-\n      1.00\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "JSON rate in quotes",
+      "rules": [
+        "FR-007",
+        "FR-014"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "{\"version\": 1, \"kind\": \"catalog\", \"name\": \"sample\", \"currency\": \"USD\", \"review_due\": \"2027-06-30\",\n \"rates\": [\n  {\"sku\": \"gpu-a\", \"plan\": \"on-demand\", \"unit\": \"gpu-hour\", \"rate\": \"1.00\"}\n ]}\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "start date 2027-1-1",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2027-1-1 }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "start date 2027-02-30",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2027-02-30 }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "start date 2027-02-29",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2027-02-29 }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "start date 2027-04-01T00:00:00Z",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: \"2027-04-01T00:00:00Z\" }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "start date 2027-04-01 00:00",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: \"2027-04-01 00:00\" }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "start date 0000-01-01",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 0000-01-01 }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "start date 01-04-2027",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 01-04-2027 }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "start date 20270401",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 20270401 }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "start date 12027-04-01",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 12027-04-01 }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "start date ~",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: ~ }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "start date tomorrow",
+      "rules": [
+        "FR-008",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: tomorrow }\n",
+      "error": {
+        "path": "rates[1].effective_from",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "end date that is not a day",
+      "rules": [
+        "FR-008"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_until: 2027-13-01 }\n",
+      "error": {
+        "path": "rates[0].effective_until",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "review date with a time",
+      "rules": [
+        "FR-008"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30T00:00:00Z\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "review_due",
+        "lines": [
+          5
+        ]
+      }
+    },
+    {
+      "name": "text empty",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: \"\"\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text with a leading space",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: \" north\"\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text with a trailing space",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: \"north \"\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text with a trailing no-break space",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: \"north\\u00a0\"\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text with a control character",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: \"nor\\u0007th\"\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text with a line break",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: \"nor\\nth\"\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text with a C1 control character",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: \"nor\\u0086th\"\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text no",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: no\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text Off",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: Off\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text y",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: y\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text n",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: n\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text Yes",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: Yes\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text on",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: on\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text starting with a letter outside A to Z",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: \u00e9lan\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text true",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: true\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text false",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: false\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text NULL",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: NULL\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text tilde",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: ~\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text left empty",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region:\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text 00123",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: 00123\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text 1:30",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: 1:30\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text starting with a digit",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: 4north\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text date",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: 2027-01-01\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text list",
+      "rules": [
+        "FR-009",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    region: [north]\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "text in a block",
+      "rules": [
+        "FR-009"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: |-\n      gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n",
+      "error": {
+        "path": "rates[0].sku",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "text in a folded block",
+      "rules": [
+        "FR-009"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: >-\n  sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "name",
+        "lines": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "name that is a number",
+      "rules": [
+        "FR-009"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: 2027\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "name",
+        "lines": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "currency usd",
+      "rules": [
+        "FR-001",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: usd\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "currency",
+        "lines": [
+          4
+        ]
+      }
+    },
+    {
+      "name": "currency US",
+      "rules": [
+        "FR-001",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: US\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "currency",
+        "lines": [
+          4
+        ]
+      }
+    },
+    {
+      "name": "currency ZZZ",
+      "rules": [
+        "FR-001",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: ZZZ\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "currency",
+        "lines": [
+          4
+        ]
+      }
+    },
+    {
+      "name": "currency USDT",
+      "rules": [
+        "FR-001",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USDT\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "currency",
+        "lines": [
+          4
+        ]
+      }
+    },
+    {
+      "name": "currency \"US \"",
+      "rules": [
+        "FR-001",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: \"US \"\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "currency",
+        "lines": [
+          4
+        ]
+      }
+    },
+    {
+      "name": "missing version",
+      "rules": [
+        "FR-001",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "kind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "version",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "missing kind",
+      "rules": [
+        "FR-001",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "kind",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "missing name",
+      "rules": [
+        "FR-001",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "name",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "missing currency",
+      "rules": [
+        "FR-001",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "currency",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "missing review_due",
+      "rules": [
+        "FR-001",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "review_due",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "missing rates",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\n",
+      "error": {
+        "path": "rates",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "missing sku in a rate line",
+      "rules": [
+        "FR-002",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n",
+      "error": {
+        "path": "rates[1].sku",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "missing plan in a rate line",
+      "rules": [
+        "FR-002",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - sku: gpu-a\n    unit: gpu-hour\n    rate: 1.00\n",
+      "error": {
+        "path": "rates[1].plan",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "missing unit in a rate line",
+      "rules": [
+        "FR-002",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - sku: gpu-a\n    plan: on-demand\n    rate: 1.00\n",
+      "error": {
+        "path": "rates[1].unit",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "missing rate in a rate line",
+      "rules": [
+        "FR-002",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n",
+      "error": {
+        "path": "rates[1].rate",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "missing field reports where a flow mapping starts",
+      "rules": [
+        "FR-002",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a,\n      plan: on-demand,\n      unit: gpu-hour }\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "wrong value reports the line of its key",
+      "rules": [
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate:\n      1,00\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          10
+        ]
+      }
+    },
+    {
+      "name": "unknown field",
+      "rules": [
+        "FR-010",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "owner: team\nversion: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "owner",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "unknown field in a rate line",
+      "rules": [
+        "FR-010",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 1.00\n    discount: 0.10\n",
+      "error": {
+        "path": "rates[0].discount",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "field name in another case",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, Region: north-1 }\n",
+      "error": {
+        "path": "rates[0].Region",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "field name that is empty",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, \"\": north-1 }\n",
+      "error": {
+        "path": "rates[0].",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "repeated field",
+      "rules": [
+        "FR-010",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\ncurrency: EUR\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "currency",
+        "lines": [
+          6
+        ]
+      }
+    },
+    {
+      "name": "repeated field in a rate line",
+      "rules": [
+        "FR-010",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - sku: gpu-a\n    plan: on-demand\n    unit: gpu-hour\n    rate: 5.00\n    rate: 1.00\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          11
+        ]
+      }
+    },
+    {
+      "name": "repeated field in JSON",
+      "rules": [
+        "FR-010",
+        "FR-014"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "{\"version\": 1, \"kind\": \"catalog\", \"name\": \"sample\", \"currency\": \"USD\", \"review_due\": \"2027-06-30\",\n \"rates\": [\n  {\"sku\": \"gpu-a\", \"plan\": \"on-demand\", \"unit\": \"gpu-hour\", \"rate\": 5.00, \"rate\": 1.00}\n ]}\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "repeated field, once in quotes",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, \"rate\": 5.00 }\n",
+      "error": {
+        "path": "rates[0].rate",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "no rate lines",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates: []\n",
+      "error": {
+        "path": "rates",
+        "lines": [
+          6
+        ]
+      }
+    },
+    {
+      "name": "rates left empty",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n",
+      "error": {
+        "path": "rates",
+        "lines": [
+          6
+        ]
+      }
+    },
+    {
+      "name": "rates is a mapping",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  gpu-a: 1.00\n",
+      "error": {
+        "path": "rates",
+        "lines": [
+          6
+        ]
+      }
+    },
+    {
+      "name": "rate line is text",
+      "rules": [
+        "FR-002",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - gpu-b\n",
+      "error": {
+        "path": "rates[1]",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "rate line left empty",
+      "rules": [
+        "FR-002"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - ~\n",
+      "error": {
+        "path": "rates[1]",
+        "lines": [
+          8
+        ]
+      }
+    },
+    {
+      "name": "anchor",
+      "rules": [
+        "FR-010",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: &r 1.00 }\n",
+      "error": {
+        "path": "",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "anchor on a field name",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\n&n name: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "",
+        "lines": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "anchor and alias",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: &r 1.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: *r }\n",
+      "error": {
+        "path": "",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "merge key",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, <<: { region: north-1 } }\n",
+      "error": {
+        "path": "rates[0].<<",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "explicit text tag",
+      "rules": [
+        "FR-010",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, region: !!str north-1 }\n",
+      "error": {
+        "path": "",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "explicit number tag",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: !!float 1.00 }\n",
+      "error": {
+        "path": "",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "custom tag",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: !env NAME\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "",
+        "lines": [
+          3
+        ]
+      }
+    },
+    {
+      "name": "tag on a list",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates: !!seq\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "",
+        "lines": [
+          6
+        ]
+      }
+    },
+    {
+      "name": "hidden line break in text",
+      "rules": [
+        "FR-009",
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: \"gpu\u0085a\", plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "byte order mark inside the card",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n\ufeff  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "byte order mark inside text",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: \"gpu\ufeffa\", plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "hidden line break that ends a comment",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_until: 2027-04-01 }\n  # was:\u2028  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 9.00, effective_from: 2027-04-01 }\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "hidden paragraph break",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: \"gpu\u2029a\", plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "second document",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n---\nversion: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "second document that is empty",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n---\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "empty card",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "card with only a comment",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "# nothing here\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "card that is a list",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "- version: 1\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "card that is text",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "catalog\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "text that is not YAML",
+      "rules": [
+        "FR-001"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a\n",
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "card over the size limit",
+      "rules": [
+        "FR-010"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n# ",
+      "pad_to_bytes": 1048577,
+      "error": {
+        "path": ""
+      }
+    },
+    {
+      "name": "newer version",
+      "rules": [
+        "FR-005",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 2\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "version",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "version \"1\"",
+      "rules": [
+        "FR-001",
+        "FR-005"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: \"1\"\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "version",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "version 01",
+      "rules": [
+        "FR-001",
+        "FR-005"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 01\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "version",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "version 1.0",
+      "rules": [
+        "FR-001",
+        "FR-005"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1.0\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "version",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "version 0",
+      "rules": [
+        "FR-001",
+        "FR-005"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 0\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "version",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "version v1",
+      "rules": [
+        "FR-001",
+        "FR-005"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: v1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "version",
+        "lines": [
+          1
+        ]
+      }
+    },
+    {
+      "name": "newer version with fields this version does not know",
+      "rules": [
+        "FR-005"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "terms: net-30\nversion: 2\nkind: catalog\nlines: []\n",
+      "error": {
+        "path": "version",
+        "lines": [
+          2
+        ]
+      }
+    },
+    {
+      "name": "another kind with its own fields",
+      "rules": [
+        "FR-005"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "compute:\n  hosts: {}\nversion: 1\nkind: capacity\n",
+      "error": {
+        "path": "kind",
+        "lines": [
+          4
+        ]
+      }
+    },
+    {
+      "name": "unit the plugin does not support",
+      "rules": [
+        "FR-004",
+        "FR-006",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-huor, rate: 1.00 }\n",
+      "error": {
+        "path": "rates[0].unit",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "standard unit the plugin does not support",
+      "rules": [
+        "FR-004",
+        "FR-006"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: ip-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "rates[0].unit",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "unit in another case",
+      "rules": [
+        "FR-006",
+        "FR-009"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: GPU-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "rates[0].unit",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "plan the plugin does not know",
+      "rules": [
+        "FR-006"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour"
+        ],
+        "plans": [
+          "on-demand"
+        ],
+        "skus": [
+          "gpu-a"
+        ],
+        "regions": [
+          "north-1"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demnd, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "rates[0].plan",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "SKU the plugin does not know",
+      "rules": [
+        "FR-006"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour"
+        ],
+        "plans": [
+          "on-demand"
+        ],
+        "skus": [
+          "gpu-a"
+        ],
+        "regions": [
+          "north-1"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-z, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n",
+      "error": {
+        "path": "rates[0].sku",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "region the plugin does not know",
+      "rules": [
+        "FR-006"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour"
+        ],
+        "plans": [
+          "on-demand"
+        ],
+        "skus": [
+          "gpu-a"
+        ],
+        "regions": [
+          "north-1"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, region: nroth-1 }\n",
+      "error": {
+        "path": "rates[0].region",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "region on the second line only",
+      "rules": [
+        "FR-011",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 6.00, region: north-1 }\n",
+      "error": {
+        "path": "rates[1].region",
+        "lines": [
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "name": "region on the first line only",
+      "rules": [
+        "FR-011",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 2.10, region: north-1 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 6.50, effective_from: 2027-04-01 }\n",
+      "error": {
+        "path": "rates[2].region",
+        "lines": [
+          7,
+          9
+        ]
+      }
+    },
+    {
+      "name": "region mix across dates that do not overlap",
+      "rules": [
+        "FR-011"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, region: north-1, effective_until: 2027-04-01 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2027-04-01 }\n",
+      "error": {
+        "path": "rates[1].region",
+        "lines": [
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "name": "two open-ended lines",
+      "rules": [
+        "FR-012",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 2.00 }\n  - { sku: gpu-b, plan: on-demand, unit: gpu-hour, rate: 1.00 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 3.00 }\n",
+      "error": {
+        "path": "rates[2]",
+        "lines": [
+          7,
+          9
+        ]
+      }
+    },
+    {
+      "name": "new rate without an end to the old one",
+      "rules": [
+        "FR-012",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 2.00 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 3.00, effective_from: 2027-04-01 }\n",
+      "error": {
+        "path": "rates[1]",
+        "lines": [
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "name": "overlap of one day",
+      "rules": [
+        "FR-012"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_until: 2027-04-02 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2027-04-01 }\n",
+      "error": {
+        "path": "rates[1]",
+        "lines": [
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "name": "overlap with the later dates first",
+      "rules": [
+        "FR-012",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2027-04-01 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_until: 2027-05-01 }\n",
+      "error": {
+        "path": "rates[1]",
+        "lines": [
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "name": "one period inside another",
+      "rules": [
+        "FR-012"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2027-01-01, effective_until: 2028-01-01 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2027-04-01, effective_until: 2027-05-01 }\n",
+      "error": {
+        "path": "rates[1]",
+        "lines": [
+          7,
+          8
+        ]
+      }
+    },
+    {
+      "name": "overlap in one region",
+      "rules": [
+        "FR-012"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, region: north-1 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, region: south-1 }\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, region: north-1 }\n",
+      "error": {
+        "path": "rates[2]",
+        "lines": [
+          7,
+          9
+        ]
+      }
+    },
+    {
+      "name": "overlap in a card written on one line",
+      "rules": [
+        "FR-012",
+        "FR-014"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "{\"version\":1,\"kind\":\"catalog\",\"name\":\"sample\",\"currency\":\"USD\",\"review_due\":\"2027-06-30\",\"rates\":[{\"sku\":\"gpu-a\",\"plan\":\"spot\",\"unit\":\"gpu-hour\",\"rate\":1},{\"sku\":\"gpu-a\",\"plan\":\"spot\",\"unit\":\"gpu-hour\",\"rate\":2},{\"sku\":\"gpu-b\",\"plan\":\"spot\",\"unit\":\"gpu-hour\",\"rate\":3}]}",
+      "error": {
+        "path": "rates[1]",
+        "lines": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "region mix in a card written on one line",
+      "rules": [
+        "FR-011",
+        "FR-014"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "{\"version\":1,\"kind\":\"catalog\",\"name\":\"sample\",\"currency\":\"USD\",\"review_due\":\"2027-06-30\",\"rates\":[{\"sku\":\"gpu-a\",\"plan\":\"spot\",\"unit\":\"gpu-hour\",\"rate\":1},{\"sku\":\"gpu-a\",\"plan\":\"spot\",\"unit\":\"gpu-hour\",\"rate\":2,\"region\":\"north-1\"},{\"sku\":\"gpu-b\",\"plan\":\"spot\",\"unit\":\"gpu-hour\",\"rate\":3}]}",
+      "error": {
+        "path": "rates[1].region",
+        "lines": [
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "name": "end date equal to the start date",
+      "rules": [
+        "FR-002",
+        "FR-013"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2027-04-01, effective_until: 2027-04-01 }\n",
+      "error": {
+        "path": "rates[0].effective_until",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "end date on the earliest day",
+      "rules": [
+        "FR-002",
+        "FR-008"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_until: 0001-01-01 }\n",
+      "error": {
+        "path": "rates[0].effective_until",
+        "lines": [
+          7
+        ]
+      }
+    },
+    {
+      "name": "end date before the start date",
+      "rules": [
+        "FR-002"
+      ],
+      "vocabulary": {
+        "units": [
+          "gpu-hour",
+          "gib-month"
+        ]
+      },
+      "card": "version: 1\nkind: catalog\nname: sample\ncurrency: USD\nreview_due: 2027-06-30\nrates:\n  - { sku: gpu-a, plan: on-demand, unit: gpu-hour, rate: 1.00, effective_from: 2027-04-01, effective_until: 2027-03-01 }\n",
+      "error": {
+        "path": "rates[0].effective_until",
+        "lines": [
+          7
+        ]
+      }
+    }
+  ]
+}

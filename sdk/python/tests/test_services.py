@@ -253,6 +253,6 @@ def test_merge_support_lifecycle_reports_skipped():
 
 
 def test_currency_list_matches_go():
-    from finfocus.plugin.validation import _CURRENCIES
+    from finfocus._currencies import CURRENCIES
 
-    assert _CURRENCIES == {entry["Code"] for entry in domain.currencies()}
+    assert CURRENCIES == {entry["Code"] for entry in domain.currencies()}
