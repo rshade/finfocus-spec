@@ -210,8 +210,8 @@ pricing, manifests, plan changes, pagination, lifecycle merges, policy packing, 
   implementations. Only the rules in [the shared cases](tests/cases.json) are checked for agreement.
 - Recommendation scoring and policy evaluation have pack, unpack and limit helpers only. The next
   candidates per #732 are typed scorer and policy builders plus their mocks.
-- Wheels exist for Linux x86-64, Linux arm64 and macOS arm64 only. Other platforms need Go to
-  build the embedded rules helper from source.
+- Wheels exist for Linux x86-64, Linux arm64 and macOS arm64 (macOS 13 or later) only. Other
+  platforms, Intel Macs included, need Go to build the embedded rules helper from source.
 
 The CostSource example passes Go's Basic conformance over TCP. `MockPlugin` answers every RPC
 of every service. Each plugin author is responsible for the business logic and
