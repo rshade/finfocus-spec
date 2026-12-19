@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "finfocus-plugin-sdk"
-version = "0.8.4" # x-release-please-version
+version = "0.8.5" # x-release-please-version
 requires-python = ">=3.10"
 readme = "README.md"
 dependencies = ["grpcio>=1.78,<2", "grpcio-health-checking>=1.78,<2", "protobuf>=6.33.5,<8", "PyYAML>=6.0.2,<7"]
