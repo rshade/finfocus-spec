@@ -192,8 +192,13 @@ built with `NewConformanceSuiteWithConfig` must set it in that configuration, no
 later `SetConfig`.
 
 ```go
+manifest, err := pluginsdk.LoadManifest("plugin.json")
+if err != nil {
+    t.Fatal(err)
+}
+
 result, err := plugintesting.RunConformance(plugin, plugintesting.ConformanceLevelBasic,
-    plugintesting.WithManifestSpecVersion("0.8.1"))
+    plugintesting.WithManifestSpecVersion(manifest.GetSpecification().GetSpecVersion()))
 ```
 
 A failed check wraps `ErrSpecVersionMismatch` and quotes both versions.
