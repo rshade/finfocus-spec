@@ -48,6 +48,11 @@ Omit optional values to preserve absence. Use `HasField` to distinguish explicit
 Validators run independently and raise `ValidationError` with a `field` path.
 Map invalid input to `grpc.StatusCode.INVALID_ARGUMENT` as in the example.
 
+`validate_projected_request` requires a SKU and a region. For resources that have neither, such
+as self-hosted VMs, or for sparse old-state properties, use `validate_projected_request_lenient`
+or `validate(request, lenient=True)`. These match Go's `ValidateProjectedCostRequestLenient`.
+The plugin must then report a missing input it needs instead of returning a misleading cost.
+
 The package ships `py.typed`, and its public API is fully annotated, so plugins can type-check
 under `mypy --strict`. Install `types-grpcio` and `types-protobuf` alongside mypy.
 
@@ -226,7 +231,8 @@ method option) and the RPCs that are never retried (`services.WRITES`, every RPC
 `idempotency_level` is not `IDEMPOTENT`). The typed client methods stay hand-kept, and a test fails
 until a new RPC has one.
 Add `cases.json` fixtures for new validation rules: a test requires a valid and an invalid case
-for every `validate_*` function. Another compares the ISO currency list with `sdk/go/currency`.
+for every `validate_*` function. Set `"lenient": true` on a case for the lenient request rule.
+Another test compares the ISO currency list with `sdk/go/currency`.
 CI checks generated drift, installs the wheel and exercises every RPC. Keep generator minimum
 versions aligned with wheel dependencies.
 

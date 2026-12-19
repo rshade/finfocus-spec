@@ -33,24 +33,29 @@ ROOT = Path(__file__).resolve().parents[1]
 
 CASES = json.loads((ROOT / "tests/cases.json").read_text())
 VALIDATORS = {
-    "GetProjectedCostRequest": v.validate_projected_request,
-    "GetActualCostRequest": v.validate_actual_request,
-    "GetProjectedCostResponse": v.validate_projected_response,
-    "GetActualCostResponse": v.validate_actual_response,
-    "EstimateCostResponse": v.validate_estimate_response,
+    ("GetProjectedCostRequest", False): v.validate_projected_request,
+    ("GetProjectedCostRequest", True): v.validate_projected_request_lenient,
+    ("GetActualCostRequest", False): v.validate_actual_request,
+    ("GetProjectedCostResponse", False): v.validate_projected_response,
+    ("GetActualCostResponse", False): v.validate_actual_response,
+    ("EstimateCostResponse", False): v.validate_estimate_response,
 }
+
+
+def _rule(case):
+    return case["type"], case.get("lenient", False)
 
 
 def test_shared_cases_cover_every_validator():
     public = {getattr(v, name) for name in dir(v) if name.startswith("validate_")}
     assert public == set(VALIDATORS.values())
-    for kind in VALIDATORS:
-        assert {"field" in case for case in CASES if case["type"] == kind} == {True, False}, kind
+    for rule in VALIDATORS:
+        assert {"field" in case for case in CASES if _rule(case) == rule} == {True, False}, rule
 
 
 @pytest.mark.parametrize("case", CASES)
 def test_shared_cases(case):
-    validate = VALIDATORS[case["type"]]
+    validate = VALIDATORS[_rule(case)]
     msg = ParseDict(case["input"], getattr(pb, case["type"])())
     if "field" in case:
         with pytest.raises(v.ValidationError) as exc:
@@ -201,11 +206,14 @@ def test_example():
 def test_shared_rules():
     for case in CASES:
         msg = ParseDict(case["input"], getattr(pb, case["type"])())
+        lenient = case.get("lenient", False)
         if "field" in case:
             with pytest.raises(v.ValidationError, match=case["field"].split(".")[-1]):
-                v.validate(msg)
+                v.validate(msg, lenient=lenient)
         else:
-            v.validate(msg)
+            v.validate(msg, lenient=lenient)
+    with pytest.raises(v.ValidationError, match="no lenient Go validator"):
+        v.validate(request("Supports"), lenient=True)
     with pytest.raises(v.ValidationError, match="original request"):
         v.validate(response("Allocate"))
     with pytest.raises(TypeError):
