@@ -1609,8 +1609,10 @@ parallel subtests complete.
   regenerates them with the Go and TypeScript ones.
 - Shared Go rules reach Python through `sdk/python/bridge` (a Go binary built by `setup.py` into the wheel as
   `finfocus/plugin/rules`), driven over a JSON-lines pipe by `_rules.invoke`. Building the wheel needs Go, and
-  wheels are platform-tagged. `execute` returns `any`; ops that return more than bytes use a small struct
-  (`mergeResult`).
+  wheels are platform-tagged. The macOS tag comes from `go env GOARCH`, never from Python: a universal2 Python
+  labeled an arm64-only helper `universal2`. `test_wheel.py` compares the installed tag with the binary's header;
+  a Go bump that raises the minimum macOS fails it until `MACOS_MINIMUM` in `setup.py` moves. `execute` returns
+  `any`; ops that return more than bytes use a small struct (`mergeResult`).
 - Two validation stacks: pure-Python `validate_*` (`validation.py`) and Go-backed `validation.validate`.
   `sdk/python/tests/cases.json` is the shared fixture: `parity_test.go` reads it, and `test_plugin.py` runs it
   through both stacks. Go only checks that the error text contains the last segment of `field`, so pick
