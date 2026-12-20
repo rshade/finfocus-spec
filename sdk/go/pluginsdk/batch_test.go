@@ -5,7 +5,9 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"maps"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -1215,6 +1217,149 @@ func TestValidateResourceDescriptorAttributesAndTagBounds(t *testing.T) {
 				assert.Contains(t, err.Error(), want)
 			}
 		})
+	}
+}
+
+// actualRequestCapture is one GetActualCost call made by the batch fallback.
+type actualRequestCapture struct {
+	req      *pbc.GetActualCostRequest
+	resource *pbc.ResourceDescriptor
+}
+
+// actualDescriptorFallbackPlugin has no BatchCost handler. It records each
+// actual-cost request, then changes that request.
+type actualDescriptorFallbackPlugin struct {
+	batchServerTestPlugin
+
+	mu   sync.Mutex
+	seen []actualRequestCapture
+}
+
+func (p *actualDescriptorFallbackPlugin) GetActualCost(
+	_ context.Context,
+	req *pbc.GetActualCostRequest,
+) (*pbc.GetActualCostResponse, error) {
+	//nolint:forcetypeassert // Type assertion guaranteed by proto.Clone contract.
+	snap := proto.Clone(req).(*pbc.GetActualCostRequest)
+	resource := req.GetResource()
+	p.mu.Lock()
+	p.seen = append(p.seen, actualRequestCapture{req: snap, resource: resource})
+	p.mu.Unlock()
+	if resource != nil {
+		resource.Provider = "mutated"
+		if tags := resource.GetTags(); tags != nil {
+			tags["env"] = "changed"
+		}
+		if attrs := resource.GetAttributes(); attrs != nil {
+			attrs.Fields["pulumi:cloudId"] = structpb.NewStringValue("changed")
+			attrs.Fields["spec"].GetStructValue().GetFields()["replicas"] = structpb.NewNumberValue(9)
+		}
+		if lineage := resource.GetLineage(); lineage != nil {
+			lineage.Id = "changed"
+		}
+	}
+	if tags := req.GetTags(); tags != nil {
+		tags["env"] = "changed"
+	}
+	return &pbc.GetActualCostResponse{
+		Results: []*pbc.ActualCostResult{{Cost: 1, Source: "test"}},
+	}, nil
+}
+
+func fallbackActualResource(resourceType, id, arn, cloudID string) *pbc.ResourceDescriptor {
+	return &pbc.ResourceDescriptor{
+		Provider:     "custom",
+		ResourceType: resourceType,
+		Sku:          "small",
+		Region:       "lab-1",
+		Id:           id,
+		Arn:          arn,
+		Tags:         map[string]string{"env": "prod", "name": cloudID},
+		Lineage:      &pbc.LineageNode{Id: cloudID},
+		Attributes: &structpb.Struct{Fields: map[string]*structpb.Value{
+			"pulumi:cloudId": structpb.NewStringValue(cloudID),
+			"spec": structpb.NewStructValue(&structpb.Struct{Fields: map[string]*structpb.Value{
+				"replicas": structpb.NewNumberValue(2),
+			}}),
+		}},
+	}
+}
+
+// TestBatchCostFallbackActualPassesResourceDescriptor checks that a plugin
+// without BatchCost receives each item's descriptor, including attributes, and
+// that changing the request leaves the batch and the other item alone.
+// resource_id, tags, and arn stay set from the item.
+func TestBatchCostFallbackActualPassesResourceDescriptor(t *testing.T) {
+	plugin := &actualDescriptorFallbackPlugin{}
+	server := NewServer(plugin)
+	server.batchWorkers = 1
+
+	resources := []*pbc.ResourceDescriptor{
+		fallbackActualResource("vm", "vm-1", "arn:vm-1", "i-vm"),
+		fallbackActualResource("disk", "", "arn:disk-1", "vol-1"),
+	}
+	want := make([]*pbc.ResourceDescriptor, len(resources))
+	for i, resource := range resources {
+		//nolint:forcetypeassert // Type assertion guaranteed by proto.Clone contract.
+		want[i] = proto.Clone(resource).(*pbc.ResourceDescriptor)
+	}
+	req := &pbc.BatchCostRequest{
+		QueryType: pbc.CostQueryType_COST_QUERY_TYPE_ACTUAL,
+		Resources: resources,
+		Start:     timestamppb.New(time.Unix(1, 0).UTC()),
+		End:       timestamppb.New(time.Unix(2, 0).UTC()),
+	}
+
+	resp, err := server.BatchCost(context.Background(), req)
+	require.NoError(t, err)
+	require.Len(t, resp.GetResults(), len(resources))
+	require.Len(t, plugin.seen, len(resources))
+
+	byID := make(map[string]actualRequestCapture, len(plugin.seen))
+	for _, call := range plugin.seen {
+		byID[call.req.GetResourceId()] = call
+	}
+	for i, resource := range want {
+		id := defaultActualResourceID(resource)
+		call, ok := byID[id]
+		require.Truef(t, ok, "no GetActualCost call for %s", id)
+		assertActualFallbackItem(t, call, resources[i], resource, resp.GetResults()[i].GetResource())
+	}
+}
+
+func assertActualFallbackItem(
+	t *testing.T,
+	call actualRequestCapture,
+	live, want, echoed *pbc.ResourceDescriptor,
+) {
+	t.Helper()
+	id := defaultActualResourceID(want)
+	if call.req.GetResourceId() != id {
+		t.Fatalf("resource_id = %q, want %q", call.req.GetResourceId(), id)
+	}
+	if call.req.GetArn() != want.GetArn() {
+		t.Fatalf("arn = %q, want %q", call.req.GetArn(), want.GetArn())
+	}
+	if !maps.Equal(call.req.GetTags(), want.GetTags()) {
+		t.Fatalf("tags = %v, want %v", call.req.GetTags(), want.GetTags())
+	}
+	if call.req.GetResource() == nil {
+		t.Fatalf("GetActualCostRequest.resource is unset for %s", id)
+	}
+	if !proto.Equal(call.req.GetResource(), want) {
+		t.Fatalf("GetActualCostRequest.resource for %s = %v, want %v", id, call.req.GetResource(), want)
+	}
+	if call.resource == live {
+		t.Fatalf("GetActualCost for %s received the batch descriptor, want a copy", id)
+	}
+	if call.resource.GetAttributes() == live.GetAttributes() {
+		t.Fatalf("GetActualCost for %s shares attributes with the batch request", id)
+	}
+	if !proto.Equal(live, want) {
+		t.Fatalf("batch resource %s changed after the handler mutated its request: %v", id, live)
+	}
+	if !proto.Equal(echoed, want) {
+		t.Fatalf("result resource %s = %v, want %v", id, echoed, want)
 	}
 }
 

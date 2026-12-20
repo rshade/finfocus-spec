@@ -1231,6 +1231,16 @@ parallel subtests complete.
 - protobuf-es maps `Struct` to `JsonObject`; the TS builder's `withAttributes` copies with
   `structuredClone` so later caller edits do not leak into built descriptors.
 
+### Batch Actual Descriptor Pattern (801)
+
+- The `BatchCost` fallback (`batchActualCostForResource`) passes `Resource: descriptorClone(resource)`
+  to `GetActualCost`. `descriptorClone` deep-copies `attributes` only when that field is set, as it
+  does for `lineage`. `resource_id`, `tags`, and `arn` stay set. Python's actual-cost fallback sets
+  `resource` the same way. The estimate fallback still sends only the resource type.
+- `TestDescriptorCloneCoversEveryField` walks every `ResourceDescriptor` field. It fails when a new
+  field is left unset on the fixture or is missing from the clone. `BenchmarkDescriptorClone` leaves
+  `attributes` unset; that path must not allocate for them.
+
 ### Actual Cost Resource Pattern (597-actual-cost-resource-descriptor)
 
 - `GetActualCostRequest.resource` (11) is the projected-path descriptor on the actual path; field 10 stays

@@ -52,6 +52,11 @@
 
 ## Recent Changes
 
+- 801-batch-actual-descriptor: the BatchCost fallback passes each item's descriptor, including
+  attributes, to GetActualCost. Go copies it in `descriptorClone` (attributes only when set, as with
+  lineage). Python sets `resource` on the same request. `resource_id`, `tags`, and `arn` stay set.
+  No proto change (issue 801).
+
 - 630-rate-card-format adds `sdk/go/ratecard` and Python's `finfocus.ratecard` (strict rate card parsers and
   exact lookup, no price calculation), `testdata/cases.json` as the contract for parsers in every language,
   `schemas/rate_card.schema.json` for editors, `examples/rate-cards/` and `docs/rate-card.md`. No proto change.

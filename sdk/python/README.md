@@ -182,6 +182,9 @@ plugin started through a wrapper such as `sh -c`.
 `Plugin` answers `BatchCost` from the single-resource methods it overrides: projected, actual,
 estimate, and dry-run queries each call the matching handler once per resource. A failing row
 gets its own `ResourceError`, and handler exceptions are reported without their details.
+The actual-cost call receives a copy of the item's descriptor in `resource`, including
+`attributes`. `resource_id`, `tags`, and `arn` stay set. Changing that copy does not change
+the batch request or another item. The estimate call still sends only the resource type.
 Requests above `max_batch_size` (default 100, at most 1000) fail with `INVALID_ARGUMENT`.
 Pass `registry=TypeRegistry()` from `finfocus.plugin.fallback` to answer
 `ResolveResourceTypes`; `ttl=` sets `expires_at` on answers.

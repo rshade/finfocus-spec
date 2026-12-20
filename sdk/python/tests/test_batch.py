@@ -154,6 +154,86 @@ def test_batch_stops_dispatching_after_cancellation():
     )
 
 
+class _Active:
+    def is_active(self):
+        return True
+
+
+def _struct(values):
+    from google.protobuf.struct_pb2 import Struct
+
+    parsed = Struct()
+    parsed.update(values)
+    return parsed
+
+
+def test_actual_fallback_passes_a_resource_copy():
+    """A plugin without its own batch handler receives each item's descriptor."""
+    seen = []
+
+    class PluginImpl(Plugin):
+        def GetActualCost(self, req, context):
+            snap = pb.GetActualCostRequest()
+            snap.CopyFrom(req)
+            seen.append(snap)
+            if snap.HasField("resource"):
+                req.resource.provider = "mutated"
+                req.resource.tags["env"] = "changed"
+                req.resource.attributes.fields["pulumi:cloudId"].string_value = "changed"
+                nested = req.resource.attributes.fields["spec"].struct_value.fields["replicas"]
+                nested.number_value = 9
+            if req.tags:
+                req.tags["env"] = "changed"
+            return actual_cost([pb.ActualCostResult(cost=1, source="billing")])
+
+    items = [
+        resource(
+            "custom",
+            "vm",
+            id="vm-1",
+            arn="arn:vm-1",
+            sku="small",
+            region="lab-1",
+            tags={"env": "prod", "name": "i-vm"},
+            attributes=_struct({"pulumi:cloudId": "i-vm", "spec": {"replicas": 2}}),
+        ),
+        resource(
+            "custom",
+            "disk",
+            arn="arn:disk-1",
+            sku="small",
+            region="lab-1",
+            tags={"env": "prod", "name": "vol-1"},
+            attributes=_struct({"pulumi:cloudId": "vol-1", "spec": {"replicas": 1}}),
+        ),
+    ]
+    originals = []
+    for item in items:
+        copy = pb.ResourceDescriptor()
+        copy.CopyFrom(item)
+        originals.append(copy)
+    req = pb.BatchCostRequest(
+        resources=items,
+        query_type=enums.COST_QUERY_TYPE_ACTUAL,
+        start={"seconds": 1},
+        end={"seconds": 2},
+    )
+    rows = batch(PluginImpl(plugin_info("test", "1.0.0")), req, _Active()).results
+
+    assert len(seen) == len(originals)
+    for snap, original, row, live in zip(seen, originals, rows, req.resources, strict=True):
+        want_id = original.id or original.arn or original.resource_type or "unknown-resource"
+        assert (snap.resource_id, snap.arn, dict(snap.tags)) == (
+            want_id,
+            original.arn,
+            dict(original.tags),
+        )
+        assert snap.HasField("resource")
+        assert snap.resource == original
+        assert live == original
+        assert row.resource == original
+
+
 def test_registry_resolution_and_inference():
     registry = TypeRegistry(ttl=timedelta(minutes=5))
     registry.register(

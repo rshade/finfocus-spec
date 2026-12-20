@@ -5,14 +5,13 @@ import (
 	"testing"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/structpb"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
 
 func descriptorCloneTestCases() map[string]*pbc.ResourceDescriptor {
-	utilization := 0.75
 	zero := 0.0
-	growthRate := 0.05
 
 	return map[string]*pbc.ResourceDescriptor{
 		"nil":   nil,
@@ -22,18 +21,10 @@ func descriptorCloneTestCases() map[string]*pbc.ResourceDescriptor {
 			Region: "us-east-1", Id: "web-1",
 			Arn: "arn:aws:ec2:us-east-1:123456789012:instance/i-1234567890abcdef0",
 		},
-		"all fields": {
-			Provider: "aws", ResourceType: "ec2", Sku: "m5.large",
-			Region: "us-east-1",
-			Tags: map[string]string{
-				"app": "web",
-				"env": "production",
-			},
-			UtilizationPercentage: &utilization,
-			Id:                    "urn:pulumi:prod::myapp::aws:ec2/instance:Instance::web",
-			Arn:                   "arn:aws:ec2:us-east-1:123456789012:instance/i-1234567890abcdef0",
-			GrowthType:            pbc.GrowthType_GROWTH_TYPE_EXPONENTIAL,
-			GrowthRate:            &growthRate,
+		"all fields": resourceDescriptorAllFields(),
+		"empty attributes": {
+			Provider: "custom", ResourceType: "vm",
+			Attributes: &structpb.Struct{},
 		},
 		"lineage chain": {
 			Provider: "aws", ResourceType: "ec2", Id: "i-1",
@@ -79,33 +70,79 @@ func TestDescriptorCloneMatchesProtoClone(t *testing.T) {
 	}
 }
 
-// TestDescriptorCloneIndependence verifies mutating the clone (map entries and
-// optional pointers) never leaks back into the original descriptor.
+// TestDescriptorCloneIndependence verifies mutating the clone (map entries,
+// optional pointers, lineage, and attributes) never leaks back into the original.
 func TestDescriptorCloneIndependence(t *testing.T) {
-	utilization := 0.75
-	growthRate := 0.05
-	original := &pbc.ResourceDescriptor{
-		Provider:              "aws",
-		ResourceType:          "ec2",
-		Tags:                  map[string]string{"env": "production"},
-		UtilizationPercentage: &utilization,
-		GrowthRate:            &growthRate,
-	}
+	original := resourceDescriptorAllFields()
 
 	clone := descriptorClone(original)
+	if clone.GetAttributes() == nil {
+		t.Fatal("descriptorClone dropped attributes")
+	}
+	if clone.GetAttributes() == original.GetAttributes() {
+		t.Fatal("descriptorClone shares attributes with the original")
+	}
 	clone.GetTags()["env"] = "staging"
 	clone.GetTags()["team"] = "platform"
 	*clone.UtilizationPercentage = 0.1
 	*clone.GrowthRate = 0.9
+	clone.GetLineage().Id = "changed"
+	clone.GetAttributes().GetFields()["pulumi:cloudId"] = structpb.NewStringValue("changed")
+	clone.GetAttributes().GetFields()["spec"].GetStructValue().GetFields()["replicas"] = structpb.NewNumberValue(9)
 
-	if original.GetTags()["env"] != "production" || len(original.GetTags()) != 1 {
-		t.Fatalf("original tags mutated via clone: %v", original.GetTags())
+	if !proto.Equal(original, resourceDescriptorAllFields()) {
+		t.Fatalf("original descriptor mutated via clone: %v", original)
 	}
-	if original.GetUtilizationPercentage() != utilization {
-		t.Fatalf("original utilization mutated via clone: %v", original.GetUtilizationPercentage())
+}
+
+// TestDescriptorCloneCoversEveryField fails when ResourceDescriptor gains a field
+// that the fixture leaves unset, or that descriptorClone does not copy.
+func TestDescriptorCloneCoversEveryField(t *testing.T) {
+	original := resourceDescriptorAllFields()
+	message := original.ProtoReflect()
+	fields := message.Descriptor().Fields()
+	for i := range fields.Len() {
+		fd := fields.Get(i)
+		if !message.Has(fd) {
+			t.Errorf("fixture leaves %s unset; descriptorClone must be tested with every field set", fd.Name())
+		}
 	}
-	if original.GetGrowthRate() != growthRate {
-		t.Fatalf("original growth rate mutated via clone: %v", original.GetGrowthRate())
+	if t.Failed() {
+		return
+	}
+	got := descriptorClone(original)
+	//nolint:forcetypeassert // Type assertion guaranteed by proto.Clone contract.
+	want := proto.Clone(original).(*pbc.ResourceDescriptor)
+	if !proto.Equal(got, want) {
+		t.Fatalf("clone differs from proto.Clone:\nclone: %v\nproto.Clone: %v", got, want)
+	}
+}
+
+func resourceDescriptorAllFields() *pbc.ResourceDescriptor {
+	utilization := 0.75
+	growthRate := 0.05
+	return &pbc.ResourceDescriptor{
+		Provider: "custom", ResourceType: "vm", Sku: "small",
+		Region: "lab-1",
+		Tags: map[string]string{
+			"app": "web",
+			"env": "production",
+		},
+		UtilizationPercentage: &utilization,
+		Id:                    "vm-1",
+		Arn:                   "arn:vm-1",
+		GrowthType:            pbc.GrowthType_GROWTH_TYPE_EXPONENTIAL,
+		GrowthRate:            &growthRate,
+		Lineage: &pbc.LineageNode{
+			Id:     "child",
+			Parent: &pbc.LineageNode{Id: "parent"},
+		},
+		Attributes: &structpb.Struct{Fields: map[string]*structpb.Value{
+			"pulumi:cloudId": structpb.NewStringValue("i-1"),
+			"spec": structpb.NewStructValue(&structpb.Struct{Fields: map[string]*structpb.Value{
+				"replicas": structpb.NewNumberValue(2),
+			}}),
+		}},
 	}
 }
 
