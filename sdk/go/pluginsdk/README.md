@@ -1117,6 +1117,12 @@ Plugins can opt into a custom batch implementation by adding the `BatchCostHandl
 interface. If not implemented, the SDK executes a bounded-concurrency fallback that
 fans out to `EstimateCost`, `GetActualCost`, or `GetProjectedCost` per resource.
 
+The actual-cost fallback passes a copy of the batch item's descriptor on
+`GetActualCostRequest.resource`, including `attributes`. `resource_id`, `tags`, and
+`arn` are still set from that item. A handler that changes the copy does not change
+the batch request or another item. Projected cost and dry-run use the same copy.
+The estimate fallback still sends only the resource type.
+
 ```go
 type BatchCostHandler interface {
     BatchCost(ctx context.Context, req *pbc.BatchCostRequest) (*pbc.BatchCostResponse, error)

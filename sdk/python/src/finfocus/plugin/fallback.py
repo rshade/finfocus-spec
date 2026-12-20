@@ -110,6 +110,7 @@ def _cost(plugin, request, resource, context):
             end=request.end,
             tags=resource.tags,
             arn=resource.arn,
+            resource=resource,
         )
         actual = plugin.GetActualCost(req, context)
         if actual is None:

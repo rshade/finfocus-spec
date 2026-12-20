@@ -686,6 +686,7 @@ func batchActualCostForResource(
 		End:        req.GetEnd(),
 		Tags:       copyStringMap(resource.GetTags()),
 		Arn:        resource.GetArn(),
+		Resource:   descriptorClone(resource),
 	})
 	if err != nil {
 		return newResourceErrorResult(resource, resourceErrorFromGRPCError(err))
@@ -791,12 +792,13 @@ func copyStringMap(in map[string]string) map[string]string {
 // If resource is nil, descriptorClone returns nil.
 //
 // The copy is field-wise rather than proto.Clone: ResourceDescriptor has only
-// scalar fields, one string map, two optional scalars, and an optional lineage
-// chain (cloned only when set), so a manual copy avoids reflection overhead
-// on the common path (see BenchmarkDescriptorClone). Unknown fields
-// are preserved so wire round-trips lose nothing. The copy is kept (rather
-// than aliasing the request descriptor) because callers may retain and mutate
-// request descriptors after BatchCost returns; results must stay independent.
+// scalar fields, one string map, two optional scalars, an optional lineage
+// chain, and optional attributes. Lineage and attributes are cloned only when
+// set, so a manual copy avoids reflection overhead on the common path (see
+// BenchmarkDescriptorClone). Unknown fields are preserved so wire round-trips
+// lose nothing. The copy is kept (rather than aliasing the request descriptor)
+// because callers may retain and mutate request descriptors after BatchCost
+// returns; results must stay independent.
 func descriptorClone(resource *pbc.ResourceDescriptor) *pbc.ResourceDescriptor {
 	if resource == nil {
 		return nil
@@ -821,6 +823,9 @@ func descriptorClone(resource *pbc.ResourceDescriptor) *pbc.ResourceDescriptor {
 	}
 	if lineage := resource.GetLineage(); lineage != nil {
 		out.Lineage = proto.CloneOf(lineage)
+	}
+	if attrs := resource.GetAttributes(); attrs != nil {
+		out.Attributes = proto.CloneOf(attrs)
 	}
 	if unknown := resource.ProtoReflect().GetUnknown(); len(unknown) > 0 {
 		out.ProtoReflect().SetUnknown(append(protoreflect.RawFields(nil), unknown...))
