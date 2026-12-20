@@ -5,6 +5,18 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.6](https://github.com/rshade/finfocus-spec/compare/v0.8.5...v0.8.6) (2026-12-20)
+
+
+### Fixed
+
+* **pluginsdk:** pass the descriptor to actual cost in batch fallback ([#802](https://github.com/rshade/finfocus-spec/issues/802)) ([8af6979](https://github.com/rshade/finfocus-spec/commit/8af6979fe8a6d6f4b51352da697bea52a6eb7079)), closes [#801](https://github.com/rshade/finfocus-spec/issues/801)
+
+
+### Documentation
+
+* sync roadmap with v0.8.5 and fix stale version examples ([#798](https://github.com/rshade/finfocus-spec/issues/798)) ([9348687](https://github.com/rshade/finfocus-spec/commit/9348687d6a1092e7f535eb761e7633d5e64c0bb1))
+
 ## [0.8.5](https://github.com/rshade/finfocus-spec/compare/v0.8.4...v0.8.5) (2026-12-19)
 
 
