@@ -1,5 +1,53 @@
 # Agent Guidelines for FinFocus Spec
 
+The authoritative, versioned rules are in the project constitution,
+[`.specify/memory/constitution.md`](.specify/memory/constitution.md), which also requires proto-first
+changes, test-first conformance tests, Go and TypeScript SDK parity, and documentation in the same PR.
+
+## Project Vision
+
+The `finfocus-spec` repository aims to define the **universal, open-source standard for cloud
+cost observability**. It provides the foundational contracts (schemas, Protobufs) and developer
+tools to create a robust ecosystem of cost-estimation plugins.
+
+## Core Principles
+
+- **Performance is Paramount:** Code, especially within the Go SDK, must be highly performant and
+  memory-efficient. A "zero-allocation" goal for common operations is the standard.
+  All new code must be benchmarked.
+- **Contracts are Sacred:** The Protobuf definitions and JSON schemas are the source of truth.
+  They must be stable, well-documented, and evolved carefully through the established design
+  spec process.
+- **Developer Experience (DX) for Plugin Creators:** The primary audience for the SDK is the
+  plugin developer. The SDK should provide simple, consistent, and powerful building blocks
+  that make creating high-quality plugins as easy as possible.
+- **Strict Separation of Concerns:** This repository defines the _specification_ and foundational
+  tooling. It is not a monolithic application.
+  - `finfocus-spec`: Defines the interfaces and data schemas. Provides SDKs for implementation.
+  - `finfocus-core`: (Separate repo) Contains higher-level application logic, such as the
+    public-facing Plugin Registry service.
+  - `finfocus-plugins-*`: (Separate repos) Individual plugins that implement the spec.
+
+## Architectural & Development Guidelines
+
+- **The Spec Consumes, It Does Not Calculate:** The `finfocus-spec` and the plugins that directly
+  implement it are not responsible for complex pricing logic (e.g., tiered pricing, committed-use
+  discounts). This logic belongs to upstream data providers (like Kubecost, Vantage, Flexera, etc.).
+  The spec's role is to consume the final, _adjusted_ cost from these services and provide a
+  standardized model for it.
+- **Observability is for Maintainers:** Features like metrics (Prometheus) are intended for plugin
+  maintainers to diagnose performance and efficiency. They are not primarily for end-users of the
+  cost data. Therefore, such features should be implemented as optional, distinct components (e.g.,
+  a separate gRPC interceptor) rather than being deeply integrated into core logic like logging.
+- **Logging and Metrics are Separate:** `zerolog` is for structured, event-based logging. Prometheus
+  is for aggregated, time-series metrics. These serve different purposes and should remain separate
+  concerns in the SDK. The existing logging pattern is the standard.
+- **Follow Established Patterns:** New contributions must adhere to existing, documented patterns,
+  such as the "Standard Domain Enum Pattern" used in the Go SDK for high-performance,
+  zero-allocation validation.
+- **Changes Require Design Docs:** Significant changes or new features must be proposed and
+  documented in a design specification under the `specs/` directory before implementation.
+
 ## Build/Test Commands
 
 - **All tests**: `make test` or `go test ./...`
