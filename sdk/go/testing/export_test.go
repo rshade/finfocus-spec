@@ -151,3 +151,8 @@ func RegisterSupportLifecycleSourceForTest(s *grpc.Server, impl SupportLifecycle
 func RegisterVulnerabilitySourceForTest(s *grpc.Server, impl VulnerabilitySourceServer) {
 	pbc.RegisterVulnerabilitySourceServiceServer(s, &vulnerabilitySourceAdapter{impl: impl})
 }
+
+// ReportOptionalConformanceForTest exposes how the *testing.T runners report a result.
+//
+//nolint:gochecknoglobals // Test-only export of an unexported function.
+var ReportOptionalConformanceForTest = reportOptionalConformance

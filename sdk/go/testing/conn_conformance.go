@@ -17,8 +17,6 @@ package testing
 import (
 	"context"
 	"fmt"
-	"testing"
-	"time"
 
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -26,8 +24,6 @@ import (
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
-
-const pluginInfoTimeout = 10 * time.Second
 
 // checkConn returns ErrNilConnection for a nil connection, including a nil
 // *grpc.ClientConn stored in the interface (BinaryHarness.Conn before Start).
@@ -39,14 +35,6 @@ func checkConn(conn grpc.ClientConnInterface) error {
 		return ErrNilConnection
 	}
 	return nil
-}
-
-// requireConn stops the calling conformance runner before it sends any RPC on a nil connection.
-func requireConn(t *testing.T, conn grpc.ClientConnInterface) {
-	t.Helper()
-	if err := checkConn(conn); err != nil {
-		t.Fatal(err)
-	}
 }
 
 // pluginInfoServer is implemented by a plugin under test that also serves the

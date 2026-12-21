@@ -145,6 +145,7 @@ func (h *TestHarness) SampleResource() *pbc.ResourceDescriptor {
 // TestResult represents the result of a single test operation.
 // It includes timing information, success status, and error details.
 type TestResult struct {
+	Name     string // Canonical check name (e.g., "RPCCorrectness_GetActualCostProvenance")
 	Method   string
 	Success  bool
 	Error    error

@@ -336,12 +336,37 @@ func RunContractCommitmentConformance(t *testing.T, impl ContractCommitmentServe
 	runCommitmentScenariosWithClient(t, harness.Client())
 }
 
+// RunContractCommitmentConformanceWithConnContext runs the contract commitment contract
+// scenarios over an existing gRPC client connection without requiring *testing.T.
+// It returns ErrNilConnection when conn is nil and the context error when ctx is
+// already done; check failures are recorded in the result.
+func RunContractCommitmentConformanceWithConnContext(
+	ctx context.Context, conn grpc.ClientConnInterface,
+) (*ConformanceResult, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
+	client := pbc.NewSupplementalDatasetServiceClient(conn)
+	scenarios := commitmentScenarios()
+	optScenarios := make([]optionalScenario, len(scenarios))
+	for i, s := range scenarios {
+		optScenarios[i] = optionalScenario{
+			name:   s.name,
+			method: "GetContractCommitments",
+			run: func(scCtx context.Context) error {
+				return runCommitmentScenario(scCtx, client, s)
+			},
+		}
+	}
+	return runOptionalScenarios(ctx, TestCategory("contract_commitment"), 0, optScenarios)
+}
+
 // RunContractCommitmentConformanceWithConn runs the contract commitment contract
 // scenarios over an existing gRPC client connection.
 func RunContractCommitmentConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
 	t.Helper()
-	requireConn(t, conn)
-	runCommitmentScenariosWithClient(t, pbc.NewSupplementalDatasetServiceClient(conn))
+	res, err := RunContractCommitmentConformanceWithConnContext(t.Context(), conn)
+	reportOptionalConformance(t, res, err)
 }
 
 func runCommitmentScenariosWithClient(t *testing.T, client pbc.SupplementalDatasetServiceClient) {

@@ -89,15 +89,43 @@ func RunSupportLifecycleSourceConformance(t *testing.T, impl SupportLifecycleSou
 	}
 }
 
+// RunSupportLifecycleSourceConformanceWithConnContext runs the support lifecycle source
+// scenarios over an existing gRPC client connection without requiring *testing.T.
+// It returns ErrNilConnection when conn is nil and the context error when ctx is
+// already done; check failures are recorded in the result.
+func RunSupportLifecycleSourceConformanceWithConnContext(
+	ctx context.Context, conn grpc.ClientConnInterface,
+) (*ConformanceResult, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
+	client := pbc.NewSupportLifecycleSourceServiceClient(conn)
+	scenarios := sourceScenariosToOptional("GetSupportLifecycles", sourceConformanceScenarios(
+		func(scCtx context.Context, items []*pbc.ProductLookup) (*pbc.GetSupportLifecyclesResponse, error) {
+			return sendSupportLifecycles(scCtx, client, items)
+		},
+		checkSupportLifecycles,
+	))
+	scenarios = append(scenarios, servedCoverageScenario(
+		conn,
+		"GetSupportLifecycles",
+		(*pbc.GetPluginInfoResponse).GetSupportedLifecycle,
+		ValidateSupportedLifecycle,
+	))
+	return runOptionalScenarios(
+		ctx,
+		TestCategory("support_lifecycle_source"),
+		commitmentScenarioTimeout,
+		scenarios,
+	)
+}
+
 // RunSupportLifecycleSourceConformanceWithConn runs the support lifecycle source
 // scenarios over an existing gRPC client connection.
 func RunSupportLifecycleSourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
 	t.Helper()
-	requireConn(t, conn)
-	runSourceConformanceWithClient(t, pbc.NewSupportLifecycleSourceServiceClient(conn),
-		sendSupportLifecycles, checkSupportLifecycles)
-
-	runServedCoverageCheck(t, conn, (*pbc.GetPluginInfoResponse).GetSupportedLifecycle, ValidateSupportedLifecycle)
+	res, err := RunSupportLifecycleSourceConformanceWithConnContext(t.Context(), conn)
+	reportOptionalConformance(t, res, err)
 }
 
 func sendSupportLifecycles(

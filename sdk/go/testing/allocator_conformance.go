@@ -636,12 +636,37 @@ func RunAllocatorConformance(t *testing.T, impl AllocateServer) {
 	runAllocatorScenariosWithClient(t, harness.Client())
 }
 
+// RunAllocatorConformanceWithConnContext runs the allocator contract scenarios over
+// an existing gRPC client connection without requiring *testing.T. It returns
+// ErrNilConnection when conn is nil and the context error when ctx is already done;
+// check failures are recorded in the result.
+func RunAllocatorConformanceWithConnContext(
+	ctx context.Context, conn grpc.ClientConnInterface,
+) (*ConformanceResult, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
+	client := pbc.NewAllocatorServiceClient(conn)
+	scenarios := allocatorScenarios()
+	optScenarios := make([]optionalScenario, len(scenarios))
+	for i, s := range scenarios {
+		optScenarios[i] = optionalScenario{
+			name:   s.name,
+			method: "Allocate",
+			run: func(scCtx context.Context) error {
+				return runAllocatorScenario(scCtx, client, s)
+			},
+		}
+	}
+	return runOptionalScenarios(ctx, TestCategory("allocator"), 0, optScenarios)
+}
+
 // RunAllocatorConformanceWithConn runs the allocator contract scenarios over an
 // existing gRPC client connection.
 func RunAllocatorConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
 	t.Helper()
-	requireConn(t, conn)
-	runAllocatorScenariosWithClient(t, pbc.NewAllocatorServiceClient(conn))
+	res, err := RunAllocatorConformanceWithConnContext(t.Context(), conn)
+	reportOptionalConformance(t, res, err)
 }
 
 func runAllocatorScenariosWithClient(t *testing.T, client pbc.AllocatorServiceClient) {

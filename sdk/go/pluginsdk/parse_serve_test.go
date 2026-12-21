@@ -167,6 +167,32 @@ func TestCostParseServe_ValidInputsAndDiscovery(t *testing.T) {
 	}
 }
 
+func TestCostParseServe_PassesBlackBoxConformance(t *testing.T) {
+	limits := &plugintesting.ParseLimits{
+		Formats: []string{"fixture"}, InputModes: []string{"content"}, MaxInputBytes: 1024,
+	}
+	provider := costParseFunc(func(_ context.Context, req *pbc.ParseRequest) (*pbc.ParseResponse, error) {
+		if err := plugintesting.ValidateParseRequest(req, limits); err != nil {
+			return nil, err
+		}
+		return costParseFixtureResponse(), nil
+	})
+	addr, _ := startCostParseServer(t, newCostParseTestPlugin(provider), false, func(config *pluginsdk.ServeConfig) {
+		config.PluginInfo = pluginsdk.NewPluginInfo("parse-test", "1.0.0",
+			pluginsdk.WithParseLimits(limits.Formats, limits.InputModes, limits.MaxInputBytes))
+	})
+	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	require.NoError(t, err)
+	t.Cleanup(func() { _ = conn.Close() })
+
+	res, err := plugintesting.RunCostParseBlackBoxConformanceWithConnContext(t.Context(), conn)
+	require.NoError(t, err)
+	for _, tr := range res.Categories["cost_parse"].Results {
+		require.NoError(t, tr.Error, tr.Name)
+	}
+	assert.Equal(t, res.Summary.Total, res.Summary.Passed, "every check applies to a single-mode parser")
+}
+
 func TestCostParseServe_HealthIncludesParser(t *testing.T) {
 	for _, stub := range []bool{false, true} {
 		name := "implemented"

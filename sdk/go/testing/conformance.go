@@ -482,6 +482,7 @@ func (s *ConformanceSuite) runWithHarness(harness *TestHarness) (*ConformanceRes
 		}
 
 		testResult := test.TestFunc(harness)
+		testResult.Name = test.Name
 		testResult.Category = test.Category
 
 		if result.Categories[test.Category] == nil {
@@ -529,6 +530,7 @@ func (s *ConformanceSuite) runCategoryWithHarness(
 		}
 
 		testResult := test.TestFunc(harness)
+		testResult.Name = test.Name
 		testResult.Category = category
 		result.Results = append(result.Results, testResult)
 

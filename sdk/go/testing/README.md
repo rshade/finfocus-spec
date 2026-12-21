@@ -967,6 +967,7 @@ type ResultSummary struct {
 }
 
 type TestResult struct {
+    Name     string        // Canonical check name
     Method   string        // RPC method tested
     Category TestCategory  // Test category
     Success  bool          // Pass/fail status
@@ -2089,3 +2090,27 @@ For optional services over the same binary or TCP connection, call the `Run*Conf
 `RunContractCommitmentConformanceWithConn`, `RunInvoiceDatasetConformanceWithConn`,
 `RunLicenseEntitlementConformanceWithConn`, `RunSupportLifecycleSourceConformanceWithConn`,
 `RunVulnerabilitySourceConformanceWithConn`). See [docs/conformance.md](../../../docs/conformance.md) for full details.
+
+### Programmatic Optional-Service Runners (Non-`*testing.T`)
+
+CLI hosts and standalone runners can invoke all 11 optional-service conformance suites directly without `*testing.T`.
+Each function takes `(ctx context.Context, conn grpc.ClientConnInterface)` and returns `(*ConformanceResult, error)`.
+Full parser conformance also takes a `CostParseConformanceConfig`. A nil `conn` returns `ErrNilConnection`, and a `ctx`
+that is already done returns its own error. Plugin failures are recorded in the result:
+
+- `RunAllocatorConformanceWithConnContext`
+- `RunUsageSourceConformanceWithConnContext`
+- `RunVulnerabilitySourceConformanceWithConnContext`
+- `RunSupportLifecycleSourceConformanceWithConnContext`
+- `RunLicenseEntitlementConformanceWithConnContext`
+- `RunContractCommitmentConformanceWithConnContext`
+- `RunInvoiceDatasetConformanceWithConnContext`
+- `RunCostEventSourceConformanceWithConnContext`
+- `RunPolicySourceConformanceWithConnContext`
+- `RunScorerConformanceWithConnContext`
+- `RunCostParseConformanceWithConnContext`
+- `RunCostParseBlackBoxConformanceWithConnContext` (needs no fixtures: `metadata_valid`, `format_rejected`,
+  `input_mode_xor`, `input_mode_conflict`, `unsupported_input_mode`)
+
+The existing `*testing.T` `Run*ConformanceWithConn` functions call these runners. `TestResult.Name` holds the check
+name, both here and in the results of `ConformanceSuite.Run`, `RunConn`, and `RunCategory`.

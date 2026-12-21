@@ -1594,11 +1594,11 @@ parallel subtests complete.
 - A plugin with no SIGTERM handler dies by the signal and `Stop` returns `ErrUncleanShutdown`; the message
   says so. The contract requires exit 0 on SIGTERM.
 - `checkConn` treats a nil `*grpc.ClientConn` inside the interface as nil (`BinaryHarness.Conn()` before
-  `Start`). Every `*WithConn` runner calls `requireConn`; `RunConformanceWithConn`/`RunConn` return the error.
+  `Start`). Every runner calls it; the `*testing.T` ones fail with its error.
 - `NewTestHarnessWithConn`: the caller owns the connection, and `Start`/`Stop` do nothing (the embedded
   `bufconnHarness` has no listener).
 - Conn runners read optional metadata with `readPluginInfo` (`Unimplemented` means not advertised). The
-  in-process scorer still fails `advertised_limits` on any `GetPluginInfo` error; the conn runner passes on
+  in-process scorer still fails `advertised_limits` on any `GetPluginInfo` error; the conn runner skips on
   `Unimplemented`, because a scorer-only binary need not serve `CostSourceService`.
 - TCP tests register optional services through `Register*ForTest` (`export_test.go`), which reuse the
   harness adapters; only the combined supplemental adapter and the metadata cost source stay test-local.
@@ -1613,6 +1613,25 @@ parallel subtests complete.
 - `pluginsdk/client_test.go` serves through `startClientTestServer`, whose cleanup calls `client.Close()` and
   `http.DefaultClient.CloseIdleConnections()` before `cancel()`. The Connect client's own `http.Client` left
   an unused pooled dial that held shutdown past the 1s deadline (3 failures in 30 race runs on main, 0 in 60).
+
+### CLI Conformance Runner Pattern (631-cli-conformance-runners)
+
+- `Run<Service>ConformanceWithConnContext(ctx, conn)` needs no `*testing.T`. The `*testing.T` `WithConn` version calls it
+  and reports each `TestResult` as a subtest, so a check exists once. All run through `runOptionalScenarios`
+  (`sdk/go/testing/optional_conformance.go`).
+- A nil connection, an already-done context, or a bad parser config returns an error; anything the plugin gets wrong is
+  a failed `TestResult`. A host failure inside a check wraps `errRunnerSetup`, which stops the suite. A skip is
+  `skipScenario(reason)`: `Success` is true and `Details` starts with `skipped:`.
+- `TestResult.Method` must be a real RPC name (`GetStats`, `GetBillingPeriods`). `TestOptionalRunners_CompliantServices`
+  checks it against the proto descriptors; add a new suite to `optionalRunners` and `dialOptionalServices`.
+- Parser checks bound each call (`conformanceParse`), never the whole check: `deterministic` makes 100 calls per fixture.
+- A black-box probe must be wrong in one way only: `format_rejected` uses an advertised input mode, or a path-only parser
+  that checks the mode first fails for the wrong reason. With no `GetPluginInfo` the runner guesses the format and mode,
+  so a rejection of the guess is a skip.
+- `input_mode_conflict` is in the black-box suite only. It appends `root_path` as raw bytes (`conflictingInputRequest`),
+  and a plain `grpc.NewServer` fails it: `pluginsdk.Serve` rejects the conflict in its codec. Tests on a plain server
+  need `strictParseCodecOption`.
+- When a plugin accepts a bad request, `err` is nil, and `%w` prints `%!w(<nil>)`. Handle nil before wrapping.
 
 ### Python SDK Pattern (764-python-sdk)
 

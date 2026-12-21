@@ -75,12 +75,29 @@ func RunPolicySourceConformance(t *testing.T, impl PolicySourceServer) {
 	runSourceScenarios(t, policySourceScenarios(harness.Client()))
 }
 
+// RunPolicySourceConformanceWithConnContext runs the policy source contract checks over an
+// existing gRPC client connection without requiring *testing.T.
+// It returns ErrNilConnection when conn is nil and the context error when ctx is
+// already done; check failures are recorded in the result.
+func RunPolicySourceConformanceWithConnContext(
+	ctx context.Context, conn grpc.ClientConnInterface,
+) (*ConformanceResult, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
+	scenarios := sourceScenariosToOptional(
+		"EvaluatePolicies",
+		policySourceScenarios(pbc.NewPolicySourceServiceClient(conn)),
+	)
+	return runOptionalScenarios(ctx, TestCategory("policy_source"), commitmentScenarioTimeout, scenarios)
+}
+
 // RunPolicySourceConformanceWithConn runs the policy source contract checks over an
 // existing gRPC client connection.
 func RunPolicySourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
 	t.Helper()
-	requireConn(t, conn)
-	runSourceScenarios(t, policySourceScenarios(pbc.NewPolicySourceServiceClient(conn)))
+	res, err := RunPolicySourceConformanceWithConnContext(t.Context(), conn)
+	reportOptionalConformance(t, res, err)
 }
 
 func policySourceScenarios(client pbc.PolicySourceServiceClient) []sourceScenario {
