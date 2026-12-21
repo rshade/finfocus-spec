@@ -67,3 +67,5 @@ Unifies execution across the 11 optional-service conformance files (reusing `sou
 | Policy Source | `TestCategory("policy_source")` | `"EvaluatePolicies"` |
 | Scorer | `TestCategory("scorer")` | `"ScoreRecommendations"` |
 | Cost Parse | `TestCategory("cost_parse")` | `"Parse"` |
+
+`metadata_valid` and `coverage_map_valid` read only plugin metadata, so their `Method` is `"GetPluginInfo"`.

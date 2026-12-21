@@ -72,7 +72,12 @@ Executed by `RunCostParseBlackBoxConformanceWithConnContext`:
 | Check Name | Behavior | When Skipped |
 |------------|----------|--------------|
 | `metadata_valid` | When `CostSourceService.GetPluginInfo` is implemented, verifies `ParseParseLimits(info.GetMetadata())` succeeds and `PLUGIN_CAPABILITY_COST_PARSE` is present if `info.GetCapabilities()` is non-empty. | `GetPluginInfo` is unimplemented. |
-| `format_rejected` | Sends a synthetic format not in advertised limits with a minimal input in an advertised mode (content mode when limits are absent) and requires `codes.FailedPrecondition` with `UnsupportedFormatReason`. | `GetPluginInfo` gives no limits, and the parser rejects the guessed input mode first. |
+| `format_rejected` | Sends a synthetic format not in advertised limits with a minimal input in an advertised mode (content mode when limits are absent) and requires `codes.FailedPrecondition` with `UnsupportedFormatReason`. | `GetPluginInfo` gives no limits, and the parser accepts the guessed format or rejects the guessed input mode first. |
 | `input_mode_xor` | Sends a request with `Input: nil` and requires `codes.InvalidArgument`. | `GetPluginInfo` gives no limits, and the parser rejects the guessed format first. |
-| `input_mode_conflict` | Sends both `files` and `root_path` on the wire and requires `codes.InvalidArgument`, as `parse.proto` demands. Not part of the full suite, so existing `*testing.T` callers see no new check. | Same as `input_mode_xor`. |
+| `input_mode_conflict` | Sends both input members on the wire and requires `codes.InvalidArgument`, as `parse.proto` demands. The member that standard decoding keeps is the unadvertised mode when the parser has only one. Not part of the full suite, so existing `*testing.T` callers see no new check. | Same as `input_mode_xor`, or the parser rejects the kept member alone with `InvalidArgument`, so a conflict cannot be told apart. |
 | `unsupported_input_mode` | When metadata advertises exactly one of `content` or `path`, sends the unadvertised mode (using a temporary directory removed on return for `path`) and requires `codes.FailedPrecondition` with `UnsupportedInputModeReason`. | Metadata unavailable or both input modes are advertised. |
+
+## Conformance Level
+
+`LevelAchieved` is `Standard` when no check fails and `Basic` otherwise. It does not certify the plugin, because an
+optional suite does not run the core checks. Hosts judge these results by `Summary`.

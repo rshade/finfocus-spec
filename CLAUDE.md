@@ -1628,9 +1628,11 @@ parallel subtests complete.
 - A black-box probe must be wrong in one way only: `format_rejected` uses an advertised input mode, or a path-only parser
   that checks the mode first fails for the wrong reason. With no `GetPluginInfo` the runner guesses the format and mode,
   so a rejection of the guess is a skip.
-- `input_mode_conflict` is in the black-box suite only. It appends `root_path` as raw bytes (`conflictingInputRequest`),
-  and a plain `grpc.NewServer` fails it: `pluginsdk.Serve` rejects the conflict in its codec. Tests on a plain server
-  need `strictParseCodecOption`.
+- `input_mode_conflict` is in the black-box suite only. `InvalidArgument` alone proves nothing: standard decoding keeps
+  the last input member, and the parser may reject that one by itself. `runBlackBoxInputConflict` sends the surviving
+  member alone first and skips when it is rejected. `pluginsdk.Serve` rejects the conflict in its codec; tests on a
+  plain `grpc.NewServer` need `strictParseCodecOption`.
+- `LevelAchieved` on an optional suite is not a certification (Standard means no check failed). Hosts read `Summary`.
 - When a plugin accepts a bad request, `err` is nil, and `%w` prints `%!w(<nil>)`. Handle nil before wrapping.
 
 ### Python SDK Pattern (764-python-sdk)

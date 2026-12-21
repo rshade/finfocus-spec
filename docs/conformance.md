@@ -148,8 +148,10 @@ For plugins already managed externally (for example, Docker containers or langua
 - `RunVulnerabilitySourceConformanceWithConn`
 
 These take a `*testing.T`. A program outside `go test`, such as a host CLI, calls the same name with a `Context`
-suffix (`RunAllocatorConformanceWithConnContext(ctx, conn)`) and gets a `*ConformanceResult` back. To check a parser
-without fixtures, call `RunCostParseBlackBoxConformanceWithConnContext(ctx, conn)`.
+suffix (`RunAllocatorConformanceWithConnContext(ctx, conn)`) and gets a `*ConformanceResult` back. Judge
+it by the counts in `Summary`, because `LevelAchieved` certifies a plugin only when the core suite ran.
+
+To check a parser without fixtures, call `RunCostParseBlackBoxConformanceWithConnContext(ctx, conn)`.
 
 ### Spec-Version Check Against Compiled Binaries
 

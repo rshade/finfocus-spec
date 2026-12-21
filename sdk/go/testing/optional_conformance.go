@@ -29,6 +29,7 @@ import (
 const (
 	skippedDetailPrefix = "skipped: "
 	pluginInfoTimeout   = 10 * time.Second
+	methodGetPluginInfo = "GetPluginInfo"
 )
 
 // errRunnerSetup marks a failure of the host running the checks, such as a temporary
@@ -83,6 +84,9 @@ func runOptionalScenario(ctx context.Context, timeout time.Duration, sc optional
 // returns the context's error when ctx is already done, so a caller that gave up
 // before the first check does not see the plugin reported as failing, and any
 // errRunnerSetup error. A timeout of 0 leaves the time limit to the scenarios.
+//
+// LevelAchieved is not a certification: a suite covers one service, not the core checks
+// a level stands for.
 func runOptionalScenarios(
 	ctx context.Context,
 	category TestCategory,
@@ -139,6 +143,7 @@ func runOptionalScenarios(
 	}
 
 	return &ConformanceResult{
+		Version:          ReportVersion,
 		Timestamp:        suiteStart,
 		LevelAchieved:    levelAchieved,
 		LevelAchievedStr: levelAchieved.String(),
@@ -174,13 +179,12 @@ func reportOptionalConformance(t *testing.T, res *ConformanceResult, err error) 
 // serves no map, because advertising coverage is optional.
 func servedCoverageScenario(
 	conn grpc.ClientConnInterface,
-	method string,
 	coverage func(*pbc.GetPluginInfoResponse) map[string]*pbc.ProviderResources,
 	validate func(map[string]*pbc.ProviderResources) error,
 ) optionalScenario {
 	return optionalScenario{
 		name:   sourceScenarioCoverageMapValid,
-		method: method,
+		method: methodGetPluginInfo,
 		run: func(ctx context.Context) error {
 			ctx, cancel := context.WithTimeout(ctx, pluginInfoTimeout)
 			defer cancel()

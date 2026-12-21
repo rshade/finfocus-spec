@@ -2096,7 +2096,10 @@ For optional services over the same binary or TCP connection, call the `Run*Conf
 CLI hosts and standalone runners can invoke all 11 optional-service conformance suites directly without `*testing.T`.
 Each function takes `(ctx context.Context, conn grpc.ClientConnInterface)` and returns `(*ConformanceResult, error)`.
 Full parser conformance also takes a `CostParseConformanceConfig`. A nil `conn` returns `ErrNilConnection`, and a `ctx`
-that is already done returns its own error. Plugin failures are recorded in the result:
+that is already done returns its own error. Plugin failures are recorded in the result. Judge it by the counts in
+`Summary`: `LevelAchieved` certifies a plugin only when the core suite ran.
+
+The runners are:
 
 - `RunAllocatorConformanceWithConnContext`
 - `RunUsageSourceConformanceWithConnContext`

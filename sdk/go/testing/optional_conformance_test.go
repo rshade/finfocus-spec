@@ -176,6 +176,10 @@ func requirePassingResults(t *testing.T, results []plugintesting.TestResult, rpc
 		if !rpcNames[tr.Method] {
 			t.Errorf("check %s: Method %q is not a finfocus.v1 RPC", tr.Name, tr.Method)
 		}
+		if metadataOnly := tr.Name == "coverage_map_valid" || tr.Name == "metadata_valid"; metadataOnly &&
+			tr.Method != "GetPluginInfo" {
+			t.Errorf("check %s: Method = %q, want GetPluginInfo", tr.Name, tr.Method)
+		}
 		if tr.Error != nil {
 			t.Errorf("check %s: %v", tr.Name, tr.Error)
 		}
@@ -196,6 +200,9 @@ func TestOptionalRunners_CompliantServices(t *testing.T) {
 			}
 			if got := res.Summary.Passed + res.Summary.Failed + res.Summary.Skipped; got != res.Summary.Total {
 				t.Errorf("summary total mismatch: %+v", res.Summary)
+			}
+			if res.Version != plugintesting.ReportVersion {
+				t.Errorf("Version = %q, want %q", res.Version, plugintesting.ReportVersion)
 			}
 			for _, cat := range res.Categories {
 				requirePassingResults(t, cat.Results, rpcNames)
@@ -533,6 +540,7 @@ func TestRunCostParseBlackBoxConformanceWithConnContext(t *testing.T) {
 	t.Run("unknown_limits_do_not_fail_a_compliant_parser", func(t *testing.T) {
 		runBlackBoxTestCase(t, &fakeBlackBoxParseServer{formatFirst: true, onlyFormat: "native"}, 1, 0, 4)
 		runBlackBoxTestCase(t, &fakeBlackBoxParseServer{pathOnly: true}, 2, 0, 3)
+		runBlackBoxTestCase(t, &fakeBlackBoxParseServer{onlyFormat: "unsupported_0"}, 2, 0, 3)
 	})
 
 	t.Run("unknown_limits_still_need_the_right_status", func(t *testing.T) {
@@ -560,7 +568,7 @@ func TestRunCostParseBlackBoxConformanceWithConnContext(t *testing.T) {
 				"parse_formats":         "terraform_plan",
 				"parse_input_modes":     "content",
 			},
-		}, 0, 4, 1)
+		}, 0, 5, 0)
 	})
 }
 
@@ -582,6 +590,78 @@ func TestRunCostParseBlackBox_CancellationFailsRemainingChecks(t *testing.T) {
 	}
 }
 
+type emptyRootParser struct {
+	*plugintesting.MockCostParser
+
+	reject bool
+}
+
+func (p *emptyRootParser) Parse(ctx context.Context, req *pbc.ParseRequest) (*pbc.ParseResponse, error) {
+	if p.reject && req.GetRootPath() != "" {
+		return nil, status.Error(codes.InvalidArgument, "root_path holds no input files")
+	}
+	return p.MockCostParser.Parse(ctx, req)
+}
+
+// Standard decoding drops one input member. Whatever a parser then thinks of the member
+// that is left, the check must not report that it noticed the conflict.
+func TestRunCostParseBlackBox_StandardDecodingNeverPassesConflict(t *testing.T) {
+	cases := []struct {
+		name       string
+		modes      []string
+		rejectRoot bool
+		wantSkip   bool
+	}{
+		{"content only", []string{"content"}, false, false},
+		{"path only", []string{"path"}, false, false},
+		{"path only, rejects an empty root", []string{"path"}, true, false},
+		{"both modes", []string{"content", "path"}, false, false},
+		{"both modes, rejects an empty root", []string{"content", "path"}, true, true},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			limits := plugintesting.ParseLimits{Formats: []string{"fixture"}, InputModes: tc.modes, MaxInputBytes: 1024}
+			parser := &emptyRootParser{
+				MockCostParser: plugintesting.NewMockCostParser(
+					plugintesting.WithMockParseLimits(limits),
+				),
+				reject: tc.rejectRoot,
+			}
+			conn := dialTestBufconn(t, func(s *grpc.Server) {
+				plugintesting.RegisterCostParseForTest(s, parser)
+				pbc.RegisterCostSourceServiceServer(s, &fakeBlackBoxParseServer{
+					withPluginInfo: true,
+					metadata: plugintesting.FormatParseLimits(
+						limits.Formats, limits.InputModes, limits.MaxInputBytes,
+					),
+				})
+			})
+			res, err := plugintesting.RunCostParseBlackBoxConformanceWithConnContext(t.Context(), conn)
+			if err != nil {
+				t.Fatalf("unexpected error: %v", err)
+			}
+			for _, tr := range res.Categories["cost_parse"].Results {
+				if tr.Name != "input_mode_conflict" {
+					continue
+				}
+				if skipped := strings.HasPrefix(
+					tr.Details,
+					"skipped: ",
+				); skipped != tc.wantSkip ||
+					tr.Success != tc.wantSkip {
+					t.Errorf(
+						"success=%v details=%q error=%v, want skip=%v",
+						tr.Success,
+						tr.Details,
+						tr.Error,
+						tc.wantSkip,
+					)
+				}
+			}
+		})
+	}
+}
+
 func TestRunCostParseBlackBox_RemovesProbeDirectories(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("TMPDIR", dir)
@@ -596,10 +676,9 @@ func TestRunCostParseBlackBox_RemovesProbeDirectories(t *testing.T) {
 }
 
 func TestRunCostParseBlackBox_ReadableErrors(t *testing.T) {
-	res := runBlackBoxTestCase(t, &fakeBlackBoxParseServer{withPluginInfo: true, acceptAll: true}, 0, 4, 1)
+	res := runBlackBoxTestCase(t, &fakeBlackBoxParseServer{withPluginInfo: true, acceptAll: true}, 0, 3, 2)
 	want := map[string]string{
 		"metadata_valid":      "no parser metadata",
-		"format_rejected":     "accepted",
 		"input_mode_xor":      "accepted",
 		"input_mode_conflict": "accepted",
 	}

@@ -27,7 +27,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/encoding/protowire"
 	"google.golang.org/protobuf/proto"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
@@ -148,7 +147,7 @@ func RunCostParseBlackBoxConformanceWithConnContext(
 	scenarios := []optionalScenario{
 		{
 			name:   "metadata_valid",
-			method: method,
+			method: methodGetPluginInfo,
 			run: func(scCtx context.Context) error {
 				_, implemented, err := readParseDiscoveryLimits(scCtx, getInfo)
 				if err != nil {
@@ -181,18 +180,18 @@ func RunCostParseBlackBoxConformanceWithConnContext(
 			method: method,
 			run: func(scCtx context.Context) error {
 				limits, _, _ := readParseDiscoveryLimits(scCtx, getInfo)
-				return runBlackBoxInputRejected(scCtx, client, limits, conflictingInputRequest())
+				return runBlackBoxInputConflict(scCtx, client, limits)
 			},
 		},
 		{
 			name:   "unsupported_input_mode",
 			method: method,
 			run: func(scCtx context.Context) error {
-				limits, implemented, err := readParseDiscoveryLimits(scCtx, getInfo)
-				if err != nil {
+				limits, _, err := readParseDiscoveryLimits(scCtx, getInfo)
+				if limits == nil && err != nil {
 					return skipScenario("parser metadata unavailable")
 				}
-				if !implemented {
+				if limits == nil {
 					return skipScenario("GetPluginInfo not implemented")
 				}
 				return runUnsupportedParseMode(scCtx, client, &pbc.ParseRequest{Format: blackBoxFormat(limits)}, limits)
@@ -220,7 +219,7 @@ func costParseScenarios(
 	scenarios := []optionalScenario{
 		{
 			name:   "metadata_valid",
-			method: method,
+			method: methodGetPluginInfo,
 			run: func(scCtx context.Context) error {
 				return crossCheckParseMetadata(scCtx, getInfo, &config.Limits)
 			},
@@ -332,6 +331,9 @@ func runBlackBoxFormatRejected(
 	}
 	defer cleanup()
 	_, err = conformanceParse(ctx, client, req)
+	if limits == nil && err == nil {
+		return skipScenario("advertised formats unknown, and the parser accepts the probe format")
+	}
 	if limits == nil && isParseRejection(err, UnsupportedInputModeReason) {
 		return skipScenario("advertised input modes unknown, and the parser checks the mode first")
 	}
@@ -351,18 +353,48 @@ func runBlackBoxInputRejected(
 	return checkParseCode(err, codes.InvalidArgument, "")
 }
 
-// conflictingInputRequest carries both input members on the wire. Generated types cannot
-// hold two members of a oneof, so root_path is appended as raw bytes.
-func conflictingInputRequest() *pbc.ParseRequest {
-	req := &pbc.ParseRequest{Input: &pbc.ParseRequest_Files{
-		Files: &pbc.ParseFileSet{Files: []*pbc.ParseFile{{Path: parseProbeFixturePath}}},
-	}}
-	rootPath := req.ProtoReflect().Descriptor().Fields().ByName("root_path").Number()
-	raw := protowire.AppendTag(nil, rootPath, protowire.BytesType)
-	req.ProtoReflect().SetUnknown(protowire.AppendString(raw, parseProbeFixturePath))
-	return req
+// runBlackBoxInputConflict sends both input members on the wire. Standard decoding keeps
+// only the last one, the survivor. A parser that rejects the survivor on its own with
+// InvalidArgument looks the same as one that noticed the conflict, so the survivor is sent
+// alone first, and the check is skipped when that happens. A single-mode parser never
+// hides this way: its survivor is the unadvertised mode, which needs FailedPrecondition.
+func runBlackBoxInputConflict(
+	ctx context.Context, client pbc.CostParseServiceClient, limits *ParseLimits,
+) error {
+	droppedMode, survivorMode := parseInputModeContent, parseInputModePath
+	if limits != nil && !slices.Contains(limits.InputModes, parseInputModeContent) {
+		droppedMode, survivorMode = parseInputModePath, parseInputModeContent
+	}
+	survivor, conflict := &pbc.ParseRequest{}, &pbc.ParseRequest{}
+	cleanupSurvivor, err := setProbeInput(survivor, survivorMode)
+	if err != nil {
+		return err
+	}
+	defer cleanupSurvivor()
+	cleanupDropped, err := setProbeInput(conflict, droppedMode)
+	if err != nil {
+		return err
+	}
+	defer cleanupDropped()
+
+	// Generated types cannot hold two members of a oneof, so the survivor is appended as
+	// raw bytes, after the member that decoding drops.
+	raw, err := proto.Marshal(survivor)
+	if err != nil {
+		return fmt.Errorf("%w: marshal conflicting input: %w", errRunnerSetup, err)
+	}
+	conflict.ProtoReflect().SetUnknown(raw)
+
+	survivor.Format = blackBoxFormat(limits)
+	if _, err = conformanceParse(ctx, client, survivor); status.Code(err) == codes.InvalidArgument {
+		return skipScenario("the parser rejects one probe input on its own, so a conflict cannot be told apart")
+	}
+	return runBlackBoxInputRejected(ctx, client, limits, conflict)
 }
 
+// readParseDiscoveryLimits reads the parser metadata the plugin serves. A plugin that serves
+// valid limits without the capability gets both its limits and an error, so the black-box
+// checks can still use the limits.
 func readParseDiscoveryLimits(
 	ctx context.Context, get pluginInfoFunc,
 ) (*ParseLimits, bool, error) {
@@ -385,7 +417,7 @@ func readParseDiscoveryLimits(
 	// Empty raw capabilities request interface inference from Serve.
 	if len(info.GetCapabilities()) > 0 &&
 		!slices.Contains(info.GetCapabilities(), pbc.PluginCapability_PLUGIN_CAPABILITY_COST_PARSE) {
-		return nil, true, errors.New("parser discovery omits COST_PARSE")
+		return advertised, true, errors.New("parser discovery omits COST_PARSE")
 	}
 	return advertised, true, nil
 }

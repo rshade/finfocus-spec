@@ -108,7 +108,6 @@ func RunSupportLifecycleSourceConformanceWithConnContext(
 	))
 	scenarios = append(scenarios, servedCoverageScenario(
 		conn,
-		"GetSupportLifecycles",
 		(*pbc.GetPluginInfoResponse).GetSupportedLifecycle,
 		ValidateSupportedLifecycle,
 	))
