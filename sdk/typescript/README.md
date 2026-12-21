@@ -1254,6 +1254,65 @@ export class AppModule {}
 
 Use `FinFocusModule.registerAsync({ useFactory, inject })` when the clients depend on other providers.
 
+## Serving Plugins (`servePlugin`)
+
+`finfocus-middleware` provides `servePlugin` to author FinFocus plugins in TypeScript/Node.js that
+speak gRPC (cleartext HTTP/2), gRPC-Web, and Connect on a single loopback TCP port. It mirrors Go
+`pluginsdk.Serve`:
+
+- Resolves the TCP port in order: explicit `port` > `--port` flag > `FINFOCUS_PLUGIN_PORT` (with
+  legacy `PULUMICOST_PLUGIN_PORT` fallback) > ephemeral `0`. The generic `PORT` env var is ignored
+  to avoid multi-plugin conflicts.
+- Writes the FinFocus startup handshake `PORT=<n>\n` to stdout (or a custom `handshakeWriter`).
+- Registers `grpc.health.v1.Health/Check` reporting overall server health,
+  `finfocus.v1.CostSourceService`, and any additional `healthServices` as `SERVING` (with optional
+  custom `healthCheck` callback).
+- Serves `GetPluginInfo` from `pluginInfo` unless `costSource.getPluginInfo` is provided (handler
+  takes precedence). If neither is set, `GetPluginInfo` returns `Code.Unimplemented`.
+- Handles graceful shutdown on `handle.close()`, `AbortSignal`, `SIGINT`, and `SIGTERM`.
+
+```typescript
+import {
+  create,
+  GetProjectedCostResponseSchema,
+  NameResponseSchema,
+  PluginCapability,
+  SupportsResponseSchema,
+} from "@rshade/finfocus-client";
+import { servePlugin } from "finfocus-middleware";
+
+async function main(): Promise<void> {
+  await servePlugin({
+    pluginInfo: {
+      name: "my-ts-plugin",
+      version: "0.1.0",
+      specVersion: "0.8.6",
+      providers: ["aws"],
+      capabilities: [PluginCapability.PROJECTED_COSTS],
+    },
+    costSource: {
+      name: () => create(NameResponseSchema, { name: "my-ts-plugin" }),
+      supports: () => create(SupportsResponseSchema, { supported: true }),
+      getProjectedCost: () =>
+        create(GetProjectedCostResponseSchema, {
+          unitPrice: 0.0416,
+          currency: "USD",
+          costPerMonth: 30.37,
+        }),
+    },
+  });
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
+```
+
+See [examples/plugins/ts-minimal/plugin.ts](../../examples/plugins/ts-minimal/plugin.ts) for a
+runnable example verified black-box by the Go TCP binary conformance runner
+(`TestTypeScriptServePluginBlackBoxConformance` in `sdk/go/testing`).
+
 ## License
 
 MIT
