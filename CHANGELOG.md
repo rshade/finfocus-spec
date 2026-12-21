@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.7](https://github.com/rshade/finfocus-spec/compare/v0.8.6...v0.8.7) (2026-12-21)
+
+
+### Added
+
+* **sdk:** add servePlugin helper for TypeScript plugin authoring ([#808](https://github.com/rshade/finfocus-spec/issues/808)) ([bb58e9b](https://github.com/rshade/finfocus-spec/commit/bb58e9b5636334450d88ed5f5bcf9d85fc8e2644)), closes [#763](https://github.com/rshade/finfocus-spec/issues/763)
+* **testing:** add conformance runners that need no testing.T ([#805](https://github.com/rshade/finfocus-spec/issues/805)) ([88ccd65](https://github.com/rshade/finfocus-spec/commit/88ccd653556bc6963b62dd63260bcbff8ba3ab45))
+
 ## [0.8.6](https://github.com/rshade/finfocus-spec/compare/v0.8.5...v0.8.6) (2026-12-20)
 
 
