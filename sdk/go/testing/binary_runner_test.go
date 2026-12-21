@@ -461,7 +461,10 @@ func (a *tcpInfoCostSourceAdapter) GetPluginInfo(
 	return resp, nil
 }
 
-func TestOptionalServicesConformanceWithConn(t *testing.T) {
+// dialOptionalServices serves a compliant mock of every optional service over TCP and
+// returns a connection to it with the matching parser conformance configuration.
+func dialOptionalServices(t *testing.T) (*grpc.ClientConn, plugintesting.CostParseConformanceConfig) {
+	t.Helper()
 	lis, err := (&net.ListenConfig{}).Listen(t.Context(), "tcp", "127.0.0.1:0")
 	require.NoError(t, err)
 
@@ -473,7 +476,7 @@ func TestOptionalServicesConformanceWithConn(t *testing.T) {
 	lifecycleSrc := referenceLifecycleSource()
 	vulnSrc := referenceVulnerabilitySource()
 
-	srv := grpc.NewServer()
+	srv := grpc.NewServer(strictParseCodecOption())
 	pbc.RegisterCostSourceServiceServer(srv, &tcpInfoCostSourceAdapter{
 		MockPlugin: plugintesting.NewMockPlugin(),
 		metadata: plugintesting.FormatParseLimits(
@@ -550,6 +553,14 @@ func TestOptionalServicesConformanceWithConn(t *testing.T) {
 	t.Cleanup(func() {
 		_ = conn.Close()
 	})
+	return conn, plugintesting.CostParseConformanceConfig{
+		Limits:       parseLimits,
+		ValidRequest: costParsePartialRequest("resource NativeId\n"),
+	}
+}
+
+func TestOptionalServicesConformanceWithConn(t *testing.T) {
+	conn, parseConfig := dialOptionalServices(t)
 
 	t.Run("allocator", func(t *testing.T) {
 		plugintesting.RunAllocatorConformanceWithConn(t, conn)
@@ -558,10 +569,7 @@ func TestOptionalServicesConformanceWithConn(t *testing.T) {
 		plugintesting.RunScorerConformanceWithConn(t, conn)
 	})
 	t.Run("cost_parse", func(t *testing.T) {
-		plugintesting.RunCostParseConformanceWithConn(t, conn, plugintesting.CostParseConformanceConfig{
-			Limits:       parseLimits,
-			ValidRequest: costParsePartialRequest("resource NativeId\n"),
-		})
+		plugintesting.RunCostParseConformanceWithConn(t, conn, parseConfig)
 	})
 	t.Run("usage_source", func(t *testing.T) {
 		plugintesting.RunUsageSourceConformanceWithConn(t, conn)

@@ -87,31 +87,61 @@ func RunLicenseEntitlementConformance(t *testing.T, impl LicenseEntitlementSourc
 	runLicenseEntitlementScenariosWithClient(t, harness.Client())
 }
 
+// RunLicenseEntitlementConformanceWithConnContext runs the license entitlement contract
+// scenarios over an existing gRPC client connection without requiring *testing.T.
+// It returns ErrNilConnection when conn is nil and the context error when ctx is
+// already done; check failures are recorded in the result.
+func RunLicenseEntitlementConformanceWithConnContext(
+	ctx context.Context, conn grpc.ClientConnInterface,
+) (*ConformanceResult, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
+	client := pbc.NewLicenseEntitlementSourceServiceClient(conn)
+	scenarios := licenseEntitlementScenarios(client)
+	return runOptionalScenarios(ctx, TestCategory("license_entitlement"), commitmentScenarioTimeout, scenarios)
+}
+
 // RunLicenseEntitlementConformanceWithConn runs the license entitlement contract
 // scenarios over an existing gRPC client connection.
 func RunLicenseEntitlementConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
 	t.Helper()
-	requireConn(t, conn)
-	runLicenseEntitlementScenariosWithClient(t, pbc.NewLicenseEntitlementSourceServiceClient(conn))
+	res, err := RunLicenseEntitlementConformanceWithConnContext(t.Context(), conn)
+	reportOptionalConformance(t, res, err)
+}
+
+func licenseEntitlementScenarios(client pbc.LicenseEntitlementSourceServiceClient) []optionalScenario {
+	const method = "GetLicenseEntitlements"
+	return []optionalScenario{
+		{nameFullWalk, method, func(ctx context.Context) error {
+			return runLicenseFullWalk(ctx, client)
+		}},
+		{nameStableOrder, method, func(ctx context.Context) error {
+			return runLicenseStableOrder(ctx, client)
+		}},
+		{"filter_narrows", method, func(ctx context.Context) error {
+			return runLicenseFilterNarrows(ctx, client)
+		}},
+		{"empty_filter_result", method, func(ctx context.Context) error {
+			return runLicenseEmptyResult(ctx, client)
+		}},
+		{nameNegativePageSize, method, func(ctx context.Context) error {
+			return runLicenseNegativePageSize(ctx, client)
+		}},
+		{nameMalformedPage, method, func(ctx context.Context) error {
+			return runLicenseMalformedToken(ctx, client)
+		}},
+		{"token_other_filter", method, func(ctx context.Context) error {
+			return runLicenseTokenOtherFilter(ctx, client)
+		}},
+	}
 }
 
 func runLicenseEntitlementScenariosWithClient(
 	t *testing.T, client pbc.LicenseEntitlementSourceServiceClient,
 ) {
 	t.Helper()
-	scenarios := []struct {
-		name string
-		run  func(ctx context.Context) error
-	}{
-		{nameFullWalk, func(ctx context.Context) error { return runLicenseFullWalk(ctx, client) }},
-		{nameStableOrder, func(ctx context.Context) error { return runLicenseStableOrder(ctx, client) }},
-		{"filter_narrows", func(ctx context.Context) error { return runLicenseFilterNarrows(ctx, client) }},
-		{"empty_filter_result", func(ctx context.Context) error { return runLicenseEmptyResult(ctx, client) }},
-		{nameNegativePageSize, func(ctx context.Context) error { return runLicenseNegativePageSize(ctx, client) }},
-		{nameMalformedPage, func(ctx context.Context) error { return runLicenseMalformedToken(ctx, client) }},
-		{"token_other_filter", func(ctx context.Context) error { return runLicenseTokenOtherFilter(ctx, client) }},
-	}
-	for _, sc := range scenarios {
+	for _, sc := range licenseEntitlementScenarios(client) {
 		t.Run(sc.name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), commitmentScenarioTimeout)
 			defer cancel()

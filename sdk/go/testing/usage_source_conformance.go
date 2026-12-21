@@ -82,12 +82,39 @@ func RunUsageSourceConformance(t *testing.T, impl UsageStatsServer) {
 	})
 }
 
+// RunUsageSourceConformanceWithConnContext runs the usage source contract scenarios
+// over an existing gRPC client connection without requiring *testing.T. It returns
+// ErrNilConnection when conn is nil and the context error when ctx is already done;
+// check failures are recorded in the result.
+func RunUsageSourceConformanceWithConnContext(
+	ctx context.Context, conn grpc.ClientConnInterface,
+) (*ConformanceResult, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
+	call := grpcStats(pbc.NewUsageSourceServiceClient(conn))
+	scenarios := usageScenarios()
+	optScenarios := make([]optionalScenario, len(scenarios))
+	for i, s := range scenarios {
+		optScenarios[i] = optionalScenario{
+			name:   s.name,
+			method: "GetStats",
+			run: func(scCtx context.Context) error {
+				return s.run(scCtx, call)
+			},
+		}
+	}
+	ctx, cancel := context.WithTimeout(normalizeContext(ctx), DefaultTestTimeoutSeconds*time.Second)
+	defer cancel()
+	return runOptionalScenarios(ctx, TestCategory("usage_source"), 0, optScenarios)
+}
+
 // RunUsageSourceConformanceWithConn runs the usage source contract scenarios over
 // an existing gRPC client connection.
 func RunUsageSourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
 	t.Helper()
-	requireConn(t, conn)
-	reportUsageScenarios(t, grpcStats(pbc.NewUsageSourceServiceClient(conn)))
+	res, err := RunUsageSourceConformanceWithConnContext(t.Context(), conn)
+	reportOptionalConformance(t, res, err)
 }
 
 func serveUsageConnect(impl UsageStatsServer) (pbcconnect.UsageSourceServiceClient, func()) {

@@ -88,12 +88,46 @@ func RunInvoiceDatasetConformance(t *testing.T, impl InvoiceDatasetServer) {
 	runInvoiceDatasetScenariosWithClient(t, harness.Client())
 }
 
+// RunInvoiceDatasetConformanceWithConnContext runs the billing-period and invoice-detail
+// scenarios over an existing gRPC client connection without requiring *testing.T.
+// It returns ErrNilConnection when conn is nil and the context error when ctx is
+// already done; check failures are recorded in the result.
+func RunInvoiceDatasetConformanceWithConnContext(
+	ctx context.Context, conn grpc.ClientConnInterface,
+) (*ConformanceResult, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
+	client := pbc.NewSupplementalDatasetServiceClient(conn)
+	names := invoiceDatasetScenarioNames()
+	scenarios := make([]optionalScenario, 0, len(names)+len(names))
+	for _, name := range names {
+		scenarios = append(scenarios, optionalScenario{
+			name:   "billing_periods/" + name,
+			method: "GetBillingPeriods",
+			run: func(scCtx context.Context) error {
+				return runBillingPeriodScenario(scCtx, client, name)
+			},
+		})
+	}
+	for _, name := range names {
+		scenarios = append(scenarios, optionalScenario{
+			name:   "invoice_details/" + name,
+			method: "GetInvoiceDetails",
+			run: func(scCtx context.Context) error {
+				return runInvoiceDetailScenario(scCtx, client, name)
+			},
+		})
+	}
+	return runOptionalScenarios(ctx, TestCategory("invoice_dataset"), commitmentScenarioTimeout, scenarios)
+}
+
 // RunInvoiceDatasetConformanceWithConn runs the billing-period and invoice-detail
 // scenarios over an existing gRPC client connection.
 func RunInvoiceDatasetConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
 	t.Helper()
-	requireConn(t, conn)
-	runInvoiceDatasetScenariosWithClient(t, pbc.NewSupplementalDatasetServiceClient(conn))
+	res, err := RunInvoiceDatasetConformanceWithConnContext(t.Context(), conn)
+	reportOptionalConformance(t, res, err)
 }
 
 func runInvoiceDatasetScenariosWithClient(t *testing.T, client pbc.SupplementalDatasetServiceClient) {
@@ -110,13 +144,16 @@ func runInvoiceDatasetScenariosWithClient(t *testing.T, client pbc.SupplementalD
 	})
 }
 
-func runDatasetScenarios(t *testing.T, run func(context.Context, string) error) {
-	t.Helper()
-	names := []string{
+func invoiceDatasetScenarioNames() []string {
+	return []string{
 		nameFullWalk, nameStableOrder, nameWindowFilter,
 		nameWindowOneBound, nameWindowInverted, nameNegativePageSize, nameMalformedPage,
 	}
-	for _, name := range names {
+}
+
+func runDatasetScenarios(t *testing.T, run func(context.Context, string) error) {
+	t.Helper()
+	for _, name := range invoiceDatasetScenarioNames() {
 		t.Run(name, func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), commitmentScenarioTimeout)
 			defer cancel()

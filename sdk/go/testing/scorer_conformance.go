@@ -564,22 +564,56 @@ func RunScorerConformance(t *testing.T, impl ScoreServer) {
 	runScorerScenarioSubtests(t, harness.Client(), scenarios)
 }
 
+// RunScorerConformanceWithConnContext runs scorer contract scenarios over an existing gRPC
+// client connection without requiring *testing.T. When CostSourceService.GetPluginInfo is
+// implemented and declares scorer metadata, advertised_limits is also checked.
+// It returns ErrNilConnection when conn is nil and the context error when ctx is
+// already done; check failures are recorded in the result.
+func RunScorerConformanceWithConnContext(
+	ctx context.Context, conn grpc.ClientConnInterface,
+) (*ConformanceResult, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
+	getInfo := connPluginInfo(conn)
+	client := pbc.NewRecommendationScorerServiceClient(conn)
+	scenarios := append(scorerScenarios(), scorerScenario{scorerScenarioAdvertisedLimits,
+		func(scCtx context.Context, c pbc.RecommendationScorerServiceClient) error {
+			info, implemented, err := readPluginInfo(scCtx, getInfo)
+			if err != nil {
+				return err
+			}
+			if !implemented {
+				return skipScenario("GetPluginInfo not implemented")
+			}
+			metadata := info.GetMetadata()
+			_, hasLimit := metadata[ScorerMaxBatchSizeKey]
+			_, hasSignals := metadata[ScorerSupportedSignalsKey]
+			if !hasLimit && !hasSignals {
+				return skipScenario("scorer limits not advertised")
+			}
+			return scorerCheckAdvertisedLimits(scCtx, c, metadata)
+		}})
+	optScenarios := make([]optionalScenario, len(scenarios))
+	for i, s := range scenarios {
+		optScenarios[i] = optionalScenario{
+			name:   s.name,
+			method: "ScoreRecommendations",
+			run: func(scCtx context.Context) error {
+				return s.run(scCtx, client)
+			},
+		}
+	}
+	return runOptionalScenarios(ctx, TestCategory("scorer"), scorerScenarioTimeout, optScenarios)
+}
+
 // RunScorerConformanceWithConn runs scorer contract scenarios over an existing gRPC
 // client connection. When CostSourceService.GetPluginInfo is implemented and
 // declares scorer metadata, advertised_limits is also checked.
 func RunScorerConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
 	t.Helper()
-	requireConn(t, conn)
-	getInfo := connPluginInfo(conn)
-	scenarios := append(scorerScenarios(), scorerScenario{scorerScenarioAdvertisedLimits,
-		func(ctx context.Context, client pbc.RecommendationScorerServiceClient) error {
-			info, implemented, err := readPluginInfo(ctx, getInfo)
-			if err != nil || !implemented {
-				return err
-			}
-			return scorerCheckMetadataLimits(ctx, client, info.GetMetadata())
-		}})
-	runScorerScenarioSubtests(t, pbc.NewRecommendationScorerServiceClient(conn), scenarios)
+	res, err := RunScorerConformanceWithConnContext(t.Context(), conn)
+	reportOptionalConformance(t, res, err)
 }
 
 func runScorerScenarioSubtests(t *testing.T, client pbc.RecommendationScorerServiceClient, scenarios []scorerScenario) {

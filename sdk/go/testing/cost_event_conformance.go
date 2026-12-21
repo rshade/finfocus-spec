@@ -95,12 +95,29 @@ func RunCostEventSourceConformance(t *testing.T, impl CostEventSourceServer) {
 	runSourceScenarios(t, costEventConformanceScenarios(client))
 }
 
+// RunCostEventSourceConformanceWithConnContext runs the cost event source contract scenarios
+// over an existing gRPC client connection without requiring *testing.T.
+// It returns ErrNilConnection when conn is nil and the context error when ctx is
+// already done; check failures are recorded in the result.
+func RunCostEventSourceConformanceWithConnContext(
+	ctx context.Context, conn grpc.ClientConnInterface,
+) (*ConformanceResult, error) {
+	if err := checkConn(conn); err != nil {
+		return nil, err
+	}
+	scenarios := sourceScenariosToOptional(
+		"ListCostEvents",
+		costEventConformanceScenarios(pbc.NewCostEventSourceServiceClient(conn)),
+	)
+	return runOptionalScenarios(ctx, TestCategory("cost_event_source"), commitmentScenarioTimeout, scenarios)
+}
+
 // RunCostEventSourceConformanceWithConn runs the cost event source contract scenarios
 // over an existing gRPC client connection.
 func RunCostEventSourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInterface) {
 	t.Helper()
-	requireConn(t, conn)
-	runSourceScenarios(t, costEventConformanceScenarios(pbc.NewCostEventSourceServiceClient(conn)))
+	res, err := RunCostEventSourceConformanceWithConnContext(t.Context(), conn)
+	reportOptionalConformance(t, res, err)
 }
 
 func costEventConformanceScenarios(client pbc.CostEventSourceServiceClient) []sourceScenario {

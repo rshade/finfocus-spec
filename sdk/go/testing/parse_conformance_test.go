@@ -16,6 +16,7 @@ package testing_test
 
 import (
 	"context"
+	"fmt"
 	"math"
 	"os"
 	"path/filepath"
@@ -24,6 +25,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+	"google.golang.org/grpc"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/structpb"
 
@@ -194,4 +196,103 @@ func TestCostParseConformanceInferredCapabilities(t *testing.T) {
 		&costParseInferredInfoServer{pt.NewMockCostParser(pt.WithMockParseLimits(limits))},
 		pt.CostParseConformanceConfig{Limits: limits, ValidRequest: request, ContentRequest: request},
 	)
+}
+
+// slowParser records each call's deadline and takes long enough per call that a deadline
+// shared by the determinism calls would stay fixed instead of moving with every call.
+type slowParser struct {
+	*pt.MockCostParser
+
+	mu        sync.Mutex
+	deadlines []time.Time
+}
+
+func (s *slowParser) Parse(ctx context.Context, req *pbc.ParseRequest) (*pbc.ParseResponse, error) {
+	deadline, _ := ctx.Deadline()
+	s.mu.Lock()
+	s.deadlines = append(s.deadlines, deadline)
+	s.mu.Unlock()
+	time.Sleep(3 * time.Millisecond)
+	return s.MockCostParser.Parse(ctx, req)
+}
+
+func TestCostParseConformanceBoundsEachCall(t *testing.T) {
+	const determinismCalls = 100
+	limits := costParsePolicyLimits(1024)
+	parser := &slowParser{MockCostParser: pt.NewMockCostParser(pt.WithMockParseLimits(limits))}
+	conn := dialTestBufconn(t, func(s *grpc.Server) { pt.RegisterCostParseForTest(s, parser) })
+	res, err := pt.RunCostParseConformanceWithConnContext(
+		t.Context(), conn, pt.CostParseConformanceConfig{Limits: limits, ValidRequest: costParseMockRequest()},
+	)
+	require.NoError(t, err)
+	require.Zero(t, res.Summary.Failed)
+
+	require.GreaterOrEqual(t, len(parser.deadlines), determinismCalls)
+	last := parser.deadlines[len(parser.deadlines)-determinismCalls:]
+	require.Greater(t, last[determinismCalls-1].Sub(last[0]), 150*time.Millisecond,
+		"determinism calls share one deadline")
+}
+
+// wrongParser breaks one rule that only a caller-supplied fixture can show.
+type wrongParser struct {
+	*pt.MockCostParser
+
+	calls  int
+	mutate func(call int, resp *pbc.ParseResponse)
+}
+
+func (w *wrongParser) Parse(ctx context.Context, req *pbc.ParseRequest) (*pbc.ParseResponse, error) {
+	resp, err := w.MockCostParser.Parse(ctx, req)
+	if err == nil && w.mutate != nil {
+		w.calls++
+		w.mutate(w.calls, resp)
+	}
+	return resp, err
+}
+
+func TestCostParseConformanceWithConnContext_RecordsBrokenRules(t *testing.T) {
+	served := costParsePolicyLimits(1024)
+	otherLimits := costParsePolicyLimits(2048)
+	cases := []struct {
+		name   string
+		limits pt.ParseLimits
+		mutate func(call int, resp *pbc.ParseResponse)
+		want   []string
+	}{
+		{"metadata differs from config", otherLimits, nil, []string{"metadata_valid"}},
+		{"duplicate source ids", served, func(_ int, resp *pbc.ParseResponse) {
+			resp.Resources = append(resp.GetResources(), proto.CloneOf(resp.GetResources()[0]))
+		}, []string{"source_ids_unique", "unknown_not_absent", "descriptors_valid", "deterministic"}},
+		{"answer changes between calls", served, func(call int, resp *pbc.ParseResponse) {
+			resp.GetResources()[0].GetResource().Region = fmt.Sprintf("region-%d", call)
+		}, []string{"deterministic"}},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			parser := &wrongParser{
+				MockCostParser: pt.NewMockCostParser(pt.WithMockParseLimits(served)),
+				mutate:         tc.mutate,
+			}
+			conn := dialTestBufconn(t, func(s *grpc.Server) {
+				pt.RegisterCostParseForTest(s, parser)
+				pbc.RegisterCostSourceServiceServer(s, &fakeBlackBoxParseServer{
+					withPluginInfo: true,
+					metadata:       pt.FormatParseLimits(served.Formats, served.InputModes, served.MaxInputBytes),
+				})
+			})
+			res, err := pt.RunCostParseConformanceWithConnContext(
+				t.Context(),
+				conn,
+				pt.CostParseConformanceConfig{Limits: tc.limits, ValidRequest: costParseMockRequest()},
+			)
+			require.NoError(t, err)
+			var failed []string
+			for _, tr := range res.Categories["cost_parse"].Results {
+				if !tr.Success {
+					failed = append(failed, tr.Name)
+				}
+			}
+			require.Equal(t, tc.want, failed)
+		})
+	}
 }

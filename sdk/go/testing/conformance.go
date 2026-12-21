@@ -265,7 +265,9 @@ type ConformanceResult struct {
 	// PluginName is the name returned by the plugin's Name() RPC.
 	PluginName string `json:"plugin_name"`
 
-	// LevelAchieved is the highest conformance level passed.
+	// LevelAchieved is the highest conformance level passed. It certifies a plugin only
+	// when the core suite ran. The optional-service runners set Standard when no check
+	// fails and Basic otherwise; read Summary to judge those results.
 	LevelAchieved ConformanceLevel `json:"-"`
 
 	// LevelAchievedStr is the string representation for JSON.
@@ -482,6 +484,7 @@ func (s *ConformanceSuite) runWithHarness(harness *TestHarness) (*ConformanceRes
 		}
 
 		testResult := test.TestFunc(harness)
+		testResult.Name = test.Name
 		testResult.Category = test.Category
 
 		if result.Categories[test.Category] == nil {
@@ -529,6 +532,7 @@ func (s *ConformanceSuite) runCategoryWithHarness(
 		}
 
 		testResult := test.TestFunc(harness)
+		testResult.Name = test.Name
 		testResult.Category = category
 		result.Results = append(result.Results, testResult)
 
