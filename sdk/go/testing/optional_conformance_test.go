@@ -779,3 +779,27 @@ func dialTestBufconn(t *testing.T, register func(*grpc.Server), opts ...grpc.Ser
 	})
 	return conn
 }
+
+type acceptsMissingProvider struct{ plugintesting.MockPolicySource }
+
+func (s *acceptsMissingProvider) EvaluatePolicies(
+	ctx context.Context, req *pbc.EvaluatePoliciesRequest,
+) (*pbc.EvaluatePoliciesResponse, error) {
+	if len(req.GetResources()) == 1 && req.GetResources()[0].GetProvider() == "" {
+		return &pbc.EvaluatePoliciesResponse{}, nil
+	}
+	return s.MockPolicySource.EvaluatePolicies(ctx, req)
+}
+
+func TestDescriptorConformanceRequiresRPCRejection(t *testing.T) {
+	conn := dialTestBufconn(t, func(s *grpc.Server) {
+		plugintesting.RegisterPolicySourceForTest(s, &acceptsMissingProvider{})
+	})
+	res, err := plugintesting.RunPolicySourceConformanceWithConnContext(t.Context(), conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if res.Summary.Failed != 1 {
+		t.Fatalf("expected missing_provider to fail, got %+v", res.Summary)
+	}
+}

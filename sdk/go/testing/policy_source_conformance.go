@@ -12,14 +12,13 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-package testing
+package testing //nolint:dupl // Generated service types require separate adapters. Batch scenarios are shared.
 
 import (
 	"context"
 	"testing"
 
 	"google.golang.org/grpc"
-	"google.golang.org/protobuf/types/known/structpb"
 
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
@@ -101,66 +100,12 @@ func RunPolicySourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInterf
 }
 
 func policySourceScenarios(client pbc.PolicySourceServiceClient) []sourceScenario {
-	answers := func(ctx context.Context, resources []*pbc.ResourceDescriptor) error {
-		req := &pbc.EvaluatePoliciesRequest{Resources: resources}
-		resp, err := client.EvaluatePolicies(ctx, req)
-		if err != nil {
-			return err
-		}
-		return ValidateEvaluatePoliciesResponse(req, resp)
-	}
-	rejects := func(ctx context.Context, resources []*pbc.ResourceDescriptor, what string) error {
-		_, err := client.EvaluatePolicies(ctx, &pbc.EvaluatePoliciesRequest{Resources: resources})
-		return wantInvalidArgument(err, what)
-	}
-
-	return []sourceScenario{
-		{name: "single_resource", run: func(ctx context.Context) error {
-			return answers(ctx, policyConformanceResources(1))
-		}},
-		{name: "full_batch", run: func(ctx context.Context) error {
-			return answers(ctx, policyConformanceResources(MaxSourceBatchSize))
-		}},
-		{name: "any_provider", run: func(ctx context.Context) error {
-			resources := policyConformanceResources(1)
-			resources[0].Provider = "conformance-provider"
-			return answers(ctx, resources)
-		}},
-		{name: "empty_batch", run: func(ctx context.Context) error {
-			return rejects(ctx, nil, "an empty batch")
-		}},
-		{name: "batch_cap", run: func(ctx context.Context) error {
-			_, err := client.EvaluatePolicies(ctx, &pbc.EvaluatePoliciesRequest{
-				Resources: policyConformanceResources(MaxSourceBatchSize + 1),
-			})
-			return wantSourceBatchCap(err)
-		}},
-		{name: "missing_provider", run: func(ctx context.Context) error {
-			resources := policyConformanceResources(1)
-			resources[0].Provider = ""
-			return rejects(ctx, resources, "a resource with no provider")
-		}},
-		{name: "missing_resource_type", run: func(ctx context.Context) error {
-			resources := policyConformanceResources(1)
-			resources[0].ResourceType = ""
-			return rejects(ctx, resources, "a resource with no type")
-		}},
-	}
-}
-
-// policyConformanceResources returns n resources that carry tags and attributes, the
-// inputs a policy rule usually reads.
-func policyConformanceResources(n int) []*pbc.ResourceDescriptor {
-	resources := make([]*pbc.ResourceDescriptor, n)
-	for i := range resources {
-		resources[i] = &pbc.ResourceDescriptor{
-			Provider:     sourceConformanceProvider,
-			ResourceType: "compute:instance",
-			Tags:         map[string]string{"owner": "conformance"},
-			Attributes: &structpb.Struct{Fields: map[string]*structpb.Value{
-				"size": structpb.NewStringValue("small"),
-			}},
-		}
-	}
-	return resources
+	return descriptorSourceScenarios(
+		func(ctx context.Context, resources []*pbc.ResourceDescriptor) (*pbc.EvaluatePoliciesResponse, error) {
+			return client.EvaluatePolicies(ctx, &pbc.EvaluatePoliciesRequest{Resources: resources})
+		},
+		func(resources []*pbc.ResourceDescriptor, resp *pbc.EvaluatePoliciesResponse) error {
+			return ValidateEvaluatePoliciesResponse(&pbc.EvaluatePoliciesRequest{Resources: resources}, resp)
+		},
+	)
 }

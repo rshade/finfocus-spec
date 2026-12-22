@@ -18,8 +18,8 @@ from finfocus.v1 import costsource_pb2 as pb
 
 
 def test_complete_services():
-    assert len(METHODS) == sum(len(s.methods) for s in SERVICES.values()) == 38
-    assert len(SERVICES) == 13
+    assert len(METHODS) == sum(len(s.methods) for s in SERVICES.values()) == 39
+    assert len(SERVICES) == 14
     assert set(PAGES) == {
         m.name for m in METHODS.values() if "page_size" in m.input_type.fields_by_name
     }
@@ -258,7 +258,7 @@ _RETRIED = {
     "GetPluginInfo", "GetPluginManifest", "GetPricingSpec", "GetProjectedCost", "GetRecommendations",
     "GetRecommendationHistory", "GetServiceLevelIndicators", "GetStats", "GetSupportLifecycles",
     "GetVulnerabilities", "HealthCheck", "ListCostEvents", "ListInstalledPlugins", "Name", "Parse",
-    "ResolveResourceTypes",
+    "ResolveOwnership", "ResolveResourceTypes",
     "ScoreRecommendations", "Supports", "ValidatePlugin",
 }  # fmt: skip
 

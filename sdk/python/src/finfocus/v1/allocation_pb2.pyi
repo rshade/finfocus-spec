@@ -68,7 +68,7 @@ class AllocateResponse(_message.Message):
     def __init__(self, rows: _Optional[_Iterable[_Union[AllocationRow, _Mapping]]] = ..., effective_policy_json: _Optional[bytes] = ..., policy_digest: _Optional[str] = ..., warnings: _Optional[_Iterable[str]] = ..., start: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., end: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ...) -> None: ...
 
 class AllocationRow(_message.Message):
-    __slots__ = ("subject", "cpu_cost", "mem_cost", "total_cost", "currency", "note", "allocated_method_id", "allocated_method_details", "allocated_resource_id", "cost_components")
+    __slots__ = ("subject", "cpu_cost", "mem_cost", "total_cost", "currency", "note", "allocated_method_id", "allocated_method_details", "allocated_resource_id", "lineage", "cost_components")
     class SubjectEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -92,6 +92,7 @@ class AllocationRow(_message.Message):
     ALLOCATED_METHOD_ID_FIELD_NUMBER: _ClassVar[int]
     ALLOCATED_METHOD_DETAILS_FIELD_NUMBER: _ClassVar[int]
     ALLOCATED_RESOURCE_ID_FIELD_NUMBER: _ClassVar[int]
+    LINEAGE_FIELD_NUMBER: _ClassVar[int]
     COST_COMPONENTS_FIELD_NUMBER: _ClassVar[int]
     subject: _containers.ScalarMap[str, str]
     cpu_cost: float
@@ -102,5 +103,6 @@ class AllocationRow(_message.Message):
     allocated_method_id: str
     allocated_method_details: str
     allocated_resource_id: str
+    lineage: _costsource_pb2.LineageNode
     cost_components: _containers.ScalarMap[str, float]
-    def __init__(self, subject: _Optional[_Mapping[str, str]] = ..., cpu_cost: _Optional[float] = ..., mem_cost: _Optional[float] = ..., total_cost: _Optional[float] = ..., currency: _Optional[str] = ..., note: _Optional[str] = ..., allocated_method_id: _Optional[str] = ..., allocated_method_details: _Optional[str] = ..., allocated_resource_id: _Optional[str] = ..., cost_components: _Optional[_Mapping[str, float]] = ...) -> None: ...
+    def __init__(self, subject: _Optional[_Mapping[str, str]] = ..., cpu_cost: _Optional[float] = ..., mem_cost: _Optional[float] = ..., total_cost: _Optional[float] = ..., currency: _Optional[str] = ..., note: _Optional[str] = ..., allocated_method_id: _Optional[str] = ..., allocated_method_details: _Optional[str] = ..., allocated_resource_id: _Optional[str] = ..., lineage: _Optional[_Union[_costsource_pb2.LineageNode, _Mapping]] = ..., cost_components: _Optional[_Mapping[str, float]] = ...) -> None: ...

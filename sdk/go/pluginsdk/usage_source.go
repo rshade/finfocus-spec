@@ -113,6 +113,12 @@ func warnInferredOnlyCapabilities(logger *zerolog.Logger, plugin Plugin, info *P
 			Msg("policy source relies on inferred capabilities, which include pricing capabilities; " +
 				"source-only plugins should set PluginInfo.Capabilities explicitly")
 	}
+	if _, ok := plugin.(OwnershipSourceProvider); ok {
+		logger.Warn().
+			Str("capability", pbc.PluginCapability_PLUGIN_CAPABILITY_OWNERSHIP_SOURCE.String()).
+			Msg("ownership source relies on inferred capabilities, which include pricing capabilities; " +
+				"source-only plugins should set PluginInfo.Capabilities explicitly")
+	}
 	if _, ok := plugin.(CostEventSourceProvider); ok {
 		logger.Warn().
 			Str("capability", pbc.PluginCapability_PLUGIN_CAPABILITY_COST_EVENT_SOURCE.String()).

@@ -18,6 +18,7 @@ from finfocus.v1 import (
     cost_event_pb2,
     costsource_pb2,
     license_entitlement_pb2,
+    ownership_pb2,
     parse_pb2,
     policy_source_pb2,
     registry_pb2,
@@ -209,6 +210,11 @@ class _Client(Generic[_Channel]):
         license_entitlement_pb2.GetLicenseEntitlementsResponse,
     )
     parse = _rpc("Parse", parse_pb2.ParseRequest, parse_pb2.ParseResponse)
+    resolve_ownership = _rpc(
+        "ResolveOwnership",
+        ownership_pb2.ResolveOwnershipRequest,
+        ownership_pb2.ResolveOwnershipResponse,
+    )
     evaluate_policies = _rpc(
         "EvaluatePolicies",
         policy_source_pb2.EvaluatePoliciesRequest,

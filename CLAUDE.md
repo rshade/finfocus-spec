@@ -52,7 +52,8 @@ This is **finfocus-spec**, a repository that provides the canonical protocol and
 - Optional services, each registered by `Serve` only when the plugin implements its provider interface:
   `UsageSourceService` (usage.proto), `AllocatorService` (allocation.proto), `SupplementalDatasetService`
   (supplemental.proto), `RecommendationScorerService` (scoring.proto), `PolicySourceService`
-  (policy_source.proto), `CostEventSourceService` (cost_event.proto), and the ITAM sources
+  (policy_source.proto), `CostEventSourceService` (cost_event.proto),
+  `OwnershipSourceService` (ownership.proto), and the ITAM sources
   (`SupportLifecycleSourceService`, `VulnerabilitySourceService`, `LicenseEntitlementSourceService`)
 - Also: `PluginRegistryService` (registry.proto), `ObservabilityService`, `CostParseService`; FOCUS
   record messages live in `focus.proto`
@@ -1522,8 +1523,8 @@ parallel subtests complete.
 
 ### Policy Source Pattern (613-policy-source-service, issue 707)
 
-- `PolicySourceService` takes `ResourceDescriptor`s, not `ProductLookup`s, so it has its own conformance
-  scenarios; `runSourceConformance` is typed to lookups and only `runSourceScenarios` is shared.
+- Policy and ownership lookups share `descriptorSourceScenarios` for descriptor batches.
+  Product lookups use `runSourceConformance`.
 - A request needs a non-empty `provider` and `resource_type`, but the provider value is free (no provider
   vocabulary).
 - A production validator in `testing` must use `internal/descriptorlimits` (the limits of

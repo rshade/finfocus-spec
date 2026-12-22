@@ -4666,3 +4666,8 @@ Providers enforce format options, contained filesystem reads and consumed-byte l
 validators and separate mock/conformance tools are available in sdk/go/testing.
 See [cost parsing](../../../docs/cost-parse.md) for source-linked partial results, warnings, errors, client transport caps,
 provider selection and caching. Terraform/Pulumi ingestion remain core-native.
+
+## Resource ownership
+
+Implement [OwnershipSourceProvider](../../../docs/ownership-source.md) for catalog lookups.
+Call `client.OwnershipSource().ResolveOwnership(ctx, req)` to fetch records.

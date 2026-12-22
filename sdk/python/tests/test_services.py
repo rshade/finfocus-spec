@@ -256,3 +256,13 @@ def test_currency_list_matches_go():
     from finfocus._currencies import CURRENCIES
 
     assert CURRENCIES == {entry["Code"] for entry in domain.currencies()}
+
+
+def test_ownership_validation():
+    from finfocus.plugin.validation import validate
+
+    query = request("ResolveOwnership", resources=[{"provider": "custom", "resource_type": "vm"}])
+    validate(query)
+    validate(response("ResolveOwnership", results=[{}]), request=query)
+    with pytest.raises(ValidationError):
+        validate(response("ResolveOwnership"), request=query)

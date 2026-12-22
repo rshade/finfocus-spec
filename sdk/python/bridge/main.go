@@ -242,6 +242,8 @@ func (c command) validate(msg proto.Message, rules checks) error {
 		return info.Validate()
 	case *pbc.AllocateResponse:
 		return withRequest(c, new(pbc.AllocateRequest), m, pluginsdk.ValidateAllocateResponse)
+	case *pbc.ResolveOwnershipResponse:
+		return withRequest(c, new(pbc.ResolveOwnershipRequest), m, pluginsdk.ValidateResolveOwnershipResponse)
 	case *pbc.EvaluatePoliciesResponse:
 		return withRequest(c, new(pbc.EvaluatePoliciesRequest), m, pluginsdk.ValidateEvaluatePoliciesResponse)
 	case *pbc.GetBillingPeriodsResponse:
@@ -317,6 +319,8 @@ func newChecks() checks {
 	register(table, pt.ValidateEstimateCostRequest)
 	register(table, pluginsdk.ValidateEstimateCostResponse)
 	register(table, pluginsdk.ValidateEvaluatePoliciesRequest)
+	register(table, pluginsdk.ValidateResolveOwnershipRequest)
+	register(table, pluginsdk.ValidateOwnershipRecord)
 	register(table, pluginsdk.ValidateFocusRecord)
 	register(table, pluginsdk.ValidateActualCostRequest)
 	register(table, pluginsdk.ValidateActualCostResponse)
