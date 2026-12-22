@@ -20,11 +20,11 @@
     "@nestjs/core": "^12.7.4",
     "@nestjs/platform-express": "^12.7.4",
     "@types/express": "^5.0.6",
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "express": "^5.3.0",
     "fastify": "^5.12.10",
     "reflect-metadata": "^0.2.2",
-    "tsup": "^8.5.1"
+    "tsup": "^9.0.0"
   },
   "peerDependencies": {
     "@nestjs/common": "^11.2.6 || ^12.1.0",
