@@ -19,8 +19,8 @@ The package defines 8 enum types with optimized zero-allocation validation:
 3. **PluginStatus** (6 values): `available`, `installed`, `active`, `inactive`, `error`, `updating`
 4. **SecurityLevel** (4 values): `untrusted`, `community`, `verified`, `official`
 5. **InstallationMethod** (4 values): `binary`, `container`, `script`, `package`
-6. **PluginCapability** (40 values): the 14 manifest strings (`cost_retrieval`, `cost_projection`, ...) plus
-   the 26 `pbc.PluginCapability` names built at init (`dry_run`, `estimate_cost`, ...)
+6. **PluginCapability** (42 values): the 14 manifest strings (`cost_retrieval`, `cost_projection`, ...) plus
+   the 28 `pbc.PluginCapability` names built at init (`dry_run`, `estimate_cost`, ...)
 7. **SystemPermission** (9 values): `network_access`, `filesystem_read`, `filesystem_write`, etc.
 8. **AuthMethod** (6 values): `none`, `api_key`, `jwt`, `oauth2`, `mtls`, `basic_auth`
 
@@ -317,7 +317,7 @@ allDiscoverySources:     32 bytes (4 values)
 allPluginStatuses:       48 bytes (6 values)
 allSecurityLevels:       32 bytes (4 values)
 allInstallationMethods:  32 bytes (4 values)
-allPluginCapabilities:  112 bytes (14 values; now 40)
+allPluginCapabilities:  112 bytes (14 values; now 42)
 allSystemPermissions:    72 bytes (9 values)
 allAuthMethods:          48 bytes (6 values)
 ────────────────────────────────────────────

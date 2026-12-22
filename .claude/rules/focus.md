@@ -89,7 +89,7 @@ paths:
 
 - `FocusCostRecord` fields 69 to 72 are FOCUS 1.5 (`allocated_service_name`, `principal_id`,
   `credential_id`, `requester_details`); 73 to 80 stay held by comment. The README badge covers FOCUS 1.5
-  Cost and Usage. The Preview SKU Price dataset remains deferred.
+  Cost and Usage. See `docs/sku-prices.md` for the SKU Price subset.
 - `allocated_service_name` requires `allocated_method_id`, but not the reverse, so FOCUS 1.3 allocation
   records stay valid. `principal_id` or `credential_id` requires `requester_details`.
 - `requester_details` is checked against the FOCUS RequesterDetailsObject schema in `pluginsdk/focus15_rules.go`

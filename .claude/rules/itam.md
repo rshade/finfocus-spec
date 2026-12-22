@@ -5,7 +5,8 @@ paths:
   - "sdk/go/testing/{support_lifecycle,license,vulnerability,source_batch,source_conformance,recommendation_license}*.go"
   - "sdk/go/testing/testdata/support_lifecycle_cases.json"
   - "examples/support-lifecycle/**"
-  - "sdk/typescript/packages/client/src/utils/{pagination,support-lifecycle}.ts"
+  - "sdk/typescript/packages/client/src/utils/support-lifecycle.ts"
+  - "sdk/typescript/packages/client/src/clients/{pagination,license-entitlement-source}.ts"
   - "docs/{support-lifecycle,license-model,vulnerability-source}.md"
 ---
 

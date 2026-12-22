@@ -1,9 +1,9 @@
 ---
 paths:
-  - "proto/finfocus/v1/{usage,allocation,supplemental,policy_source,cost_event}.proto"
-  - "sdk/go/pluginsdk/{usage_source,allocator,supplemental,policy,policy_source,cost_event,subjects,options}*.go"
+  - "proto/finfocus/v1/{usage,allocation,supplemental,policy_source,cost_event,ownership}.proto"
+  - "sdk/go/pluginsdk/{usage_source,allocator,supplemental,sku_price,ownership_source,policy,policy_source,cost_event,subjects,options}*.go"
   - "sdk/go/pluginsdk/invoice_dataset*.go"
-  - "sdk/go/testing/{usage_source,allocation,allocator,supplemental,policy_source,cost_event,invoice_dataset,contract_commitment}*.go"
+  - "sdk/go/testing/{usage_source,allocation,allocator,supplemental,sku_price,ownership_source,source_conformance,policy_source,cost_event,invoice_dataset,contract_commitment}*.go"
   - "sdk/go/internal/refalloc/**"
 ---
 
@@ -68,9 +68,9 @@ paths:
 - `optionalServices` now has `registerConnect` and `healthServiceNames` (added to keep
   `serveConnect` under funlen); add the next optional service there, not inline.
 - Rules live in `sdk/go/testing/supplemental.go`; `pluginsdk/supplemental.go` delegates, and
-  `ContractCommitmentBuilder.Build` calls `ValidateContractCommitment`, which keeps the builder's
-  unprefixed messages and adds NaN/Inf rejection. Request/response errors use the 052
-  `invalidArgumentError` with a sentinel prefix.
+  `ContractCommitmentBuilder.Build` calls `ValidateContractCommitmentBase` (the pre-1.4 rules, unprefixed messages,
+  NaN/Inf rejection). `BuildFocus14`, the mock source, and conformance call `ValidateContractCommitment`.
+  Request/response errors use the 052 `invalidArgumentError` with a sentinel prefix.
 - No "return all" mode: `page_size` 0 means 50, above 1000 clamps, negative is InvalidArgument;
   `total_count` is exact. Window matching is overlap on `[start, end)` using the commitment period,
   falling back to the contract period; unset bounds are open.
@@ -107,8 +107,10 @@ paths:
 
 ## Policy Source Pattern (613-policy-source-service, issue 707)
 
-- `PolicySourceService` takes `ResourceDescriptor`s, not `ProductLookup`s, so it has its own conformance
-  scenarios; `runSourceConformance` is typed to lookups and only `runSourceScenarios` is shared.
+- Policy and ownership lookups share `descriptorSourceScenarios` for descriptor batches.
+  Product lookups use `runSourceConformance`.
+- A rejection scenario must judge the RPC error alone. A response validator also returns `InvalidArgument`, so
+  mixing the two passes a plugin that accepts a bad request (`TestDescriptorConformanceRequiresRPCRejection`).
 - A request needs a non-empty `provider` and `resource_type`, but the provider value is free (no provider
   vocabulary).
 - A production validator in `testing` must use `internal/descriptorlimits` (the limits of
@@ -117,3 +119,18 @@ paths:
 - `findDuplicate` returns `(repeat, first)`, in that order.
 - Adding capability N: also move the "just above max" cases in `conformance_test.go` and
   `parse_info_test.go`, and the `AllPluginCapabilities` count in `registry/domain_test.go`.
+
+## SKU Price Pattern (766-sku-prices, issue 768)
+
+- `SupplementalDatasetService.GetSkuPrices` (capability 28) serves a subset of the FOCUS 1.5 Preview SKU Price
+  dataset. Later FOCUS renames are follow-up work. Guide: `docs/sku-prices.md`.
+- A row is unique by partition, provider, SKU price ID, contract ID, effective start, pricing currency, and unit
+  price type. `skuPriceKeyOf` is the one key: the page validator and the conformance walk both use it. An unset
+  effective start differs from the Unix epoch.
+- Page tokens are bound to partition, window, and page size through `paginateScopedRecords`.
+
+## Ownership Source Pattern (765-ownership-source)
+
+- `OwnershipSourceService` (capability 27) resolves tags and ownership chains for 1 to 100 descriptors without
+  prices. `AllocationRow.lineage` (10) carries reported ancestry; parents are never inferred. Guide:
+  `docs/ownership-source.md`.

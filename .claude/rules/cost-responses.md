@@ -4,7 +4,7 @@ paths:
   - "sdk/go/pluginsdk/{helpers,validation,batch,attributes,cost_provenance,usage_profile,unknown_value_warner,actual_cost,on_demand_equivalent,region_price}*.go"
   - "sdk/go/testing/{harness,contract,cost_breakdown,region_price,price_options,on_demand_equivalent,cost_provenance,attributes,usage_profile,mock_plugin,mock_actual_cost,mock_billing}*.go"
   - "sdk/go/internal/descriptorlimits/**"
-  - "sdk/typescript/packages/client/src/utils/{usage-profile,cost-provenance}.ts"
+  - "sdk/typescript/packages/client/src/utils/{usage-profile,cost-provenance,pagination}.ts"
 ---
 
 # Cost Requests and Responses
@@ -43,8 +43,8 @@ parallel subtests complete.
 - `MockPlugin.ProjectedCostBreakdown` values are weights scaled to the mock's `cost_per_month`, so mock
   responses always validate. Negative, NaN/Inf, or zero-sum weights return `codes.FailedPrecondition`
   rather than an invalid breakdown.
-- The conformance suite's `plugintesting.ValidateProjectedCostResponse` does not check the breakdown
-  (import cycle, same as #427 metadata); only the `pluginsdk` validator does.
+- The shared rule is `plugintesting.ValidateCostBreakdown`. Both `pluginsdk` cost validators and the harness's
+  `ValidateEstimateCostResponse` call it. The harness's `ValidateProjectedCostResponse` does not.
 - The TS client `tsconfig.json` excludes `test/`, so `tsc --noEmit` cannot show a failing TS test;
   use `npx vitest run`.
 - "server did not shut down in time" in a Connect-mode test: `http.Server.Shutdown` closes a connection
@@ -84,7 +84,7 @@ parallel subtests complete.
   primary cost. Fields 16 and 6 hold `price_options` (557, PR 599).
 - Row rules live in `sdk/go/testing/region_price.go` (`ValidateRegionPrices`); `pluginsdk` aliases
   the sentinels and calls it, and so do the harness validators, so conformance checks the rows too
-  (unlike 053's `cost_breakdown`, which only `pluginsdk` checks).
+  (unlike 053's projected `cost_breakdown`, which only `pluginsdk` checks).
 - The projected validator keeps only `len(rows) > 0` inline; the rest is in
   `validateProjectedRegionPrices`. A/B on the about-6 ns `_Valid` benchmark: the guard costs about
   0.2 ns, and the change to the binary layout (proto field plus new code) shifts it about 0.45 ns even

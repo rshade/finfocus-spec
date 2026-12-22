@@ -162,7 +162,8 @@ The `pricing` package defines 40 billing modes organized by category:
 
 - Embedded JSON schema in `validate.go` for runtime PricingSpec validation
 - `ValidatePricingSpec([]byte) error` function for document validation
-- Schema synchronized with `../../schemas/pricing_spec.schema.json`
+- The embedded schema is a separate copy of `../../schemas/pricing_spec.schema.json` and is currently behind it; see
+  `pricing/CLAUDE.md`
 
 **Testing Framework Architecture**:
 
