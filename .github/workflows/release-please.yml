@@ -49,7 +49,7 @@ jobs:
 
           echo "use_pat=${use_pat}" >>"$GITHUB_OUTPUT"
 
-      - uses: googleapis/release-please-action@v5.0.2
+      - uses: googleapis/release-please-action@v5.0.4
         with:
           # Prefer a PAT so the release event can trigger other workflows (e.g.
           # publish-ts-client, python-wheels). GITHUB_TOKEN events don't trigger other
