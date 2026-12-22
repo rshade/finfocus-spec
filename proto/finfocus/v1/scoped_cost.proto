@@ -73,6 +73,36 @@ message ScopedCostRow {
   string billing_currency = 3;
   // Billed or estimated.
   CostProvenance provenance = 4;
+  // Optional upstream costs per functional unit in billing_currency.
+  repeated UnitCost unit_costs = 5;
+  // Optional upstream software carbon intensity values.
+  repeated SciMetric sci_metrics = 6;
+}
+
+// UnitCost carries a source-reported cost per functional unit. Hosts and
+// SDKs must not derive this value from billed_cost or counts.
+message UnitCost {
+  // Finite non-negative value, including a reported zero.
+  double value = 1;
+  // ISO 4217 code matching the enclosing row's billing_currency.
+  string currency = 2;
+  // Nonblank denominator name such as request or active_user.
+  string functional_unit = 3;
+  // Nonblank definition of one functional unit, preserved verbatim.
+  string description = 4;
+}
+
+// SciMetric carries upstream Software Carbon Intensity (gCO2e / R).
+// The source defines R. The SDK does not compute or convert this ratio.
+message SciMetric {
+  // Finite non-negative intensity, including a reported zero.
+  double value = 1;
+  // Numerator unit, exactly "gCO2e".
+  string impact_unit = 2;
+  // Nonblank name of the functional unit R.
+  string functional_unit = 3;
+  // Nonblank definition of one functional unit R.
+  string description = 4;
 }
 
 // ScopedCostForecast covers [start, request.end). All amounts are finite,

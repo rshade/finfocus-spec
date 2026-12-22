@@ -315,3 +315,5 @@ release after v0.8.5 is missing wheels, run the workflow by hand on its tag: it 
 and never replaces one already there. GitHub uses the workflow file from the tag, so this does not
 work for v0.8.5 and earlier. PyPI publication is separate. It requires a matching version tag, explicit
 workflow dispatch with publishing enabled, and PyPI trusted publishing for the `pypi` environment.
+
+Scoped rows accept [unit costs and SCI](../../docs/scoped-cost.md#unit-economics-and-carbon-intensity).

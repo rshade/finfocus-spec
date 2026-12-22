@@ -302,3 +302,21 @@ def test_scoped_cost_echo():
     reply.scope.workspace_id = "other"
     with pytest.raises(ValidationError):
         validate(reply, request=query)
+
+
+def test_scoped_unit_economics():
+    from finfocus.plugin.validation import validate
+    from finfocus.v1.scoped_cost_pb2 import ScopedCostRow, SciMetric, UnitCost
+
+    unit = dict(functional_unit="request", description="completed request")
+    row = ScopedCostRow(
+        scope={"provider": "custom", "workspace_id": "demo"},
+        billing_currency="USD",
+        provenance=pb.COST_PROVENANCE_BILLED,
+        unit_costs=[UnitCost(value=0.42, currency="USD", **unit)],
+        sci_metrics=[SciMetric(value=0, impact_unit="gCO2e", **unit)],
+    )
+    validate(row)
+    row.unit_costs[0].currency = "EUR"
+    with pytest.raises(ValidationError):
+        validate(row)

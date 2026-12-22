@@ -40,3 +40,35 @@ Hosts call `client.ScopedCostSource().GetScopedCost(ctx, req)` and
 `RunScopedCostSourceConformance` to test a source. TypeScript exposes
 `ScopedCostSourceClient.getScopedCost` and the gateway accepts `scopedCostSourceClient`.
 Python exposes `get_scoped_cost`.
+
+## Unit economics and carbon intensity
+
+A scoped actual row can include several `unitCosts` and `sciMetrics`. Omit a list when
+the source has no measures of that kind. A reported zero is valid. The source defines
+the functional unit, for example a completed inference turn or an active user in the
+requested window. Preserve the definition when comparing reports.
+
+```json
+{
+  "scope": { "provider": "custom", "workspaceId": "demo" },
+  "billingCurrency": "USD",
+  "billedCost": 42,
+  "provenance": "COST_PROVENANCE_BILLED",
+  "unitCosts": [
+    { "value": 0.05, "currency": "USD", "functionalUnit": "turn", "description": "completed inference turn" }
+  ],
+  "sciMetrics": [
+    { "value": 0.04, "impactUnit": "gCO2e", "functionalUnit": "turn", "description": "completed inference turn" }
+  ]
+}
+```
+
+Each source-reported value must be finite and nonnegative. A unit cost uses the row's
+billing currency. Software Carbon Intensity (SCI) uses grams of CO2e per functional unit.
+Both the unit name and description must be nonblank. The SDK never divides by a count
+or converts an intensity. For raw counts see [unit metrics](unit-metric-source.md).
+
+Go exposes `NewUnitCost`, `NewSciMetric` and `ValidateUnitEconomics`. The regular scoped
+response validator checks the measures on each row. TypeScript exposes `newUnitCost`,
+`newSciMetric` and `validateUnitEconomics`. Python uses the generated `UnitCost` and
+`SciMetric` constructors and validates the enclosing `ScopedCostRow`.

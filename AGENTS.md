@@ -101,6 +101,8 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 769-unit-economics adds reported UnitCost and SciMetric values to ScopedCostRow (issue 766).
+
 - 768-scoped-cost adds ScopedCostSourceService.GetScopedCost (capability 30) for scoped actuals and forecasts (issue 724).
 
 - 767-unit-metrics adds UnitMetricSourceService.GetUnitMetrics (capability 29) for raw counts (issue 767).
