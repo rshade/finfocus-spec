@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.17](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.16...finfocus-client-v0.7.17) (2026-12-22)
+
+
+### Features
+
+* **proto:** carry unit costs and SCI on scoped actuals ([#817](https://github.com/rshade/finfocus-spec/issues/817)) ([9e66a56](https://github.com/rshade/finfocus-spec/commit/9e66a56f3d22bf97c190dc4305fd418dce2c41b1)), refs [#766](https://github.com/rshade/finfocus-spec/issues/766)
+* **proto:** expose partitioned SKU prices through supplemental datasets ([#810](https://github.com/rshade/finfocus-spec/issues/810)) ([a1d4e77](https://github.com/rshade/finfocus-spec/commit/a1d4e77819177372797db24d578c8f2fe542d62c)), refs [#768](https://github.com/rshade/finfocus-spec/issues/768)
+* **proto:** report actual costs and forecasts for a selected scope ([#816](https://github.com/rshade/finfocus-spec/issues/816)) ([684ea06](https://github.com/rshade/finfocus-spec/commit/684ea06425073d18184760daf8f1dc2e5befc81d)), refs [#724](https://github.com/rshade/finfocus-spec/issues/724)
+* **proto:** report raw functional-unit counts by scope and window ([#815](https://github.com/rshade/finfocus-spec/issues/815)) ([eca09d5](https://github.com/rshade/finfocus-spec/commit/eca09d5cb91fd77c6873d568c6689cfdc314ad3f)), refs [#767](https://github.com/rshade/finfocus-spec/issues/767)
+* **proto:** resolve resource ownership and report allocation lineage ([#809](https://github.com/rshade/finfocus-spec/issues/809)) ([932a800](https://github.com/rshade/finfocus-spec/commit/932a800d77da385648900e2c35fee154322a1c12))
+
 ## [0.7.16](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.15...finfocus-client-v0.7.16) (2026-12-18)
 
 
