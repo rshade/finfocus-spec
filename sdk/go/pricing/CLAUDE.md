@@ -14,7 +14,7 @@ cloud providers.
 
 **BillingMode Enumeration System**:
 
-- **38 comprehensive billing modes** organized by category:
+- **40 billing modes** organized by category:
   - **Time-based**: `per_hour`, `per_minute`, `per_second`, `per_day`, `per_month`, `per_year`
   - **Storage-based**: `per_gb_month`, `per_gb_hour`, `per_gb_day`
   - **Usage-based**: `per_request`, `per_operation`, `per_transaction`, `per_execution`, `per_invocation`,
@@ -24,7 +24,7 @@ cloud providers.
   - **I/O-based**: `per_iops`, `per_provisioned_iops`, `per_data_transfer_gb`, `per_bandwidth_gb`
   - **Database-specific**: `per_rcu` (DynamoDB), `per_wcu` (DynamoDB), `per_dtu` (Azure), `per_ru` (Cosmos DB)
   - **Pricing models**: `on_demand`, `reserved`, `spot`, `preemptible`, `savings_plan`, `committed_use`,
-    `hybrid_benefit`, `flat`
+    `hybrid_benefit`, `flat`, `tiered`, `not_implemented`
 
 **Provider Enumeration**:
 
@@ -133,7 +133,9 @@ bypass := pricing.NewBypassMetadata(
 **Embedded Schema System**:
 
 - **Complete JSON Schema** embedded as `schemaJSON` constant (600+ lines)
-- Synchronized with `../../../schemas/pricing_spec.schema.json`
+- A hand-maintained copy of `../../../schemas/pricing_spec.schema.json`. No test compares them, and the copy is behind:
+  it lacks `tiered`, `not_implemented`, `unit`, and `assumptions`, and uses `min_units` where the canonical file has
+  `min_quantity`. `ValidatePricingSpec` therefore rejects 4 of the 9 JSON files in `examples/specs/`
 - Comprehensive validation covering all PricingSpec fields and nested structures
 - **Runtime validation** via `ValidatePricingSpec([]byte) error`
 
@@ -144,6 +146,12 @@ bypass := pricing.NewBypassMetadata(
 - **Flexible metadata**: resource_tags (string-only), plugin_metadata (any type)
 - **ISO compliance**: 3-character currency codes, ISO 8601 date formats
 - **Validation rules**: Non-negative rates, enum constraints, string length limits
+
+### Growth Projections (`growth.go`)
+
+`ApplyGrowth`, `ValidateGrowthParams`, and `CheckGrowthWarnings` handle NONE, LINEAR (`base * (1 + rate * periods)`), and
+EXPONENTIAL (`base * (1 + rate)^periods`); UNSPECIFIED means NONE. See `README.md` and
+`specs/030-forecasting-primitives/`.
 
 ## Build Commands
 
@@ -198,7 +206,7 @@ if !pricing.ValidBillingMode("per_hour") {
     return errors.New("invalid billing mode")
 }
 
-allModes := pricing.GetAllBillingModes() // Get all 44 modes
+allModes := pricing.GetAllBillingModes() // Get all 40 modes
 ```
 
 **Performance Optimization Opportunity** 🔧:
@@ -215,7 +223,7 @@ Apply the same pattern as registry package:
 // Recommended pattern (not yet implemented)
 //nolint:gochecknoglobals // Intentional optimization for zero-allocation validation
 var allBillingModes = []BillingMode{
-    PerHour, PerMinute, PerSecond, /* ... all 44 values ... */
+    PerHour, PerMinute, PerSecond, /* ... all 40 values ... */
 }
 
 func getAllBillingModes() []BillingMode {
@@ -236,7 +244,7 @@ func ValidBillingMode(mode string) bool {
 **Expected Performance** (based on registry package scaling):
 
 - Current: ~40-60 ns/op with allocation overhead
-- Optimized: ~20-25 ns/op (44 values × 0.5 ns/value + 5 ns base)
+- Optimized: ~20-25 ns/op (40 values × 0.5 ns/value + 5 ns base)
 - Memory: 0 allocs/op (vs current 1 alloc/op)
 
 **Recommendation**: Apply optimization in future PR when performance becomes critical or for consistency with registry
@@ -347,7 +355,6 @@ go test -run TestBypassMechanism
 
 # Constructor and options tests
 go test -run TestNewBypassMetadata
-go test -run TestBypassOption
 
 # Validation tests
 go test -run TestValidateBypassMetadata
@@ -359,7 +366,7 @@ go test -run TestFormatBypass
 go test -run TestFilterBy
 
 # Benchmarks (zero-allocation verification)
-go test -bench=BenchmarkBypass -benchmem
+go test -bench=Bypass -benchmem
 
 # Conformance tests (in testing package)
 go test -run TestBypassMetadata_JSONConformance ../testing/
@@ -376,7 +383,7 @@ go test -run TestBypassMetadata_CrossServiceBoundary ../testing/
 
 ### Schema Synchronization
 
-- **Embedded schema** ensures validation consistency
+- **Embedded schema** is a separate copy; update it with the canonical file
 - **Single source of truth** in `schemas/pricing_spec.schema.json`
 - **Runtime compilation** balances performance and flexibility
 

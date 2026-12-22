@@ -17,7 +17,7 @@ are in `sdk/go/ratecard`, and its `schema_test.go` fails when the two disagree o
 
 - **JSON Schema Draft 2020-12** compliance for modern validation features
 - **Schema ID**: `https://spec.finfocus.dev/schemas/pricing_spec.schema.json`
-- **Version**: v0.4.6 production-ready specification
+- **Version**: in the schema `title`
 - **Validation Mode**: Strict with `additionalProperties: false` for most objects
 
 **Required Fields Foundation**:
@@ -30,7 +30,7 @@ are in `sdk/go/ratecard`, and its `schema_test.go` fails when the two disagree o
 
 ### Billing Mode Enumeration System
 
-**44 Comprehensive Billing Modes**:
+**40 Billing Modes**:
 
 **Time-Based Billing**:
 
@@ -62,6 +62,7 @@ are in `sdk/go/ratecard`, and its `schema_test.go` fails when the two disagree o
 - `on_demand`, `reserved`, `spot`, `preemptible`
 - `savings_plan`, `committed_use`, `hybrid_benefit`
 - `flat` - Fixed pricing
+- `tiered`, `not_implemented`
 
 ### Advanced Features Architecture
 
@@ -70,19 +71,19 @@ are in `sdk/go/ratecard`, and its `schema_test.go` fails when the two disagree o
 ```json
 "pricing_tiers": [
   {
-    "min_units": 0,
-    "max_units": 50000,
+    "min_quantity": 0,
+    "max_quantity": 50000,
     "rate_per_unit": 0.023
   },
   {
-    "min_units": 50000,
+    "min_quantity": 50000,
     "rate_per_unit": 0.021
   }
 ]
 ```
 
 - Volume-based pricing with progressive discounts
-- Optional `max_units` for highest tier (unlimited)
+- Optional `max_quantity` for highest tier (unlimited)
 - Multiple tier support for complex pricing models
 
 **Time Aggregation Rules**:
@@ -169,7 +170,7 @@ npm run validate:schema
 npm run validate:examples
 
 # Direct AJV validation with strict mode disabled
-npx ajv validate --strict=false -s schemas/pricing_spec.schema.json -d examples/specs/*.json
+npx ajv validate --spec=draft2020 --strict=false -s schemas/pricing_spec.schema.json -d 'examples/specs/*.json'
 ```
 
 ### Development Workflow
@@ -178,7 +179,7 @@ npx ajv validate --strict=false -s schemas/pricing_spec.schema.json -d examples/
 # Test schema changes with existing examples
 for file in examples/specs/*.json; do
     echo "Validating $file against updated schema..."
-    npx ajv validate --strict=false -s schemas/pricing_spec.schema.json -d "$file"
+    npx ajv validate --spec=draft2020 --strict=false -s schemas/pricing_spec.schema.json -d "$file"
 done
 
 # Comprehensive validation pipeline
@@ -189,10 +190,7 @@ make validate-schema && make validate-examples
 
 ```bash
 # Go SDK schema validation integration (from repo root)
-cd sdk/go && go test -v -run TestValidatePricingSpec
-
-# Test schema synchronization
-cd sdk/go/pricing && go test -v -run TestEmbeddedSchemaSync
+go test -v -run TestValidatePricingSpec ./sdk/go/pricing/
 ```
 
 ## Schema Evolution Patterns
@@ -250,7 +248,8 @@ cd sdk/go/pricing && go test -v -run TestEmbeddedSchemaSync
 **Single Source of Truth**:
 
 - Schema file serves as canonical definition
-- Go SDK embeds schema as string constant
+- Go SDK embeds a separate copy as a string constant; no test compares them, and it is currently behind (see
+  `sdk/go/pricing/CLAUDE.md`)
 - JavaScript validation uses schema directly
 - Examples validated against current schema
 

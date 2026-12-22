@@ -162,7 +162,8 @@ The `pricing` package defines 40 billing modes organized by category:
 
 - Embedded JSON schema in `validate.go` for runtime PricingSpec validation
 - `ValidatePricingSpec([]byte) error` function for document validation
-- Schema synchronized with `../../schemas/pricing_spec.schema.json`
+- The embedded schema is a separate copy of `../../schemas/pricing_spec.schema.json` and is currently behind it; see
+  `pricing/CLAUDE.md`
 
 **Testing Framework Architecture**:
 
@@ -352,7 +353,7 @@ if port == 0 {
 // Get log configuration with fallback support
 logLevel := pluginsdk.GetLogLevel()  // checks FINFOCUS_LOG_LEVEL, then LOG_LEVEL
 logFormat := pluginsdk.GetLogFormat() // empty string if not set
-logFile := pluginsdk.GetLogFile()     // empty string means stdout
+logFile := pluginsdk.GetLogFile()     // empty string means stderr
 
 // Get trace ID for distributed tracing
 traceID := pluginsdk.GetTraceID()
@@ -387,9 +388,8 @@ go test -v ./testing -run TestName
 ```go
 // Create configurable mock for testing
 mock := testing.NewMockPlugin()
-mock.SetNameResponse("test-plugin")
-mock.SetSupportsResponse("aws", true)
-mock.InjectError("GetActualCost", errors.New("simulated error"))
+mock.PluginName = "test-plugin"
+mock.ShouldErrorOnActualCost = true
 
 harness := testing.NewTestHarness(mock)
 // Test error handling scenarios

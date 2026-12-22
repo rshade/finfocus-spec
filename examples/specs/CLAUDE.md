@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-This is the **specs directory** containing the core PricingSpec JSON examples for the FinFocus specification. These 10
+This is the **specs directory** containing the core PricingSpec JSON examples for the FinFocus specification. These 11
 production-quality examples serve as the canonical reference implementations demonstrating all major cloud provider billing
 models, advanced pricing features, and comprehensive metadata patterns.
 
@@ -12,11 +12,12 @@ models, advanced pricing features, and comprehensive metadata patterns.
 
 ### Cross-Provider Billing Model Coverage
 
-**AWS Examples (3)**:
+**AWS Examples (4)**:
 
 - `aws-ec2-t3-micro.json` - `per_hour` with basic compute pricing
 - `aws-lambda-per-invocation.json` - `per_invocation` with serverless event-driven pricing
-- `aws-s3-tiered-pricing.json` - `per_gb_month` with volume-based tiered pricing
+- `aws-s3-tiered-pricing.json` - `tiered` with volume-based tiers
+- `aws-lambda-not-implemented.json` - `not_implemented` for an unsupported resource
 
 **Azure Examples (2)**:
 
@@ -25,7 +26,7 @@ models, advanced pricing features, and comprehensive metadata patterns.
 
 **GCP Examples (2)**:
 
-- `gcp-storage-standard.json` - `per_gb_month` with tiered storage pricing
+- `gcp-storage-standard.json` - `tiered` with volume-based storage pricing
 - `gcp-preemptible-spot.json` - `preemptible` with commitment terms and discount pricing
 
 **Kubernetes Examples (1)**:
@@ -88,8 +89,8 @@ cd ../.. && make validate
 
 ```bash
 # Test examples in Go SDK (from repo root)
-cd sdk/go && go test -v -run TestValidatePricingSpec_ValidAWSExamples
-cd sdk/go && go test -v -run TestValidatePricingSpec_ComplexValidExamples
+go test -v -run TestValidatePricingSpec_ValidAWSExamples ./sdk/go/pricing/
+go test -v -run TestValidatePricingSpec_ComplexValidExamples ./sdk/go/pricing/
 ```
 
 ## Metadata Pattern Architecture
@@ -192,7 +193,7 @@ cd sdk/go && go test -v -run TestValidatePricingSpec_ComplexValidExamples
 
 **Advanced Feature Compliance**:
 
-- Tiered pricing: min_units, max_units properly structured
+- Tiered pricing: min_quantity, max_quantity properly structured
 - Commitment terms: duration, payment_option, discount_percentage valid
 - Time aggregation: window/method/alignment combinations validated
 - Metric hints: metric/unit/aggregation_method triples complete
