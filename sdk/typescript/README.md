@@ -1390,3 +1390,7 @@ to fetch virtual tags and lineage. The gateway accepts `ownershipSourceClient`.
 ## SKU prices
 
 Use [SupplementalDatasetClient.skuPrices](../../docs/sku-prices.md) for a complete catalog walk.
+
+## Functional-unit counts
+
+Query [UnitMetricSourceClient.getUnitMetrics](../../docs/unit-metric-source.md) with start and end timestamps.

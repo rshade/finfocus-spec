@@ -137,6 +137,8 @@ func capabilityProviders() []providerRow {
 			[]string{"EvaluatePolicies"}},
 		{pbc.PluginCapability_PLUGIN_CAPABILITY_OWNERSHIP_SOURCE, reflect.TypeFor[pluginsdk.OwnershipSourceProvider](),
 			[]string{"ResolveOwnership"}},
+		{pbc.PluginCapability_PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE,
+			reflect.TypeFor[pluginsdk.UnitMetricSourceProvider](), []string{"GetUnitMetrics"}},
 		{pbc.PluginCapability_PLUGIN_CAPABILITY_COST_EVENT_SOURCE, reflect.TypeFor[pluginsdk.CostEventSourceProvider](),
 			[]string{"ListCostEvents"}},
 	}

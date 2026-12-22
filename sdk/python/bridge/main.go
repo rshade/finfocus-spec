@@ -325,9 +325,8 @@ func newChecks() checks {
 	register(table, pt.ValidateEstimateCostRequest)
 	register(table, pluginsdk.ValidateEstimateCostResponse)
 	register(table, pluginsdk.ValidateEvaluatePoliciesRequest)
-	register(table, pluginsdk.ValidateResolveOwnershipRequest)
-	register(table, pluginsdk.ValidateOwnershipRecord)
 	register(table, pluginsdk.ValidateFocusRecord)
+	registerSourceChecks(table)
 	register(table, pluginsdk.ValidateActualCostRequest)
 	register(table, pluginsdk.ValidateActualCostResponse)
 	register(table, pluginsdk.ValidateGetBillingPeriodsRequest)
@@ -365,4 +364,12 @@ func newChecks() checks {
 	register(table, pluginsdk.ValidateSupportsResponse)
 	register(table, pluginsdk.ValidateVulnerabilitySummary)
 	return table
+}
+
+func registerSourceChecks(table checks) {
+	register(table, pluginsdk.ValidateResolveOwnershipRequest)
+	register(table, pluginsdk.ValidateOwnershipRecord)
+	register(table, pluginsdk.ValidateGetUnitMetricsRequest)
+	register(table, pluginsdk.ValidateGetUnitMetricsResponse)
+	register(table, pluginsdk.ValidateUnitMetricRow)
 }

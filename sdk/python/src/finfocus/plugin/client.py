@@ -25,6 +25,7 @@ from finfocus.v1 import (
     scoring_pb2,
     supplemental_pb2,
     support_lifecycle_pb2,
+    unit_metric_pb2,
     usage_pb2,
     vulnerability_pb2,
 )
@@ -214,6 +215,11 @@ class _Client(Generic[_Channel]):
         "ResolveOwnership",
         ownership_pb2.ResolveOwnershipRequest,
         ownership_pb2.ResolveOwnershipResponse,
+    )
+    get_unit_metrics = _rpc(
+        "GetUnitMetrics",
+        unit_metric_pb2.GetUnitMetricsRequest,
+        unit_metric_pb2.GetUnitMetricsResponse,
     )
     evaluate_policies = _rpc(
         "EvaluatePolicies",

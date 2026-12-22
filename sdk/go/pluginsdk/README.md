@@ -4675,3 +4675,8 @@ Call `client.OwnershipSource().ResolveOwnership(ctx, req)` to fetch records.
 ## SKU prices
 
 Implement [SkuPriceProvider](../../../docs/sku-prices.md) and page filtered records with `PaginateSkuPrices`.
+
+## Functional-unit counts
+
+Implement [UnitMetricSourceProvider](../../../docs/unit-metric-source.md) to supply raw counts.
+Use `client.UnitMetricSource().GetUnitMetrics(ctx, req)` for a half-open window.

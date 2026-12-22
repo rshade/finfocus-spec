@@ -1,0 +1,96 @@
+// Copyright 2026 The FinFocus Authors
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package finfocus.v1;
+
+option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
+
+import "google/protobuf/timestamp.proto";
+import "finfocus/v1/options.proto";
+
+// UnitMetricSourceService is an optional, stateless, price-free source of raw
+// functional-unit counts (for example, requests, active_users, or
+// inference_turns) over a half-open time window [start, end).
+//
+// Keeping this service separate from UsageSourceService lets hosts pair
+// business denominators with cost or carbon locally without cluttering
+// infrastructure usage or priceable nodes. Neither the spec nor the SDK
+// divides cost or carbon by these counts.
+//
+// Error semantics:
+//   - INVALID_ARGUMENT: missing or malformed start/end timestamps, end not
+//     strictly after start, empty selector key, or blank metric name.
+//   - PERMISSION_DENIED / UNAUTHENTICATED: upstream authentication failure.
+//   - UNAVAILABLE / NOT_FOUND: transient outages or missing configuration.
+service UnitMetricSourceService {
+  // GetUnitMetrics returns raw functional-unit counts for the requested
+  // half-open window [start, end), scope, selector, and metric names.
+  rpc GetUnitMetrics(GetUnitMetricsRequest) returns (GetUnitMetricsResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE;
+  }
+}
+
+// GetUnitMetricsRequest selects the window, scope, subjects, and metrics.
+message GetUnitMetricsRequest {
+  // Source-defined scope (for example, a product, tenant, or cluster id).
+  // Empty means the source's default scope.
+  string scope = 1;
+
+  // Inclusive start of the half-open window [start, end). Required.
+  google.protobuf.Timestamp start = 2;
+
+  // Exclusive end of the half-open window [start, end). Required and MUST be
+  // strictly after start.
+  google.protobuf.Timestamp end = 3;
+
+  // Optional exact-match subject filter; all entries must match. Keys MUST be
+  // non-empty.
+  map<string, string> selector = 4;
+
+  // Metric names to return (for example, "requests", "active_users",
+  // "inference_turns"). Empty means the source's defaults. Each entry MUST be
+  // nonblank. Unknown names are ignored and reported in
+  // GetUnitMetricsResponse.warnings.
+  repeated string metrics = 5;
+}
+
+// GetUnitMetricsResponse carries raw functional-unit counts and warnings.
+message GetUnitMetricsResponse {
+  // Functional-unit count rows for [start, end). Sources SHOULD aggregate so
+  // each (subject, metric) pair appears at most once.
+  repeated UnitMetricRow rows = 1;
+
+  // Human-readable, non-fatal warnings (for example, an unknown metric name).
+  repeated string warnings = 2;
+}
+
+// UnitMetricRow reports one raw functional-unit count for one subject.
+message UnitMetricRow {
+  // Identifies what the count belongs to (for example, service, team, model,
+  // namespace, or cluster). May be empty for a scope-wide count. Keys MUST be
+  // non-empty.
+  map<string, string> subject = 1;
+
+  // Nonblank metric name (for example, "requests", "active_users",
+  // "inference_turns").
+  string metric = 2;
+
+  // Finite non-negative raw count observed over [start, end).
+  double amount = 3;
+
+  // Nonblank unit for amount (for example, "requests", "users", "turns").
+  string unit = 4;
+}
