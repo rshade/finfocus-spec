@@ -100,12 +100,12 @@ func RunPolicySourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInterf
 }
 
 func policySourceScenarios(client pbc.PolicySourceServiceClient) []sourceScenario {
-	return descriptorSourceScenarios(func(ctx context.Context, resources []*pbc.ResourceDescriptor) error {
-		req := &pbc.EvaluatePoliciesRequest{Resources: resources}
-		resp, err := client.EvaluatePolicies(ctx, req)
-		if err != nil {
-			return err
-		}
-		return ValidateEvaluatePoliciesResponse(req, resp)
-	})
+	return descriptorSourceScenarios(
+		func(ctx context.Context, resources []*pbc.ResourceDescriptor) (*pbc.EvaluatePoliciesResponse, error) {
+			return client.EvaluatePolicies(ctx, &pbc.EvaluatePoliciesRequest{Resources: resources})
+		},
+		func(resources []*pbc.ResourceDescriptor, resp *pbc.EvaluatePoliciesResponse) error {
+			return ValidateEvaluatePoliciesResponse(&pbc.EvaluatePoliciesRequest{Resources: resources}, resp)
+		},
+	)
 }

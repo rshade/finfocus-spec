@@ -137,9 +137,22 @@ func wantSourceBatchCap(err error) error {
 	return nil
 }
 
-func descriptorSourceScenarios(answers func(context.Context, []*pbc.ResourceDescriptor) error) []sourceScenario {
+// descriptorSourceScenarios checks rejection directly on the wire. A bad
+// response to a successful call must never count as a rejected request.
+func descriptorSourceScenarios[Resp any](
+	send func(context.Context, []*pbc.ResourceDescriptor) (Resp, error),
+	check func([]*pbc.ResourceDescriptor, Resp) error,
+) []sourceScenario {
+	answers := func(ctx context.Context, resources []*pbc.ResourceDescriptor) error {
+		resp, err := send(ctx, resources)
+		if err != nil {
+			return err
+		}
+		return check(resources, resp)
+	}
 	rejects := func(ctx context.Context, resources []*pbc.ResourceDescriptor, what string) error {
-		return wantInvalidArgument(answers(ctx, resources), what)
+		_, err := send(ctx, resources)
+		return wantInvalidArgument(err, what)
 	}
 	return []sourceScenario{
 		{name: "single_resource", run: func(ctx context.Context) error {
@@ -157,7 +170,8 @@ func descriptorSourceScenarios(answers func(context.Context, []*pbc.ResourceDesc
 			return rejects(ctx, nil, "an empty batch")
 		}},
 		{name: "batch_cap", run: func(ctx context.Context) error {
-			return wantSourceBatchCap(answers(ctx, descriptorConformanceResources(MaxSourceBatchSize+1)))
+			_, err := send(ctx, descriptorConformanceResources(MaxSourceBatchSize+1))
+			return wantSourceBatchCap(err)
 		}},
 		{name: "missing_provider", run: func(ctx context.Context) error {
 			resources := descriptorConformanceResources(1)

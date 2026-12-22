@@ -99,12 +99,12 @@ func RunOwnershipSourceConformanceWithConn(t *testing.T, conn grpc.ClientConnInt
 }
 
 func ownershipSourceScenarios(client pbc.OwnershipSourceServiceClient) []sourceScenario {
-	return descriptorSourceScenarios(func(ctx context.Context, resources []*pbc.ResourceDescriptor) error {
-		req := &pbc.ResolveOwnershipRequest{Resources: resources}
-		resp, err := client.ResolveOwnership(ctx, req)
-		if err != nil {
-			return err
-		}
-		return ValidateResolveOwnershipResponse(req, resp)
-	})
+	return descriptorSourceScenarios(
+		func(ctx context.Context, resources []*pbc.ResourceDescriptor) (*pbc.ResolveOwnershipResponse, error) {
+			return client.ResolveOwnership(ctx, &pbc.ResolveOwnershipRequest{Resources: resources})
+		},
+		func(resources []*pbc.ResourceDescriptor, resp *pbc.ResolveOwnershipResponse) error {
+			return ValidateResolveOwnershipResponse(&pbc.ResolveOwnershipRequest{Resources: resources}, resp)
+		},
+	)
 }
