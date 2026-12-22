@@ -34,6 +34,15 @@ func (c command) page(msg proto.Message) ([]byte, error) {
 			c.Limit,
 			string(c.Request),
 		)
+	case *pbc.GetSkuPricesResponse:
+		req := new(pbc.GetSkuPricesRequest)
+		if err = proto.Unmarshal(c.Request, req); err != nil {
+			return nil, err
+		}
+		response.SkuPrices, response.NextPageToken, response.TotalCount, err = pluginsdk.PaginateSkuPrices(
+			response.GetSkuPrices(),
+			req,
+		)
 	case *pbc.GetInvoiceDetailsResponse:
 		response.InvoiceDetails, response.NextPageToken, response.TotalCount, err = pluginsdk.PaginateInvoiceDetails(
 			response.GetInvoiceDetails(),

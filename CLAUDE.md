@@ -45,7 +45,8 @@ npm --prefix sdk/typescript run build && npm --prefix sdk/typescript test
 - Optional services, each registered by `Serve` only when the plugin implements its provider interface:
   `UsageSourceService` (usage.proto), `AllocatorService` (allocation.proto), `SupplementalDatasetService`
   (supplemental.proto), `RecommendationScorerService` (scoring.proto), `PolicySourceService`
-  (policy_source.proto), `CostEventSourceService` (cost_event.proto), and the ITAM sources
+  (policy_source.proto), `CostEventSourceService` (cost_event.proto),
+  `OwnershipSourceService` (ownership.proto), and the ITAM sources
   (`SupportLifecycleSourceService`, `VulnerabilitySourceService`, `LicenseEntitlementSourceService`)
 - Also: `PluginRegistryService` (registry.proto), `ObservabilityService`, `CostParseService`; FOCUS
   record messages live in `focus.proto`
@@ -173,7 +174,7 @@ Path-scoped rules load when Claude reads or edits a matching file (a shell edit 
 - `.claude/rules/recommendations.md` - spot fields, anomalies, impact metrics, history
 - `.claude/rules/scoring.md` - recommendation scorer: limits, sessions, omitted fields
 - `.claude/rules/focus.md` - FOCUS 1.3 to 1.5 columns, contract commitments, billing periods, invoices
-- `.claude/rules/optional-services.md` - usage, allocator, supplemental datasets, policy source
+- `.claude/rules/optional-services.md` - usage, allocator, supplemental datasets, SKU prices, policy, ownership
 - `.claude/rules/itam.md` - support lifecycle, licenses, vulnerabilities, and benchmark method
 - `.claude/rules/plugin-info.md` - capabilities, settings, supported resources, manifests, method options
 - `.claude/rules/serving.md` - `Serve`, `Run`, handler errors, log levels, client status

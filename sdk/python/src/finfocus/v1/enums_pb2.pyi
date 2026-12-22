@@ -120,6 +120,8 @@ class PluginCapability(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     PLUGIN_CAPABILITY_POLICY_SOURCE: _ClassVar[PluginCapability]
     PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY: _ClassVar[PluginCapability]
     PLUGIN_CAPABILITY_COST_EVENT_SOURCE: _ClassVar[PluginCapability]
+    PLUGIN_CAPABILITY_OWNERSHIP_SOURCE: _ClassVar[PluginCapability]
+    PLUGIN_CAPABILITY_SKU_PRICES: _ClassVar[PluginCapability]
 
 class SupportPhase(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
@@ -255,6 +257,8 @@ PLUGIN_CAPABILITY_VULNERABILITY_SOURCE: PluginCapability
 PLUGIN_CAPABILITY_POLICY_SOURCE: PluginCapability
 PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY: PluginCapability
 PLUGIN_CAPABILITY_COST_EVENT_SOURCE: PluginCapability
+PLUGIN_CAPABILITY_OWNERSHIP_SOURCE: PluginCapability
+PLUGIN_CAPABILITY_SKU_PRICES: PluginCapability
 SUPPORT_PHASE_UNSPECIFIED: SupportPhase
 SUPPORT_PHASE_STANDARD: SupportPhase
 SUPPORT_PHASE_EXTENDED: SupportPhase

@@ -370,6 +370,8 @@ type AllocationRow struct {
 	// node id for workload and idle rows). Opaque; not cross-checked against
 	// the request.
 	AllocatedResourceId string `protobuf:"bytes,9,opt,name=allocated_resource_id,json=allocatedResourceId,proto3" json:"allocated_resource_id,omitempty"`
+	// Optional reported ancestry. Preserve partial chains and opaque account IDs.
+	Lineage *LineageNode `protobuf:"bytes,10,opt,name=lineage,proto3" json:"lineage,omitempty"`
 	// Optional complete breakdown in this row's currency, for example "cpu",
 	// "mem", "gpu" and "tokens". Each amount must be finite and non-negative.
 	// A populated map sums to total_cost within max(1e-6 * abs(total_cost), 1e-9).
@@ -474,6 +476,13 @@ func (x *AllocationRow) GetAllocatedResourceId() string {
 	return ""
 }
 
+func (x *AllocationRow) GetLineage() *LineageNode {
+	if x != nil {
+		return x.Lineage
+	}
+	return nil
+}
+
 func (x *AllocationRow) GetCostComponents() map[string]float64 {
 	if x != nil {
 		return x.CostComponents
@@ -510,7 +519,7 @@ const file_finfocus_v1_allocation_proto_rawDesc = "" +
 	"\rpolicy_digest\x18\x03 \x01(\tR\fpolicyDigest\x12\x1a\n" +
 	"\bwarnings\x18\x04 \x03(\tR\bwarnings\x120\n" +
 	"\x05start\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\x05start\x12,\n" +
-	"\x03end\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x03end\"\xcd\x04\n" +
+	"\x03end\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x03end\"\x81\x05\n" +
 	"\rAllocationRow\x12A\n" +
 	"\asubject\x18\x01 \x03(\v2'.finfocus.v1.AllocationRow.SubjectEntryR\asubject\x12\x19\n" +
 	"\bcpu_cost\x18\x02 \x01(\x01R\acpuCost\x12\x19\n" +
@@ -521,7 +530,9 @@ const file_finfocus_v1_allocation_proto_rawDesc = "" +
 	"\x04note\x18\x06 \x01(\tR\x04note\x12.\n" +
 	"\x13allocated_method_id\x18\a \x01(\tR\x11allocatedMethodId\x128\n" +
 	"\x18allocated_method_details\x18\b \x01(\tR\x16allocatedMethodDetails\x122\n" +
-	"\x15allocated_resource_id\x18\t \x01(\tR\x13allocatedResourceId\x12W\n" +
+	"\x15allocated_resource_id\x18\t \x01(\tR\x13allocatedResourceId\x122\n" +
+	"\alineage\x18\n" +
+	" \x01(\v2\x18.finfocus.v1.LineageNodeR\alineage\x12W\n" +
 	"\x0fcost_components\x18\v \x03(\v2..finfocus.v1.AllocationRow.CostComponentsEntryR\x0ecostComponents\x1a:\n" +
 	"\fSubjectEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
@@ -558,6 +569,7 @@ var file_finfocus_v1_allocation_proto_goTypes = []any{
 	(*UsageRow)(nil),              // 8: finfocus.v1.UsageRow
 	(StatsMode)(0),                // 9: finfocus.v1.StatsMode
 	(*timestamppb.Timestamp)(nil), // 10: google.protobuf.Timestamp
+	(*LineageNode)(nil),           // 11: finfocus.v1.LineageNode
 }
 var file_finfocus_v1_allocation_proto_depIdxs = []int32{
 	7,  // 0: finfocus.v1.PricedResource.resource:type_name -> finfocus.v1.ResourceDescriptor
@@ -571,14 +583,15 @@ var file_finfocus_v1_allocation_proto_depIdxs = []int32{
 	10, // 8: finfocus.v1.AllocateResponse.start:type_name -> google.protobuf.Timestamp
 	10, // 9: finfocus.v1.AllocateResponse.end:type_name -> google.protobuf.Timestamp
 	5,  // 10: finfocus.v1.AllocationRow.subject:type_name -> finfocus.v1.AllocationRow.SubjectEntry
-	6,  // 11: finfocus.v1.AllocationRow.cost_components:type_name -> finfocus.v1.AllocationRow.CostComponentsEntry
-	1,  // 12: finfocus.v1.AllocatorService.Allocate:input_type -> finfocus.v1.AllocateRequest
-	2,  // 13: finfocus.v1.AllocatorService.Allocate:output_type -> finfocus.v1.AllocateResponse
-	13, // [13:14] is the sub-list for method output_type
-	12, // [12:13] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	11, // 11: finfocus.v1.AllocationRow.lineage:type_name -> finfocus.v1.LineageNode
+	6,  // 12: finfocus.v1.AllocationRow.cost_components:type_name -> finfocus.v1.AllocationRow.CostComponentsEntry
+	1,  // 13: finfocus.v1.AllocatorService.Allocate:input_type -> finfocus.v1.AllocateRequest
+	2,  // 14: finfocus.v1.AllocatorService.Allocate:output_type -> finfocus.v1.AllocateResponse
+	14, // [14:15] is the sub-list for method output_type
+	13, // [13:14] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_finfocus_v1_allocation_proto_init() }

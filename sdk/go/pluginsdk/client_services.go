@@ -106,6 +106,17 @@ func (c *SupplementalDatasetClient) GetInvoiceDetails(
 	return finishCall(ctx, "GetInvoiceDetails", resp, err)
 }
 
+// GetSkuPrices returns one page of FOCUS SKU price records.
+func (c *SupplementalDatasetClient) GetSkuPrices(
+	ctx context.Context, req *pbc.GetSkuPricesRequest,
+) (*pbc.GetSkuPricesResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.GetSkuPrices(clientCallContext(ctx), req)
+	return finishCall(ctx, "GetSkuPrices", resp, err)
+}
+
 // RecommendationScorerClient calls RecommendationScorerService on the parent Client's transport.
 type RecommendationScorerClient struct {
 	inner pbcconnect.RecommendationScorerServiceClient
@@ -228,6 +239,27 @@ func (c *PolicySourceClient) EvaluatePolicies(
 	}
 	resp, err := c.inner.EvaluatePolicies(clientCallContext(ctx), req)
 	return finishCall(ctx, "EvaluatePolicies", resp, err)
+}
+
+// OwnershipSourceClient calls OwnershipSourceService on the parent Client's transport.
+type OwnershipSourceClient struct {
+	inner pbcconnect.OwnershipSourceServiceClient
+}
+
+// OwnershipSource returns the ownership client that shares this client's transport.
+func (c *Client) OwnershipSource() *OwnershipSourceClient {
+	return &OwnershipSourceClient{inner: pbcconnect.NewOwnershipSourceServiceClient(c.rpc)}
+}
+
+// ResolveOwnership returns ownership records for one batch of resources.
+func (c *OwnershipSourceClient) ResolveOwnership(
+	ctx context.Context, req *pbc.ResolveOwnershipRequest,
+) (*pbc.ResolveOwnershipResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.ResolveOwnership(clientCallContext(ctx), req)
+	return finishCall(ctx, "ResolveOwnership", resp, err)
 }
 
 // CostEventSourceClient calls CostEventSourceService on the parent Client's transport.

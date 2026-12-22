@@ -196,8 +196,8 @@ message AllocationRow {
   // the request.
   string allocated_resource_id = 9;
 
-  // Field 10 is held for a later optional LineageNode (see costsource.proto);
-  // it is not reserved, so adding it stays a compatible change.
+  // Optional reported ancestry. Preserve partial chains and opaque account IDs.
+  LineageNode lineage = 10;
 
   // Optional complete breakdown in this row's currency, for example "cpu",
   // "mem", "gpu" and "tokens". Each amount must be finite and non-negative.

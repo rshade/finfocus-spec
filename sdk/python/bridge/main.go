@@ -233,6 +233,10 @@ func (c command) validate(msg proto.Message, rules checks) error {
 	if check := rules[msg.ProtoReflect().Descriptor().FullName()]; check != nil {
 		return check(msg)
 	}
+	return c.validateWithContext(msg)
+}
+
+func (c command) validateWithContext(msg proto.Message) error {
 	switch m := msg.(type) {
 	case *pbc.GetPluginInfoResponse:
 		info := pluginsdk.PluginInfo{Name: m.GetName(), Version: m.GetVersion(), SpecVersion: m.GetSpecVersion(),
@@ -242,6 +246,8 @@ func (c command) validate(msg proto.Message, rules checks) error {
 		return info.Validate()
 	case *pbc.AllocateResponse:
 		return withRequest(c, new(pbc.AllocateRequest), m, pluginsdk.ValidateAllocateResponse)
+	case *pbc.ResolveOwnershipResponse:
+		return withRequest(c, new(pbc.ResolveOwnershipRequest), m, pluginsdk.ValidateResolveOwnershipResponse)
 	case *pbc.EvaluatePoliciesResponse:
 		return withRequest(c, new(pbc.EvaluatePoliciesRequest), m, pluginsdk.ValidateEvaluatePoliciesResponse)
 	case *pbc.GetBillingPeriodsResponse:
@@ -253,6 +259,8 @@ func (c command) validate(msg proto.Message, rules checks) error {
 			m,
 			pluginsdk.ValidateGetContractCommitmentsResponse,
 		)
+	case *pbc.GetSkuPricesResponse:
+		return withRequest(c, new(pbc.GetSkuPricesRequest), m, pluginsdk.ValidateGetSkuPricesResponse)
 	case *pbc.GetInvoiceDetailsResponse:
 		return withRequest(c, new(pbc.GetInvoiceDetailsRequest), m, pluginsdk.ValidateGetInvoiceDetailsResponse)
 	case *pbc.GetLicenseEntitlementsResponse:
@@ -317,6 +325,8 @@ func newChecks() checks {
 	register(table, pt.ValidateEstimateCostRequest)
 	register(table, pluginsdk.ValidateEstimateCostResponse)
 	register(table, pluginsdk.ValidateEvaluatePoliciesRequest)
+	register(table, pluginsdk.ValidateResolveOwnershipRequest)
+	register(table, pluginsdk.ValidateOwnershipRecord)
 	register(table, pluginsdk.ValidateFocusRecord)
 	register(table, pluginsdk.ValidateActualCostRequest)
 	register(table, pluginsdk.ValidateActualCostResponse)
@@ -326,6 +336,8 @@ func newChecks() checks {
 	register(table, pluginsdk.ValidateGetCarbonEmissionsResponse)
 	register(table, pluginsdk.ValidateGetContractCommitmentsRequest)
 	register(table, pluginsdk.ValidateGetInvoiceDetailsRequest)
+	register(table, pluginsdk.ValidateGetSkuPricesRequest)
+	register(table, pluginsdk.ValidateSkuPrice)
 	register(table, pluginsdk.ValidateGetLicenseEntitlementsRequest)
 	register(table, pt.ValidateGetPricingSpecRequest)
 	register(table, pt.ValidatePricingSpecResponse)

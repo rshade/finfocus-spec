@@ -46,6 +46,8 @@ var legacyCapabilityNames = map[pbc.PluginCapability]string{
 	pbc.PluginCapability_PLUGIN_CAPABILITY_LICENSE_ENTITLEMENTS:    "supports_license_entitlements",
 	pbc.PluginCapability_PLUGIN_CAPABILITY_VULNERABILITY_SOURCE:    "supports_vulnerability_source",
 	pbc.PluginCapability_PLUGIN_CAPABILITY_POLICY_SOURCE:           "supports_policy_source",
+	pbc.PluginCapability_PLUGIN_CAPABILITY_OWNERSHIP_SOURCE:        "supports_ownership_source",
+	pbc.PluginCapability_PLUGIN_CAPABILITY_SKU_PRICES:              "supports_sku_prices",
 	pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY:  "supports_recommendation_history",
 	pbc.PluginCapability_PLUGIN_CAPABILITY_COST_EVENT_SOURCE:       "supports_cost_event_source",
 }

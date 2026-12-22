@@ -200,7 +200,7 @@ opaque strings the allocator chooses.
 Provenance never affects conservation, portion totals, or currency. Allocators that set none of
 the three stay valid, and the conformance suite never requires them. The reference allocator
 reports method id `refalloc.proportional` and the node (or priced resource) id on every row.
-A lineage chain (`LineageNode`) is a possible later addition; field 10 is held for it.
+Field 10 carries optional [ownership lineage](ownership-source.md). Preserve partial chains verbatim.
 
 ## Component costs
 

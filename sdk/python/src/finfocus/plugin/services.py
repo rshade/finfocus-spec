@@ -12,6 +12,7 @@ _MODULES = (
     "cost_event",
     "costsource",
     "license_entitlement",
+    "ownership",
     "parse",
     "policy_source",
     "registry",

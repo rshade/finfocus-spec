@@ -334,7 +334,7 @@ type RecommendationScorerProvider interface {
 // ContractCommitmentProvider is an optional interface for plugins that serve
 // FOCUS Contract Commitment records through
 // SupplementalDatasetService.GetContractCommitments. When ServeConfig.Plugin
-// implements it, or InvoiceDatasetProvider, Serve registers the service in
+// implements it, InvoiceDatasetProvider or SkuPriceProvider, Serve registers the service in
 // gRPC and Connect modes and reports it once in the Connect health checker.
 // Serve infers PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS from this interface.
 // The invoice RPCs return codes.Unimplemented when InvoiceDatasetProvider is
@@ -1591,6 +1591,7 @@ type optionalServices struct {
 	allocator   AllocatorProvider
 	commitments ContractCommitmentProvider
 	invoices    InvoiceDatasetProvider
+	prices      SkuPriceProvider
 	scorer      RecommendationScorerProvider
 	parser      CostParseProvider
 	parseLimits *ParseLimits
@@ -1598,6 +1599,7 @@ type optionalServices struct {
 	licenses    LicenseEntitlementProvider
 	vulns       VulnerabilitySourceProvider
 	policies    PolicySourceProvider
+	ownership   OwnershipSourceProvider
 	costEvents  CostEventSourceProvider
 }
 
@@ -1607,18 +1609,20 @@ func newOptionalServices(plugin Plugin) optionalServices {
 	services.allocator, _ = plugin.(AllocatorProvider)
 	services.commitments, _ = plugin.(ContractCommitmentProvider)
 	services.invoices, _ = plugin.(InvoiceDatasetProvider)
+	services.prices, _ = plugin.(SkuPriceProvider)
 	services.scorer, _ = plugin.(RecommendationScorerProvider)
 	services.parser, _ = plugin.(CostParseProvider)
 	services.lifecycle, _ = plugin.(SupportLifecycleSourceProvider)
 	services.licenses, _ = plugin.(LicenseEntitlementProvider)
 	services.vulns, _ = plugin.(VulnerabilitySourceProvider)
 	services.policies, _ = plugin.(PolicySourceProvider)
+	services.ownership, _ = plugin.(OwnershipSourceProvider)
 	services.costEvents, _ = plugin.(CostEventSourceProvider)
 	return services
 }
 
 func (s optionalServices) servesSupplemental() bool {
-	return s.commitments != nil || s.invoices != nil
+	return s.commitments != nil || s.invoices != nil || s.prices != nil
 }
 
 // registerConnect registers each optional service that is non-nil on server.
@@ -1637,7 +1641,7 @@ func (s optionalServices) registerConnect(server *connect.Server) {
 	}
 	if s.servesSupplemental() {
 		pbcconnect.RegisterSupplementalDatasetServiceHandler(server,
-			&supplementalConnectHandler{commitments: s.commitments, invoices: s.invoices})
+			&supplementalConnectHandler{commitments: s.commitments, invoices: s.invoices, prices: s.prices})
 	}
 	if s.scorer != nil {
 		pbcconnect.RegisterRecommendationScorerServiceHandler(
@@ -1665,6 +1669,9 @@ func (s optionalServices) registerConnect(server *connect.Server) {
 	}
 	if s.policies != nil {
 		pbcconnect.RegisterPolicySourceServiceHandler(server, &policySourceConnectHandler{provider: s.policies})
+	}
+	if s.ownership != nil {
+		pbcconnect.RegisterOwnershipSourceServiceHandler(server, &ownershipSourceConnectHandler{provider: s.ownership})
 	}
 	if s.costEvents != nil {
 		pbcconnect.RegisterCostEventSourceServiceHandler(
@@ -1704,6 +1711,9 @@ func (s optionalServices) healthServiceNames() []string {
 	}
 	if s.policies != nil {
 		names = append(names, pbcconnect.PolicySourceServiceName)
+	}
+	if s.ownership != nil {
+		names = append(names, pbcconnect.OwnershipSourceServiceName)
 	}
 	if s.costEvents != nil {
 		names = append(names, pbcconnect.CostEventSourceServiceName)
@@ -1749,7 +1759,7 @@ func serveGRPC(
 	}
 	if services.servesSupplemental() {
 		pbc.RegisterSupplementalDatasetServiceServer(grpcServer, &supplementalGRPCServer{
-			commitments: services.commitments, invoices: services.invoices,
+			commitments: services.commitments, invoices: services.invoices, prices: services.prices,
 		})
 	}
 	if services.scorer != nil {
@@ -1770,6 +1780,9 @@ func serveGRPC(
 	}
 	if services.policies != nil {
 		pbc.RegisterPolicySourceServiceServer(grpcServer, &policySourceGRPCServer{provider: services.policies})
+	}
+	if services.ownership != nil {
+		pbc.RegisterOwnershipSourceServiceServer(grpcServer, &ownershipSourceGRPCServer{provider: services.ownership})
 	}
 	if services.costEvents != nil {
 		pbc.RegisterCostEventSourceServiceServer(

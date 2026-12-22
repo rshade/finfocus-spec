@@ -222,6 +222,10 @@ enum PluginCapability {
   // Plugin implements CostEventSourceService.ListCostEvents: a stateless,
   // read-only, cursor-polled feed of normalized cost events.
   PLUGIN_CAPABILITY_COST_EVENT_SOURCE = 26;
+  // Plugin serves price-free OwnershipSourceService.ResolveOwnership.
+  PLUGIN_CAPABILITY_OWNERSHIP_SOURCE = 27;
+  // Plugin serves SupplementalDatasetService.GetSkuPrices.
+  PLUGIN_CAPABILITY_SKU_PRICES = 28;
 }
 
 // SupportPhase is the vendor support phase of a product version.

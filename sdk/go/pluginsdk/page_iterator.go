@@ -343,6 +343,32 @@ func (c *SupplementalDatasetClient) IterateInvoiceDetails(
 	})
 }
 
+// IterateSkuPrices walks every page of GetSkuPrices.
+// The request is cloned and is not modified. A zero page size is sent as DefaultPageSize.
+// A negative page size is sent unchanged. Page tokens are copied verbatim.
+func (c *SupplementalDatasetClient) IterateSkuPrices(
+	ctx context.Context, req *pbc.GetSkuPricesRequest,
+) *RecordIterator[*pbc.SkuPrice] {
+	if req == nil {
+		return failedRecordIterator[*pbc.SkuPrice](ctx, errNilClientRequest)
+	}
+	cloned := proto.CloneOf(req)
+	cloned.PageSize = applyDefaultPageSize(cloned.GetPageSize())
+	return NewRecordIterator(ctx, cloned.GetPageToken(), func(ctx context.Context, token string) (
+		[]*pbc.SkuPrice, string, error,
+	) {
+		cloned.PageToken = token
+		resp, err := c.GetSkuPrices(ctx, cloned)
+		if err != nil {
+			return nil, "", err
+		}
+		if resp == nil {
+			return nil, "", errNilPageResponse
+		}
+		return resp.GetSkuPrices(), resp.GetNextPageToken(), nil
+	})
+}
+
 // IterateEntitlements walks every page of GetLicenseEntitlements.
 // The request is cloned and is not modified. A zero page size is sent as DefaultPageSize.
 // A negative page size is sent unchanged. Page tokens are copied verbatim.

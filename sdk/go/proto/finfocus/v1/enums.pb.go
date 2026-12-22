@@ -748,6 +748,10 @@ const (
 	// Plugin implements CostEventSourceService.ListCostEvents: a stateless,
 	// read-only, cursor-polled feed of normalized cost events.
 	PluginCapability_PLUGIN_CAPABILITY_COST_EVENT_SOURCE PluginCapability = 26
+	// Plugin serves price-free OwnershipSourceService.ResolveOwnership.
+	PluginCapability_PLUGIN_CAPABILITY_OWNERSHIP_SOURCE PluginCapability = 27
+	// Plugin serves SupplementalDatasetService.GetSkuPrices.
+	PluginCapability_PLUGIN_CAPABILITY_SKU_PRICES PluginCapability = 28
 )
 
 // Enum value maps for PluginCapability.
@@ -780,6 +784,8 @@ var (
 		24: "PLUGIN_CAPABILITY_POLICY_SOURCE",
 		25: "PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY",
 		26: "PLUGIN_CAPABILITY_COST_EVENT_SOURCE",
+		27: "PLUGIN_CAPABILITY_OWNERSHIP_SOURCE",
+		28: "PLUGIN_CAPABILITY_SKU_PRICES",
 	}
 	PluginCapability_value = map[string]int32{
 		"PLUGIN_CAPABILITY_UNSPECIFIED":             0,
@@ -809,6 +815,8 @@ var (
 		"PLUGIN_CAPABILITY_POLICY_SOURCE":           24,
 		"PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY":  25,
 		"PLUGIN_CAPABILITY_COST_EVENT_SOURCE":       26,
+		"PLUGIN_CAPABILITY_OWNERSHIP_SOURCE":        27,
+		"PLUGIN_CAPABILITY_SKU_PRICES":              28,
 	}
 )
 
@@ -1383,7 +1391,7 @@ const file_finfocus_v1_enums_proto_rawDesc = "" +
 	"'RECOMMENDATION_REASON_UNDER_PROVISIONED\x10\x02\x12\x1e\n" +
 	"\x1aRECOMMENDATION_REASON_IDLE\x10\x03\x12#\n" +
 	"\x1fRECOMMENDATION_REASON_REDUNDANT\x10\x04\x12-\n" +
-	")RECOMMENDATION_REASON_OBSOLETE_GENERATION\x10\x05*\x90\b\n" +
+	")RECOMMENDATION_REASON_OBSOLETE_GENERATION\x10\x05*\xda\b\n" +
 	"\x10PluginCapability\x12!\n" +
 	"\x1dPLUGIN_CAPABILITY_UNSPECIFIED\x10\x00\x12%\n" +
 	"!PLUGIN_CAPABILITY_PROJECTED_COSTS\x10\x01\x12\"\n" +
@@ -1412,7 +1420,9 @@ const file_finfocus_v1_enums_proto_rawDesc = "" +
 	"&PLUGIN_CAPABILITY_VULNERABILITY_SOURCE\x10\x17\x12#\n" +
 	"\x1fPLUGIN_CAPABILITY_POLICY_SOURCE\x10\x18\x12,\n" +
 	"(PLUGIN_CAPABILITY_RECOMMENDATION_HISTORY\x10\x19\x12'\n" +
-	"#PLUGIN_CAPABILITY_COST_EVENT_SOURCE\x10\x1a*\x84\x01\n" +
+	"#PLUGIN_CAPABILITY_COST_EVENT_SOURCE\x10\x1a\x12&\n" +
+	"\"PLUGIN_CAPABILITY_OWNERSHIP_SOURCE\x10\x1b\x12 \n" +
+	"\x1cPLUGIN_CAPABILITY_SKU_PRICES\x10\x1c*\x84\x01\n" +
 	"\fSupportPhase\x12\x1d\n" +
 	"\x19SUPPORT_PHASE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16SUPPORT_PHASE_STANDARD\x10\x01\x12\x1a\n" +

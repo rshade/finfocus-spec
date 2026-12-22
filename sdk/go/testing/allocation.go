@@ -336,6 +336,9 @@ func validateAllocationRow(i int, row *pbc.AllocationRow, currency string) error
 		return fmt.Errorf("%w: rows[%d]: idle row needs a non-empty %q subject key",
 			ErrInvalidAllocateResponse, i, subjectNode)
 	}
+	if !validReportedLineage(row.GetLineage()) {
+		return fmt.Errorf("%w: rows[%d] invalid lineage", ErrInvalidAllocateResponse, i)
+	}
 	if err := validateAllocationCosts(i, row); err != nil {
 		return err
 	}

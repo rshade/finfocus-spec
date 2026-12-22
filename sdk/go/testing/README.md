@@ -2117,3 +2117,12 @@ The runners are:
 
 The existing `*testing.T` `Run*ConformanceWithConn` functions call these runners. `TestResult.Name` holds the check
 name, both here and in the results of `ConformanceSuite.Run`, `RunConn`, and `RunCategory`.
+
+## Resource ownership
+
+Use `RunOwnershipSourceConformance` with `MockOwnershipSource` or your implementation.
+Use `RunOwnershipSourceConformanceWithConn` for a [live catalog](../../../docs/ownership-source.md).
+
+## SKU prices
+
+Use [MockSkuPriceSource](../../../docs/sku-prices.md) with `RunSkuPriceConformance` to check price lists.

@@ -28,7 +28,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file finfocus/v1/supplemental.proto.
  */
 export const file_finfocus_v1_supplemental: GenFile = /*@__PURE__*/
-  fileDesc("Ch5maW5mb2N1cy92MS9zdXBwbGVtZW50YWwucHJvdG8SC2ZpbmZvY3VzLnYxIpoBCh1HZXRDb250cmFjdENvbW1pdG1lbnRzUmVxdWVzdBIpCgVzdGFydBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglwYWdlX3NpemUYAyABKAUSEgoKcGFnZV90b2tlbhgEIAEoCSKEAQoeR2V0Q29udHJhY3RDb21taXRtZW50c1Jlc3BvbnNlEjQKC2NvbW1pdG1lbnRzGAEgAygLMh8uZmluZm9jdXMudjEuQ29udHJhY3RDb21taXRtZW50EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCRITCgt0b3RhbF9jb3VudBgDIAEoBSKVAQoYR2V0QmlsbGluZ1BlcmlvZHNSZXF1ZXN0EikKBXN0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBInCgNlbmQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJIn4KGUdldEJpbGxpbmdQZXJpb2RzUmVzcG9uc2USMwoPYmlsbGluZ19wZXJpb2RzGAEgAygLMhouZmluZm9jdXMudjEuQmlsbGluZ1BlcmlvZBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEwoLdG90YWxfY291bnQYAyABKAUilQEKGEdldEludm9pY2VEZXRhaWxzUmVxdWVzdBIpCgVzdGFydBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglwYWdlX3NpemUYAyABKAUSEgoKcGFnZV90b2tlbhgEIAEoCSJ+ChlHZXRJbnZvaWNlRGV0YWlsc1Jlc3BvbnNlEjMKD2ludm9pY2VfZGV0YWlscxgBIAMoCzIaLmZpbmZvY3VzLnYxLkludm9pY2VEZXRhaWwSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEhMKC3RvdGFsX2NvdW50GAMgASgFMvICChpTdXBwbGVtZW50YWxEYXRhc2V0U2VydmljZRJ6ChZHZXRDb250cmFjdENvbW1pdG1lbnRzEiouZmluZm9jdXMudjEuR2V0Q29udHJhY3RDb21taXRtZW50c1JlcXVlc3QaKy5maW5mb2N1cy52MS5HZXRDb250cmFjdENvbW1pdG1lbnRzUmVzcG9uc2UiB5ACAuDkGBASawoRR2V0QmlsbGluZ1BlcmlvZHMSJS5maW5mb2N1cy52MS5HZXRCaWxsaW5nUGVyaW9kc1JlcXVlc3QaJi5maW5mb2N1cy52MS5HZXRCaWxsaW5nUGVyaW9kc1Jlc3BvbnNlIgeQAgLg5BgREmsKEUdldEludm9pY2VEZXRhaWxzEiUuZmluZm9jdXMudjEuR2V0SW52b2ljZURldGFpbHNSZXF1ZXN0GiYuZmluZm9jdXMudjEuR2V0SW52b2ljZURldGFpbHNSZXNwb25zZSIHkAIC4OQYEUKvAQoPY29tLmZpbmZvY3VzLnYxQhFTdXBwbGVtZW50YWxQcm90b1ABWjxnaXRodWIuY29tL3JzaGFkZS9maW5mb2N1cy1zcGVjL3Nkay9nby9wcm90by9maW5mb2N1cy92MTtwYmOiAgNGWFiqAgtGaW5mb2N1cy5WMcoCC0ZpbmZvY3VzXFYx4gIXRmluZm9jdXNcVjFcR1BCTWV0YWRhdGHqAgxGaW5mb2N1czo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_finfocus_v1_focus, file_finfocus_v1_options]);
+  fileDesc("Ch5maW5mb2N1cy92MS9zdXBwbGVtZW50YWwucHJvdG8SC2ZpbmZvY3VzLnYxIpoBCh1HZXRDb250cmFjdENvbW1pdG1lbnRzUmVxdWVzdBIpCgVzdGFydBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglwYWdlX3NpemUYAyABKAUSEgoKcGFnZV90b2tlbhgEIAEoCSKEAQoeR2V0Q29udHJhY3RDb21taXRtZW50c1Jlc3BvbnNlEjQKC2NvbW1pdG1lbnRzGAEgAygLMh8uZmluZm9jdXMudjEuQ29udHJhY3RDb21taXRtZW50EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCRITCgt0b3RhbF9jb3VudBgDIAEoBSKVAQoYR2V0QmlsbGluZ1BlcmlvZHNSZXF1ZXN0EikKBXN0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBInCgNlbmQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJIn4KGUdldEJpbGxpbmdQZXJpb2RzUmVzcG9uc2USMwoPYmlsbGluZ19wZXJpb2RzGAEgAygLMhouZmluZm9jdXMudjEuQmlsbGluZ1BlcmlvZBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEwoLdG90YWxfY291bnQYAyABKAUilQEKGEdldEludm9pY2VEZXRhaWxzUmVxdWVzdBIpCgVzdGFydBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglwYWdlX3NpemUYAyABKAUSEgoKcGFnZV90b2tlbhgEIAEoCSJ+ChlHZXRJbnZvaWNlRGV0YWlsc1Jlc3BvbnNlEjMKD2ludm9pY2VfZGV0YWlscxgBIAMoCzIaLmZpbmZvY3VzLnYxLkludm9pY2VEZXRhaWwSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEhMKC3RvdGFsX2NvdW50GAMgASgFIqMBChNHZXRTa3VQcmljZXNSZXF1ZXN0EikKBXN0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBInCgNlbmQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXBhZ2Vfc2l6ZRgDIAEoBRISCgpwYWdlX3Rva2VuGAQgASgJEhEKCXBhcnRpdGlvbhgFIAEoCSLiAwoIU2t1UHJpY2USHQoVc2VydmljZV9wcm92aWRlcl9uYW1lGAEgASgJEg4KBnNrdV9pZBgCIAEoCRIUCgxza3VfcHJpY2VfaWQYAyABKAkSEgoKdW5pdF9wcmljZRgEIAEoCRIXCg91bml0X3ByaWNlX3R5cGUYBSABKAkSGAoQcHJpY2luZ19jdXJyZW5jeRgGIAEoCRIUCgxwcmljaW5nX3VuaXQYByABKAkSPQoZc2t1X3ByaWNlX2VmZmVjdGl2ZV9zdGFydBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASOwoXc2t1X3ByaWNlX2VmZmVjdGl2ZV9lbmQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEh0KFXNrdV9wcmljZV9kZXNjcmlwdGlvbhgKIAEoCRITCgtjb250cmFjdF9pZBgLIAEoCRIdChVza3VfcHJpY2VfZWxpZ2liaWxpdHkYDCABKAkSGQoRc2t1X3ByaWNlX2RldGFpbHMYDSABKAkSEQoJcGFydGl0aW9uGA4gASgJEhwKFHByaWNpbmdfc2VydmljZV9uYW1lGA8gASgJEhkKEXByaWNpbmdfcmVnaW9uX2lkGBAgASgJIm8KFEdldFNrdVByaWNlc1Jlc3BvbnNlEikKCnNrdV9wcmljZXMYASADKAsyFS5maW5mb2N1cy52MS5Ta3VQcmljZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEwoLdG90YWxfY291bnQYAyABKAUy0AMKGlN1cHBsZW1lbnRhbERhdGFzZXRTZXJ2aWNlEnoKFkdldENvbnRyYWN0Q29tbWl0bWVudHMSKi5maW5mb2N1cy52MS5HZXRDb250cmFjdENvbW1pdG1lbnRzUmVxdWVzdBorLmZpbmZvY3VzLnYxLkdldENvbnRyYWN0Q29tbWl0bWVudHNSZXNwb25zZSIHkAIC4OQYEBJrChFHZXRCaWxsaW5nUGVyaW9kcxIlLmZpbmZvY3VzLnYxLkdldEJpbGxpbmdQZXJpb2RzUmVxdWVzdBomLmZpbmZvY3VzLnYxLkdldEJpbGxpbmdQZXJpb2RzUmVzcG9uc2UiB5ACAuDkGBESawoRR2V0SW52b2ljZURldGFpbHMSJS5maW5mb2N1cy52MS5HZXRJbnZvaWNlRGV0YWlsc1JlcXVlc3QaJi5maW5mb2N1cy52MS5HZXRJbnZvaWNlRGV0YWlsc1Jlc3BvbnNlIgeQAgLg5BgRElwKDEdldFNrdVByaWNlcxIgLmZpbmZvY3VzLnYxLkdldFNrdVByaWNlc1JlcXVlc3QaIS5maW5mb2N1cy52MS5HZXRTa3VQcmljZXNSZXNwb25zZSIHkAIC4OQYHEKvAQoPY29tLmZpbmZvY3VzLnYxQhFTdXBwbGVtZW50YWxQcm90b1ABWjxnaXRodWIuY29tL3JzaGFkZS9maW5mb2N1cy1zcGVjL3Nkay9nby9wcm90by9maW5mb2N1cy92MTtwYmOiAgNGWFiqAgtGaW5mb2N1cy5WMcoCC0ZpbmZvY3VzXFYx4gIXRmluZm9jdXNcVjFcR1BCTWV0YWRhdGHqAgxGaW5mb2N1czo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_finfocus_v1_focus, file_finfocus_v1_options]);
 
 /**
  * GetContractCommitmentsRequest selects commitments by time window and page.
@@ -295,13 +295,226 @@ export const GetInvoiceDetailsResponseSchema: GenMessage<GetInvoiceDetailsRespon
   messageDesc(file_finfocus_v1_supplemental, 5);
 
 /**
+ * GetSkuPricesRequest selects overlapping effective periods. Omit both
+ * bounds for all dates. Keep partition, window and size fixed across pages.
+ *
+ * @generated from message finfocus.v1.GetSkuPricesRequest
+ */
+export type GetSkuPricesRequest = Message<"finfocus.v1.GetSkuPricesRequest"> & {
+  /**
+   * Inclusive start.
+   *
+   * @generated from field: google.protobuf.Timestamp start = 1;
+   */
+  start?: Timestamp;
+
+  /**
+   * Exclusive end, strictly after start.
+   *
+   * @generated from field: google.protobuf.Timestamp end = 2;
+   */
+  end?: Timestamp;
+
+  /**
+   * Default 50, capped at 1000. Negative sizes are invalid.
+   *
+   * @generated from field: int32 page_size = 3;
+   */
+  pageSize: number;
+
+  /**
+   * Opaque continuation from the previous page.
+   *
+   * @generated from field: string page_token = 4;
+   */
+  pageToken: string;
+
+  /**
+   * Optional exact price list identifier. Empty selects all partitions.
+   *
+   * @generated from field: string partition = 5;
+   */
+  partition: string;
+};
+
+/**
+ * Describes the message finfocus.v1.GetSkuPricesRequest.
+ * Use `create(GetSkuPricesRequestSchema)` to create a new message.
+ */
+export const GetSkuPricesRequestSchema: GenMessage<GetSkuPricesRequest> = /*@__PURE__*/
+  messageDesc(file_finfocus_v1_supplemental, 6);
+
+/**
+ * SkuPrice carries the stable subset of a FOCUS 1.5 SKU Price row.
+ * A row is unique by partition, service provider name, SKU price ID, contract
+ * ID, effective start, pricing currency and unit price type.
+ *
+ * @generated from message finfocus.v1.SkuPrice
+ */
+export type SkuPrice = Message<"finfocus.v1.SkuPrice"> & {
+  /**
+   * Required service provider name.
+   *
+   * @generated from field: string service_provider_name = 1;
+   */
+  serviceProviderName: string;
+
+  /**
+   * Required catalog SKU identifier.
+   *
+   * @generated from field: string sku_id = 2;
+   */
+  skuId: string;
+
+  /**
+   * Required join column for cost and usage. Several rows can share it.
+   *
+   * @generated from field: string sku_price_id = 3;
+   */
+  skuPriceId: string;
+
+  /**
+   * Required exact non-negative decimal string.
+   *
+   * @generated from field: string unit_price = 4;
+   */
+  unitPrice: string;
+
+  /**
+   * Required source classification, e.g. List or Contracted.
+   *
+   * @generated from field: string unit_price_type = 5;
+   */
+  unitPriceType: string;
+
+  /**
+   * Required national or consumption currency.
+   *
+   * @generated from field: string pricing_currency = 6;
+   */
+  pricingCurrency: string;
+
+  /**
+   * Required denominator, e.g. hour.
+   *
+   * @generated from field: string pricing_unit = 7;
+   */
+  pricingUnit: string;
+
+  /**
+   * Inclusive start. Absent means unbounded.
+   *
+   * @generated from field: google.protobuf.Timestamp sku_price_effective_start = 8;
+   */
+  skuPriceEffectiveStart?: Timestamp;
+
+  /**
+   * Exclusive end. Absent means unbounded.
+   *
+   * @generated from field: google.protobuf.Timestamp sku_price_effective_end = 9;
+   */
+  skuPriceEffectiveEnd?: Timestamp;
+
+  /**
+   * Optional source description.
+   *
+   * @generated from field: string sku_price_description = 10;
+   */
+  skuPriceDescription: string;
+
+  /**
+   * Optional contract identifier.
+   *
+   * @generated from field: string contract_id = 11;
+   */
+  contractId: string;
+
+  /**
+   * Optional opaque JSON object containing eligibility conditions.
+   *
+   * @generated from field: string sku_price_eligibility = 12;
+   */
+  skuPriceEligibility: string;
+
+  /**
+   * Optional opaque JSON object including provider AI details.
+   *
+   * @generated from field: string sku_price_details = 13;
+   */
+  skuPriceDetails: string;
+
+  /**
+   * Source partition, if applicable.
+   *
+   * @generated from field: string partition = 14;
+   */
+  partition: string;
+
+  /**
+   * Optional service name used for pricing.
+   *
+   * @generated from field: string pricing_service_name = 15;
+   */
+  pricingServiceName: string;
+
+  /**
+   * Optional pricing region identifier.
+   *
+   * @generated from field: string pricing_region_id = 16;
+   */
+  pricingRegionId: string;
+};
+
+/**
+ * Describes the message finfocus.v1.SkuPrice.
+ * Use `create(SkuPriceSchema)` to create a new message.
+ */
+export const SkuPriceSchema: GenMessage<SkuPrice> = /*@__PURE__*/
+  messageDesc(file_finfocus_v1_supplemental, 7);
+
+/**
+ * GetSkuPricesResponse preserves source order within the selected list.
+ *
+ * @generated from message finfocus.v1.GetSkuPricesResponse
+ */
+export type GetSkuPricesResponse = Message<"finfocus.v1.GetSkuPricesResponse"> & {
+  /**
+   * Matching records on this page.
+   *
+   * @generated from field: repeated finfocus.v1.SkuPrice sku_prices = 1;
+   */
+  skuPrices: SkuPrice[];
+
+  /**
+   * Empty at the end of the list.
+   *
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+
+  /**
+   * Matching rows across all pages.
+   *
+   * @generated from field: int32 total_count = 3;
+   */
+  totalCount: number;
+};
+
+/**
+ * Describes the message finfocus.v1.GetSkuPricesResponse.
+ * Use `create(GetSkuPricesResponseSchema)` to create a new message.
+ */
+export const GetSkuPricesResponseSchema: GenMessage<GetSkuPricesResponse> = /*@__PURE__*/
+  messageDesc(file_finfocus_v1_supplemental, 8);
+
+/**
  * SupplementalDatasetService is implemented by plugins that deliver FOCUS
  * supplemental datasets: records that sit beside Cost and Usage rows and join
  * to them by key. Each dataset has its own RPC. Contract Commitment
  * (FOCUS 1.3) is advertised by PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS.
  * Billing Period and Invoice Detail (FOCUS 1.4) join each other and are
- * advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. A plugin may
- * implement either provider, or both. An RPC whose provider is absent
+ * advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. SKU Price uses
+ * PLUGIN_CAPABILITY_SKU_PRICES. An RPC whose provider is absent
  * returns UNIMPLEMENTED.
  *
  * Every call returns the source's current view of the requested records
@@ -350,6 +563,16 @@ export const SupplementalDatasetService: GenService<{
     methodKind: "unary";
     input: typeof GetInvoiceDetailsRequestSchema;
     output: typeof GetInvoiceDetailsResponseSchema;
+  },
+  /**
+   * GetSkuPrices returns a stable page of published prices, without calculation.
+   *
+   * @generated from rpc finfocus.v1.SupplementalDatasetService.GetSkuPrices
+   */
+  getSkuPrices: {
+    methodKind: "unary";
+    input: typeof GetSkuPricesRequestSchema;
+    output: typeof GetSkuPricesResponseSchema;
   },
 }> = /*@__PURE__*/
   serviceDesc(file_finfocus_v1_supplemental, 0);

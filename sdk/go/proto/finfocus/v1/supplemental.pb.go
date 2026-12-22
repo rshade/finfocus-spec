@@ -479,6 +479,336 @@ func (x *GetInvoiceDetailsResponse) GetTotalCount() int32 {
 	return 0
 }
 
+// GetSkuPricesRequest selects overlapping effective periods. Omit both
+// bounds for all dates. Keep partition, window and size fixed across pages.
+type GetSkuPricesRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Inclusive start.
+	Start *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=start,proto3" json:"start,omitempty"`
+	// Exclusive end, strictly after start.
+	End *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=end,proto3" json:"end,omitempty"`
+	// Default 50, capped at 1000. Negative sizes are invalid.
+	PageSize int32 `protobuf:"varint,3,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// Opaque continuation from the previous page.
+	PageToken string `protobuf:"bytes,4,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Optional exact price list identifier. Empty selects all partitions.
+	Partition     string `protobuf:"bytes,5,opt,name=partition,proto3" json:"partition,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSkuPricesRequest) Reset() {
+	*x = GetSkuPricesRequest{}
+	mi := &file_finfocus_v1_supplemental_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSkuPricesRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSkuPricesRequest) ProtoMessage() {}
+
+func (x *GetSkuPricesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_finfocus_v1_supplemental_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSkuPricesRequest.ProtoReflect.Descriptor instead.
+func (*GetSkuPricesRequest) Descriptor() ([]byte, []int) {
+	return file_finfocus_v1_supplemental_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *GetSkuPricesRequest) GetStart() *timestamppb.Timestamp {
+	if x != nil {
+		return x.Start
+	}
+	return nil
+}
+
+func (x *GetSkuPricesRequest) GetEnd() *timestamppb.Timestamp {
+	if x != nil {
+		return x.End
+	}
+	return nil
+}
+
+func (x *GetSkuPricesRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *GetSkuPricesRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *GetSkuPricesRequest) GetPartition() string {
+	if x != nil {
+		return x.Partition
+	}
+	return ""
+}
+
+// SkuPrice carries the stable subset of a FOCUS 1.5 SKU Price row.
+// A row is unique by partition, service provider name, SKU price ID, contract
+// ID, effective start, pricing currency and unit price type.
+type SkuPrice struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required service provider name.
+	ServiceProviderName string `protobuf:"bytes,1,opt,name=service_provider_name,json=serviceProviderName,proto3" json:"service_provider_name,omitempty"`
+	// Required catalog SKU identifier.
+	SkuId string `protobuf:"bytes,2,opt,name=sku_id,json=skuId,proto3" json:"sku_id,omitempty"`
+	// Required join column for cost and usage. Several rows can share it.
+	SkuPriceId string `protobuf:"bytes,3,opt,name=sku_price_id,json=skuPriceId,proto3" json:"sku_price_id,omitempty"`
+	// Required exact non-negative decimal string.
+	UnitPrice string `protobuf:"bytes,4,opt,name=unit_price,json=unitPrice,proto3" json:"unit_price,omitempty"`
+	// Required source classification, e.g. List or Contracted.
+	UnitPriceType string `protobuf:"bytes,5,opt,name=unit_price_type,json=unitPriceType,proto3" json:"unit_price_type,omitempty"`
+	// Required national or consumption currency.
+	PricingCurrency string `protobuf:"bytes,6,opt,name=pricing_currency,json=pricingCurrency,proto3" json:"pricing_currency,omitempty"`
+	// Required denominator, e.g. hour.
+	PricingUnit string `protobuf:"bytes,7,opt,name=pricing_unit,json=pricingUnit,proto3" json:"pricing_unit,omitempty"`
+	// Inclusive start. Absent means unbounded.
+	SkuPriceEffectiveStart *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=sku_price_effective_start,json=skuPriceEffectiveStart,proto3" json:"sku_price_effective_start,omitempty"`
+	// Exclusive end. Absent means unbounded.
+	SkuPriceEffectiveEnd *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=sku_price_effective_end,json=skuPriceEffectiveEnd,proto3" json:"sku_price_effective_end,omitempty"`
+	// Optional source description.
+	SkuPriceDescription string `protobuf:"bytes,10,opt,name=sku_price_description,json=skuPriceDescription,proto3" json:"sku_price_description,omitempty"`
+	// Optional contract identifier.
+	ContractId string `protobuf:"bytes,11,opt,name=contract_id,json=contractId,proto3" json:"contract_id,omitempty"`
+	// Optional opaque JSON object containing eligibility conditions.
+	SkuPriceEligibility string `protobuf:"bytes,12,opt,name=sku_price_eligibility,json=skuPriceEligibility,proto3" json:"sku_price_eligibility,omitempty"`
+	// Optional opaque JSON object including provider AI details.
+	SkuPriceDetails string `protobuf:"bytes,13,opt,name=sku_price_details,json=skuPriceDetails,proto3" json:"sku_price_details,omitempty"`
+	// Source partition, if applicable.
+	Partition string `protobuf:"bytes,14,opt,name=partition,proto3" json:"partition,omitempty"`
+	// Optional service name used for pricing.
+	PricingServiceName string `protobuf:"bytes,15,opt,name=pricing_service_name,json=pricingServiceName,proto3" json:"pricing_service_name,omitempty"`
+	// Optional pricing region identifier.
+	PricingRegionId string `protobuf:"bytes,16,opt,name=pricing_region_id,json=pricingRegionId,proto3" json:"pricing_region_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *SkuPrice) Reset() {
+	*x = SkuPrice{}
+	mi := &file_finfocus_v1_supplemental_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SkuPrice) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SkuPrice) ProtoMessage() {}
+
+func (x *SkuPrice) ProtoReflect() protoreflect.Message {
+	mi := &file_finfocus_v1_supplemental_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SkuPrice.ProtoReflect.Descriptor instead.
+func (*SkuPrice) Descriptor() ([]byte, []int) {
+	return file_finfocus_v1_supplemental_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SkuPrice) GetServiceProviderName() string {
+	if x != nil {
+		return x.ServiceProviderName
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetSkuId() string {
+	if x != nil {
+		return x.SkuId
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetSkuPriceId() string {
+	if x != nil {
+		return x.SkuPriceId
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetUnitPrice() string {
+	if x != nil {
+		return x.UnitPrice
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetUnitPriceType() string {
+	if x != nil {
+		return x.UnitPriceType
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetPricingCurrency() string {
+	if x != nil {
+		return x.PricingCurrency
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetPricingUnit() string {
+	if x != nil {
+		return x.PricingUnit
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetSkuPriceEffectiveStart() *timestamppb.Timestamp {
+	if x != nil {
+		return x.SkuPriceEffectiveStart
+	}
+	return nil
+}
+
+func (x *SkuPrice) GetSkuPriceEffectiveEnd() *timestamppb.Timestamp {
+	if x != nil {
+		return x.SkuPriceEffectiveEnd
+	}
+	return nil
+}
+
+func (x *SkuPrice) GetSkuPriceDescription() string {
+	if x != nil {
+		return x.SkuPriceDescription
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetContractId() string {
+	if x != nil {
+		return x.ContractId
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetSkuPriceEligibility() string {
+	if x != nil {
+		return x.SkuPriceEligibility
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetSkuPriceDetails() string {
+	if x != nil {
+		return x.SkuPriceDetails
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetPartition() string {
+	if x != nil {
+		return x.Partition
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetPricingServiceName() string {
+	if x != nil {
+		return x.PricingServiceName
+	}
+	return ""
+}
+
+func (x *SkuPrice) GetPricingRegionId() string {
+	if x != nil {
+		return x.PricingRegionId
+	}
+	return ""
+}
+
+// GetSkuPricesResponse preserves source order within the selected list.
+type GetSkuPricesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Matching records on this page.
+	SkuPrices []*SkuPrice `protobuf:"bytes,1,rep,name=sku_prices,json=skuPrices,proto3" json:"sku_prices,omitempty"`
+	// Empty at the end of the list.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	// Matching rows across all pages.
+	TotalCount    int32 `protobuf:"varint,3,opt,name=total_count,json=totalCount,proto3" json:"total_count,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetSkuPricesResponse) Reset() {
+	*x = GetSkuPricesResponse{}
+	mi := &file_finfocus_v1_supplemental_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetSkuPricesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetSkuPricesResponse) ProtoMessage() {}
+
+func (x *GetSkuPricesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_finfocus_v1_supplemental_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetSkuPricesResponse.ProtoReflect.Descriptor instead.
+func (*GetSkuPricesResponse) Descriptor() ([]byte, []int) {
+	return file_finfocus_v1_supplemental_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *GetSkuPricesResponse) GetSkuPrices() []*SkuPrice {
+	if x != nil {
+		return x.SkuPrices
+	}
+	return nil
+}
+
+func (x *GetSkuPricesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+func (x *GetSkuPricesResponse) GetTotalCount() int32 {
+	if x != nil {
+		return x.TotalCount
+	}
+	return 0
+}
+
 var File_finfocus_v1_supplemental_proto protoreflect.FileDescriptor
 
 const file_finfocus_v1_supplemental_proto_rawDesc = "" +
@@ -516,11 +846,46 @@ const file_finfocus_v1_supplemental_proto_rawDesc = "" +
 	"\x0finvoice_details\x18\x01 \x03(\v2\x1a.finfocus.v1.InvoiceDetailR\x0einvoiceDetails\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n" +
 	"\vtotal_count\x18\x03 \x01(\x05R\n" +
-	"totalCount2\xf2\x02\n" +
+	"totalCount\"\xcf\x01\n" +
+	"\x13GetSkuPricesRequest\x120\n" +
+	"\x05start\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x05start\x12,\n" +
+	"\x03end\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x03end\x12\x1b\n" +
+	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\x12\x1c\n" +
+	"\tpartition\x18\x05 \x01(\tR\tpartition\"\xe7\x05\n" +
+	"\bSkuPrice\x122\n" +
+	"\x15service_provider_name\x18\x01 \x01(\tR\x13serviceProviderName\x12\x15\n" +
+	"\x06sku_id\x18\x02 \x01(\tR\x05skuId\x12 \n" +
+	"\fsku_price_id\x18\x03 \x01(\tR\n" +
+	"skuPriceId\x12\x1d\n" +
+	"\n" +
+	"unit_price\x18\x04 \x01(\tR\tunitPrice\x12&\n" +
+	"\x0funit_price_type\x18\x05 \x01(\tR\runitPriceType\x12)\n" +
+	"\x10pricing_currency\x18\x06 \x01(\tR\x0fpricingCurrency\x12!\n" +
+	"\fpricing_unit\x18\a \x01(\tR\vpricingUnit\x12U\n" +
+	"\x19sku_price_effective_start\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x16skuPriceEffectiveStart\x12Q\n" +
+	"\x17sku_price_effective_end\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\x14skuPriceEffectiveEnd\x122\n" +
+	"\x15sku_price_description\x18\n" +
+	" \x01(\tR\x13skuPriceDescription\x12\x1f\n" +
+	"\vcontract_id\x18\v \x01(\tR\n" +
+	"contractId\x122\n" +
+	"\x15sku_price_eligibility\x18\f \x01(\tR\x13skuPriceEligibility\x12*\n" +
+	"\x11sku_price_details\x18\r \x01(\tR\x0fskuPriceDetails\x12\x1c\n" +
+	"\tpartition\x18\x0e \x01(\tR\tpartition\x120\n" +
+	"\x14pricing_service_name\x18\x0f \x01(\tR\x12pricingServiceName\x12*\n" +
+	"\x11pricing_region_id\x18\x10 \x01(\tR\x0fpricingRegionId\"\x95\x01\n" +
+	"\x14GetSkuPricesResponse\x124\n" +
+	"\n" +
+	"sku_prices\x18\x01 \x03(\v2\x15.finfocus.v1.SkuPriceR\tskuPrices\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12\x1f\n" +
+	"\vtotal_count\x18\x03 \x01(\x05R\n" +
+	"totalCount2\xd0\x03\n" +
 	"\x1aSupplementalDatasetService\x12z\n" +
 	"\x16GetContractCommitments\x12*.finfocus.v1.GetContractCommitmentsRequest\x1a+.finfocus.v1.GetContractCommitmentsResponse\"\a\xe0\xe4\x18\x10\x90\x02\x02\x12k\n" +
 	"\x11GetBillingPeriods\x12%.finfocus.v1.GetBillingPeriodsRequest\x1a&.finfocus.v1.GetBillingPeriodsResponse\"\a\xe0\xe4\x18\x11\x90\x02\x02\x12k\n" +
-	"\x11GetInvoiceDetails\x12%.finfocus.v1.GetInvoiceDetailsRequest\x1a&.finfocus.v1.GetInvoiceDetailsResponse\"\a\xe0\xe4\x18\x11\x90\x02\x02B\xaf\x01\n" +
+	"\x11GetInvoiceDetails\x12%.finfocus.v1.GetInvoiceDetailsRequest\x1a&.finfocus.v1.GetInvoiceDetailsResponse\"\a\xe0\xe4\x18\x11\x90\x02\x02\x12\\\n" +
+	"\fGetSkuPrices\x12 .finfocus.v1.GetSkuPricesRequest\x1a!.finfocus.v1.GetSkuPricesResponse\"\a\xe0\xe4\x18\x1c\x90\x02\x02B\xaf\x01\n" +
 	"\x0fcom.finfocus.v1B\x11SupplementalProtoP\x01Z<github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc\xa2\x02\x03FXX\xaa\x02\vFinfocus.V1\xca\x02\vFinfocus\\V1\xe2\x02\x17Finfocus\\V1\\GPBMetadata\xea\x02\fFinfocus::V1b\x06proto3"
 
 var (
@@ -535,7 +900,7 @@ func file_finfocus_v1_supplemental_proto_rawDescGZIP() []byte {
 	return file_finfocus_v1_supplemental_proto_rawDescData
 }
 
-var file_finfocus_v1_supplemental_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_finfocus_v1_supplemental_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_finfocus_v1_supplemental_proto_goTypes = []any{
 	(*GetContractCommitmentsRequest)(nil),  // 0: finfocus.v1.GetContractCommitmentsRequest
 	(*GetContractCommitmentsResponse)(nil), // 1: finfocus.v1.GetContractCommitmentsResponse
@@ -543,32 +908,42 @@ var file_finfocus_v1_supplemental_proto_goTypes = []any{
 	(*GetBillingPeriodsResponse)(nil),      // 3: finfocus.v1.GetBillingPeriodsResponse
 	(*GetInvoiceDetailsRequest)(nil),       // 4: finfocus.v1.GetInvoiceDetailsRequest
 	(*GetInvoiceDetailsResponse)(nil),      // 5: finfocus.v1.GetInvoiceDetailsResponse
-	(*timestamppb.Timestamp)(nil),          // 6: google.protobuf.Timestamp
-	(*ContractCommitment)(nil),             // 7: finfocus.v1.ContractCommitment
-	(*BillingPeriod)(nil),                  // 8: finfocus.v1.BillingPeriod
-	(*InvoiceDetail)(nil),                  // 9: finfocus.v1.InvoiceDetail
+	(*GetSkuPricesRequest)(nil),            // 6: finfocus.v1.GetSkuPricesRequest
+	(*SkuPrice)(nil),                       // 7: finfocus.v1.SkuPrice
+	(*GetSkuPricesResponse)(nil),           // 8: finfocus.v1.GetSkuPricesResponse
+	(*timestamppb.Timestamp)(nil),          // 9: google.protobuf.Timestamp
+	(*ContractCommitment)(nil),             // 10: finfocus.v1.ContractCommitment
+	(*BillingPeriod)(nil),                  // 11: finfocus.v1.BillingPeriod
+	(*InvoiceDetail)(nil),                  // 12: finfocus.v1.InvoiceDetail
 }
 var file_finfocus_v1_supplemental_proto_depIdxs = []int32{
-	6,  // 0: finfocus.v1.GetContractCommitmentsRequest.start:type_name -> google.protobuf.Timestamp
-	6,  // 1: finfocus.v1.GetContractCommitmentsRequest.end:type_name -> google.protobuf.Timestamp
-	7,  // 2: finfocus.v1.GetContractCommitmentsResponse.commitments:type_name -> finfocus.v1.ContractCommitment
-	6,  // 3: finfocus.v1.GetBillingPeriodsRequest.start:type_name -> google.protobuf.Timestamp
-	6,  // 4: finfocus.v1.GetBillingPeriodsRequest.end:type_name -> google.protobuf.Timestamp
-	8,  // 5: finfocus.v1.GetBillingPeriodsResponse.billing_periods:type_name -> finfocus.v1.BillingPeriod
-	6,  // 6: finfocus.v1.GetInvoiceDetailsRequest.start:type_name -> google.protobuf.Timestamp
-	6,  // 7: finfocus.v1.GetInvoiceDetailsRequest.end:type_name -> google.protobuf.Timestamp
-	9,  // 8: finfocus.v1.GetInvoiceDetailsResponse.invoice_details:type_name -> finfocus.v1.InvoiceDetail
-	0,  // 9: finfocus.v1.SupplementalDatasetService.GetContractCommitments:input_type -> finfocus.v1.GetContractCommitmentsRequest
-	2,  // 10: finfocus.v1.SupplementalDatasetService.GetBillingPeriods:input_type -> finfocus.v1.GetBillingPeriodsRequest
-	4,  // 11: finfocus.v1.SupplementalDatasetService.GetInvoiceDetails:input_type -> finfocus.v1.GetInvoiceDetailsRequest
-	1,  // 12: finfocus.v1.SupplementalDatasetService.GetContractCommitments:output_type -> finfocus.v1.GetContractCommitmentsResponse
-	3,  // 13: finfocus.v1.SupplementalDatasetService.GetBillingPeriods:output_type -> finfocus.v1.GetBillingPeriodsResponse
-	5,  // 14: finfocus.v1.SupplementalDatasetService.GetInvoiceDetails:output_type -> finfocus.v1.GetInvoiceDetailsResponse
-	12, // [12:15] is the sub-list for method output_type
-	9,  // [9:12] is the sub-list for method input_type
-	9,  // [9:9] is the sub-list for extension type_name
-	9,  // [9:9] is the sub-list for extension extendee
-	0,  // [0:9] is the sub-list for field type_name
+	9,  // 0: finfocus.v1.GetContractCommitmentsRequest.start:type_name -> google.protobuf.Timestamp
+	9,  // 1: finfocus.v1.GetContractCommitmentsRequest.end:type_name -> google.protobuf.Timestamp
+	10, // 2: finfocus.v1.GetContractCommitmentsResponse.commitments:type_name -> finfocus.v1.ContractCommitment
+	9,  // 3: finfocus.v1.GetBillingPeriodsRequest.start:type_name -> google.protobuf.Timestamp
+	9,  // 4: finfocus.v1.GetBillingPeriodsRequest.end:type_name -> google.protobuf.Timestamp
+	11, // 5: finfocus.v1.GetBillingPeriodsResponse.billing_periods:type_name -> finfocus.v1.BillingPeriod
+	9,  // 6: finfocus.v1.GetInvoiceDetailsRequest.start:type_name -> google.protobuf.Timestamp
+	9,  // 7: finfocus.v1.GetInvoiceDetailsRequest.end:type_name -> google.protobuf.Timestamp
+	12, // 8: finfocus.v1.GetInvoiceDetailsResponse.invoice_details:type_name -> finfocus.v1.InvoiceDetail
+	9,  // 9: finfocus.v1.GetSkuPricesRequest.start:type_name -> google.protobuf.Timestamp
+	9,  // 10: finfocus.v1.GetSkuPricesRequest.end:type_name -> google.protobuf.Timestamp
+	9,  // 11: finfocus.v1.SkuPrice.sku_price_effective_start:type_name -> google.protobuf.Timestamp
+	9,  // 12: finfocus.v1.SkuPrice.sku_price_effective_end:type_name -> google.protobuf.Timestamp
+	7,  // 13: finfocus.v1.GetSkuPricesResponse.sku_prices:type_name -> finfocus.v1.SkuPrice
+	0,  // 14: finfocus.v1.SupplementalDatasetService.GetContractCommitments:input_type -> finfocus.v1.GetContractCommitmentsRequest
+	2,  // 15: finfocus.v1.SupplementalDatasetService.GetBillingPeriods:input_type -> finfocus.v1.GetBillingPeriodsRequest
+	4,  // 16: finfocus.v1.SupplementalDatasetService.GetInvoiceDetails:input_type -> finfocus.v1.GetInvoiceDetailsRequest
+	6,  // 17: finfocus.v1.SupplementalDatasetService.GetSkuPrices:input_type -> finfocus.v1.GetSkuPricesRequest
+	1,  // 18: finfocus.v1.SupplementalDatasetService.GetContractCommitments:output_type -> finfocus.v1.GetContractCommitmentsResponse
+	3,  // 19: finfocus.v1.SupplementalDatasetService.GetBillingPeriods:output_type -> finfocus.v1.GetBillingPeriodsResponse
+	5,  // 20: finfocus.v1.SupplementalDatasetService.GetInvoiceDetails:output_type -> finfocus.v1.GetInvoiceDetailsResponse
+	8,  // 21: finfocus.v1.SupplementalDatasetService.GetSkuPrices:output_type -> finfocus.v1.GetSkuPricesResponse
+	18, // [18:22] is the sub-list for method output_type
+	14, // [14:18] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_finfocus_v1_supplemental_proto_init() }
@@ -584,7 +959,7 @@ func file_finfocus_v1_supplemental_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finfocus_v1_supplemental_proto_rawDesc), len(file_finfocus_v1_supplemental_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   6,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
