@@ -259,7 +259,7 @@ pricing, manifests, plan changes, pagination, lifecycle merges, policy packing, 
 
 | Workflow | Python entry points |
 | --- | --- |
-| Generated API | All 13 services and 38 unary RPCs, generated types in `finfocus.v1`, `services.METHODS` and `STUBS` |
+| Generated API | All 14 services and 39 unary RPCs, generated types in `finfocus.v1`, `services.METHODS` and `STUBS` |
 | Plugin | `Plugin`, `serve`, `server.running` |
 | Cost | `resource`, `plugin_info`, `projected_cost`, `actual_cost`, `estimate_cost`, `Builder`, `impact_metric`, standalone cost validators |
 | Testing | `MockPlugin`, `loopback(plugin, service=...)`, `testing.conformance(command=[...])` or `address=...` |
