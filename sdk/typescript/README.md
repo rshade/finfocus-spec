@@ -1386,3 +1386,7 @@ See [plan formats](../../docs/plan-formats.md).
 
 Use [OwnershipSourceClient](../../docs/ownership-source.md) and `resolveOwnership(request)`
 to fetch virtual tags and lineage. The gateway accepts `ownershipSourceClient`.
+
+## SKU prices
+
+Use [SupplementalDatasetClient.skuPrices](../../docs/sku-prices.md) for a complete catalog walk.

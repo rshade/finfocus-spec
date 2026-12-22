@@ -87,6 +87,7 @@ def paginate(request: Message, records: Iterable[Message]) -> Message:
         "ListCostEvents",
         "GetLicenseEntitlements",
         "GetInvoiceDetails",
+        "GetSkuPrices",
         "GetContractCommitments",
         "GetBillingPeriods",
     ):
@@ -95,7 +96,7 @@ def paginate(request: Message, records: Iterable[Message]) -> Message:
     message = response(method.name, **{PAGES[method.name].items: records})
     scope = (
         request.SerializeToString()
-        if method.name in ("ListCostEvents", "GetLicenseEntitlements")
+        if method.name in ("ListCostEvents", "GetLicenseEntitlements", "GetSkuPrices")
         else paged.page_token.encode()
     )
     data = invoke("page", message, Limit=paged.page_size, Request=scope)

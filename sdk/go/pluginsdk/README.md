@@ -4671,3 +4671,7 @@ provider selection and caching. Terraform/Pulumi ingestion remain core-native.
 
 Implement [OwnershipSourceProvider](../../../docs/ownership-source.md) for catalog lookups.
 Call `client.OwnershipSource().ResolveOwnership(ctx, req)` to fetch records.
+
+## SKU prices
+
+Implement [SkuPriceProvider](../../../docs/sku-prices.md) and page filtered records with `PaginateSkuPrices`.

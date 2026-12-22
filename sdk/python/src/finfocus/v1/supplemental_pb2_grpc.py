@@ -11,8 +11,8 @@ class SupplementalDatasetServiceStub(object):
     to them by key. Each dataset has its own RPC. Contract Commitment
     (FOCUS 1.3) is advertised by PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS.
     Billing Period and Invoice Detail (FOCUS 1.4) join each other and are
-    advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. A plugin may
-    implement either provider, or both. An RPC whose provider is absent
+    advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. SKU Price uses
+    PLUGIN_CAPABILITY_SKU_PRICES. An RPC whose provider is absent
     returns UNIMPLEMENTED.
 
     Every call returns the source's current view of the requested records
@@ -48,6 +48,11 @@ class SupplementalDatasetServiceStub(object):
                 request_serializer=finfocus_dot_v1_dot_supplemental__pb2.GetInvoiceDetailsRequest.SerializeToString,
                 response_deserializer=finfocus_dot_v1_dot_supplemental__pb2.GetInvoiceDetailsResponse.FromString,
                 _registered_method=True)
+        self.GetSkuPrices = channel.unary_unary(
+                '/finfocus.v1.SupplementalDatasetService/GetSkuPrices',
+                request_serializer=finfocus_dot_v1_dot_supplemental__pb2.GetSkuPricesRequest.SerializeToString,
+                response_deserializer=finfocus_dot_v1_dot_supplemental__pb2.GetSkuPricesResponse.FromString,
+                _registered_method=True)
 
 
 class SupplementalDatasetServiceServicer(object):
@@ -56,8 +61,8 @@ class SupplementalDatasetServiceServicer(object):
     to them by key. Each dataset has its own RPC. Contract Commitment
     (FOCUS 1.3) is advertised by PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS.
     Billing Period and Invoice Detail (FOCUS 1.4) join each other and are
-    advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. A plugin may
-    implement either provider, or both. An RPC whose provider is absent
+    advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. SKU Price uses
+    PLUGIN_CAPABILITY_SKU_PRICES. An RPC whose provider is absent
     returns UNIMPLEMENTED.
 
     Every call returns the source's current view of the requested records
@@ -96,6 +101,13 @@ class SupplementalDatasetServiceServicer(object):
         context.set_details('Method not implemented!')
         raise NotImplementedError('Method not implemented!')
 
+    def GetSkuPrices(self, request, context):
+        """GetSkuPrices returns a stable page of published prices, without calculation.
+        """
+        context.set_code(grpc.StatusCode.UNIMPLEMENTED)
+        context.set_details('Method not implemented!')
+        raise NotImplementedError('Method not implemented!')
+
 
 def add_SupplementalDatasetServiceServicer_to_server(servicer, server):
     rpc_method_handlers = {
@@ -114,6 +126,11 @@ def add_SupplementalDatasetServiceServicer_to_server(servicer, server):
                     request_deserializer=finfocus_dot_v1_dot_supplemental__pb2.GetInvoiceDetailsRequest.FromString,
                     response_serializer=finfocus_dot_v1_dot_supplemental__pb2.GetInvoiceDetailsResponse.SerializeToString,
             ),
+            'GetSkuPrices': grpc.unary_unary_rpc_method_handler(
+                    servicer.GetSkuPrices,
+                    request_deserializer=finfocus_dot_v1_dot_supplemental__pb2.GetSkuPricesRequest.FromString,
+                    response_serializer=finfocus_dot_v1_dot_supplemental__pb2.GetSkuPricesResponse.SerializeToString,
+            ),
     }
     generic_handler = grpc.method_handlers_generic_handler(
             'finfocus.v1.SupplementalDatasetService', rpc_method_handlers)
@@ -128,8 +145,8 @@ class SupplementalDatasetService(object):
     to them by key. Each dataset has its own RPC. Contract Commitment
     (FOCUS 1.3) is advertised by PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS.
     Billing Period and Invoice Detail (FOCUS 1.4) join each other and are
-    advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. A plugin may
-    implement either provider, or both. An RPC whose provider is absent
+    advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. SKU Price uses
+    PLUGIN_CAPABILITY_SKU_PRICES. An RPC whose provider is absent
     returns UNIMPLEMENTED.
 
     Every call returns the source's current view of the requested records
@@ -215,6 +232,33 @@ class SupplementalDatasetService(object):
             '/finfocus.v1.SupplementalDatasetService/GetInvoiceDetails',
             finfocus_dot_v1_dot_supplemental__pb2.GetInvoiceDetailsRequest.SerializeToString,
             finfocus_dot_v1_dot_supplemental__pb2.GetInvoiceDetailsResponse.FromString,
+            options,
+            channel_credentials,
+            insecure,
+            call_credentials,
+            compression,
+            wait_for_ready,
+            timeout,
+            metadata,
+            _registered_method=True)
+
+    @staticmethod
+    def GetSkuPrices(request,
+            target,
+            options=(),
+            channel_credentials=None,
+            call_credentials=None,
+            insecure=False,
+            compression=None,
+            wait_for_ready=None,
+            timeout=None,
+            metadata=None):
+        return grpc.experimental.unary_unary(
+            request,
+            target,
+            '/finfocus.v1.SupplementalDatasetService/GetSkuPrices',
+            finfocus_dot_v1_dot_supplemental__pb2.GetSkuPricesRequest.SerializeToString,
+            finfocus_dot_v1_dot_supplemental__pb2.GetSkuPricesResponse.FromString,
             options,
             channel_credentials,
             insecure,

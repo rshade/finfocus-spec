@@ -473,7 +473,7 @@ Every FOCUS 1.5 change is either supported above or recorded here.
 
 | FOCUS 1.5 change                                                | Decision     | Notes                                                                    |
 | --------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------ |
-| SKU Price dataset; AI properties in `SkuPriceDetails`           | Deferred     | Preview dataset; the properties are keys inside `sku_price_details` text |
+| SKU Price dataset | Subset | [GetSkuPrices](sku-prices.md) preserves AI details as opaque JSON. |
 | `Bare Metal` service subcategory under Compute                  | Documented   | `service_subcategory` is free text; there is no SDK list to update       |
 | ListCost and ContractedCost defined by negotiated pricing terms | Documented   | Changes each plugin's mapping, not the contract                          |
 | Operating model conditions replace inline triggers              | Documented   | Named on fields 67 to 72; nothing in the SDK reads them                  |
@@ -482,7 +482,7 @@ Every FOCUS 1.5 change is either supported above or recorded here.
 | Requirements model renames `ApplicabilityCriteria` `Conditions` | Documented   | Breaks tools reading that JSON; nothing in the SDK reads it              |
 | FOCUS 1.3 Recency and Dataset Instance                          | Deferred     | Dataset metadata, out of scope since spec 026                            |
 | FOCUS 1.4 dataset attributes                                    | Deferred     | Generator behavior, not columns; tracked in #540                         |
-| README FOCUS badge                                              | Scoped       | FOCUS 1.5 Cost and Usage only. Preview SKU Price remains deferred.       |
+| README FOCUS badge                                              | Scoped       | FOCUS 1.5 Cost and Usage only. SKU Price is a preview subset.       |
 
 ---
 

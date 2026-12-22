@@ -35,6 +35,7 @@ const (
 	SupplementalDatasetService_GetContractCommitments_FullMethodName = "/finfocus.v1.SupplementalDatasetService/GetContractCommitments"
 	SupplementalDatasetService_GetBillingPeriods_FullMethodName      = "/finfocus.v1.SupplementalDatasetService/GetBillingPeriods"
 	SupplementalDatasetService_GetInvoiceDetails_FullMethodName      = "/finfocus.v1.SupplementalDatasetService/GetInvoiceDetails"
+	SupplementalDatasetService_GetSkuPrices_FullMethodName           = "/finfocus.v1.SupplementalDatasetService/GetSkuPrices"
 )
 
 // SupplementalDatasetServiceClient is the client API for SupplementalDatasetService service.
@@ -46,8 +47,8 @@ const (
 // to them by key. Each dataset has its own RPC. Contract Commitment
 // (FOCUS 1.3) is advertised by PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS.
 // Billing Period and Invoice Detail (FOCUS 1.4) join each other and are
-// advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. A plugin may
-// implement either provider, or both. An RPC whose provider is absent
+// advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. SKU Price uses
+// PLUGIN_CAPABILITY_SKU_PRICES. An RPC whose provider is absent
 // returns UNIMPLEMENTED.
 //
 // Every call returns the source's current view of the requested records
@@ -70,6 +71,8 @@ type SupplementalDatasetServiceClient interface {
 	// GetInvoiceDetails returns a page of FOCUS Invoice Detail records whose
 	// billing period overlaps the requested window.
 	GetInvoiceDetails(ctx context.Context, in *GetInvoiceDetailsRequest, opts ...grpc.CallOption) (*GetInvoiceDetailsResponse, error)
+	// GetSkuPrices returns a stable page of published prices, without calculation.
+	GetSkuPrices(ctx context.Context, in *GetSkuPricesRequest, opts ...grpc.CallOption) (*GetSkuPricesResponse, error)
 }
 
 type supplementalDatasetServiceClient struct {
@@ -110,6 +113,16 @@ func (c *supplementalDatasetServiceClient) GetInvoiceDetails(ctx context.Context
 	return out, nil
 }
 
+func (c *supplementalDatasetServiceClient) GetSkuPrices(ctx context.Context, in *GetSkuPricesRequest, opts ...grpc.CallOption) (*GetSkuPricesResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(GetSkuPricesResponse)
+	err := c.cc.Invoke(ctx, SupplementalDatasetService_GetSkuPrices_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
 // SupplementalDatasetServiceServer is the server API for SupplementalDatasetService service.
 // All implementations must embed UnimplementedSupplementalDatasetServiceServer
 // for forward compatibility.
@@ -119,8 +132,8 @@ func (c *supplementalDatasetServiceClient) GetInvoiceDetails(ctx context.Context
 // to them by key. Each dataset has its own RPC. Contract Commitment
 // (FOCUS 1.3) is advertised by PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS.
 // Billing Period and Invoice Detail (FOCUS 1.4) join each other and are
-// advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. A plugin may
-// implement either provider, or both. An RPC whose provider is absent
+// advertised together by PLUGIN_CAPABILITY_INVOICE_DATA. SKU Price uses
+// PLUGIN_CAPABILITY_SKU_PRICES. An RPC whose provider is absent
 // returns UNIMPLEMENTED.
 //
 // Every call returns the source's current view of the requested records
@@ -143,6 +156,8 @@ type SupplementalDatasetServiceServer interface {
 	// GetInvoiceDetails returns a page of FOCUS Invoice Detail records whose
 	// billing period overlaps the requested window.
 	GetInvoiceDetails(context.Context, *GetInvoiceDetailsRequest) (*GetInvoiceDetailsResponse, error)
+	// GetSkuPrices returns a stable page of published prices, without calculation.
+	GetSkuPrices(context.Context, *GetSkuPricesRequest) (*GetSkuPricesResponse, error)
 	mustEmbedUnimplementedSupplementalDatasetServiceServer()
 }
 
@@ -161,6 +176,9 @@ func (UnimplementedSupplementalDatasetServiceServer) GetBillingPeriods(context.C
 }
 func (UnimplementedSupplementalDatasetServiceServer) GetInvoiceDetails(context.Context, *GetInvoiceDetailsRequest) (*GetInvoiceDetailsResponse, error) {
 	return nil, status.Error(codes.Unimplemented, "method GetInvoiceDetails not implemented")
+}
+func (UnimplementedSupplementalDatasetServiceServer) GetSkuPrices(context.Context, *GetSkuPricesRequest) (*GetSkuPricesResponse, error) {
+	return nil, status.Error(codes.Unimplemented, "method GetSkuPrices not implemented")
 }
 func (UnimplementedSupplementalDatasetServiceServer) mustEmbedUnimplementedSupplementalDatasetServiceServer() {
 }
@@ -238,6 +256,24 @@ func _SupplementalDatasetService_GetInvoiceDetails_Handler(srv interface{}, ctx 
 	return interceptor(ctx, in, info, handler)
 }
 
+func _SupplementalDatasetService_GetSkuPrices_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(GetSkuPricesRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(SupplementalDatasetServiceServer).GetSkuPrices(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: SupplementalDatasetService_GetSkuPrices_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(SupplementalDatasetServiceServer).GetSkuPrices(ctx, req.(*GetSkuPricesRequest))
+	}
+	return interceptor(ctx, in, info, handler)
+}
+
 // SupplementalDatasetService_ServiceDesc is the grpc.ServiceDesc for SupplementalDatasetService service.
 // It's only intended for direct use with grpc.RegisterService,
 // and not to be introspected or modified (even as a copy)
@@ -256,6 +292,10 @@ var SupplementalDatasetService_ServiceDesc = grpc.ServiceDesc{
 		{
 			MethodName: "GetInvoiceDetails",
 			Handler:    _SupplementalDatasetService_GetInvoiceDetails_Handler,
+		},
+		{
+			MethodName: "GetSkuPrices",
+			Handler:    _SupplementalDatasetService_GetSkuPrices_Handler,
 		},
 	},
 	Streams:  []grpc.StreamDesc{},

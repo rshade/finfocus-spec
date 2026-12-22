@@ -392,3 +392,37 @@ func BenchmarkPluginsdkPaginateContractCommitments(b *testing.B) {
 		}
 	}
 }
+
+type skuCatalogPlugin struct {
+	*BasePlugin
+	*plugintesting.MockSkuPriceSource
+}
+
+func TestSkuPriceProvider(t *testing.T) {
+	row := &pbc.SkuPrice{
+		ServiceProviderName: "custom",
+		SkuId:               "vm",
+		SkuPriceId:          "vm-hour",
+		PricingCurrency:     "USD",
+		PricingUnit:         "hour",
+		UnitPrice:           "0.20",
+		UnitPriceType:       "List",
+	}
+	plugin := &skuCatalogPlugin{
+		NewBasePlugin("sku-catalog"),
+		&plugintesting.MockSkuPriceSource{Prices: []*pbc.SkuPrice{row}},
+	}
+	require.Contains(t, inferCapabilities(plugin), pbc.PluginCapability_PLUGIN_CAPABILITY_SKU_PRICES)
+	addr, _ := startCommitmentServer(t, plugin, true)
+	client := NewConnectClient("http://" + addr).SupplementalDataset()
+	it := client.IterateSkuPrices(t.Context(), &pbc.GetSkuPricesRequest{})
+	require.True(t, it.Next())
+	require.Equal(t, "0.20", it.Record().GetUnitPrice())
+	require.False(t, it.Next())
+	require.NoError(t, it.Err())
+	addr, _ = startCommitmentServer(t, plugin, false)
+	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	require.NoError(t, err)
+	t.Cleanup(func() { require.NoError(t, conn.Close()) })
+	plugintesting.RunSkuPriceConformanceWithConn(t, conn)
+}

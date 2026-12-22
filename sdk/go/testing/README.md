@@ -2122,3 +2122,7 @@ name, both here and in the results of `ConformanceSuite.Run`, `RunConn`, and `Ru
 
 Use `RunOwnershipSourceConformance` with `MockOwnershipSource` or your implementation.
 Use `RunOwnershipSourceConformanceWithConn` for a [live catalog](../../../docs/ownership-source.md).
+
+## SKU prices
+
+Use [MockSkuPriceSource](../../../docs/sku-prices.md) with `RunSkuPriceConformance` to check price lists.

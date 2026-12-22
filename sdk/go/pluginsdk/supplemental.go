@@ -142,6 +142,7 @@ type supplementalGRPCServer struct {
 
 	commitments ContractCommitmentProvider
 	invoices    InvoiceDatasetProvider
+	prices      SkuPriceProvider
 }
 
 func (s *supplementalGRPCServer) GetContractCommitments(
@@ -171,11 +172,21 @@ func (s *supplementalGRPCServer) GetInvoiceDetails(
 	return s.invoices.GetInvoiceDetails(ctx, req)
 }
 
+func (s *supplementalGRPCServer) GetSkuPrices(
+	ctx context.Context, req *pbc.GetSkuPricesRequest,
+) (*pbc.GetSkuPricesResponse, error) {
+	if s.prices == nil {
+		return nil, unimplementedDataset("GetSkuPrices")
+	}
+	return s.prices.GetSkuPrices(ctx, req)
+}
+
 // supplementalConnectHandler adapts the same providers to Connect, preserving
 // gRPC status codes via toConnectError.
 type supplementalConnectHandler struct {
 	commitments ContractCommitmentProvider
 	invoices    InvoiceDatasetProvider
+	prices      SkuPriceProvider
 }
 
 func (h *supplementalConnectHandler) GetContractCommitments(
@@ -211,6 +222,19 @@ func (h *supplementalConnectHandler) GetInvoiceDetails(
 		return nil, toConnectError(unimplementedDataset("GetInvoiceDetails"))
 	}
 	resp, err := h.invoices.GetInvoiceDetails(ctx, req)
+	if err != nil {
+		return nil, toConnectError(err)
+	}
+	return resp, nil
+}
+
+func (h *supplementalConnectHandler) GetSkuPrices(
+	ctx context.Context, req *pbc.GetSkuPricesRequest,
+) (*pbc.GetSkuPricesResponse, error) {
+	if h.prices == nil {
+		return nil, toConnectError(unimplementedDataset("GetSkuPrices"))
+	}
+	resp, err := h.prices.GetSkuPrices(ctx, req)
 	if err != nil {
 		return nil, toConnectError(err)
 	}

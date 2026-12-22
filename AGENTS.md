@@ -59,7 +59,7 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Layout
 
-- `proto/finfocus/v1/` - 14 services with 39 RPCs, including 15 on `CostSourceService` in `costsource.proto`
+- `proto/finfocus/v1/` - 14 services with 40 RPCs, including 15 on `CostSourceService` in `costsource.proto`
 - `sdk/go/proto/finfocus/v1/` - generated Go code, package `pbc` (never edit)
 - `sdk/go/pluginsdk` (Serve, builders, validators, client), `sdk/go/testing` (conformance, harnesses,
   mocks, shared rules; cannot import `pluginsdk`), `pricing`, `ratecard`, `registry`, `currency`, `jsonld`, `internal`
@@ -99,6 +99,8 @@ tools to create a robust ecosystem of cost-estimation plugins.
 - Stateless contracts and SDK helpers; the only file I/O is the optional log file and plugin manifests
 
 ## Recent Changes
+
+- 766-sku-prices adds optional GetSkuPrices (capability 28) with partition-scoped tokens (issue 768).
 
 - 765-ownership-source adds OwnershipSourceService (capability 27) and AllocationRow.lineage (10).
   See docs/ownership-source.md for catalog lookups and partial chains.

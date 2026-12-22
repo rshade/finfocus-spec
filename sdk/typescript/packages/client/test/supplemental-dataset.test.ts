@@ -24,6 +24,7 @@ import {
   GetBillingPeriodsRequestSchema,
   GetContractCommitmentsRequestSchema,
   GetInvoiceDetailsRequestSchema,
+  GetSkuPricesRequestSchema,
 } from "../src/generated/finfocus/v1/supplemental_pb.js";
 import { FocusContractCommitmentCategory } from "../src/generated/finfocus/v1/focus_pb.js";
 import { PluginCapability } from "../src/generated/finfocus/v1/enums_pb.js";
@@ -243,4 +244,21 @@ describe("SupplementalDatasetClient", () => {
   it("exposes the invoice data capability", () => {
     expect(PluginCapability.INVOICE_DATA).toBe(17);
   });
+});
+
+it("walks SKU price partitions without rounding decimal strings", async () => {
+  server.use(http.post(`${service}/GetSkuPrices`, async ({ request }) => {
+    const body = (await request.json()) as Record<string, unknown>;
+    expect(body.partition).toBe("custom");
+    return HttpResponse.json(paged(body, "skuPrices",
+      { skuPriceId: "a", unitPrice: "0.000000000000000001" },
+      { skuPriceId: "b", unitPrice: "2.50" }));
+  }));
+  const request = create(GetSkuPricesRequestSchema, { partition: "custom" });
+  const values: string[] = [];
+  for await (const price of new SupplementalDatasetClient({ baseUrl }).skuPrices(request)) {
+    values.push(price.unitPrice);
+  }
+  expect(values).toEqual(["0.000000000000000001", "2.50"]);
+  expect(request.pageToken).toBe("");
 });

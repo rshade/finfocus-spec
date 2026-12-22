@@ -142,6 +142,7 @@ def test_capabilities_come_from_method_options():
         "GetStats": enums.PLUGIN_CAPABILITY_USAGE_STATS,
         "Allocate": enums.PLUGIN_CAPABILITY_ALLOCATION,
         "GetContractCommitments": enums.PLUGIN_CAPABILITY_CONTRACT_COMMITMENTS,
+        "GetSkuPrices": enums.PLUGIN_CAPABILITY_SKU_PRICES,
         "GetInvoiceDetails": enums.PLUGIN_CAPABILITY_INVOICE_DATA,
         "GetBillingPeriods": enums.PLUGIN_CAPABILITY_INVOICE_DATA,
         "ScoreRecommendations": enums.PLUGIN_CAPABILITY_RECOMMENDATION_SCORING,
