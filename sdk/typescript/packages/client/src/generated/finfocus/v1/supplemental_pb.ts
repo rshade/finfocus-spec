@@ -346,7 +346,8 @@ export const GetSkuPricesRequestSchema: GenMessage<GetSkuPricesRequest> = /*@__P
 
 /**
  * SkuPrice carries the stable subset of a FOCUS 1.5 SKU Price row.
- * The key is partition, service provider name and SKU price ID.
+ * A row is unique by partition, service provider name, SKU price ID, contract
+ * ID, effective start, pricing currency and unit price type.
  *
  * @generated from message finfocus.v1.SkuPrice
  */
@@ -366,7 +367,7 @@ export type SkuPrice = Message<"finfocus.v1.SkuPrice"> & {
   skuId: string;
 
   /**
-   * Required join key for cost and usage.
+   * Required join column for cost and usage. Several rows can share it.
    *
    * @generated from field: string sku_price_id = 3;
    */

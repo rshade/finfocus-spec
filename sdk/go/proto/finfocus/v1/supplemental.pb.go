@@ -563,14 +563,15 @@ func (x *GetSkuPricesRequest) GetPartition() string {
 }
 
 // SkuPrice carries the stable subset of a FOCUS 1.5 SKU Price row.
-// The key is partition, service provider name and SKU price ID.
+// A row is unique by partition, service provider name, SKU price ID, contract
+// ID, effective start, pricing currency and unit price type.
 type SkuPrice struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required service provider name.
 	ServiceProviderName string `protobuf:"bytes,1,opt,name=service_provider_name,json=serviceProviderName,proto3" json:"service_provider_name,omitempty"`
 	// Required catalog SKU identifier.
 	SkuId string `protobuf:"bytes,2,opt,name=sku_id,json=skuId,proto3" json:"sku_id,omitempty"`
-	// Required join key for cost and usage.
+	// Required join column for cost and usage. Several rows can share it.
 	SkuPriceId string `protobuf:"bytes,3,opt,name=sku_price_id,json=skuPriceId,proto3" json:"sku_price_id,omitempty"`
 	// Required exact non-negative decimal string.
 	UnitPrice string `protobuf:"bytes,4,opt,name=unit_price,json=unitPrice,proto3" json:"unit_price,omitempty"`

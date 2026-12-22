@@ -75,6 +75,31 @@ func ValidateSkuPrice(row *pbc.SkuPrice) error {
 	return nil
 }
 
+// skuPriceKey holds the partition and the FOCUS 1.5 columns that make a price row unique.
+// hasStart keeps an open effective start apart from the Unix epoch.
+type skuPriceKey struct {
+	partition, provider, priceID, contractID, currency, priceType string
+
+	hasStart     bool
+	startSeconds int64
+	startNanos   int32
+}
+
+func skuPriceKeyOf(row *pbc.SkuPrice) skuPriceKey {
+	start := row.GetSkuPriceEffectiveStart()
+	return skuPriceKey{
+		partition:    row.GetPartition(),
+		provider:     row.GetServiceProviderName(),
+		priceID:      row.GetSkuPriceId(),
+		contractID:   row.GetContractId(),
+		currency:     row.GetPricingCurrency(),
+		priceType:    row.GetUnitPriceType(),
+		hasStart:     start != nil,
+		startSeconds: start.GetSeconds(),
+		startNanos:   start.GetNanos(),
+	}
+}
+
 func skuMatches(req *pbc.GetSkuPricesRequest, row *pbc.SkuPrice) bool {
 	if req.GetPartition() != "" && row.GetPartition() != req.GetPartition() {
 		return false
@@ -108,9 +133,7 @@ func ValidateGetSkuPricesResponse(req *pbc.GetSkuPricesRequest, resp *pbc.GetSku
 			return nil
 		},
 		func() error {
-			if i, j, dup := findDuplicate(rows, func(r *pbc.SkuPrice) [3]string {
-				return [3]string{r.GetPartition(), r.GetServiceProviderName(), r.GetSkuPriceId()}
-			}); dup {
+			if i, j, dup := findDuplicate(rows, skuPriceKeyOf); dup {
 				return newInvalidArgument(ErrInvalidGetSkuPricesResponse, "duplicate price key at %d and %d", i, j)
 			}
 			return nil

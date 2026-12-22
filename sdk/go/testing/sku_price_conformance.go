@@ -134,7 +134,7 @@ func walkSkuPrices(
 		}
 		keys := make([]string, len(resp.GetSkuPrices()))
 		for i, row := range resp.GetSkuPrices() {
-			keys[i] = fmt.Sprintf("%q/%q/%q", row.GetPartition(), row.GetServiceProviderName(), row.GetSkuPriceId())
+			keys[i] = fmt.Sprintf("%#v", skuPriceKeyOf(row))
 		}
 		req.PageToken = resp.GetNextPageToken()
 		if err = walk.add(page, resp.GetTotalCount(), keys, req.GetPageToken()); err != nil {

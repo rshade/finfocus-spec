@@ -31,7 +31,16 @@ A row might contain the following published price.
 }
 ```
 
-Join a cost row by SKU price ID in the correct service provider and partition.
+Rows are unique by partition, service provider, SKU price ID, contract ID, effective
+start, pricing currency and unit price type. One SKU price ID can therefore match several
+rows. To find the price for a cost row, match all of these:
+
+- the service provider, SKU price ID and partition
+- the effective period that contains the charge period start
+- the contract ID from the charge's applied contract, or no contract for a list price
+- the pricing currency
+- one unit price type, such as `List`
+
 Keep the decimal string intact. Eligibility and details are opaque JSON object strings.
 The SDK does not interpret eligibility, apply discounts or compute charges.
 The wire model covers a subset of the

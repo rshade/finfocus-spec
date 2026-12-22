@@ -199,13 +199,14 @@ message GetSkuPricesRequest {
 }
 
 // SkuPrice carries the stable subset of a FOCUS 1.5 SKU Price row.
-// The key is partition, service provider name and SKU price ID.
+// A row is unique by partition, service provider name, SKU price ID, contract
+// ID, effective start, pricing currency and unit price type.
 message SkuPrice {
   // Required service provider name.
   string service_provider_name = 1;
   // Required catalog SKU identifier.
   string sku_id = 2;
-  // Required join key for cost and usage.
+  // Required join column for cost and usage. Several rows can share it.
   string sku_price_id = 3;
   // Required exact non-negative decimal string.
   string unit_price = 4;

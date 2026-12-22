@@ -13,6 +13,8 @@ Use default size 50 and cap 1000. Keep stable order and count all matching recor
 FR2 Each row includes provider, SKU and price IDs, pricing unit and currency, price type
 and exact decimal price. Open effective bounds are allowed. Reject inverted ranges,
 malformed JSON objects and records outside the requested window or partition.
+Rows are unique by partition, provider, price ID, contract ID, effective start, pricing
+currency and price type, as in FOCUS 1.5. Reject a repeated row within or across pages.
 
 FR3 Plugins without the optional provider return Unimplemented. Clients follow opaque
 tokens without changing the original request.

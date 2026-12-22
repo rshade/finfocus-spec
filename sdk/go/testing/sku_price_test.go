@@ -68,6 +68,60 @@ func TestSkuPrices(t *testing.T) {
 	require.Error(t, plugintesting.ValidateSkuPrice(b))
 }
 
+// TestSkuPriceRowKey covers the columns FOCUS 1.5 uses to tell price rows apart. The contract, period, and
+// currency cases mirror its standard_and_negotiated, effectivity, and multi_currency example files.
+func TestSkuPriceRowKey(t *testing.T) {
+	start := &timestamppb.Timestamp{Seconds: 1767225600}
+	tests := map[string]func(base, other *pbc.SkuPrice){
+		"contract and price type": func(_, other *pbc.SkuPrice) {
+			other.ContractId, other.UnitPriceType = "contract-1", "Contracted"
+		},
+		"effective period": func(base, other *pbc.SkuPrice) {
+			base.SkuPriceEffectiveStart = &timestamppb.Timestamp{Seconds: 1751328000}
+			base.SkuPriceEffectiveEnd = start
+			other.SkuPriceEffectiveStart = start
+		},
+		"effective start nanos": func(base, other *pbc.SkuPrice) {
+			base.SkuPriceEffectiveStart = start
+			other.SkuPriceEffectiveStart = &timestamppb.Timestamp{Seconds: start.GetSeconds(), Nanos: 1}
+		},
+		"open start and epoch": func(_, other *pbc.SkuPrice) {
+			other.SkuPriceEffectiveStart = &timestamppb.Timestamp{}
+		},
+		"currency":     func(_, other *pbc.SkuPrice) { other.PricingCurrency = "EUR" },
+		"contract":     func(_, other *pbc.SkuPrice) { other.ContractId = "contract-1" },
+		"price type":   func(_, other *pbc.SkuPrice) { other.UnitPriceType = "Base" },
+		"partition":    func(_, other *pbc.SkuPrice) { other.Partition = "custom-2" },
+		"provider":     func(_, other *pbc.SkuPrice) { other.ServiceProviderName = "custom-2" },
+		"SKU price ID": func(_, other *pbc.SkuPrice) { other.SkuPriceId = "b" },
+	}
+	for name, vary := range tests {
+		t.Run(name, func(t *testing.T) {
+			base, other := skuRow("a"), skuRow("a")
+			vary(base, other)
+			rows := []*pbc.SkuPrice{base, other}
+			require.NoError(t, plugintesting.ValidateGetSkuPricesResponse(
+				&pbc.GetSkuPricesRequest{}, &pbc.GetSkuPricesResponse{SkuPrices: rows, TotalCount: 2}))
+			plugintesting.RunSkuPriceConformance(t, &plugintesting.MockSkuPriceSource{Prices: rows})
+		})
+	}
+}
+
+func TestSkuPriceDuplicateRowRejected(t *testing.T) {
+	base, other := skuRow("a"), skuRow("a")
+	for _, row := range []*pbc.SkuPrice{base, other} {
+		row.ContractId = "contract-1"
+		row.SkuPriceEffectiveStart = &timestamppb.Timestamp{Seconds: 1767225600}
+	}
+	other.UnitPrice, other.SkuPriceDescription = "2", "a different price does not make a new row"
+	err := plugintesting.ValidateGetSkuPricesResponse(
+		&pbc.GetSkuPricesRequest{},
+		&pbc.GetSkuPricesResponse{SkuPrices: []*pbc.SkuPrice{base, other}, TotalCount: 2},
+	)
+	require.ErrorIs(t, err, plugintesting.ErrInvalidGetSkuPricesResponse)
+	require.ErrorContains(t, err, "duplicate price key at 1 and 0")
+}
+
 func BenchmarkValidateSkuPrice(b *testing.B) {
 	row := skuRow("a")
 	b.ReportAllocs()
