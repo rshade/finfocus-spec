@@ -283,6 +283,27 @@ func (c *UnitMetricSourceClient) GetUnitMetrics(
 	return finishCall(ctx, "GetUnitMetrics", resp, err)
 }
 
+// ScopedCostSourceClient calls ScopedCostSourceService on the parent Client's transport.
+type ScopedCostSourceClient struct {
+	inner pbcconnect.ScopedCostSourceServiceClient
+}
+
+// ScopedCostSource returns the scoped cost client that shares this client's transport.
+func (c *Client) ScopedCostSource() *ScopedCostSourceClient {
+	return &ScopedCostSourceClient{inner: pbcconnect.NewScopedCostSourceServiceClient(c.rpc)}
+}
+
+// GetScopedCost returns actual costs and an optional forecast for a half-open window.
+func (c *ScopedCostSourceClient) GetScopedCost(
+	ctx context.Context, req *pbc.GetScopedCostRequest,
+) (*pbc.GetScopedCostResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.GetScopedCost(clientCallContext(ctx), req)
+	return finishCall(ctx, "GetScopedCost", resp, err)
+}
+
 // CostEventSourceClient calls CostEventSourceService on the parent Client's transport.
 type CostEventSourceClient struct {
 	inner pbcconnect.CostEventSourceServiceClient

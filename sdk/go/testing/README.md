@@ -2130,3 +2130,7 @@ Use [MockSkuPriceSource](../../../docs/sku-prices.md) with `RunSkuPriceConforman
 ## Functional-unit counts
 
 Run [RunUnitMetricSourceConformance](../../../docs/unit-metric-source.md) against a source or `MockUnitMetricSource`.
+
+## Scoped costs
+
+Use [RunScopedCostSourceConformance](../../../docs/scoped-cost.md) to check scope and window echoes.

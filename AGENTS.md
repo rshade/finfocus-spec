@@ -59,7 +59,7 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Layout
 
-- `proto/finfocus/v1/` - 15 services with 41 RPCs, including 15 on `CostSourceService` in `costsource.proto`
+- `proto/finfocus/v1/` - 16 services with 42 RPCs, including 15 on `CostSourceService` in `costsource.proto`
 - `sdk/go/proto/finfocus/v1/` - generated Go code, package `pbc` (never edit)
 - `sdk/go/pluginsdk` (Serve, builders, validators, client), `sdk/go/testing` (conformance, harnesses,
   mocks, shared rules; cannot import `pluginsdk`), `pricing`, `ratecard`, `registry`, `currency`, `jsonld`, `internal`
@@ -100,6 +100,8 @@ tools to create a robust ecosystem of cost-estimation plugins.
 - Stateless contracts and SDK helpers; the only file I/O is the optional log file and plugin manifests
 
 ## Recent Changes
+
+- 768-scoped-cost adds ScopedCostSourceService.GetScopedCost (capability 30) for scoped actuals and forecasts (issue 724).
 
 - 767-unit-metrics adds UnitMetricSourceService.GetUnitMetrics (capability 29) for raw counts (issue 767).
 

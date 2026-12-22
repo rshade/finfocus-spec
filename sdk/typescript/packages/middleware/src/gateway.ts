@@ -27,6 +27,7 @@ import {
   PolicySourceService,
   OwnershipSourceService,
   UnitMetricSourceService,
+  ScopedCostSourceService,
   RecommendationScorerService,
   SupplementalDatasetService,
   SupportLifecycleSourceService,
@@ -43,6 +44,7 @@ import {
   type PolicySourceClient,
   type OwnershipSourceClient,
   type UnitMetricSourceClient,
+  type ScopedCostSourceClient,
   type RecommendationScorerClient,
   type RegistryClient,
   type SupplementalDatasetClient,
@@ -73,6 +75,7 @@ export interface RESTGatewayConfig {
   policySourceClient?: PolicySourceClient;
   ownershipSourceClient?: OwnershipSourceClient;
   unitMetricSourceClient?: UnitMetricSourceClient;
+  scopedCostSourceClient?: ScopedCostSourceClient;
   costEventSourceClient?: CostEventSourceClient;
   /**
    * When true, a POST copies a valid trace id and credential set into the call context
@@ -149,6 +152,7 @@ function serviceEntries(config: RESTGatewayConfig): ReadonlyMap<string, ServiceE
     ["PolicySourceService", { service: PolicySourceService, client: config.policySourceClient }],
     ["OwnershipSourceService", { service: OwnershipSourceService, client: config.ownershipSourceClient }],
     ["UnitMetricSourceService", { service: UnitMetricSourceService, client: config.unitMetricSourceClient }],
+    ["ScopedCostSourceService", { service: ScopedCostSourceService, client: config.scopedCostSourceClient }],
     ["CostEventSourceService", { service: CostEventSourceService, client: config.costEventSourceClient }],
   ]);
 }

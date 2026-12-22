@@ -754,6 +754,8 @@ const (
 	PluginCapability_PLUGIN_CAPABILITY_SKU_PRICES PluginCapability = 28
 	// Plugin serves price-free UnitMetricSourceService.GetUnitMetrics.
 	PluginCapability_PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE PluginCapability = 29
+	// Plugin implements ScopedCostSourceService.GetScopedCost.
+	PluginCapability_PLUGIN_CAPABILITY_SCOPED_COST_SOURCE PluginCapability = 30
 )
 
 // Enum value maps for PluginCapability.
@@ -789,6 +791,7 @@ var (
 		27: "PLUGIN_CAPABILITY_OWNERSHIP_SOURCE",
 		28: "PLUGIN_CAPABILITY_SKU_PRICES",
 		29: "PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE",
+		30: "PLUGIN_CAPABILITY_SCOPED_COST_SOURCE",
 	}
 	PluginCapability_value = map[string]int32{
 		"PLUGIN_CAPABILITY_UNSPECIFIED":             0,
@@ -821,6 +824,7 @@ var (
 		"PLUGIN_CAPABILITY_OWNERSHIP_SOURCE":        27,
 		"PLUGIN_CAPABILITY_SKU_PRICES":              28,
 		"PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE":      29,
+		"PLUGIN_CAPABILITY_SCOPED_COST_SOURCE":      30,
 	}
 )
 
@@ -1395,7 +1399,7 @@ const file_finfocus_v1_enums_proto_rawDesc = "" +
 	"'RECOMMENDATION_REASON_UNDER_PROVISIONED\x10\x02\x12\x1e\n" +
 	"\x1aRECOMMENDATION_REASON_IDLE\x10\x03\x12#\n" +
 	"\x1fRECOMMENDATION_REASON_REDUNDANT\x10\x04\x12-\n" +
-	")RECOMMENDATION_REASON_OBSOLETE_GENERATION\x10\x05*\x84\t\n" +
+	")RECOMMENDATION_REASON_OBSOLETE_GENERATION\x10\x05*\xae\t\n" +
 	"\x10PluginCapability\x12!\n" +
 	"\x1dPLUGIN_CAPABILITY_UNSPECIFIED\x10\x00\x12%\n" +
 	"!PLUGIN_CAPABILITY_PROJECTED_COSTS\x10\x01\x12\"\n" +
@@ -1427,7 +1431,8 @@ const file_finfocus_v1_enums_proto_rawDesc = "" +
 	"#PLUGIN_CAPABILITY_COST_EVENT_SOURCE\x10\x1a\x12&\n" +
 	"\"PLUGIN_CAPABILITY_OWNERSHIP_SOURCE\x10\x1b\x12 \n" +
 	"\x1cPLUGIN_CAPABILITY_SKU_PRICES\x10\x1c\x12(\n" +
-	"$PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE\x10\x1d*\x84\x01\n" +
+	"$PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE\x10\x1d\x12(\n" +
+	"$PLUGIN_CAPABILITY_SCOPED_COST_SOURCE\x10\x1e*\x84\x01\n" +
 	"\fSupportPhase\x12\x1d\n" +
 	"\x19SUPPORT_PHASE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16SUPPORT_PHASE_STANDARD\x10\x01\x12\x1a\n" +

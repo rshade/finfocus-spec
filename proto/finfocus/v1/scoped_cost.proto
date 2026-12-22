@@ -1,0 +1,107 @@
+// Copyright 2026 The FinFocus Authors
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+syntax = "proto3";
+
+package finfocus.v1;
+
+option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pbc";
+
+import "google/protobuf/timestamp.proto";
+import "finfocus/v1/options.proto";
+import "finfocus/v1/costsource.proto";
+
+// ScopedCostSourceService reports cost independently of resource queries.
+// Hosts MUST NOT add these amounts to resource totals. Prefer identified
+// resources and show only separately attributable remaining stack spend.
+service ScopedCostSourceService {
+  // GetScopedCost returns upstream actuals and an optional forecast.
+  rpc GetScopedCost(GetScopedCostRequest) returns (GetScopedCostResponse) {
+    option idempotency_level = IDEMPOTENT;
+    option (capability) = PLUGIN_CAPABILITY_SCOPED_COST_SOURCE;
+  }
+}
+
+// CostScope selects the intersection of all supplied dimensions.
+// Require a nonblank provider and at least one nonblank dimension.
+// Identifiers are opaque. Never send secrets or raw API keys.
+message CostScope {
+  // Provider name, including custom providers.
+  string provider = 1;
+  // FOCUS billing account.
+  string billing_account_id = 2;
+  // FOCUS sub-account or project.
+  string sub_account_id = 3;
+  // FOCUS service name.
+  string service_name = 4;
+  // Provider region.
+  string region_id = 5;
+  // Provider workspace identifier.
+  string workspace_id = 6;
+  // Provider organization identifier.
+  string organization_id = 7;
+}
+
+// GetScopedCostRequest requires all three fields. Invalid scopes and empty,
+// reversed or incomplete windows return INVALID_ARGUMENT.
+message GetScopedCostRequest {
+  // Exact selection.
+  CostScope scope = 1;
+  // Inclusive start.
+  google.protobuf.Timestamp start = 2;
+  // Exclusive end, strictly after start.
+  google.protobuf.Timestamp end = 3;
+}
+
+// ScopedCostRow is an upstream actual for the selected scope and window.
+message ScopedCostRow {
+  // Exact request scope.
+  CostScope scope = 1;
+  // Finite non-negative amount.
+  double billed_cost = 2;
+  // ISO 4217 billing currency.
+  string billing_currency = 3;
+  // Billed or estimated.
+  CostProvenance provenance = 4;
+}
+
+// ScopedCostForecast covers [start, request.end). All amounts are finite,
+// non-negative and use currency. Lower <= point <= upper where present.
+message ScopedCostForecast {
+  // First instant covered, within the requested window.
+  google.protobuf.Timestamp start = 1;
+  // Source forecast amount.
+  double point = 2;
+  // Optional lower bound.
+  optional double lower = 3;
+  // Optional upper bound.
+  optional double upper = 4;
+  // ISO 4217 currency.
+  string currency = 5;
+  // Nonblank upstream forecasting method label.
+  string method = 6;
+}
+
+// GetScopedCostResponse echoes the selection even when no data is available.
+message GetScopedCostResponse {
+  // Exact request scope.
+  CostScope scope = 1;
+  // Exact inclusive request start.
+  google.protobuf.Timestamp start = 2;
+  // Exact exclusive request end.
+  google.protobuf.Timestamp end = 3;
+  // Actual cost rows. Empty means unavailable.
+  repeated ScopedCostRow rows = 4;
+  // Optional source forecast, independent of budgets and actuals.
+  ScopedCostForecast forecast = 5;
+}

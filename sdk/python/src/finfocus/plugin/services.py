@@ -20,6 +20,7 @@ _MODULES = (
     "supplemental",
     "support_lifecycle",
     "unit_metric",
+    "scoped_cost",
     "usage",
     "vulnerability",
 )

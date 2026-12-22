@@ -104,6 +104,7 @@ finfocus-spec/
   with CVSS v3 band counts
 - **[Policy Source](docs/policy-source.md)**: PolicySourceService (EvaluatePolicies), where a plugin
   reports which of its own rules each resource passes or fails
+- **[Scoped costs](docs/scoped-cost.md)** covers non-resource actuals and upstream forecasts.
 - **[Unit metrics](docs/unit-metric-source.md)** reports functional-unit counts over a requested window.
 - **[SKU prices](docs/sku-prices.md)** describes price list partitions and exact decimal values.
 - **[Ownership source](docs/ownership-source.md)** resolves catalog lineage and virtual tags.

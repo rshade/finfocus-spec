@@ -228,6 +228,8 @@ enum PluginCapability {
   PLUGIN_CAPABILITY_SKU_PRICES = 28;
   // Plugin serves price-free UnitMetricSourceService.GetUnitMetrics.
   PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE = 29;
+  // Plugin implements ScopedCostSourceService.GetScopedCost.
+  PLUGIN_CAPABILITY_SCOPED_COST_SOURCE = 30;
 }
 
 // SupportPhase is the vendor support phase of a product version.

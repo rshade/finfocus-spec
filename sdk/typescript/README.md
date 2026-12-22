@@ -1394,3 +1394,7 @@ Use [SupplementalDatasetClient.skuPrices](../../docs/sku-prices.md) for a comple
 ## Functional-unit counts
 
 Query [UnitMetricSourceClient.getUnitMetrics](../../docs/unit-metric-source.md) with start and end timestamps.
+
+## Scoped costs
+
+Use [ScopedCostSourceClient.getScopedCost](../../docs/scoped-cost.md) for actuals and forecasts.
