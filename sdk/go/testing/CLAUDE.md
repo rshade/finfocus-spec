@@ -32,7 +32,7 @@ testing for CostSource plugins.
   SIGTERM, then SIGKILL at `ShutdownTimeout`. On Unix it signals the plugin's process group
   (`binary_process_*.go`), so plugins behind a launcher script are stopped too.
 - `RunConformanceOnAddress`, `RunConformanceWithConn`, and the eleven `Run*ConformanceWithConn` runners
-  drive the same scenarios over any connection. Use `requireConn` / `checkConn` for a new conn runner.
+  drive the same scenarios over any connection. Use `checkConn` for a new conn runner.
 - `testdata/mockplugin` is the test binary; its `--mode` flag selects failure modes and `--pid-file`
   lets tests assert the process is gone.
 

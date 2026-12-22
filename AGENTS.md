@@ -64,7 +64,8 @@ tools to create a robust ecosystem of cost-estimation plugins.
 - `sdk/go/pluginsdk` (Serve, builders, validators, client), `sdk/go/testing` (conformance, harnesses,
   mocks, shared rules; cannot import `pluginsdk`), `pricing`, `ratecard`, `registry`, `currency`, `jsonld`, `internal`
 - `sdk/typescript/` - TypeScript SDK workspaces; `schemas/` and `examples/` - JSON schemas and examples
-- Detailed per-feature patterns are in CLAUDE.md
+- Detailed per-feature patterns are in `.claude/rules/*.md` (each lists the paths it covers) and in the CLAUDE.md
+  file of each SDK directory. Read the matching one before changing a feature; CLAUDE.md has the index
 
 ## Code Style
 
