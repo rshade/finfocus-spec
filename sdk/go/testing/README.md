@@ -2134,3 +2134,5 @@ Run [RunUnitMetricSourceConformance](../../../docs/unit-metric-source.md) agains
 ## Scoped costs
 
 Use [RunScopedCostSourceConformance](../../../docs/scoped-cost.md) to check scope and window echoes.
+
+Scoped rows accept [unit costs and SCI](../../../docs/scoped-cost.md#unit-economics-and-carbon-intensity).

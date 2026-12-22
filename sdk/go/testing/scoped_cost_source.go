@@ -85,7 +85,7 @@ func ValidateScopedCostRow(row *pbc.ScopedCostRow) error {
 	if row.GetProvenance() == 0 || !IsValidCostProvenance(row.GetProvenance()) {
 		return newInvalidArgument(ErrInvalidScopedCostRow, "expected billed or estimated provenance")
 	}
-	return nil
+	return ValidateUnitEconomics(row)
 }
 
 func validScopedForecast(req *pbc.GetScopedCostRequest, f *pbc.ScopedCostForecast) bool {

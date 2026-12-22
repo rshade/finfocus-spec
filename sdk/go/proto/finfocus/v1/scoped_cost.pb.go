@@ -212,7 +212,11 @@ type ScopedCostRow struct {
 	// ISO 4217 billing currency.
 	BillingCurrency string `protobuf:"bytes,3,opt,name=billing_currency,json=billingCurrency,proto3" json:"billing_currency,omitempty"`
 	// Billed or estimated.
-	Provenance    CostProvenance `protobuf:"varint,4,opt,name=provenance,proto3,enum=finfocus.v1.CostProvenance" json:"provenance,omitempty"`
+	Provenance CostProvenance `protobuf:"varint,4,opt,name=provenance,proto3,enum=finfocus.v1.CostProvenance" json:"provenance,omitempty"`
+	// Optional upstream costs per functional unit in billing_currency.
+	UnitCosts []*UnitCost `protobuf:"bytes,5,rep,name=unit_costs,json=unitCosts,proto3" json:"unit_costs,omitempty"`
+	// Optional upstream software carbon intensity values.
+	SciMetrics    []*SciMetric `protobuf:"bytes,6,rep,name=sci_metrics,json=sciMetrics,proto3" json:"sci_metrics,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -275,6 +279,168 @@ func (x *ScopedCostRow) GetProvenance() CostProvenance {
 	return CostProvenance_COST_PROVENANCE_UNSPECIFIED
 }
 
+func (x *ScopedCostRow) GetUnitCosts() []*UnitCost {
+	if x != nil {
+		return x.UnitCosts
+	}
+	return nil
+}
+
+func (x *ScopedCostRow) GetSciMetrics() []*SciMetric {
+	if x != nil {
+		return x.SciMetrics
+	}
+	return nil
+}
+
+// UnitCost carries a source-reported cost per functional unit. Hosts and
+// SDKs must not derive this value from billed_cost or counts.
+type UnitCost struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Finite non-negative value, including a reported zero.
+	Value float64 `protobuf:"fixed64,1,opt,name=value,proto3" json:"value,omitempty"`
+	// ISO 4217 code matching the enclosing row's billing_currency.
+	Currency string `protobuf:"bytes,2,opt,name=currency,proto3" json:"currency,omitempty"`
+	// Nonblank denominator name such as request or active_user.
+	FunctionalUnit string `protobuf:"bytes,3,opt,name=functional_unit,json=functionalUnit,proto3" json:"functional_unit,omitempty"`
+	// Nonblank definition of one functional unit, preserved verbatim.
+	Description   string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnitCost) Reset() {
+	*x = UnitCost{}
+	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnitCost) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnitCost) ProtoMessage() {}
+
+func (x *UnitCost) ProtoReflect() protoreflect.Message {
+	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnitCost.ProtoReflect.Descriptor instead.
+func (*UnitCost) Descriptor() ([]byte, []int) {
+	return file_finfocus_v1_scoped_cost_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *UnitCost) GetValue() float64 {
+	if x != nil {
+		return x.Value
+	}
+	return 0
+}
+
+func (x *UnitCost) GetCurrency() string {
+	if x != nil {
+		return x.Currency
+	}
+	return ""
+}
+
+func (x *UnitCost) GetFunctionalUnit() string {
+	if x != nil {
+		return x.FunctionalUnit
+	}
+	return ""
+}
+
+func (x *UnitCost) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+// SciMetric carries upstream Software Carbon Intensity (gCO2e / R).
+// The source defines R. The SDK does not compute or convert this ratio.
+type SciMetric struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Finite non-negative intensity, including a reported zero.
+	Value float64 `protobuf:"fixed64,1,opt,name=value,proto3" json:"value,omitempty"`
+	// Numerator unit, exactly "gCO2e".
+	ImpactUnit string `protobuf:"bytes,2,opt,name=impact_unit,json=impactUnit,proto3" json:"impact_unit,omitempty"`
+	// Nonblank name of the functional unit R.
+	FunctionalUnit string `protobuf:"bytes,3,opt,name=functional_unit,json=functionalUnit,proto3" json:"functional_unit,omitempty"`
+	// Nonblank definition of one functional unit R.
+	Description   string `protobuf:"bytes,4,opt,name=description,proto3" json:"description,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SciMetric) Reset() {
+	*x = SciMetric{}
+	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SciMetric) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SciMetric) ProtoMessage() {}
+
+func (x *SciMetric) ProtoReflect() protoreflect.Message {
+	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SciMetric.ProtoReflect.Descriptor instead.
+func (*SciMetric) Descriptor() ([]byte, []int) {
+	return file_finfocus_v1_scoped_cost_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SciMetric) GetValue() float64 {
+	if x != nil {
+		return x.Value
+	}
+	return 0
+}
+
+func (x *SciMetric) GetImpactUnit() string {
+	if x != nil {
+		return x.ImpactUnit
+	}
+	return ""
+}
+
+func (x *SciMetric) GetFunctionalUnit() string {
+	if x != nil {
+		return x.FunctionalUnit
+	}
+	return ""
+}
+
+func (x *SciMetric) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
 // ScopedCostForecast covers [start, request.end). All amounts are finite,
 // non-negative and use currency. Lower <= point <= upper where present.
 type ScopedCostForecast struct {
@@ -297,7 +463,7 @@ type ScopedCostForecast struct {
 
 func (x *ScopedCostForecast) Reset() {
 	*x = ScopedCostForecast{}
-	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[3]
+	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -309,7 +475,7 @@ func (x *ScopedCostForecast) String() string {
 func (*ScopedCostForecast) ProtoMessage() {}
 
 func (x *ScopedCostForecast) ProtoReflect() protoreflect.Message {
-	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[3]
+	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -322,7 +488,7 @@ func (x *ScopedCostForecast) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ScopedCostForecast.ProtoReflect.Descriptor instead.
 func (*ScopedCostForecast) Descriptor() ([]byte, []int) {
-	return file_finfocus_v1_scoped_cost_proto_rawDescGZIP(), []int{3}
+	return file_finfocus_v1_scoped_cost_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ScopedCostForecast) GetStart() *timestamppb.Timestamp {
@@ -386,7 +552,7 @@ type GetScopedCostResponse struct {
 
 func (x *GetScopedCostResponse) Reset() {
 	*x = GetScopedCostResponse{}
-	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[4]
+	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -398,7 +564,7 @@ func (x *GetScopedCostResponse) String() string {
 func (*GetScopedCostResponse) ProtoMessage() {}
 
 func (x *GetScopedCostResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[4]
+	mi := &file_finfocus_v1_scoped_cost_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -411,7 +577,7 @@ func (x *GetScopedCostResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetScopedCostResponse.ProtoReflect.Descriptor instead.
 func (*GetScopedCostResponse) Descriptor() ([]byte, []int) {
-	return file_finfocus_v1_scoped_cost_proto_rawDescGZIP(), []int{4}
+	return file_finfocus_v1_scoped_cost_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetScopedCostResponse) GetScope() *CostScope {
@@ -465,7 +631,7 @@ const file_finfocus_v1_scoped_cost_proto_rawDesc = "" +
 	"\x14GetScopedCostRequest\x12,\n" +
 	"\x05scope\x18\x01 \x01(\v2\x16.finfocus.v1.CostScopeR\x05scope\x120\n" +
 	"\x05start\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\x05start\x12,\n" +
-	"\x03end\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x03end\"\xc6\x01\n" +
+	"\x03end\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\x03end\"\xb5\x02\n" +
 	"\rScopedCostRow\x12,\n" +
 	"\x05scope\x18\x01 \x01(\v2\x16.finfocus.v1.CostScopeR\x05scope\x12\x1f\n" +
 	"\vbilled_cost\x18\x02 \x01(\x01R\n" +
@@ -473,7 +639,22 @@ const file_finfocus_v1_scoped_cost_proto_rawDesc = "" +
 	"\x10billing_currency\x18\x03 \x01(\tR\x0fbillingCurrency\x12;\n" +
 	"\n" +
 	"provenance\x18\x04 \x01(\x0e2\x1b.finfocus.v1.CostProvenanceR\n" +
-	"provenance\"\xda\x01\n" +
+	"provenance\x124\n" +
+	"\n" +
+	"unit_costs\x18\x05 \x03(\v2\x15.finfocus.v1.UnitCostR\tunitCosts\x127\n" +
+	"\vsci_metrics\x18\x06 \x03(\v2\x16.finfocus.v1.SciMetricR\n" +
+	"sciMetrics\"\x87\x01\n" +
+	"\bUnitCost\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\x01R\x05value\x12\x1a\n" +
+	"\bcurrency\x18\x02 \x01(\tR\bcurrency\x12'\n" +
+	"\x0ffunctional_unit\x18\x03 \x01(\tR\x0efunctionalUnit\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\"\x8d\x01\n" +
+	"\tSciMetric\x12\x14\n" +
+	"\x05value\x18\x01 \x01(\x01R\x05value\x12\x1f\n" +
+	"\vimpact_unit\x18\x02 \x01(\tR\n" +
+	"impactUnit\x12'\n" +
+	"\x0ffunctional_unit\x18\x03 \x01(\tR\x0efunctionalUnit\x12 \n" +
+	"\vdescription\x18\x04 \x01(\tR\vdescription\"\xda\x01\n" +
 	"\x12ScopedCostForecast\x120\n" +
 	"\x05start\x18\x01 \x01(\v2\x1a.google.protobuf.TimestampR\x05start\x12\x14\n" +
 	"\x05point\x18\x02 \x01(\x01R\x05point\x12\x19\n" +
@@ -505,35 +686,39 @@ func file_finfocus_v1_scoped_cost_proto_rawDescGZIP() []byte {
 	return file_finfocus_v1_scoped_cost_proto_rawDescData
 }
 
-var file_finfocus_v1_scoped_cost_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_finfocus_v1_scoped_cost_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_finfocus_v1_scoped_cost_proto_goTypes = []any{
 	(*CostScope)(nil),             // 0: finfocus.v1.CostScope
 	(*GetScopedCostRequest)(nil),  // 1: finfocus.v1.GetScopedCostRequest
 	(*ScopedCostRow)(nil),         // 2: finfocus.v1.ScopedCostRow
-	(*ScopedCostForecast)(nil),    // 3: finfocus.v1.ScopedCostForecast
-	(*GetScopedCostResponse)(nil), // 4: finfocus.v1.GetScopedCostResponse
-	(*timestamppb.Timestamp)(nil), // 5: google.protobuf.Timestamp
-	(CostProvenance)(0),           // 6: finfocus.v1.CostProvenance
+	(*UnitCost)(nil),              // 3: finfocus.v1.UnitCost
+	(*SciMetric)(nil),             // 4: finfocus.v1.SciMetric
+	(*ScopedCostForecast)(nil),    // 5: finfocus.v1.ScopedCostForecast
+	(*GetScopedCostResponse)(nil), // 6: finfocus.v1.GetScopedCostResponse
+	(*timestamppb.Timestamp)(nil), // 7: google.protobuf.Timestamp
+	(CostProvenance)(0),           // 8: finfocus.v1.CostProvenance
 }
 var file_finfocus_v1_scoped_cost_proto_depIdxs = []int32{
 	0,  // 0: finfocus.v1.GetScopedCostRequest.scope:type_name -> finfocus.v1.CostScope
-	5,  // 1: finfocus.v1.GetScopedCostRequest.start:type_name -> google.protobuf.Timestamp
-	5,  // 2: finfocus.v1.GetScopedCostRequest.end:type_name -> google.protobuf.Timestamp
+	7,  // 1: finfocus.v1.GetScopedCostRequest.start:type_name -> google.protobuf.Timestamp
+	7,  // 2: finfocus.v1.GetScopedCostRequest.end:type_name -> google.protobuf.Timestamp
 	0,  // 3: finfocus.v1.ScopedCostRow.scope:type_name -> finfocus.v1.CostScope
-	6,  // 4: finfocus.v1.ScopedCostRow.provenance:type_name -> finfocus.v1.CostProvenance
-	5,  // 5: finfocus.v1.ScopedCostForecast.start:type_name -> google.protobuf.Timestamp
-	0,  // 6: finfocus.v1.GetScopedCostResponse.scope:type_name -> finfocus.v1.CostScope
-	5,  // 7: finfocus.v1.GetScopedCostResponse.start:type_name -> google.protobuf.Timestamp
-	5,  // 8: finfocus.v1.GetScopedCostResponse.end:type_name -> google.protobuf.Timestamp
-	2,  // 9: finfocus.v1.GetScopedCostResponse.rows:type_name -> finfocus.v1.ScopedCostRow
-	3,  // 10: finfocus.v1.GetScopedCostResponse.forecast:type_name -> finfocus.v1.ScopedCostForecast
-	1,  // 11: finfocus.v1.ScopedCostSourceService.GetScopedCost:input_type -> finfocus.v1.GetScopedCostRequest
-	4,  // 12: finfocus.v1.ScopedCostSourceService.GetScopedCost:output_type -> finfocus.v1.GetScopedCostResponse
-	12, // [12:13] is the sub-list for method output_type
-	11, // [11:12] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	8,  // 4: finfocus.v1.ScopedCostRow.provenance:type_name -> finfocus.v1.CostProvenance
+	3,  // 5: finfocus.v1.ScopedCostRow.unit_costs:type_name -> finfocus.v1.UnitCost
+	4,  // 6: finfocus.v1.ScopedCostRow.sci_metrics:type_name -> finfocus.v1.SciMetric
+	7,  // 7: finfocus.v1.ScopedCostForecast.start:type_name -> google.protobuf.Timestamp
+	0,  // 8: finfocus.v1.GetScopedCostResponse.scope:type_name -> finfocus.v1.CostScope
+	7,  // 9: finfocus.v1.GetScopedCostResponse.start:type_name -> google.protobuf.Timestamp
+	7,  // 10: finfocus.v1.GetScopedCostResponse.end:type_name -> google.protobuf.Timestamp
+	2,  // 11: finfocus.v1.GetScopedCostResponse.rows:type_name -> finfocus.v1.ScopedCostRow
+	5,  // 12: finfocus.v1.GetScopedCostResponse.forecast:type_name -> finfocus.v1.ScopedCostForecast
+	1,  // 13: finfocus.v1.ScopedCostSourceService.GetScopedCost:input_type -> finfocus.v1.GetScopedCostRequest
+	6,  // 14: finfocus.v1.ScopedCostSourceService.GetScopedCost:output_type -> finfocus.v1.GetScopedCostResponse
+	14, // [14:15] is the sub-list for method output_type
+	13, // [13:14] is the sub-list for method input_type
+	13, // [13:13] is the sub-list for extension type_name
+	13, // [13:13] is the sub-list for extension extendee
+	0,  // [0:13] is the sub-list for field type_name
 }
 
 func init() { file_finfocus_v1_scoped_cost_proto_init() }
@@ -543,14 +728,14 @@ func file_finfocus_v1_scoped_cost_proto_init() {
 	}
 	file_finfocus_v1_options_proto_init()
 	file_finfocus_v1_costsource_proto_init()
-	file_finfocus_v1_scoped_cost_proto_msgTypes[3].OneofWrappers = []any{}
+	file_finfocus_v1_scoped_cost_proto_msgTypes[5].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_finfocus_v1_scoped_cost_proto_rawDesc), len(file_finfocus_v1_scoped_cost_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

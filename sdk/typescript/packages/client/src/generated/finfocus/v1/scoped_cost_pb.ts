@@ -28,7 +28,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file finfocus/v1/scoped_cost.proto.
  */
 export const file_finfocus_v1_scoped_cost: GenFile = /*@__PURE__*/
-  fileDesc("Ch1maW5mb2N1cy92MS9zY29wZWRfY29zdC5wcm90bxILZmluZm9jdXMudjEiqQEKCUNvc3RTY29wZRIQCghwcm92aWRlchgBIAEoCRIaChJiaWxsaW5nX2FjY291bnRfaWQYAiABKAkSFgoOc3ViX2FjY291bnRfaWQYAyABKAkSFAoMc2VydmljZV9uYW1lGAQgASgJEhEKCXJlZ2lvbl9pZBgFIAEoCRIUCgx3b3Jrc3BhY2VfaWQYBiABKAkSFwoPb3JnYW5pemF0aW9uX2lkGAcgASgJIpEBChRHZXRTY29wZWRDb3N0UmVxdWVzdBIlCgVzY29wZRgBIAEoCzIWLmZpbmZvY3VzLnYxLkNvc3RTY29wZRIpCgVzdGFydBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKWAQoNU2NvcGVkQ29zdFJvdxIlCgVzY29wZRgBIAEoCzIWLmZpbmZvY3VzLnYxLkNvc3RTY29wZRITCgtiaWxsZWRfY29zdBgCIAEoARIYChBiaWxsaW5nX2N1cnJlbmN5GAMgASgJEi8KCnByb3ZlbmFuY2UYBCABKA4yGy5maW5mb2N1cy52MS5Db3N0UHJvdmVuYW5jZSKsAQoSU2NvcGVkQ29zdEZvcmVjYXN0EikKBXN0YXJ0GAEgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBINCgVwb2ludBgCIAEoARISCgVsb3dlchgDIAEoAUgAiAEBEhIKBXVwcGVyGAQgASgBSAGIAQESEAoIY3VycmVuY3kYBSABKAkSDgoGbWV0aG9kGAYgASgJQggKBl9sb3dlckIICgZfdXBwZXIi7wEKFUdldFNjb3BlZENvc3RSZXNwb25zZRIlCgVzY29wZRgBIAEoCzIWLmZpbmZvY3VzLnYxLkNvc3RTY29wZRIpCgVzdGFydBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIoCgRyb3dzGAQgAygLMhouZmluZm9jdXMudjEuU2NvcGVkQ29zdFJvdxIxCghmb3JlY2FzdBgFIAEoCzIfLmZpbmZvY3VzLnYxLlNjb3BlZENvc3RGb3JlY2FzdDJ6ChdTY29wZWRDb3N0U291cmNlU2VydmljZRJfCg1HZXRTY29wZWRDb3N0EiEuZmluZm9jdXMudjEuR2V0U2NvcGVkQ29zdFJlcXVlc3QaIi5maW5mb2N1cy52MS5HZXRTY29wZWRDb3N0UmVzcG9uc2UiB5ACAuDkGB5CrQEKD2NvbS5maW5mb2N1cy52MUIPU2NvcGVkQ29zdFByb3RvUAFaPGdpdGh1Yi5jb20vcnNoYWRlL2ZpbmZvY3VzLXNwZWMvc2RrL2dvL3Byb3RvL2ZpbmZvY3VzL3YxO3BiY6ICA0ZYWKoCC0ZpbmZvY3VzLlYxygILRmluZm9jdXNcVjHiAhdGaW5mb2N1c1xWMVxHUEJNZXRhZGF0YeoCDEZpbmZvY3VzOjpWMWIGcHJvdG8z", [file_google_protobuf_timestamp, file_finfocus_v1_options, file_finfocus_v1_costsource]);
+  fileDesc("Ch1maW5mb2N1cy92MS9zY29wZWRfY29zdC5wcm90bxILZmluZm9jdXMudjEiqQEKCUNvc3RTY29wZRIQCghwcm92aWRlchgBIAEoCRIaChJiaWxsaW5nX2FjY291bnRfaWQYAiABKAkSFgoOc3ViX2FjY291bnRfaWQYAyABKAkSFAoMc2VydmljZV9uYW1lGAQgASgJEhEKCXJlZ2lvbl9pZBgFIAEoCRIUCgx3b3Jrc3BhY2VfaWQYBiABKAkSFwoPb3JnYW5pemF0aW9uX2lkGAcgASgJIpEBChRHZXRTY29wZWRDb3N0UmVxdWVzdBIlCgVzY29wZRgBIAEoCzIWLmZpbmZvY3VzLnYxLkNvc3RTY29wZRIpCgVzdGFydBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASJwoDZW5kGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLuAQoNU2NvcGVkQ29zdFJvdxIlCgVzY29wZRgBIAEoCzIWLmZpbmZvY3VzLnYxLkNvc3RTY29wZRITCgtiaWxsZWRfY29zdBgCIAEoARIYChBiaWxsaW5nX2N1cnJlbmN5GAMgASgJEi8KCnByb3ZlbmFuY2UYBCABKA4yGy5maW5mb2N1cy52MS5Db3N0UHJvdmVuYW5jZRIpCgp1bml0X2Nvc3RzGAUgAygLMhUuZmluZm9jdXMudjEuVW5pdENvc3QSKwoLc2NpX21ldHJpY3MYBiADKAsyFi5maW5mb2N1cy52MS5TY2lNZXRyaWMiWQoIVW5pdENvc3QSDQoFdmFsdWUYASABKAESEAoIY3VycmVuY3kYAiABKAkSFwoPZnVuY3Rpb25hbF91bml0GAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJIl0KCVNjaU1ldHJpYxINCgV2YWx1ZRgBIAEoARITCgtpbXBhY3RfdW5pdBgCIAEoCRIXCg9mdW5jdGlvbmFsX3VuaXQYAyABKAkSEwoLZGVzY3JpcHRpb24YBCABKAkirAEKElNjb3BlZENvc3RGb3JlY2FzdBIpCgVzdGFydBgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDQoFcG9pbnQYAiABKAESEgoFbG93ZXIYAyABKAFIAIgBARISCgV1cHBlchgEIAEoAUgBiAEBEhAKCGN1cnJlbmN5GAUgASgJEg4KBm1ldGhvZBgGIAEoCUIICgZfbG93ZXJCCAoGX3VwcGVyIu8BChVHZXRTY29wZWRDb3N0UmVzcG9uc2USJQoFc2NvcGUYASABKAsyFi5maW5mb2N1cy52MS5Db3N0U2NvcGUSKQoFc3RhcnQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEicKA2VuZBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASKAoEcm93cxgEIAMoCzIaLmZpbmZvY3VzLnYxLlNjb3BlZENvc3RSb3cSMQoIZm9yZWNhc3QYBSABKAsyHy5maW5mb2N1cy52MS5TY29wZWRDb3N0Rm9yZWNhc3QyegoXU2NvcGVkQ29zdFNvdXJjZVNlcnZpY2USXwoNR2V0U2NvcGVkQ29zdBIhLmZpbmZvY3VzLnYxLkdldFNjb3BlZENvc3RSZXF1ZXN0GiIuZmluZm9jdXMudjEuR2V0U2NvcGVkQ29zdFJlc3BvbnNlIgeQAgLg5BgeQq0BCg9jb20uZmluZm9jdXMudjFCD1Njb3BlZENvc3RQcm90b1ABWjxnaXRodWIuY29tL3JzaGFkZS9maW5mb2N1cy1zcGVjL3Nkay9nby9wcm90by9maW5mb2N1cy92MTtwYmOiAgNGWFiqAgtGaW5mb2N1cy5WMcoCC0ZpbmZvY3VzXFYx4gIXRmluZm9jdXNcVjFcR1BCTWV0YWRhdGHqAgxGaW5mb2N1czo6VjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_finfocus_v1_options, file_finfocus_v1_costsource]);
 
 /**
  * CostScope selects the intersection of all supplied dimensions.
@@ -164,6 +164,20 @@ export type ScopedCostRow = Message<"finfocus.v1.ScopedCostRow"> & {
    * @generated from field: finfocus.v1.CostProvenance provenance = 4;
    */
   provenance: CostProvenance;
+
+  /**
+   * Optional upstream costs per functional unit in billing_currency.
+   *
+   * @generated from field: repeated finfocus.v1.UnitCost unit_costs = 5;
+   */
+  unitCosts: UnitCost[];
+
+  /**
+   * Optional upstream software carbon intensity values.
+   *
+   * @generated from field: repeated finfocus.v1.SciMetric sci_metrics = 6;
+   */
+  sciMetrics: SciMetric[];
 };
 
 /**
@@ -172,6 +186,92 @@ export type ScopedCostRow = Message<"finfocus.v1.ScopedCostRow"> & {
  */
 export const ScopedCostRowSchema: GenMessage<ScopedCostRow> = /*@__PURE__*/
   messageDesc(file_finfocus_v1_scoped_cost, 2);
+
+/**
+ * UnitCost carries a source-reported cost per functional unit. Hosts and
+ * SDKs must not derive this value from billed_cost or counts.
+ *
+ * @generated from message finfocus.v1.UnitCost
+ */
+export type UnitCost = Message<"finfocus.v1.UnitCost"> & {
+  /**
+   * Finite non-negative value, including a reported zero.
+   *
+   * @generated from field: double value = 1;
+   */
+  value: number;
+
+  /**
+   * ISO 4217 code matching the enclosing row's billing_currency.
+   *
+   * @generated from field: string currency = 2;
+   */
+  currency: string;
+
+  /**
+   * Nonblank denominator name such as request or active_user.
+   *
+   * @generated from field: string functional_unit = 3;
+   */
+  functionalUnit: string;
+
+  /**
+   * Nonblank definition of one functional unit, preserved verbatim.
+   *
+   * @generated from field: string description = 4;
+   */
+  description: string;
+};
+
+/**
+ * Describes the message finfocus.v1.UnitCost.
+ * Use `create(UnitCostSchema)` to create a new message.
+ */
+export const UnitCostSchema: GenMessage<UnitCost> = /*@__PURE__*/
+  messageDesc(file_finfocus_v1_scoped_cost, 3);
+
+/**
+ * SciMetric carries upstream Software Carbon Intensity (gCO2e / R).
+ * The source defines R. The SDK does not compute or convert this ratio.
+ *
+ * @generated from message finfocus.v1.SciMetric
+ */
+export type SciMetric = Message<"finfocus.v1.SciMetric"> & {
+  /**
+   * Finite non-negative intensity, including a reported zero.
+   *
+   * @generated from field: double value = 1;
+   */
+  value: number;
+
+  /**
+   * Numerator unit, exactly "gCO2e".
+   *
+   * @generated from field: string impact_unit = 2;
+   */
+  impactUnit: string;
+
+  /**
+   * Nonblank name of the functional unit R.
+   *
+   * @generated from field: string functional_unit = 3;
+   */
+  functionalUnit: string;
+
+  /**
+   * Nonblank definition of one functional unit R.
+   *
+   * @generated from field: string description = 4;
+   */
+  description: string;
+};
+
+/**
+ * Describes the message finfocus.v1.SciMetric.
+ * Use `create(SciMetricSchema)` to create a new message.
+ */
+export const SciMetricSchema: GenMessage<SciMetric> = /*@__PURE__*/
+  messageDesc(file_finfocus_v1_scoped_cost, 4);
 
 /**
  * ScopedCostForecast covers [start, request.end). All amounts are finite,
@@ -228,7 +328,7 @@ export type ScopedCostForecast = Message<"finfocus.v1.ScopedCostForecast"> & {
  * Use `create(ScopedCostForecastSchema)` to create a new message.
  */
 export const ScopedCostForecastSchema: GenMessage<ScopedCostForecast> = /*@__PURE__*/
-  messageDesc(file_finfocus_v1_scoped_cost, 3);
+  messageDesc(file_finfocus_v1_scoped_cost, 5);
 
 /**
  * GetScopedCostResponse echoes the selection even when no data is available.
@@ -277,7 +377,7 @@ export type GetScopedCostResponse = Message<"finfocus.v1.GetScopedCostResponse">
  * Use `create(GetScopedCostResponseSchema)` to create a new message.
  */
 export const GetScopedCostResponseSchema: GenMessage<GetScopedCostResponse> = /*@__PURE__*/
-  messageDesc(file_finfocus_v1_scoped_cost, 4);
+  messageDesc(file_finfocus_v1_scoped_cost, 6);
 
 /**
  * ScopedCostSourceService reports cost independently of resource queries.

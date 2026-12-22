@@ -163,3 +163,5 @@ export {
   UNIT_GIB_HOURS,
 } from "./utils/usage-subjects.js";
 export * from "./utils/inference.js";
+
+export { newUnitCost, newSciMetric, validateUnitEconomics } from "./builders/unit-economics.js";

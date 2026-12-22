@@ -1398,3 +1398,5 @@ Query [UnitMetricSourceClient.getUnitMetrics](../../docs/unit-metric-source.md) 
 ## Scoped costs
 
 Use [ScopedCostSourceClient.getScopedCost](../../docs/scoped-cost.md) for actuals and forecasts.
+
+Scoped rows accept [unit costs and SCI](../../docs/scoped-cost.md#unit-economics-and-carbon-intensity).

@@ -4684,3 +4684,5 @@ Use `client.UnitMetricSource().GetUnitMetrics(ctx, req)` for a half-open window.
 ## Scoped costs
 
 Implement [ScopedCostSourceProvider](../../../docs/scoped-cost.md) to report costs without resource identifiers.
+
+Scoped rows accept [unit costs and SCI](../../../docs/scoped-cost.md#unit-economics-and-carbon-intensity).
