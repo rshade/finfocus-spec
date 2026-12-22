@@ -56,6 +56,9 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           gh-pages-branch: 'benchmark-data'
           auto-push: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+          # Keep the newest 100 runs. Each run adds about 0.4 MB to data.js, and
+          # GitHub rejects the push once the file passes 100 MB.
+          max-items-in-chart: 100
           # CI environments have high variance (2x+ for sub-microsecond ops)
           # See issue #224 for analysis
           alert-threshold: '150%'  # 50% tolerance for CI variability
