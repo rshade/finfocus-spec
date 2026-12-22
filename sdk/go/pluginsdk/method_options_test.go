@@ -106,6 +106,11 @@ func capabilityProviders() []providerRow {
 		},
 		{pbc.PluginCapability_PLUGIN_CAPABILITY_INVOICE_DATA, reflect.TypeFor[pluginsdk.InvoiceDatasetProvider](),
 			[]string{"GetBillingPeriods", "GetInvoiceDetails"}},
+		{
+			pbc.PluginCapability_PLUGIN_CAPABILITY_SKU_PRICES,
+			reflect.TypeFor[pluginsdk.SkuPriceProvider](),
+			[]string{"GetSkuPrices"},
+		},
 		{pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_SCORING,
 			reflect.TypeFor[pluginsdk.RecommendationScorerProvider](), []string{"ScoreRecommendations"}},
 		{

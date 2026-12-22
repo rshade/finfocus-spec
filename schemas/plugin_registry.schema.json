@@ -131,7 +131,8 @@
             "policy_source",
             "recommendation_history",
             "cost_event_source",
-            "ownership_source"
+            "ownership_source",
+            "sku_prices"
             ]
           },
           "uniqueItems": true

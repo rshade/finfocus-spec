@@ -27,6 +27,10 @@ import {
   GetInvoiceDetailsRequest,
   GetInvoiceDetailsRequestSchema,
   GetInvoiceDetailsResponse,
+  SkuPrice,
+  GetSkuPricesRequest,
+  GetSkuPricesRequestSchema,
+  GetSkuPricesResponse,
 } from "../generated/finfocus/v1/supplemental_pb.js";
 import { ClientConfig } from "./auxiliary.js";
 import { followPages } from "./pagination.js";
@@ -35,7 +39,7 @@ import { followPages } from "./pagination.js";
  * Client for plugins that serve SupplementalDatasetService (FOCUS
  * supplemental datasets). Check PluginCapability.CONTRACT_COMMITMENTS before
  * getContractCommitments, and PluginCapability.INVOICE_DATA before
- * getBillingPeriods and getInvoiceDetails.
+ * getBillingPeriods and getInvoiceDetails. Check SKU_PRICES before getSkuPrices.
  *
  * Errors propagate as ConnectError with the code the plugin returned (for
  * example Code.InvalidArgument). Requests are not validated client-side.
@@ -104,5 +108,21 @@ export class SupplementalDatasetClient {
   ): AsyncGenerator<InvoiceDetail, void, unknown> {
     const next = clone(GetInvoiceDetailsRequestSchema, request);
     yield* followPages(next, () => this.getInvoiceDetails(next), (page) => page.invoiceDetails);
+  }
+  /** Returns one page of FOCUS SKU Price records. */
+  async getSkuPrices(request: GetSkuPricesRequest): Promise<GetSkuPricesResponse> {
+    return this.client.getSkuPrices(request);
+  }
+
+  /**
+   * Yields every SKU price across all pages. The request is cloned, not
+   * modified. A missing or zero pageSize becomes 50; a negative pageSize is
+   * sent unchanged. A repeated page token stops the walk.
+   */
+  async *skuPrices(
+    request: GetSkuPricesRequest,
+  ): AsyncGenerator<SkuPrice, void, unknown> {
+    const next = clone(GetSkuPricesRequestSchema, request);
+    yield* followPages(next, () => this.getSkuPrices(next), (page) => page.skuPrices);
   }
 }

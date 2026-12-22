@@ -106,6 +106,17 @@ func (c *SupplementalDatasetClient) GetInvoiceDetails(
 	return finishCall(ctx, "GetInvoiceDetails", resp, err)
 }
 
+// GetSkuPrices returns one page of FOCUS SKU price records.
+func (c *SupplementalDatasetClient) GetSkuPrices(
+	ctx context.Context, req *pbc.GetSkuPricesRequest,
+) (*pbc.GetSkuPricesResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.GetSkuPrices(clientCallContext(ctx), req)
+	return finishCall(ctx, "GetSkuPrices", resp, err)
+}
+
 // RecommendationScorerClient calls RecommendationScorerService on the parent Client's transport.
 type RecommendationScorerClient struct {
 	inner pbcconnect.RecommendationScorerServiceClient

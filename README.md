@@ -104,6 +104,7 @@ finfocus-spec/
   with CVSS v3 band counts
 - **[Policy Source](docs/policy-source.md)**: PolicySourceService (EvaluatePolicies), where a plugin
   reports which of its own rules each resource passes or fails
+- **[SKU prices](docs/sku-prices.md)** describes price list partitions and exact decimal values.
 - **[Ownership source](docs/ownership-source.md)** resolves catalog lineage and virtual tags.
 - **[Cost Event Source](docs/cost-event-source.md)**: CostEventSourceService (ListCostEvents), a stateless,
   cursor-polled feed of normalized budget, spike, anomaly, and commitment-expiry events

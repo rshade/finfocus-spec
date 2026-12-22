@@ -265,6 +265,11 @@ class _Client(Generic[_Channel]):
         supplemental_pb2.GetBillingPeriodsRequest,
         supplemental_pb2.GetBillingPeriodsResponse,
     )
+    get_sku_prices = _rpc(
+        "GetSkuPrices",
+        supplemental_pb2.GetSkuPricesRequest,
+        supplemental_pb2.GetSkuPricesResponse,
+    )
     get_invoice_details = _rpc(
         "GetInvoiceDetails",
         supplemental_pb2.GetInvoiceDetailsRequest,

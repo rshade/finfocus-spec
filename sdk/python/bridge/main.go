@@ -233,6 +233,10 @@ func (c command) validate(msg proto.Message, rules checks) error {
 	if check := rules[msg.ProtoReflect().Descriptor().FullName()]; check != nil {
 		return check(msg)
 	}
+	return c.validateWithContext(msg)
+}
+
+func (c command) validateWithContext(msg proto.Message) error {
 	switch m := msg.(type) {
 	case *pbc.GetPluginInfoResponse:
 		info := pluginsdk.PluginInfo{Name: m.GetName(), Version: m.GetVersion(), SpecVersion: m.GetSpecVersion(),
@@ -255,6 +259,8 @@ func (c command) validate(msg proto.Message, rules checks) error {
 			m,
 			pluginsdk.ValidateGetContractCommitmentsResponse,
 		)
+	case *pbc.GetSkuPricesResponse:
+		return withRequest(c, new(pbc.GetSkuPricesRequest), m, pluginsdk.ValidateGetSkuPricesResponse)
 	case *pbc.GetInvoiceDetailsResponse:
 		return withRequest(c, new(pbc.GetInvoiceDetailsRequest), m, pluginsdk.ValidateGetInvoiceDetailsResponse)
 	case *pbc.GetLicenseEntitlementsResponse:
@@ -330,6 +336,8 @@ func newChecks() checks {
 	register(table, pluginsdk.ValidateGetCarbonEmissionsResponse)
 	register(table, pluginsdk.ValidateGetContractCommitmentsRequest)
 	register(table, pluginsdk.ValidateGetInvoiceDetailsRequest)
+	register(table, pluginsdk.ValidateGetSkuPricesRequest)
+	register(table, pluginsdk.ValidateSkuPrice)
 	register(table, pluginsdk.ValidateGetLicenseEntitlementsRequest)
 	register(table, pt.ValidateGetPricingSpecRequest)
 	register(table, pt.ValidatePricingSpecResponse)

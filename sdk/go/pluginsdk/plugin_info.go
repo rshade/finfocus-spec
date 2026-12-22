@@ -289,7 +289,7 @@ const (
 	// MaxConfiguredCapabilities is the maximum number of capabilities allowed
 	// in PluginInfo.Capabilities. This limit prevents DoS attacks where malicious
 	// plugins configure excessive capabilities to exhaust memory. The limit is
-	// generous (64) compared to currently defined capabilities (27) to allow for
+	// generous (64) compared to currently defined capabilities (28) to allow for
 	// future growth while still providing protection.
 	MaxConfiguredCapabilities = 64
 
@@ -299,7 +299,7 @@ const (
 
 	// maxValidCapability is the maximum valid PluginCapability enum value.
 	// This should be updated when new capabilities are added to the proto definition.
-	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_OWNERSHIP_SOURCE // 27
+	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_SKU_PRICES // 28
 )
 
 // IsValidCapability reports whether a PluginCapability value is within the
@@ -369,6 +369,9 @@ func inferCapabilities(plugin Plugin) []pbc.PluginCapability {
 	}
 	if _, ok := plugin.(InvoiceDatasetProvider); ok {
 		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_INVOICE_DATA)
+	}
+	if _, ok := plugin.(SkuPriceProvider); ok {
+		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_SKU_PRICES)
 	}
 	if _, ok := plugin.(RecommendationScorerProvider); ok {
 		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_RECOMMENDATION_SCORING)

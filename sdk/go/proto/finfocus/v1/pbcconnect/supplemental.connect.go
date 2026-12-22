@@ -47,6 +47,9 @@ const (
 	// SupplementalDatasetServiceGetInvoiceDetailsProcedure is the procedure name of the
 	// SupplementalDatasetService's GetInvoiceDetails RPC.
 	SupplementalDatasetServiceGetInvoiceDetailsProcedure = "/finfocus.v1.SupplementalDatasetService/GetInvoiceDetails"
+	// SupplementalDatasetServiceGetSkuPricesProcedure is the procedure name of the
+	// SupplementalDatasetService's GetSkuPrices RPC.
+	SupplementalDatasetServiceGetSkuPricesProcedure = "/finfocus.v1.SupplementalDatasetService/GetSkuPrices"
 )
 
 var (
@@ -74,6 +77,14 @@ var (
 			IdempotencyLevel: connect.IdempotencyIdempotent,
 		}
 	})
+	supplementalDatasetServiceGetSkuPricesSpec = sync.OnceValue(func() connect.Spec {
+		return connect.Spec{
+			StreamType:       connect.StreamTypeUnary,
+			Schema:           v1.File_finfocus_v1_supplemental_proto.Services().ByName("SupplementalDatasetService").Methods().ByName("GetSkuPrices"),
+			Procedure:        SupplementalDatasetServiceGetSkuPricesProcedure,
+			IdempotencyLevel: connect.IdempotencyIdempotent,
+		}
+	})
 )
 
 // SupplementalDatasetServiceClient is a client for the finfocus.v1.SupplementalDatasetService
@@ -88,6 +99,8 @@ type SupplementalDatasetServiceClient interface {
 	// GetInvoiceDetails returns a page of FOCUS Invoice Detail records whose
 	// billing period overlaps the requested window.
 	GetInvoiceDetails(context.Context, *v1.GetInvoiceDetailsRequest) (*v1.GetInvoiceDetailsResponse, error)
+	// GetSkuPrices returns a stable page of published prices, without calculation.
+	GetSkuPrices(context.Context, *v1.GetSkuPricesRequest) (*v1.GetSkuPricesResponse, error)
 }
 
 // NewSupplementalDatasetServiceClient constructs a client for the
@@ -109,6 +122,8 @@ type SupplementalDatasetServiceHandler interface {
 	// GetInvoiceDetails returns a page of FOCUS Invoice Detail records whose
 	// billing period overlaps the requested window.
 	GetInvoiceDetails(context.Context, *v1.GetInvoiceDetailsRequest) (*v1.GetInvoiceDetailsResponse, error)
+	// GetSkuPrices returns a stable page of published prices, without calculation.
+	GetSkuPrices(context.Context, *v1.GetSkuPricesRequest) (*v1.GetSkuPricesResponse, error)
 }
 
 // RegisterSupplementalDatasetServiceHandler registers svc as the
@@ -119,6 +134,7 @@ func RegisterSupplementalDatasetServiceHandler(server *connect.Server, svc Suppl
 		connect.Method{Spec: supplementalDatasetServiceGetContractCommitmentsSpec(), Handler: adapter.getContractCommitments},
 		connect.Method{Spec: supplementalDatasetServiceGetBillingPeriodsSpec(), Handler: adapter.getBillingPeriods},
 		connect.Method{Spec: supplementalDatasetServiceGetInvoiceDetailsSpec(), Handler: adapter.getInvoiceDetails},
+		connect.Method{Spec: supplementalDatasetServiceGetSkuPricesSpec(), Handler: adapter.getSkuPrices},
 	)
 }
 
@@ -135,6 +151,10 @@ func (UnimplementedSupplementalDatasetServiceHandler) GetBillingPeriods(context.
 
 func (UnimplementedSupplementalDatasetServiceHandler) GetInvoiceDetails(context.Context, *v1.GetInvoiceDetailsRequest) (*v1.GetInvoiceDetailsResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.SupplementalDatasetService.GetInvoiceDetails is not implemented")
+}
+
+func (UnimplementedSupplementalDatasetServiceHandler) GetSkuPrices(context.Context, *v1.GetSkuPricesRequest) (*v1.GetSkuPricesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, "finfocus.v1.SupplementalDatasetService.GetSkuPrices is not implemented")
 }
 
 type supplementalDatasetServiceClient struct {
@@ -160,6 +180,14 @@ func (c *supplementalDatasetServiceClient) GetBillingPeriods(ctx context.Context
 func (c *supplementalDatasetServiceClient) GetInvoiceDetails(ctx context.Context, req *v1.GetInvoiceDetailsRequest) (*v1.GetInvoiceDetailsResponse, error) {
 	var res v1.GetInvoiceDetailsResponse
 	if err := c.client.CallUnary(ctx, supplementalDatasetServiceGetInvoiceDetailsSpec(), req, &res); err != nil {
+		return nil, err
+	}
+	return &res, nil
+}
+
+func (c *supplementalDatasetServiceClient) GetSkuPrices(ctx context.Context, req *v1.GetSkuPricesRequest) (*v1.GetSkuPricesResponse, error) {
+	var res v1.GetSkuPricesResponse
+	if err := c.client.CallUnary(ctx, supplementalDatasetServiceGetSkuPricesSpec(), req, &res); err != nil {
 		return nil, err
 	}
 	return &res, nil
@@ -199,6 +227,18 @@ func (h supplementalDatasetServiceHandler) getInvoiceDetails(ctx context.Context
 		return err
 	}
 	res, err := h.svc.GetInvoiceDetails(ctx, &req)
+	if err != nil {
+		return err
+	}
+	return stream.Send(res)
+}
+
+func (h supplementalDatasetServiceHandler) getSkuPrices(ctx context.Context, _ connect.Spec, stream connect.ServerStream) error {
+	var req v1.GetSkuPricesRequest
+	if err := stream.Receive(&req); err != nil {
+		return err
+	}
+	res, err := h.svc.GetSkuPrices(ctx, &req)
 	if err != nil {
 		return err
 	}
