@@ -289,3 +289,16 @@ def test_unit_metric_validation():
         validate(request("GetUnitMetrics", start={"seconds": 1767225600}, end={"seconds": 1767225600}))
     with pytest.raises(ValidationError):
         validate(response("GetUnitMetrics", rows=[{"metric": "requests", "amount": -1, "unit": "requests"}]))
+
+
+def test_scoped_cost_echo():
+    from finfocus.plugin.validation import validate
+
+    fields = dict(scope={"provider": "custom", "workspace_id": "demo"}, start={}, end={"seconds": 10})
+    query = request("GetScopedCost", **fields)
+    validate(query)
+    reply = response("GetScopedCost", **fields)
+    validate(reply, request=query)
+    reply.scope.workspace_id = "other"
+    with pytest.raises(ValidationError):
+        validate(reply, request=query)

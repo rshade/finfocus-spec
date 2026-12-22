@@ -153,6 +153,7 @@ def test_capabilities_come_from_method_options():
         "EvaluatePolicies": enums.PLUGIN_CAPABILITY_POLICY_SOURCE,
         "ResolveOwnership": enums.PLUGIN_CAPABILITY_OWNERSHIP_SOURCE,
         "GetUnitMetrics": enums.PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE,
+        "GetScopedCost": enums.PLUGIN_CAPABILITY_SCOPED_COST_SOURCE,
         "ListCostEvents": enums.PLUGIN_CAPABILITY_COST_EVENT_SOURCE,
     }
 

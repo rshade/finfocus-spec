@@ -46,7 +46,8 @@ npm --prefix sdk/typescript run build && npm --prefix sdk/typescript test
   `UsageSourceService` (usage.proto), `AllocatorService` (allocation.proto), `SupplementalDatasetService`
   (supplemental.proto), `RecommendationScorerService` (scoring.proto), `PolicySourceService`
   (policy_source.proto), `CostEventSourceService` (cost_event.proto),
-  `OwnershipSourceService` (ownership.proto), `UnitMetricSourceService` (unit_metric.proto), and the ITAM sources
+  `OwnershipSourceService` (ownership.proto), `UnitMetricSourceService` (unit_metric.proto),
+  `ScopedCostSourceService` (scoped_cost.proto), and the ITAM sources
   (`SupportLifecycleSourceService`, `VulnerabilitySourceService`, `LicenseEntitlementSourceService`)
 - Also: `PluginRegistryService` (registry.proto), `ObservabilityService`, `CostParseService`; FOCUS
   record messages live in `focus.proto`

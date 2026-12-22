@@ -246,6 +246,8 @@ func (c command) validateWithContext(msg proto.Message) error {
 		return info.Validate()
 	case *pbc.AllocateResponse:
 		return withRequest(c, new(pbc.AllocateRequest), m, pluginsdk.ValidateAllocateResponse)
+	case *pbc.GetScopedCostResponse:
+		return withRequest(c, new(pbc.GetScopedCostRequest), m, pluginsdk.ValidateGetScopedCostResponse)
 	case *pbc.ResolveOwnershipResponse:
 		return withRequest(c, new(pbc.ResolveOwnershipRequest), m, pluginsdk.ValidateResolveOwnershipResponse)
 	case *pbc.EvaluatePoliciesResponse:
@@ -372,4 +374,6 @@ func registerSourceChecks(table checks) {
 	register(table, pluginsdk.ValidateGetUnitMetricsRequest)
 	register(table, pluginsdk.ValidateGetUnitMetricsResponse)
 	register(table, pluginsdk.ValidateUnitMetricRow)
+	register(table, pluginsdk.ValidateGetScopedCostRequest)
+	register(table, pluginsdk.ValidateScopedCostRow)
 }

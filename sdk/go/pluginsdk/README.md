@@ -4680,3 +4680,7 @@ Implement [SkuPriceProvider](../../../docs/sku-prices.md) and page filtered reco
 
 Implement [UnitMetricSourceProvider](../../../docs/unit-metric-source.md) to supply raw counts.
 Use `client.UnitMetricSource().GetUnitMetrics(ctx, req)` for a half-open window.
+
+## Scoped costs
+
+Implement [ScopedCostSourceProvider](../../../docs/scoped-cost.md) to report costs without resource identifiers.

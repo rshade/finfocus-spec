@@ -1601,6 +1601,7 @@ type optionalServices struct {
 	policies    PolicySourceProvider
 	ownership   OwnershipSourceProvider
 	unitMetrics UnitMetricSourceProvider
+	scopedCost  ScopedCostSourceProvider
 	costEvents  CostEventSourceProvider
 }
 
@@ -1619,6 +1620,7 @@ func newOptionalServices(plugin Plugin) optionalServices {
 	services.policies, _ = plugin.(PolicySourceProvider)
 	services.ownership, _ = plugin.(OwnershipSourceProvider)
 	services.unitMetrics, _ = plugin.(UnitMetricSourceProvider)
+	services.scopedCost, _ = plugin.(ScopedCostSourceProvider)
 	services.costEvents, _ = plugin.(CostEventSourceProvider)
 	return services
 }
@@ -1681,6 +1683,12 @@ func (s optionalServices) registerConnect(server *connect.Server) {
 			&unitMetricSourceConnectHandler{provider: s.unitMetrics},
 		)
 	}
+	if s.scopedCost != nil {
+		pbcconnect.RegisterScopedCostSourceServiceHandler(
+			server,
+			&scopedCostSourceConnectHandler{provider: s.scopedCost},
+		)
+	}
 	if s.costEvents != nil {
 		pbcconnect.RegisterCostEventSourceServiceHandler(
 			server,
@@ -1725,6 +1733,9 @@ func (s optionalServices) healthServiceNames() []string {
 	}
 	if s.unitMetrics != nil {
 		names = append(names, pbcconnect.UnitMetricSourceServiceName)
+	}
+	if s.scopedCost != nil {
+		names = append(names, pbcconnect.ScopedCostSourceServiceName)
 	}
 	if s.costEvents != nil {
 		names = append(names, pbcconnect.CostEventSourceServiceName)
@@ -1799,6 +1810,12 @@ func serveGRPC(
 		pbc.RegisterUnitMetricSourceServiceServer(
 			grpcServer,
 			&unitMetricSourceGRPCServer{provider: services.unitMetrics},
+		)
+	}
+	if services.scopedCost != nil {
+		pbc.RegisterScopedCostSourceServiceServer(
+			grpcServer,
+			&scopedCostSourceGRPCServer{provider: services.scopedCost},
 		)
 	}
 	if services.costEvents != nil {

@@ -279,8 +279,8 @@ const (
 	// SupportLifecycleSourceProvider, LicenseEntitlementProvider,
 	// VulnerabilitySourceProvider, SkuPriceProvider,
 	// PolicySourceProvider, OwnershipSourceProvider, UnitMetricSourceProvider,
-	// CostEventSourceProvider, RecommendationHistorySupport.
-	optionalCapabilities = 21
+	// ScopedCostSourceProvider, CostEventSourceProvider, RecommendationHistorySupport.
+	optionalCapabilities = 22
 
 	// maxCapabilities is the total maximum number of capabilities a plugin
 	// can have. Used for pre-allocation to minimize allocations during
@@ -290,7 +290,7 @@ const (
 	// MaxConfiguredCapabilities is the maximum number of capabilities allowed
 	// in PluginInfo.Capabilities. This limit prevents DoS attacks where malicious
 	// plugins configure excessive capabilities to exhaust memory. The limit is
-	// generous (64) compared to currently defined capabilities (29) to allow for
+	// generous (64) compared to currently defined capabilities (30) to allow for
 	// future growth while still providing protection.
 	MaxConfiguredCapabilities = 64
 
@@ -300,7 +300,7 @@ const (
 
 	// maxValidCapability is the maximum valid PluginCapability enum value.
 	// This should be updated when new capabilities are added to the proto definition.
-	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE // 29
+	maxValidCapability = pbc.PluginCapability_PLUGIN_CAPABILITY_SCOPED_COST_SOURCE // 30
 )
 
 // IsValidCapability reports whether a PluginCapability value is within the
@@ -406,6 +406,9 @@ func appendSourceCapabilities(plugin Plugin, capabilities []pbc.PluginCapability
 	}
 	if _, ok := plugin.(UnitMetricSourceProvider); ok {
 		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE)
+	}
+	if _, ok := plugin.(ScopedCostSourceProvider); ok {
+		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_SCOPED_COST_SOURCE)
 	}
 	if _, ok := plugin.(CostEventSourceProvider); ok {
 		capabilities = append(capabilities, pbc.PluginCapability_PLUGIN_CAPABILITY_COST_EVENT_SOURCE)

@@ -26,6 +26,7 @@ from finfocus.v1 import (
     supplemental_pb2,
     support_lifecycle_pb2,
     unit_metric_pb2,
+    scoped_cost_pb2,
     usage_pb2,
     vulnerability_pb2,
 )
@@ -220,6 +221,11 @@ class _Client(Generic[_Channel]):
         "GetUnitMetrics",
         unit_metric_pb2.GetUnitMetricsRequest,
         unit_metric_pb2.GetUnitMetricsResponse,
+    )
+    get_scoped_cost = _rpc(
+        "GetScopedCost",
+        scoped_cost_pb2.GetScopedCostRequest,
+        scoped_cost_pb2.GetScopedCostResponse,
     )
     evaluate_policies = _rpc(
         "EvaluatePolicies",
