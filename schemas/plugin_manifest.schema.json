@@ -178,7 +178,8 @@
             "vulnerability_source",
             "policy_source",
             "recommendation_history",
-            "cost_event_source"
+            "cost_event_source",
+            "ownership_source"
             ]
           },
           "uniqueItems": true,

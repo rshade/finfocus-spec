@@ -25,6 +25,7 @@ import {
   ObservabilityService,
   PluginRegistryService,
   PolicySourceService,
+  OwnershipSourceService,
   RecommendationScorerService,
   SupplementalDatasetService,
   SupportLifecycleSourceService,
@@ -39,6 +40,7 @@ import {
   type LicenseEntitlementSourceClient,
   type ObservabilityClient,
   type PolicySourceClient,
+  type OwnershipSourceClient,
   type RecommendationScorerClient,
   type RegistryClient,
   type SupplementalDatasetClient,
@@ -67,6 +69,7 @@ export interface RESTGatewayConfig {
   vulnerabilitySourceClient?: VulnerabilitySourceClient;
   licenseEntitlementSourceClient?: LicenseEntitlementSourceClient;
   policySourceClient?: PolicySourceClient;
+  ownershipSourceClient?: OwnershipSourceClient;
   costEventSourceClient?: CostEventSourceClient;
   /**
    * When true, a POST copies a valid trace id and credential set into the call context
@@ -141,6 +144,7 @@ function serviceEntries(config: RESTGatewayConfig): ReadonlyMap<string, ServiceE
       client: config.licenseEntitlementSourceClient,
     }],
     ["PolicySourceService", { service: PolicySourceService, client: config.policySourceClient }],
+    ["OwnershipSourceService", { service: OwnershipSourceService, client: config.ownershipSourceClient }],
     ["CostEventSourceService", { service: CostEventSourceService, client: config.costEventSourceClient }],
   ]);
 }

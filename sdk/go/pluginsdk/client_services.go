@@ -230,6 +230,27 @@ func (c *PolicySourceClient) EvaluatePolicies(
 	return finishCall(ctx, "EvaluatePolicies", resp, err)
 }
 
+// OwnershipSourceClient calls OwnershipSourceService on the parent Client's transport.
+type OwnershipSourceClient struct {
+	inner pbcconnect.OwnershipSourceServiceClient
+}
+
+// OwnershipSource returns the ownership client that shares this client's transport.
+func (c *Client) OwnershipSource() *OwnershipSourceClient {
+	return &OwnershipSourceClient{inner: pbcconnect.NewOwnershipSourceServiceClient(c.rpc)}
+}
+
+// ResolveOwnership returns ownership records for one batch of resources.
+func (c *OwnershipSourceClient) ResolveOwnership(
+	ctx context.Context, req *pbc.ResolveOwnershipRequest,
+) (*pbc.ResolveOwnershipResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.ResolveOwnership(clientCallContext(ctx), req)
+	return finishCall(ctx, "ResolveOwnership", resp, err)
+}
+
 // CostEventSourceClient calls CostEventSourceService on the parent Client's transport.
 type CostEventSourceClient struct {
 	inner pbcconnect.CostEventSourceServiceClient

@@ -59,7 +59,7 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Layout
 
-- `proto/finfocus/v1/` - 13 services with 38 RPCs, including 15 on `CostSourceService` in `costsource.proto`
+- `proto/finfocus/v1/` - 14 services with 39 RPCs, including 15 on `CostSourceService` in `costsource.proto`
 - `sdk/go/proto/finfocus/v1/` - generated Go code, package `pbc` (never edit)
 - `sdk/go/pluginsdk` (Serve, builders, validators, client), `sdk/go/testing` (conformance, harnesses,
   mocks, shared rules; cannot import `pluginsdk`), `pricing`, `ratecard`, `registry`, `currency`, `jsonld`, `internal`
@@ -99,6 +99,9 @@ tools to create a robust ecosystem of cost-estimation plugins.
 - Stateless contracts and SDK helpers; the only file I/O is the optional log file and plugin manifests
 
 ## Recent Changes
+
+- 765-ownership-source adds OwnershipSourceService (capability 27) and AllocationRow.lineage (10).
+  See docs/ownership-source.md for catalog lookups and partial chains.
 
 - 801-batch-actual-descriptor: the BatchCost fallback passes each item's descriptor, including
   attributes, to GetActualCost. Go copies it in `descriptorClone` (attributes only when set, as with

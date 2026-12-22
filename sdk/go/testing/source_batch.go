@@ -26,13 +26,19 @@ const (
 	LifecycleSourceErrorDomain = "finfocus.v1.SupportLifecycleSourceService"
 	// VulnerabilitySourceErrorDomain is the ErrorInfo domain of vulnerability source errors.
 	VulnerabilitySourceErrorDomain = "finfocus.v1.VulnerabilitySourceService"
+	// OwnershipSourceErrorDomain identifies ownership batch errors.
+	OwnershipSourceErrorDomain = "finfocus.v1.OwnershipSourceService"
 	// PolicySourceErrorDomain is the ErrorInfo domain of policy source errors.
 	PolicySourceErrorDomain = "finfocus.v1.PolicySourceService"
 )
 
 func isBatchErrorDomain(domain string) bool {
 	switch domain {
-	case ScorerErrorDomain, LifecycleSourceErrorDomain, VulnerabilitySourceErrorDomain, PolicySourceErrorDomain:
+	case OwnershipSourceErrorDomain,
+		ScorerErrorDomain,
+		LifecycleSourceErrorDomain,
+		VulnerabilitySourceErrorDomain,
+		PolicySourceErrorDomain:
 		return true
 	}
 	return false

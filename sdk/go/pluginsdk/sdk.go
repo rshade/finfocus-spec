@@ -1598,6 +1598,7 @@ type optionalServices struct {
 	licenses    LicenseEntitlementProvider
 	vulns       VulnerabilitySourceProvider
 	policies    PolicySourceProvider
+	ownership   OwnershipSourceProvider
 	costEvents  CostEventSourceProvider
 }
 
@@ -1613,6 +1614,7 @@ func newOptionalServices(plugin Plugin) optionalServices {
 	services.licenses, _ = plugin.(LicenseEntitlementProvider)
 	services.vulns, _ = plugin.(VulnerabilitySourceProvider)
 	services.policies, _ = plugin.(PolicySourceProvider)
+	services.ownership, _ = plugin.(OwnershipSourceProvider)
 	services.costEvents, _ = plugin.(CostEventSourceProvider)
 	return services
 }
@@ -1666,6 +1668,9 @@ func (s optionalServices) registerConnect(server *connect.Server) {
 	if s.policies != nil {
 		pbcconnect.RegisterPolicySourceServiceHandler(server, &policySourceConnectHandler{provider: s.policies})
 	}
+	if s.ownership != nil {
+		pbcconnect.RegisterOwnershipSourceServiceHandler(server, &ownershipSourceConnectHandler{provider: s.ownership})
+	}
 	if s.costEvents != nil {
 		pbcconnect.RegisterCostEventSourceServiceHandler(
 			server,
@@ -1704,6 +1709,9 @@ func (s optionalServices) healthServiceNames() []string {
 	}
 	if s.policies != nil {
 		names = append(names, pbcconnect.PolicySourceServiceName)
+	}
+	if s.ownership != nil {
+		names = append(names, pbcconnect.OwnershipSourceServiceName)
 	}
 	if s.costEvents != nil {
 		names = append(names, pbcconnect.CostEventSourceServiceName)
@@ -1770,6 +1778,9 @@ func serveGRPC(
 	}
 	if services.policies != nil {
 		pbc.RegisterPolicySourceServiceServer(grpcServer, &policySourceGRPCServer{provider: services.policies})
+	}
+	if services.ownership != nil {
+		pbc.RegisterOwnershipSourceServiceServer(grpcServer, &ownershipSourceGRPCServer{provider: services.ownership})
 	}
 	if services.costEvents != nil {
 		pbc.RegisterCostEventSourceServiceServer(

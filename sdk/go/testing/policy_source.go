@@ -49,14 +49,14 @@ func ValidateEvaluatePoliciesRequest(req *pbc.EvaluatePoliciesRequest) error {
 		return err
 	}
 	for i, resource := range resources {
-		if problem := policyResourceProblem(resource); problem != "" {
+		if problem := sourceResourceProblem(resource); problem != "" {
 			return newInvalidArgument(ErrInvalidEvaluatePoliciesRequest, "resources[%d]: %s", i, problem)
 		}
 	}
 	return nil
 }
 
-func policyResourceProblem(resource *pbc.ResourceDescriptor) string {
+func sourceResourceProblem(resource *pbc.ResourceDescriptor) string {
 	if problem := descriptorlimits.Problem(resource); problem != "" {
 		return problem
 	}

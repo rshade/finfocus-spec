@@ -19,6 +19,8 @@ import (
 	"fmt"
 	"testing"
 
+	"google.golang.org/protobuf/types/known/structpb"
+
 	pbc "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1"
 )
 
@@ -133,4 +135,56 @@ func wantSourceBatchCap(err error) error {
 		return fmt.Errorf("a batch over the cap did not carry the %s reason: %w", BatchTooLargeReason, err)
 	}
 	return nil
+}
+
+func descriptorSourceScenarios(answers func(context.Context, []*pbc.ResourceDescriptor) error) []sourceScenario {
+	rejects := func(ctx context.Context, resources []*pbc.ResourceDescriptor, what string) error {
+		return wantInvalidArgument(answers(ctx, resources), what)
+	}
+	return []sourceScenario{
+		{name: "single_resource", run: func(ctx context.Context) error {
+			return answers(ctx, descriptorConformanceResources(1))
+		}},
+		{name: "full_batch", run: func(ctx context.Context) error {
+			return answers(ctx, descriptorConformanceResources(MaxSourceBatchSize))
+		}},
+		{name: "any_provider", run: func(ctx context.Context) error {
+			resources := descriptorConformanceResources(1)
+			resources[0].Provider = "conformance-provider"
+			return answers(ctx, resources)
+		}},
+		{name: "empty_batch", run: func(ctx context.Context) error {
+			return rejects(ctx, nil, "an empty batch")
+		}},
+		{name: "batch_cap", run: func(ctx context.Context) error {
+			return wantSourceBatchCap(answers(ctx, descriptorConformanceResources(MaxSourceBatchSize+1)))
+		}},
+		{name: "missing_provider", run: func(ctx context.Context) error {
+			resources := descriptorConformanceResources(1)
+			resources[0].Provider = ""
+			return rejects(ctx, resources, "a resource with no provider")
+		}},
+		{name: "missing_resource_type", run: func(ctx context.Context) error {
+			resources := descriptorConformanceResources(1)
+			resources[0].ResourceType = ""
+			return rejects(ctx, resources, "a resource with no type")
+		}},
+	}
+}
+
+// descriptorConformanceResources returns n resources that carry tags and attributes, the
+// inputs commonly read by descriptor sources.
+func descriptorConformanceResources(n int) []*pbc.ResourceDescriptor {
+	resources := make([]*pbc.ResourceDescriptor, n)
+	for i := range resources {
+		resources[i] = &pbc.ResourceDescriptor{
+			Provider:     sourceConformanceProvider,
+			ResourceType: "compute:instance",
+			Tags:         map[string]string{"owner": "conformance"},
+			Attributes: &structpb.Struct{Fields: map[string]*structpb.Value{
+				"size": structpb.NewStringValue("small"),
+			}},
+		}
+	}
+	return resources
 }
