@@ -266,3 +266,26 @@ def test_ownership_validation():
     validate(response("ResolveOwnership", results=[{}]), request=query)
     with pytest.raises(ValidationError):
         validate(response("ResolveOwnership"), request=query)
+
+
+def test_unit_metric_validation():
+    from finfocus.plugin.validation import validate
+
+    query = request(
+        "GetUnitMetrics",
+        start={"seconds": 1767225600},
+        end={"seconds": 1767229200},
+        selector={"service": "api"},
+        metrics=["requests"],
+    )
+    validate(query)
+    validate(
+        response(
+            "GetUnitMetrics",
+            rows=[{"subject": {"service": "api"}, "metric": "requests", "amount": 10, "unit": "requests"}],
+        )
+    )
+    with pytest.raises(ValidationError):
+        validate(request("GetUnitMetrics", start={"seconds": 1767225600}, end={"seconds": 1767225600}))
+    with pytest.raises(ValidationError):
+        validate(response("GetUnitMetrics", rows=[{"metric": "requests", "amount": -1, "unit": "requests"}]))

@@ -1600,6 +1600,7 @@ type optionalServices struct {
 	vulns       VulnerabilitySourceProvider
 	policies    PolicySourceProvider
 	ownership   OwnershipSourceProvider
+	unitMetrics UnitMetricSourceProvider
 	costEvents  CostEventSourceProvider
 }
 
@@ -1617,6 +1618,7 @@ func newOptionalServices(plugin Plugin) optionalServices {
 	services.vulns, _ = plugin.(VulnerabilitySourceProvider)
 	services.policies, _ = plugin.(PolicySourceProvider)
 	services.ownership, _ = plugin.(OwnershipSourceProvider)
+	services.unitMetrics, _ = plugin.(UnitMetricSourceProvider)
 	services.costEvents, _ = plugin.(CostEventSourceProvider)
 	return services
 }
@@ -1673,6 +1675,12 @@ func (s optionalServices) registerConnect(server *connect.Server) {
 	if s.ownership != nil {
 		pbcconnect.RegisterOwnershipSourceServiceHandler(server, &ownershipSourceConnectHandler{provider: s.ownership})
 	}
+	if s.unitMetrics != nil {
+		pbcconnect.RegisterUnitMetricSourceServiceHandler(
+			server,
+			&unitMetricSourceConnectHandler{provider: s.unitMetrics},
+		)
+	}
 	if s.costEvents != nil {
 		pbcconnect.RegisterCostEventSourceServiceHandler(
 			server,
@@ -1714,6 +1722,9 @@ func (s optionalServices) healthServiceNames() []string {
 	}
 	if s.ownership != nil {
 		names = append(names, pbcconnect.OwnershipSourceServiceName)
+	}
+	if s.unitMetrics != nil {
+		names = append(names, pbcconnect.UnitMetricSourceServiceName)
 	}
 	if s.costEvents != nil {
 		names = append(names, pbcconnect.CostEventSourceServiceName)
@@ -1783,6 +1794,12 @@ func serveGRPC(
 	}
 	if services.ownership != nil {
 		pbc.RegisterOwnershipSourceServiceServer(grpcServer, &ownershipSourceGRPCServer{provider: services.ownership})
+	}
+	if services.unitMetrics != nil {
+		pbc.RegisterUnitMetricSourceServiceServer(
+			grpcServer,
+			&unitMetricSourceGRPCServer{provider: services.unitMetrics},
+		)
 	}
 	if services.costEvents != nil {
 		pbc.RegisterCostEventSourceServiceServer(

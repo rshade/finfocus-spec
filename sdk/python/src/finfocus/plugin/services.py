@@ -19,6 +19,7 @@ _MODULES = (
     "scoring",
     "supplemental",
     "support_lifecycle",
+    "unit_metric",
     "usage",
     "vulnerability",
 )

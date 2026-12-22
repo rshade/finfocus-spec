@@ -17,6 +17,7 @@ export * from "./generated/finfocus/v1/license_entitlement_pb.js";
 export * from "./generated/finfocus/v1/vulnerability_pb.js";
 export * from "./generated/finfocus/v1/policy_source_pb.js";
 export * from "./generated/finfocus/v1/ownership_pb.js";
+export * from "./generated/finfocus/v1/unit_metric_pb.js";
 export * from "./generated/finfocus/v1/cost_event_pb.js";
 export * from "./generated/finfocus/v1/scoring_pb.js";
 export * from "./generated/finfocus/v1/parse_pb.js";
@@ -35,6 +36,7 @@ export { LicenseEntitlementSourceClient } from "./clients/license-entitlement-so
 export { VulnerabilitySourceClient } from "./clients/vulnerability-source.js";
 export { PolicySourceClient } from "./clients/policy-source.js";
 export { OwnershipSourceClient } from "./clients/ownership-source.js";
+export { UnitMetricSourceClient } from "./clients/unit-metric-source.js";
 export { CostEventSourceClient, compareCostEvents } from "./clients/cost-event-source.js";
 export {
   RecommendationScorerClient,

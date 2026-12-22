@@ -262,6 +262,27 @@ func (c *OwnershipSourceClient) ResolveOwnership(
 	return finishCall(ctx, "ResolveOwnership", resp, err)
 }
 
+// UnitMetricSourceClient calls UnitMetricSourceService on the parent Client's transport.
+type UnitMetricSourceClient struct {
+	inner pbcconnect.UnitMetricSourceServiceClient
+}
+
+// UnitMetricSource returns the unit metric client that shares this client's transport.
+func (c *Client) UnitMetricSource() *UnitMetricSourceClient {
+	return &UnitMetricSourceClient{inner: pbcconnect.NewUnitMetricSourceServiceClient(c.rpc)}
+}
+
+// GetUnitMetrics returns raw functional-unit counts for a half-open window.
+func (c *UnitMetricSourceClient) GetUnitMetrics(
+	ctx context.Context, req *pbc.GetUnitMetricsRequest,
+) (*pbc.GetUnitMetricsResponse, error) {
+	if req == nil {
+		return nil, errNilClientRequest
+	}
+	resp, err := c.inner.GetUnitMetrics(clientCallContext(ctx), req)
+	return finishCall(ctx, "GetUnitMetrics", resp, err)
+}
+
 // CostEventSourceClient calls CostEventSourceService on the parent Client's transport.
 type CostEventSourceClient struct {
 	inner pbcconnect.CostEventSourceServiceClient

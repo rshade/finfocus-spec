@@ -226,6 +226,8 @@ enum PluginCapability {
   PLUGIN_CAPABILITY_OWNERSHIP_SOURCE = 27;
   // Plugin serves SupplementalDatasetService.GetSkuPrices.
   PLUGIN_CAPABILITY_SKU_PRICES = 28;
+  // Plugin serves price-free UnitMetricSourceService.GetUnitMetrics.
+  PLUGIN_CAPABILITY_UNIT_METRIC_SOURCE = 29;
 }
 
 // SupportPhase is the vendor support phase of a product version.

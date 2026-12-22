@@ -2126,3 +2126,7 @@ Use `RunOwnershipSourceConformanceWithConn` for a [live catalog](../../../docs/o
 ## SKU prices
 
 Use [MockSkuPriceSource](../../../docs/sku-prices.md) with `RunSkuPriceConformance` to check price lists.
+
+## Functional-unit counts
+
+Run [RunUnitMetricSourceConformance](../../../docs/unit-metric-source.md) against a source or `MockUnitMetricSource`.
