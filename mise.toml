@@ -7,14 +7,14 @@
 [tools]
 
 # Must stay >= the `go` line in go.mod.
-go = "1.27.1"
+go = "1.27.5"
 
 # Must satisfy BOTH `engines.node` and `engines.npm` in package.json using the
 # npm it bundles (CI and publish-ts-client.yml never upgrade npm separately).
 # 24.21.0 bundles npm 11.19.0; renovate.json stops engines.npm drifting past it.
 node = "24.21.0"
 
-golangci-lint = "2.13.2"
+golangci-lint = "2.14.0"
 
 buf = "1.32.1"
 # Spec Kit CLI (local dev only; CI jobs pass explicit install_args to skip it).

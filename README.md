@@ -916,7 +916,7 @@ mise install
 # Verify versions
 mise ls        # Each tool should resolve to the mise.toml pin
 node --version # 24.21.0
-go version     # 1.27.1
+go version     # 1.27.5
 ```
 
 **Why mise?** `mise.toml` is the single source of truth for tool versions, and

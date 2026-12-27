@@ -27,6 +27,10 @@ npm --prefix sdk/typescript run build && npm --prefix sdk/typescript test
 
 - Tool versions are pinned in `mise.toml` (Go, Node, buf, golangci-lint). Node and npm must satisfy `engines` in
   `package.json`. yamllint is installed separately (`pip install yamllint`).
+- A Go bump in `go.mod`, even a patch, can break golangci-lint with `could not load export data`. Raise the
+  `golangci-lint` and `go` pins in `mise.toml` in the same PR. Renovate does not manage that file.
+- `make lint-go` can run a stray `golangci-lint` from the mise Go install's `bin/` instead of the pin. If local
+  findings differ from CI, compare `mise which golangci-lint` and its `version` with `mise.toml`.
 - `go test -run` passes when nothing matches. Look for "no tests to run" before trusting a filtered run.
 
 ## Before You Commit

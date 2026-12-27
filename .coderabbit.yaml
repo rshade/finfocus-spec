@@ -42,7 +42,7 @@ reviews:
   path_instructions:
     - path: "**/*.go"
       instructions: |
-        IMPORTANT: This project uses Go 1.27+ (go.mod specifies go 1.27.1).
+        IMPORTANT: This project uses Go 1.27+ (go.mod specifies go 1.27.3).
         Before reviewing, please consult the latest Go 1.27+ documentation and release notes for:
         - New language features, syntax, and standard library additions
         - Updated best practices and idiomatic patterns

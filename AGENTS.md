@@ -69,7 +69,7 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Code Style
 
-- **Go version**: 1.27.1 (per go.mod)
+- **Go version**: 1.27.3 (per go.mod)
 - **Formatting**: `goimports` + `golines` (120 char lines)
 - **Linting**: 120+ linters via golangci-lint (see `.golangci.yml`)
 - **Imports**: Standard library first, then third-party, then local
@@ -94,8 +94,9 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Active Technologies
 
-- Go 1.27.1 (go.mod; pinned with buf 1.32.1 and node in `mise.toml`), Protocol Buffers v3 via buf,
-  google.golang.org/protobuf, google.golang.org/grpc, connectrpc.com/connect/v2, zerolog, ax-go (plugin CLI)
+- Go 1.27.3 minimum (go.mod; toolchain pinned to 1.27.5 with buf 1.32.1 and node in `mise.toml`),
+  Protocol Buffers v3 via buf, google.golang.org/protobuf, google.golang.org/grpc,
+  connectrpc.com/connect/v2, zerolog, ax-go (plugin CLI)
 - TypeScript SDK (`sdk/typescript/`, npm workspaces): protobuf-es v2, connect-es, tsup, vitest
 - Stateless contracts and SDK helpers; the only file I/O is the optional log file and plugin manifests
 

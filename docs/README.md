@@ -207,6 +207,6 @@ When adding or updating documentation:
 ## Version Information
 
 - **Specification Version**: [Current release](../.release-please-manifest.json) (root entry)
-- **Go SDK**: go 1.27.1
+- **Go SDK**: go 1.27.3
 - **Node.js**: v24.21.0 (see mise.toml)
 - **FOCUS Version**: 1.5 (Cost & Usage)
