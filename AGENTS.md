@@ -101,6 +101,10 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 770-billed-coverage adds BilledCoverage to GetActualCostResponse (6) and ActualCostData (5), the page rule
+  ValidateBilledCoveragePages, the host helpers KeepableBilledDays and ShouldReplaceActualCost, and the Standard
+  check RPCCorrectness_GetActualCostBilledCoverage (issue 834).
+
 - 769-unit-economics adds reported UnitCost and SciMetric values to ScopedCostRow (issue 766).
 
 - 768-scoped-cost adds ScopedCostSourceService.GetScopedCost (capability 30) for scoped actuals and forecasts (issue 724).

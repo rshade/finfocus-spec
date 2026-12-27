@@ -129,6 +129,9 @@ else:
 
 Use `builders.request` and `builders.response` for any RPC, or construct generated messages
 directly. `Builder(MessageType, **fields).set(**updates).build()` validates the output.
+`validate_actual_response` also checks `billed_coverage` when it is set. For a paginated answer, pass
+every page, in order, to `validate_actual_pages`, which also checks each page's rows; the
+[plugin developer guide](../../PLUGIN_DEVELOPER_GUIDE.md) lists the rules.
 Use `validation.validate(response, request=req)` for rules that compare responses to their
 requests. The [validator registrations](bridge/main.go) define supported standalone checks.
 Unregistered types raise an explicit error. Use `build(checked=False)` to construct records

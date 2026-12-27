@@ -724,7 +724,8 @@ func testInvalidTimeRangeHandling(harness *TestHarness) TestResult {
 // RPCCorrectnessTests returns the RPC correctness conformance tests.
 func RPCCorrectnessTests() []ConformanceSuiteTest {
 	tests := append(coreRPCCorrectnessTests(), recommendationsSpotTest(), supportsCapabilityTest(),
-		supportedResourcesMatchSupportsTest(), actualCostProvenanceTest(), supportLifecycleTest())
+		supportedResourcesMatchSupportsTest(), actualCostProvenanceTest(), actualCostBilledCoverageTest(),
+		supportLifecycleTest())
 	return append(tests, costSourceGapTests()...)
 }
 
@@ -739,6 +740,21 @@ func actualCostProvenanceTest() ConformanceSuiteTest {
 		TestFunc: withCapability(
 			pbc.PluginCapability_PLUGIN_CAPABILITY_ACTUAL_COSTS,
 			createGetActualCostProvenanceRPCTest(),
+		),
+	}
+}
+
+// actualCostBilledCoverageTest returns the Standard check that a plugin's billed
+// coverage holds for its results. Plugins that set no coverage skip it.
+func actualCostBilledCoverageTest() ConformanceSuiteTest {
+	return ConformanceSuiteTest{
+		Name:        "RPCCorrectness_GetActualCostBilledCoverage",
+		Description: "Checks billed coverage against the joined pages of an answer that sets it",
+		Category:    CategoryRPCCorrectness,
+		MinLevel:    ConformanceLevelStandard,
+		TestFunc: withCapability(
+			pbc.PluginCapability_PLUGIN_CAPABILITY_ACTUAL_COSTS,
+			testGetActualCostBilledCoverage,
 		),
 	}
 }

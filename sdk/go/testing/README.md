@@ -635,6 +635,21 @@ plugin := plugintesting.NewMockPlugin()
 plugin.ActualCostProvenance = pbc.CostProvenance_COST_PROVENANCE_ESTIMATED
 ```
 
+### Billed Coverage Helpers
+
+`ValidateBilledCoverage(resp)` is the rule behind both actual-cost response validators, and
+`ValidateBilledCoveragePages(pages)` applies it to all pages of one answer. `KeepableBilledDays(pages)` returns
+the settled days with their billed results. Failures wrap `ErrInvalidBilledCoverage`, `ErrMissingBilledDay`,
+`ErrEstimatedSettledDay`, or `ErrBilledCoveragePages`. A response without coverage always passes.
+
+`MockPlugin.ActualCostBilledCoverage` makes the mock return one billed result per whole UTC day in the
+window, with matching coverage whose newest two days have not settled:
+
+```go
+plugin := plugintesting.NewMockPlugin()
+plugin.ActualCostBilledCoverage = true
+```
+
 ### Recommendation Scorer Testing
 
 Helpers for plugins that implement `RecommendationScorerService.ScoreRecommendations` (see
@@ -1080,6 +1095,9 @@ The conformance suite provides multi-level validation across four test categorie
   pages) carries a defined `provenance` (Standard; unmarked, billed, estimated, and mixed results pass, as
   do no data and a plugin that declares no capabilities and answers `Unimplemented`; an undefined value
   fails with `ErrInvalidCostProvenance`, naming the page, result, and value)
+- `RPCCorrectness_GetActualCostBilledCoverage` - When the plugin sets `billed_coverage`, the rules hold over
+  every page for the last 14 whole UTC days (Standard; skipped, as a pass whose details start with
+  `skipped:`, when no page sets coverage or the plugin does not answer the whole window)
 - `RPCCorrectness_GetProjectedCostWithAttributes` - GetProjectedCost accepts a descriptor carrying nested
   `attributes` (Basic; a plugin that ignores the field passes)
 - `RPCCorrectness_GetRecommendationsSpot` - Every recommendation it reads (up to 100 pages) pairs a non-zero

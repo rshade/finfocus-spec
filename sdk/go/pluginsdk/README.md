@@ -2443,6 +2443,63 @@ rank := map[pbc.CostProvenance]int{
 }[pluginsdk.ActualCostProvenance(result)]
 ```
 
+### Billed Coverage
+
+`GetActualCostResponse.billed_coverage` says which UTC days an answer's billing data covers and which have
+finished posting. Plugins set it with `WithBilledCoverage`; the
+[plugin developer guide](../../../PLUGIN_DEVELOPER_GUIDE.md) lists the rules. `ValidateActualCostResponse`
+checks one response, and `ValidateBilledCoveragePages(pages)` checks all pages of an answer together. Failures
+wrap `ErrInvalidBilledCoverage`, `ErrMissingBilledDay`, `ErrEstimatedSettledDay`, or
+`ErrBilledCoveragePages`.
+
+A host that keeps history needs two calls. Pass every page of one answer and no others: use a new slice for each
+resource and each refetch. A lost page before the last can go unnoticed when the plugin sets no `total_count`.
+`KeepableBilledDays(pages)` returns each settled day with its billed results, in date order. It returns no days when
+the plugin sets no coverage, and an error when the answer breaks a rule or has pages left to fetch. Results on a
+settled day that are not marked `BILLED` are left out. `ShouldReplaceActualCost(stored, incoming)` decides whether a
+new amount replaces a stored one: billed ranks above unspecified, which ranks above estimated, and an amount replaces
+one of the same or lower rank.
+
+`ActualCostIterator` yields results, not responses, so collect the pages in its fetch function:
+
+```go
+var pages []*pbc.GetActualCostResponse
+fetch := func(ctx context.Context, token string, size int32) (*pbc.GetActualCostResponse, error) {
+    page, err := client.GetActualCost(ctx, &pbc.GetActualCostRequest{
+        ResourceId: "custom-1", Start: start, End: end, PageToken: token, PageSize: size,
+    })
+    if err != nil {
+        return nil, err
+    }
+    next := page.GetNextPageToken()
+    for _, earlier := range pages {
+        if next != "" && earlier.GetNextPageToken() == next {
+            return nil, pluginsdk.ErrRepeatedPageToken
+        }
+    }
+    pages = append(pages, page)
+    return page, nil
+}
+iter := pluginsdk.NewActualCostIterator(ctx, fetch, 100)
+for iter.Next() {
+    show(iter.Record())
+}
+if err := iter.Err(); err != nil {
+    return err
+}
+
+days, err := pluginsdk.KeepableBilledDays(pages)
+if err != nil {
+    return err // the plugin broke its promise: keep nothing from this answer
+}
+for _, day := range days {
+    save(day.Day, day.Results)
+}
+```
+
+`BatchCost` returns the same value in `ActualCostData.billed_coverage`. Copy that message's four other
+fields and the coverage into a `GetActualCostResponse` to use it as the first page.
+
 ### Validation Helpers
 
 Validate responses before returning:
@@ -2466,7 +2523,8 @@ if err := pluginsdk.ValidateRecommendation(rec); err != nil {
 Available validation functions:
 
 - `ValidateActualCostResponse(resp)` - Validates results are non-nil with non-negative costs and a
-  defined `provenance`
+  defined `provenance`, and checks `billed_coverage` when it is set
+- `ValidateBilledCoveragePages(pages)` - Validates `billed_coverage` over every page of one answer
 - `ValidateRecommendation(rec)` - Validates recommendation has all required fields
 - `ValidateResourceRecommendationInfo(res)` - Validates resource info fields
 - `ValidateRecommendationImpact(impact)` - Validates impact with ISO 4217 currency and finite,

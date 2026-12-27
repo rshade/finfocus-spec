@@ -261,6 +261,10 @@ func NewActualCostResponse(opts ...ActualCostResponseOption) *pbc.GetActualCostR
 //   - All results have non-empty source identifiers
 //   - No nil results in the results slice
 //   - Every provenance is a defined CostProvenance value (wraps ErrInvalidCostProvenance)
+//   - When billed_coverage is set, it is well formed, every settled day has a BILLED
+//     result, and no settled day has an ESTIMATED one. A response with a next_page_token,
+//     or a total_count above its number of results, is one page, so its missing days are
+//     not reported. Check all pages together with ValidateBilledCoveragePages.
 //
 // Validation stops at the first error encountered. To find all validation errors
 // in a response, you would need to implement your own multi-error collection.
@@ -315,6 +319,9 @@ func ValidateActualCostResponse(resp *pbc.GetActualCostResponse) error {
 		}
 	}
 
+	if resp.GetBilledCoverage() != nil {
+		return plugintesting.ValidateBilledCoverage(resp)
+	}
 	return nil
 }
 
@@ -1202,6 +1209,9 @@ func DecodePageToken(token string) (int, error) {
 // Page size is clamped to [DefaultPageSize, MaxPageSize]. The total count is
 // automatically set to len(results). Page tokens are base64-encoded offsets
 // compatible with EncodePageToken/DecodePageToken.
+//
+// The tokens do not pin the data. When the answer sets billed_coverage, results must
+// come from one snapshot of the billing data for every page: see BilledCoverage.
 //
 // Example usage in a plugin's GetActualCost handler:
 //

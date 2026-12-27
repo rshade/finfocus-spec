@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 import re
 from collections import namedtuple
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
+from datetime import timedelta
 from typing import Any, TypeVar, overload
 
 import grpc
@@ -99,9 +100,134 @@ def validate_projected_request_lenient(req: pb.GetProjectedCostRequest) -> None:
 
 
 def validate_actual_response(resp: pb.GetActualCostResponse) -> None:
+    """Check one response, including its billed coverage.
+
+    A response with a next_page_token, or a total_count above its number of results, is one
+    page, so its missing settled days are not reported. The last page of an answer that sets
+    no total_count looks like a whole answer: check such pages with validate_actual_pages.
+    """
     _require(resp is not None, "response")
+    _actual_rows(resp)
+    if resp.HasField("billed_coverage"):
+        _coverage_fields(resp.billed_coverage)
+        billed = _settled_bills(resp.billed_coverage, resp)
+        if not resp.next_page_token and resp.total_count <= len(resp.results):
+            _every_settled_day(resp.billed_coverage, billed)
+
+
+def validate_actual_pages(pages: Sequence[pb.GetActualCostResponse]) -> None:
+    """Check every page of one answer, in order, and its billed coverage over all pages.
+
+    With coverage set, each page must carry the same value, only the last page may lack a
+    next_page_token, no token may repeat, a total_count that is set must equal the number of
+    joined results, and every settled day needs a billed result on some page. Pass every page:
+    a lost page before the last is found only when a settled day is left without a billed
+    result or total_count is set.
+    """
+    for i, page in enumerate(pages):
+        _actual_rows(page, f"pages[{i}].")
+    if not pages:
+        return
+    first = pages[0]
+    for i, page in enumerate(pages):
+        same = (
+            page.HasField("billed_coverage") == first.HasField("billed_coverage")
+            and page.billed_coverage == first.billed_coverage
+        )
+        _require(same, f"pages[{i}].billed_coverage", "differs from the first page")
+    if not first.HasField("billed_coverage"):
+        return
+    coverage = first.billed_coverage
+    _coverage_fields(coverage)
+    _whole_answer(pages)
+    billed = set()
+    for i, page in enumerate(pages):
+        billed |= _settled_bills(coverage, page, f"pages[{i}].")
+    _every_settled_day(coverage, billed)
+
+
+def _whole_answer(pages):
+    """Reject pages that show a lost page, a repeated page, or a second answer."""
+    last = len(pages) - 1
+    tokens = set()
+    for i, page in enumerate(pages):
+        token, field = page.next_page_token, f"pages[{i}].next_page_token"
+        _require(i < last or not token, field, "set on the last page, so the answer is incomplete")
+        _require(i == last or token, field, "missing on a page that is not the last")
+        _require(token not in tokens, field, "repeats the token of an earlier page")
+        tokens.add(token)
+    joined = sum(len(page.results) for page in pages)
+    for i, page in enumerate(pages):
+        _require(
+            page.total_count in (0, joined),
+            f"pages[{i}].total_count",
+            f"pages hold {joined} results but total_count is {page.total_count}",
+        )
+
+
+_DAY = 86400
+
+
+def _midnight(message, name, path):
+    _require(message.HasField(name), path)
+    seconds, nanos = _timestamp(getattr(message, name), path)
+    _require(nanos == 0 and seconds % _DAY == 0, path, "must be a UTC midnight")
+    return seconds
+
+
+def _coverage_fields(coverage):
+    start, end, settled = (
+        _midnight(coverage, name, "billed_coverage." + name)
+        for name in ("start", "end", "settled_before")
+    )
+    _require(start < end, "billed_coverage.end", "must be after start")
+    _require(start <= settled <= end, "billed_coverage.settled_before", "must be from start to end")
+    if coverage.HasField("source_retention"):
+        kept = coverage.source_retention
+        _require(
+            0 <= kept.seconds <= 315576000000
+            and 0 <= kept.nanos < 10**9
+            and (kept.seconds or kept.nanos),
+            "billed_coverage.source_retention",
+            "must be greater than zero",
+        )
+
+
+def _settled_bills(coverage, resp, prefix=""):
+    """Return the settled days, as Unix seconds, that have a billed result with a cost."""
+    billed = set()
     for i, row in enumerate(resp.results):
-        path = f"results[{i}]."
+        path = f"{prefix}results[{i}]"
+        if row.cost_not_reported or row.provenance == pb.COST_PROVENANCE_UNSPECIFIED:
+            continue
+        if row.provenance == pb.COST_PROVENANCE_BILLED:
+            seconds = _midnight(row, "timestamp", path + ".timestamp")
+            _require(
+                math.isfinite(row.cost) and row.cost >= 0,
+                path + ".cost",
+                "must be finite and not negative",
+            )
+        else:
+            _require(row.HasField("timestamp"), path + ".timestamp")
+            seconds, _ = _timestamp(row.timestamp, path + ".timestamp")
+        if coverage.start.seconds <= seconds < coverage.settled_before.seconds:
+            _require(
+                row.provenance == pb.COST_PROVENANCE_BILLED, path, "estimated on a settled day"
+            )
+            billed.add(seconds)
+    return billed
+
+
+def _every_settled_day(coverage, billed):
+    for day in range(coverage.start.seconds, coverage.settled_before.seconds, _DAY):
+        if day not in billed:
+            date = coverage.start.ToDatetime() + timedelta(seconds=day - coverage.start.seconds)
+            raise ValidationError("billed_coverage", f"no billed result for {date:%Y-%m-%d}")
+
+
+def _actual_rows(resp, prefix=""):
+    for i, row in enumerate(resp.results):
+        path = f"{prefix}results[{i}]."
         if row.cost_not_reported:
             _require(
                 row.cost == 0 and row.impact_metrics,
