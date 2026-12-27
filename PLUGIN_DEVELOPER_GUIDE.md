@@ -453,6 +453,50 @@ pluginsdk.ApplyActualCostResultOptions(result,
 A plugin that reads the provider's billing data should set `BILLED`. Plugins that set nothing keep
 working unchanged.
 
+**Declaring Which Days a Bill Covers**:
+
+Some billing sources drop per-resource data within days. `GetActualCostResponse.billed_coverage` tells a
+host which days your answer covers, so it can keep a bill after the provider drops it. The field is
+optional. Leave it unset unless every `BILLED` result you return is one UTC day.
+
+| Field | Meaning |
+| --- | --- |
+| `start`, `end` | The covered UTC days. `end` is exclusive |
+| `settled_before` | Covered days before this time have finished posting. Set it to `start` when none has |
+| `source_retention` | How long the provider keeps a day. Leave it unset when you don't know |
+
+A settled day is a day from `start` up to, but not including, `settled_before`. When you set the field:
+
+- `start`, `end`, and `settled_before` are UTC midnights, and every `BILLED` result starts at one
+- Every settled day has at least one `BILLED` result. Return cost 0 for a day with no charge
+- No settled day has an `ESTIMATED` result. Estimates on other days are fine
+- Every page carries the same value, and the rules apply to all pages together
+
+```go
+day := 24 * time.Hour
+today := time.Now().UTC().Truncate(day)
+resp := pluginsdk.NewActualCostResponse(
+    pluginsdk.WithResults(dailyResults),
+    pluginsdk.WithBilledCoverage(&pbc.BilledCoverage{
+        Start:           timestamppb.New(today.Add(-14 * day)),
+        End:             timestamppb.New(today),
+        SettledBefore:   timestamppb.New(today.Add(-2 * day)),
+        SourceRetention: durationpb.New(14 * day),
+    }),
+)
+```
+
+`pluginsdk.ValidateActualCostResponse` enforces these rules. For a page, which it recognizes by its
+`next_page_token` or by a `total_count` above its number of results, it doesn't report missing days. If you
+page without a `total_count`, the last page looks like a whole answer, so check all pages with
+`pluginsdk.ValidateBilledCoveragePages` instead. When you do set `total_count`, it must count this answer's
+results exactly. Pages that hold a different number, repeat a token, or come from two answers are rejected.
+The Standard conformance check `RPCCorrectness_GetActualCostBilledCoverage` runs the page rules over your
+last 14 days and is skipped when you don't set the field.
+
+A host that keeps history keeps a settled billed day as billed, even after the result's `expires_at`. A later
+bill replaces it; an estimate never does.
+
 #### GetProjectedCost RPC
 
 Calculates projected cost for a resource based on current pricing.

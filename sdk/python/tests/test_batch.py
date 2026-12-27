@@ -256,3 +256,26 @@ def test_registry_resolution_and_inference():
     assert (
         not Plugin(info, registry=registry, capabilities=[]).GetPluginInfo(None, None).capabilities
     )
+
+
+def test_batch_actual_cost_carries_billed_coverage():
+    coverage = pb.BilledCoverage(
+        start={"seconds": 0}, end={"seconds": 86400}, settled_before={"seconds": 0}
+    )
+
+    class PluginImpl(Plugin):
+        def GetActualCost(self, req, context):
+            return actual_cost(
+                [], billed_coverage=None if req.resource.resource_type == "disk" else coverage
+            )
+
+    with loopback(PluginImpl(plugin_info("test", "1.0.0"))) as client:
+        req = pb.BatchCostRequest(
+            resources=[resource("custom", "vm"), resource("custom", "disk")],
+            query_type=enums.COST_QUERY_TYPE_ACTUAL,
+            start={"seconds": 0},
+            end={"seconds": 86400},
+        )
+        vm, disk = (row.cost_data.actual_cost for row in client.BatchCost(req, timeout=2).results)
+    assert vm.billed_coverage == coverage
+    assert not disk.HasField("billed_coverage")

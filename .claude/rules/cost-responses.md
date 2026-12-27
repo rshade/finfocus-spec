@@ -1,10 +1,10 @@
 ---
 paths:
   - "proto/finfocus/v1/costsource.proto"
-  - "sdk/go/pluginsdk/{helpers,validation,batch,attributes,cost_provenance,usage_profile,unknown_value_warner,actual_cost,on_demand_equivalent,region_price}*.go"
-  - "sdk/go/testing/{harness,contract,cost_breakdown,region_price,price_options,on_demand_equivalent,cost_provenance,attributes,usage_profile,mock_plugin,mock_actual_cost,mock_billing}*.go"
+  - "sdk/go/pluginsdk/{helpers,validation,batch,attributes,cost_provenance,billed_coverage,usage_profile,unknown_value_warner,actual_cost,on_demand_equivalent,region_price}*.go"
+  - "sdk/go/testing/{harness,contract,cost_breakdown,region_price,price_options,on_demand_equivalent,cost_provenance,billed_coverage,attributes,usage_profile,mock_plugin,mock_actual_cost,mock_billing}*.go"
   - "sdk/go/internal/descriptorlimits/**"
-  - "sdk/typescript/packages/client/src/utils/{usage-profile,cost-provenance,pagination}.ts"
+  - "sdk/typescript/packages/client/src/utils/{usage-profile,cost-provenance,billed-coverage,pagination}.ts"
 ---
 
 # Cost Requests and Responses
@@ -154,6 +154,25 @@ parallel subtests complete.
   declared (the 604 rule). `TestActualCostChecksSendResource` pins the number of actual-cost checks (now 5).
 - Both batch paths copy `resp.GetResults()`, so the field passes through; `MockPlugin.ActualCostProvenance`
   is set in the `GetActualCost` loop and reaches batch through `batchActualCost`.
+
+## Billed Coverage Pattern (770-billed-coverage, issue 834)
+
+- `BilledCoverage` is on `GetActualCostResponse` (6) and `ActualCostData` (5). A new field on the first message
+  usually belongs on the second: both batch paths copy fields one by one, and the core host reads batches.
+- `sdk/go/testing/billed_coverage.go` owns the rules. `pluginsdk`, TypeScript (`billed-coverage.ts`), and Python
+  (`validation.py`) mirror them; `sdk/python/tests/cases.json` holds Go and Python to the same verdicts.
+- The last page of an answer has no `next_page_token`, so one response is treated as a page when it has a token
+  or when `total_count` exceeds its results. Only then are missing days ignored. Never validate a last page
+  without a `total_count` alone.
+- The page rule (`requireWholeAnswer`) must reject a repeated page and a second answer, not only a lost page: a host
+  sums a day's results, so merged pages store doubled money as final.
+- The no-coverage guard in `pluginsdk.ValidateActualCostResponse` allocates nothing, but the 5.4 ns benchmark moves
+  between 5.3 and 6.4 ns with code layout: checking before and after the results loop swapped places as the faster
+  one when only other files changed. Rebuild both variants before blaming either order.
+- The conformance check asks for 14 whole UTC days, because the 24-hour window of the other checks holds no
+  settled day. It skips when the first call fails or sets no coverage, so it cannot fail a plugin that passed before.
+- The TS client's `lib` has no `BigInt`: convert protobuf seconds with `Number()`. Vitest does not type-check, so
+  only `npm run build` shows this.
 
 ## Resource Attributes Pattern (596-resource-descriptor-attributes)
 

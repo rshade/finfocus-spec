@@ -1,5 +1,6 @@
 import importlib
 import json
+import re
 import select
 import subprocess
 import sys
@@ -48,6 +49,7 @@ def _rule(case):
 
 def test_shared_cases_cover_every_validator():
     public = {getattr(v, name) for name in dir(v) if name.startswith("validate_")}
+    public.remove(v.validate_actual_pages)  # takes a list of messages; tested below
     assert public == set(VALIDATORS.values())
     for rule in VALIDATORS:
         assert {"field" in case for case in CASES if _rule(case) == rule} == {True, False}, rule
@@ -63,6 +65,81 @@ def test_shared_cases(case):
         assert exc.value.field == case["field"]
     else:
         validate(msg)
+
+
+def _covered_page(
+    days, next_page_token="", settled=4, provenance=pb.COST_PROVENANCE_BILLED, total=0, cost=0
+):
+    def day(n):
+        return {"seconds": 1772323200 + (n - 1) * 86400}  # 2026-03-01T00:00:00Z
+
+    return pb.GetActualCostResponse(
+        results=[
+            {"source": "meter", "timestamp": day(n), "provenance": provenance, "cost": cost}
+            for n in days
+        ],
+        next_page_token=next_page_token,
+        total_count=total,
+        billed_coverage={"start": day(1), "end": day(6), "settled_before": day(settled)},
+    )
+
+
+def test_actual_pages_accept_a_split_answer():
+    v.validate_actual_pages([])
+    v.validate_actual_pages([pb.GetActualCostResponse(next_page_token="n")])
+    v.validate_actual_pages(
+        [_covered_page([1], "a"), _covered_page([2], "b"), _covered_page([3, 4])]
+    )
+
+
+@pytest.mark.parametrize(
+    ("pages", "field", "reason"),
+    [
+        ([_covered_page([1], "a"), _covered_page([3])], "billed_coverage", "2026-03-02"),
+        ([_covered_page([1, 2, 3], "a")], "pages[0].next_page_token", "last page"),
+        (
+            [_covered_page([1, 2, 3], total=4)],
+            "pages[0].total_count",
+            "3 results but total_count is 4",
+        ),
+        ([_covered_page([1, 2, 3], total=2)], "pages[0].total_count", "3 results but"),
+        (
+            [_covered_page([1, 2, 3]), _covered_page([1, 2, 3])],
+            "pages[0].next_page_token",
+            "missing",
+        ),
+        (
+            [_covered_page([1], "a"), _covered_page([1], "a"), _covered_page([2, 3])],
+            "pages[1].next_page_token",
+            "repeats",
+        ),
+        ([_covered_page([1, 2, 3], cost=float("nan"))], "pages[0].results[0].cost", "finite"),
+        (
+            [_covered_page([1], "a"), _covered_page([2, 3], settled=3)],
+            "pages[1].billed_coverage",
+            "differs",
+        ),
+        (
+            [_covered_page([1], "a"), pb.GetActualCostResponse()],
+            "pages[1].billed_coverage",
+            "differs",
+        ),
+        (
+            [
+                _covered_page([1, 2, 3], "a"),
+                _covered_page([2], provenance=pb.COST_PROVENANCE_ESTIMATED),
+            ],
+            "pages[1].results[0]",
+            "estimated",
+        ),
+        ([pb.GetActualCostResponse(results=[{"cost": 1}])], "pages[0].results[0].source", ""),
+    ],
+)
+def test_actual_pages_reject_a_broken_answer(pages, field, reason):
+    with pytest.raises(v.ValidationError) as exc:
+        v.validate_actual_pages(pages)
+    assert exc.value.field == field
+    assert reason in exc.value.reason
 
 
 def test_builders():
@@ -212,7 +289,7 @@ def test_shared_rules():
         msg = ParseDict(case["input"], getattr(pb, case["type"])())
         lenient = case.get("lenient", False)
         if "field" in case:
-            with pytest.raises(v.ValidationError, match=case["field"].split(".")[-1]):
+            with pytest.raises(v.ValidationError, match=re.escape(case["field"].split(".")[-1])):
                 v.validate(msg, lenient=lenient)
         else:
             v.validate(msg, lenient=lenient)

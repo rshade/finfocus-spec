@@ -94,6 +94,15 @@ describe('cost provenance public exports', () => {
   });
 });
 
+describe('billed coverage public exports', () => {
+  it('exports the validators and the host helpers', () => {
+    expect(typeof publicSDK.validateBilledCoverage).toBe('function');
+    expect(typeof publicSDK.validateBilledCoveragePages).toBe('function');
+    expect(typeof publicSDK.keepableBilledDays).toBe('function');
+    expect(typeof publicSDK.shouldReplaceActualCost).toBe('function');
+  });
+});
+
 describe('supported resources public exports', () => {
   it('exports the matcher and the decision helper', () => {
     expect(typeof publicSDK.matchResourceTypePattern).toBe('function');

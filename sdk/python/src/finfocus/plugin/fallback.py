@@ -121,6 +121,9 @@ def _cost(plugin, request, resource, context):
                 fallback_hint=actual.fallback_hint,
                 next_page_token=actual.next_page_token,
                 total_count=actual.total_count,
+                billed_coverage=actual.billed_coverage
+                if actual.HasField("billed_coverage")
+                else None,
             )
         )
     return pb.CostData(

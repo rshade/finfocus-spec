@@ -18,6 +18,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/durationpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv"
@@ -99,6 +100,10 @@ const (
 	mockEnergyPerHour    = 1.0   // kWh per hour at 100% utilization
 	mockWaterPerHour     = 5.0   // L per hour at 100% utilization
 	defaultMockBatchSize = 100
+
+	// mockUnsettledDays and mockSourceRetentionDays shape the mock's billed coverage.
+	mockUnsettledDays       = 2
+	mockSourceRetentionDays = 14
 )
 
 // MockPlugin provides a configurable mock implementation of CostSourceServiceServer.
@@ -110,7 +115,8 @@ const (
 // Use separate MockPlugin instances for concurrent tests.
 //
 // Fields that must be set before Start() include: ShouldError* flags, *Delay durations,
-// FallbackHint, ExpiresAtDuration, ActualCostProvenance, ProjectedCostExpiresAtDuration, ProjectedCostBreakdown,
+// FallbackHint, ExpiresAtDuration, ActualCostProvenance, ActualCostBilledCoverage,
+// ProjectedCostExpiresAtDuration, ProjectedCostBreakdown,
 // ProjectedCostPriceOptions, RegionPrices, OnDemandEquivalentMonthlyCost, EstimateCostExpiresAtDuration,
 // EstimateCostPriceOptions, EstimateCostBreakdown, MockBudgets,
 // DryRun* fields, PricingCategory/SpotRiskScore fields, and RecommendationsConfig.
@@ -210,6 +216,13 @@ type MockPlugin struct {
 	// GetActualCost path and the batch path, with this value. Zero (the default)
 	// leaves results unmarked, so they report COST_PROVENANCE_UNSPECIFIED.
 	ActualCostProvenance pbc.CostProvenance
+
+	// ActualCostBilledCoverage makes GetActualCost, and the batch path, answer one
+	// BILLED result per whole UTC day in the requested window, with billed_coverage for
+	// those days. The newest two days are reported as not settled. ActualCostProvenance
+	// and the data point count are ignored. A window without a whole UTC day, and
+	// ImpactOnly, give the usual results without coverage.
+	ActualCostBilledCoverage bool
 
 	// ImpactOnly emits estimated carbon observations without monetary cost.
 	ImpactOnly bool
@@ -836,10 +849,11 @@ func (m *MockPlugin) batchActualCost(
 			CostData: &pbc.CostData{
 				Data: &pbc.CostData_ActualCost{
 					ActualCost: &pbc.ActualCostData{
-						Results:       actualResp.GetResults(),
-						FallbackHint:  actualResp.GetFallbackHint(),
-						NextPageToken: actualResp.GetNextPageToken(),
-						TotalCount:    actualResp.GetTotalCount(),
+						Results:        actualResp.GetResults(),
+						FallbackHint:   actualResp.GetFallbackHint(),
+						NextPageToken:  actualResp.GetNextPageToken(),
+						TotalCount:     actualResp.GetTotalCount(),
+						BilledCoverage: actualResp.GetBilledCoverage(),
 					},
 				},
 			},
@@ -1195,21 +1209,19 @@ func (m *MockPlugin) GetActualCost(
 	}
 
 	// Generate mock cost data points
-	duration := endTime.Sub(startTime)
-	dataPoints := int(math.Min(float64(m.actualCostDataPoints.Load()), duration.Hours()+1))
+	series := m.mockActualCostSeries(startTime, endTime)
+	results := make([]*pbc.ActualCostResult, 0, series.points)
 
-	results := make([]*pbc.ActualCostResult, 0, dataPoints)
-
-	for i := range dataPoints {
-		timestamp := startTime.Add(time.Duration(i) * time.Hour)
+	for i := range series.points {
+		timestamp := series.start.Add(time.Duration(i) * series.step)
 		if timestamp.After(endTime) {
 			break
 		}
 
 		// Generate some variation in cost data
 		costVariation := costVariationBase + (costVariationRange * float64(i%costVariationMod) / costVariationMod) // Varies between 0.8x and 1.2x base rate
-		cost := m.BaseHourlyRate * costVariation
-		usageAmount := 1.0 * costVariation // Assume 1 unit of usage
+		cost := m.BaseHourlyRate * costVariation * series.step.Hours()
+		usageAmount := series.step.Hours() * costVariation // Assume 1 unit of usage per hour
 
 		result := &pbc.ActualCostResult{
 			Timestamp:   timestamppb.New(timestamp),
@@ -1217,7 +1229,7 @@ func (m *MockPlugin) GetActualCost(
 			UsageAmount: usageAmount,
 			UsageUnit:   usageUnitHour,
 			Source:      m.PluginName,
-			Provenance:  m.ActualCostProvenance,
+			Provenance:  series.provenance,
 		}
 
 		// Set expires_at caching hint if configured
@@ -1236,7 +1248,7 @@ func (m *MockPlugin) GetActualCost(
 				Provenance: pbc.CostProvenance_COST_PROVENANCE_ESTIMATED,
 			}}
 		} else if req.GetBillingAccountId() != "" {
-			result.FocusRecord = m.mockActualCostFocusRecord(req, result, timestamp)
+			result.FocusRecord = m.mockActualCostFocusRecord(req, result, timestamp, series.step)
 		}
 
 		results = append(results, result)
@@ -1249,14 +1261,74 @@ func (m *MockPlugin) GetActualCost(
 	}
 
 	return &pbc.GetActualCostResponse{
-		Results:       page,
-		FallbackHint:  m.FallbackHint,
-		NextPageToken: nextToken,
-		TotalCount:    totalCount,
+		Results:        page,
+		FallbackHint:   m.FallbackHint,
+		NextPageToken:  nextToken,
+		TotalCount:     totalCount,
+		BilledCoverage: series.coverage,
 	}, nil
 }
 
-// mockActualCostFocusRecord builds the FOCUS record for one hourly mock result, using the
+// mockCostSeries describes the results GetActualCost generates: points results, one
+// every step from start.
+type mockCostSeries struct {
+	start      time.Time
+	step       time.Duration
+	points     int
+	provenance pbc.CostProvenance
+	coverage   *pbc.BilledCoverage
+}
+
+// mockActualCostSeries returns daily billed results when the mock declares coverage for
+// the window, and hourly results otherwise.
+func (m *MockPlugin) mockActualCostSeries(start, end time.Time) mockCostSeries {
+	if coverage := m.mockBilledCoverage(start, end); coverage != nil {
+		const day = HoursPerDay * time.Hour
+		firstDay := coverage.GetStart().AsTime()
+		return mockCostSeries{
+			start:      firstDay,
+			step:       day,
+			points:     int(coverage.GetEnd().AsTime().Sub(firstDay) / day),
+			provenance: pbc.CostProvenance_COST_PROVENANCE_BILLED,
+			coverage:   coverage,
+		}
+	}
+	return mockCostSeries{
+		start:      start,
+		step:       time.Hour,
+		points:     int(math.Min(float64(m.actualCostDataPoints.Load()), end.Sub(start).Hours()+1)),
+		provenance: m.ActualCostProvenance,
+	}
+}
+
+// mockBilledCoverage returns coverage for the whole UTC days from start to end when
+// ActualCostBilledCoverage is set, or nil when the mock makes no promise.
+func (m *MockPlugin) mockBilledCoverage(start, end time.Time) *pbc.BilledCoverage {
+	const day = HoursPerDay * time.Hour
+	if !m.ActualCostBilledCoverage || m.ImpactOnly {
+		return nil
+	}
+	firstDay := start.UTC().Truncate(day)
+	if firstDay.Before(start) {
+		firstDay = firstDay.Add(day)
+	}
+	lastDay := end.UTC().Truncate(day)
+	if !firstDay.Before(lastDay) {
+		return nil
+	}
+	settledBefore := lastDay.Add(-mockUnsettledDays * day)
+	if settledBefore.Before(firstDay) {
+		settledBefore = firstDay
+	}
+	return &pbc.BilledCoverage{
+		Start:           timestamppb.New(firstDay),
+		End:             timestamppb.New(lastDay),
+		SettledBefore:   timestamppb.New(settledBefore),
+		SourceRetention: durationpb.New(mockSourceRetentionDays * day),
+	}
+}
+
+// mockActualCostFocusRecord builds the FOCUS record for one mock result that covers period, using the
 // caller-supplied billing account id. When the request carries a resource descriptor, the
 // record's resource type, region, and SKU come from it; cost never does. The billing period is the UTC calendar month that
 // contains the result.
@@ -1264,6 +1336,7 @@ func (m *MockPlugin) mockActualCostFocusRecord(
 	req *pbc.GetActualCostRequest,
 	result *pbc.ActualCostResult,
 	timestamp time.Time,
+	period time.Duration,
 ) *pbc.FocusCostRecord {
 	utc := timestamp.UTC()
 	monthStart := time.Date(utc.Year(), utc.Month(), 1, 0, 0, 0, 0, time.UTC)
@@ -1280,7 +1353,7 @@ func (m *MockPlugin) mockActualCostFocusRecord(
 		BillingPeriodEnd:    timestamppb.New(monthStart.AddDate(0, 1, 0)),
 		BillingCurrency:     mockFocusBillingCurrency,
 		ChargePeriodStart:   timestamppb.New(utc),
-		ChargePeriodEnd:     timestamppb.New(utc.Add(time.Hour)),
+		ChargePeriodEnd:     timestamppb.New(utc.Add(period)),
 		ChargeCategory:      pbc.FocusChargeCategory_FOCUS_CHARGE_CATEGORY_USAGE,
 		ChargeClass:         pbc.FocusChargeClass_FOCUS_CHARGE_CLASS_REGULAR,
 		ChargeDescription:   mockFocusChargeDescription,

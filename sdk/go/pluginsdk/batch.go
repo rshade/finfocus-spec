@@ -701,10 +701,11 @@ func batchActualCostForResource(
 	return newResourceDataResult(resource, &pbc.CostData{
 		Data: &pbc.CostData_ActualCost{
 			ActualCost: &pbc.ActualCostData{
-				Results:       resp.GetResults(),
-				FallbackHint:  resp.GetFallbackHint(),
-				NextPageToken: resp.GetNextPageToken(),
-				TotalCount:    resp.GetTotalCount(),
+				Results:        resp.GetResults(),
+				FallbackHint:   resp.GetFallbackHint(),
+				NextPageToken:  resp.GetNextPageToken(),
+				TotalCount:     resp.GetTotalCount(),
+				BilledCoverage: resp.GetBilledCoverage(),
 			},
 		},
 	})

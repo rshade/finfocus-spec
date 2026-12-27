@@ -271,8 +271,8 @@ func ValidateActualCostResponse(response *pbc.GetActualCostResponse) error {
 
 	results := response.GetResults()
 	if len(results) == 0 {
-		// Empty results are valid (no cost data available)
-		return nil
+		// Empty results are valid (no cost data available) unless coverage promises bills
+		return ValidateBilledCoverage(response)
 	}
 
 	for i, result := range results {
@@ -281,7 +281,7 @@ func ValidateActualCostResponse(response *pbc.GetActualCostResponse) error {
 		}
 	}
 
-	return nil
+	return ValidateBilledCoverage(response)
 }
 
 // ValidateActualCostResult validates a single ActualCostResult.

@@ -2,6 +2,7 @@ import datetime
 
 from finfocus.v1 import carbon_pb2 as _carbon_pb2
 from google.protobuf import any_pb2 as _any_pb2
+from google.protobuf import duration_pb2 as _duration_pb2
 from google.protobuf import timestamp_pb2 as _timestamp_pb2
 from google.protobuf import struct_pb2 as _struct_pb2
 from finfocus.v1 import focus_pb2 as _focus_pb2
@@ -321,18 +322,32 @@ class GetActualCostRequest(_message.Message):
     def __init__(self, resource_id: _Optional[str] = ..., start: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., end: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., tags: _Optional[_Mapping[str, str]] = ..., arn: _Optional[str] = ..., dry_run: _Optional[bool] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ..., billing_account_id: _Optional[str] = ..., resource: _Optional[_Union[ResourceDescriptor, _Mapping]] = ...) -> None: ...
 
 class GetActualCostResponse(_message.Message):
-    __slots__ = ("results", "fallback_hint", "dry_run_result", "next_page_token", "total_count")
+    __slots__ = ("results", "fallback_hint", "dry_run_result", "next_page_token", "total_count", "billed_coverage")
     RESULTS_FIELD_NUMBER: _ClassVar[int]
     FALLBACK_HINT_FIELD_NUMBER: _ClassVar[int]
     DRY_RUN_RESULT_FIELD_NUMBER: _ClassVar[int]
     NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
     TOTAL_COUNT_FIELD_NUMBER: _ClassVar[int]
+    BILLED_COVERAGE_FIELD_NUMBER: _ClassVar[int]
     results: _containers.RepeatedCompositeFieldContainer[ActualCostResult]
     fallback_hint: FallbackHint
     dry_run_result: DryRunResponse
     next_page_token: str
     total_count: int
-    def __init__(self, results: _Optional[_Iterable[_Union[ActualCostResult, _Mapping]]] = ..., fallback_hint: _Optional[_Union[FallbackHint, str]] = ..., dry_run_result: _Optional[_Union[DryRunResponse, _Mapping]] = ..., next_page_token: _Optional[str] = ..., total_count: _Optional[int] = ...) -> None: ...
+    billed_coverage: BilledCoverage
+    def __init__(self, results: _Optional[_Iterable[_Union[ActualCostResult, _Mapping]]] = ..., fallback_hint: _Optional[_Union[FallbackHint, str]] = ..., dry_run_result: _Optional[_Union[DryRunResponse, _Mapping]] = ..., next_page_token: _Optional[str] = ..., total_count: _Optional[int] = ..., billed_coverage: _Optional[_Union[BilledCoverage, _Mapping]] = ...) -> None: ...
+
+class BilledCoverage(_message.Message):
+    __slots__ = ("start", "end", "settled_before", "source_retention")
+    START_FIELD_NUMBER: _ClassVar[int]
+    END_FIELD_NUMBER: _ClassVar[int]
+    SETTLED_BEFORE_FIELD_NUMBER: _ClassVar[int]
+    SOURCE_RETENTION_FIELD_NUMBER: _ClassVar[int]
+    start: _timestamp_pb2.Timestamp
+    end: _timestamp_pb2.Timestamp
+    settled_before: _timestamp_pb2.Timestamp
+    source_retention: _duration_pb2.Duration
+    def __init__(self, start: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., end: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., settled_before: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., source_retention: _Optional[_Union[datetime.timedelta, _duration_pb2.Duration, _Mapping]] = ...) -> None: ...
 
 class GetProjectedCostRequest(_message.Message):
     __slots__ = ("resource", "utilization_percentage", "growth_type", "growth_rate", "dry_run", "usage_profile")
@@ -1498,16 +1513,18 @@ class CostData(_message.Message):
     def __init__(self, actual_cost: _Optional[_Union[ActualCostData, _Mapping]] = ..., projected_cost: _Optional[_Union[GetProjectedCostResponse, _Mapping]] = ..., estimate: _Optional[_Union[EstimateCostResponse, _Mapping]] = ..., dry_run_result: _Optional[_Union[DryRunResponse, _Mapping]] = ...) -> None: ...
 
 class ActualCostData(_message.Message):
-    __slots__ = ("results", "fallback_hint", "next_page_token", "total_count")
+    __slots__ = ("results", "fallback_hint", "next_page_token", "total_count", "billed_coverage")
     RESULTS_FIELD_NUMBER: _ClassVar[int]
     FALLBACK_HINT_FIELD_NUMBER: _ClassVar[int]
     NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
     TOTAL_COUNT_FIELD_NUMBER: _ClassVar[int]
+    BILLED_COVERAGE_FIELD_NUMBER: _ClassVar[int]
     results: _containers.RepeatedCompositeFieldContainer[ActualCostResult]
     fallback_hint: FallbackHint
     next_page_token: str
     total_count: int
-    def __init__(self, results: _Optional[_Iterable[_Union[ActualCostResult, _Mapping]]] = ..., fallback_hint: _Optional[_Union[FallbackHint, str]] = ..., next_page_token: _Optional[str] = ..., total_count: _Optional[int] = ...) -> None: ...
+    billed_coverage: BilledCoverage
+    def __init__(self, results: _Optional[_Iterable[_Union[ActualCostResult, _Mapping]]] = ..., fallback_hint: _Optional[_Union[FallbackHint, str]] = ..., next_page_token: _Optional[str] = ..., total_count: _Optional[int] = ..., billed_coverage: _Optional[_Union[BilledCoverage, _Mapping]] = ...) -> None: ...
 
 class ResourceError(_message.Message):
     __slots__ = ("code", "message", "resource_type_unsupported")

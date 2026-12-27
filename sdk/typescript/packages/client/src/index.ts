@@ -107,6 +107,13 @@ export {
 export { advertisesResource, advertisesResourceType, matchResourceTypePattern } from "./utils/supported-resources.js";
 export { actualCostProvenance, isValidCostProvenance, impactMetricProvenance, isImpactOnly } from "./utils/cost-provenance.js";
 export {
+  keepableBilledDays,
+  shouldReplaceActualCost,
+  validateBilledCoverage,
+  validateBilledCoveragePages,
+} from "./utils/billed-coverage.js";
+export type { BilledDay } from "./utils/billed-coverage.js";
+export {
   nextSupportTransition,
   mergeSupportLifecycle,
   supportPhaseAt,

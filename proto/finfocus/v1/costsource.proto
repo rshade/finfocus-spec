@@ -6,6 +6,7 @@ option go_package = "github.com/rshade/finfocus-spec/sdk/go/proto/finfocus/v1;pb
 
 import "finfocus/v1/carbon.proto";
 import "google/protobuf/any.proto";
+import "google/protobuf/duration.proto";
 import "google/protobuf/timestamp.proto";
 import "google/protobuf/struct.proto";
 import "finfocus/v1/focus.proto";
@@ -411,6 +412,47 @@ message GetActualCostResponse {
   // When populated by the SDK PaginateActualCosts helper, this is automatically
   // set to the slice length.
   int32 total_count = 5;
+  // billed_coverage says which UTC days this answer's billing data covers and
+  // which of them have finished posting. OPTIONAL. Unset means the plugin makes
+  // no promise. Set it only when every BILLED result is one UTC day. Every page
+  // of a paginated answer MUST carry the same value.
+  BilledCoverage billed_coverage = 6;
+}
+
+// BilledCoverage declares the days a billing answer covers, so a host can tell
+// "no charge" from "not posted yet" and "too old", and can keep a bill longer than
+// the provider does.
+//
+// A settled day is a UTC day from start up to, but not including, settled_before.
+//
+// Rules for plugins, applied to all pages of an answer together:
+//   - start, end, and settled_before are UTC midnights. start is before end, and
+//     settled_before is from start to end inclusive.
+//   - Every BILLED result has a timestamp at UTC midnight, the start of its day,
+//     and a finite cost that is not negative.
+//   - Every settled day MUST have at least one BILLED result. A day with no charge
+//     gets a BILLED result with cost 0.
+//   - A settled day MUST NOT have an ESTIMATED result.
+//   - Results with cost_not_reported set carry no money, so they neither satisfy
+//     nor break these rules.
+//
+// Rules for hosts. Keeping history is optional. A host that keeps it:
+//   - MUST keep a settled BILLED day as BILLED, including after the result's
+//     expires_at, which says when to ask again and not when a bill stops being true.
+//   - MUST let a later BILLED amount replace an earlier one, and MUST NOT let an
+//     ESTIMATED or UNSPECIFIED amount replace a BILLED one.
+//   - SHOULD save a day before source_retention runs out, when it is set.
+message BilledCoverage {
+  // First UTC day the provider's billing data covers in this answer. Required.
+  google.protobuf.Timestamp start = 1;
+  // End of the covered days, exclusive. Required.
+  google.protobuf.Timestamp end = 2;
+  // Covered days before this time have finished posting. Exclusive. Required; set
+  // it to start when no covered day has settled.
+  google.protobuf.Timestamp settled_before = 3;
+  // How long the provider keeps a day of this data. Unset means not known.
+  // Greater than zero when set.
+  google.protobuf.Duration source_retention = 4;
 }
 
 // GetProjectedCostRequest contains the resource descriptor for projected cost calculation.
@@ -1125,6 +1167,9 @@ message ActualCostResult {
   //
   // This field is advisory. Callers MAY apply their own maximum TTL policy
   // regardless of the value set by the plugin.
+  //
+  // It does not say when a bill stops being true: see BilledCoverage for the days
+  // a host keeps after this time.
   //
   // Use cases:
   //   - Rate-limited APIs: Set 6-12 hours to prevent excessive upstream calls
@@ -2695,6 +2740,11 @@ message ActualCostData {
 
   // total number of cost data points available for this resource.
   int32 total_count = 4;
+
+  // billed days this resource's answer covers. Same meaning and rules as
+  // GetActualCostResponse.billed_coverage. When next_page_token is set, the rules
+  // apply to these results and the pages fetched with GetActualCost together.
+  BilledCoverage billed_coverage = 5;
 }
 
 // ResourceError contains structured error information for a single resource failure.

@@ -252,6 +252,43 @@ function provenanceRank(result: ActualCostResult): number {
 }
 ```
 
+### Billed Coverage
+
+`GetActualCostResponse.billedCoverage` says which UTC days an answer's billing data covers and which have
+finished posting, so a host can keep a bill after the provider drops it. The
+[plugin developer guide](../../PLUGIN_DEVELOPER_GUIDE.md) lists the rules.
+
+- `keepableBilledDays(pages)` returns each settled day with its billed results. Pass every page, in order. It
+  returns no days when the plugin sets no coverage
+- `shouldReplaceActualCost(stored, incoming)` decides whether a new amount replaces a stored one. Only a bill
+  replaces a bill
+- `validateBilledCoverage(response)` checks one response, and `validateBilledCoveragePages(pages)` checks a
+  whole answer
+
+The validators and `keepableBilledDays` throw a `ValidationError` whose `field` names the problem.
+`actualCostIterator` yields results, not responses, so fetch the pages yourself:
+
+```typescript
+import {
+  keepableBilledDays,
+  type BilledDay,
+  type CostSourceClient,
+  type GetActualCostRequest,
+  type GetActualCostResponse,
+} from "@rshade/finfocus-client";
+
+async function billedDays(client: CostSourceClient, request: GetActualCostRequest): Promise<BilledDay[]> {
+  const pages: GetActualCostResponse[] = [];
+  let pageToken = "";
+  do {
+    const page = await client.getActualCost({ ...request, pageToken });
+    pages.push(page);
+    pageToken = page.nextPageToken;
+  } while (pageToken);
+  return keepableBilledDays(pages);
+}
+```
+
 ### UsageSourceClient
 
 Calls plugins that serve `UsageSourceService`, which reports CPU, memory, GPU and token
