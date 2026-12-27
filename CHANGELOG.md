@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.9](https://github.com/rshade/finfocus-spec/compare/v0.8.8...v0.8.9) (2026-12-27)
+
+
+### Added
+
+* **proto:** declare which days a billing answer covers ([#835](https://github.com/rshade/finfocus-spec/issues/835)) ([6852999](https://github.com/rshade/finfocus-spec/commit/68529995fd878fd0d1febcca4a5ed4960986cfb9))
+
 ## [0.8.8](https://github.com/rshade/finfocus-spec/compare/v0.8.7...v0.8.8) (2026-12-22)
 
 
