@@ -232,7 +232,7 @@ go test -v -run TestValidatePricingSpec ./sdk/go/pricing/
 **Multi-Language Validation**:
 
 - **JavaScript/Node.js**: AJV with format validation
-- **Go**: Embedded schema in `sdk/go/pricing/validate.go`
+- **Go**: `schemas.go` embeds the schema file; `sdk/go/pricing/validate.go` compiles it
 - **CI/CD Pipeline**: npm script integration with make targets
 - **Plugin Development**: Runtime validation in testing framework
 
@@ -248,17 +248,15 @@ go test -v -run TestValidatePricingSpec ./sdk/go/pricing/
 **Single Source of Truth**:
 
 - Schema file serves as canonical definition
-- Go SDK embeds a separate copy as a string constant; no test compares them, and it is currently behind (see
-  `sdk/go/pricing/CLAUDE.md`)
+- `schemas.go` embeds the file for the Go SDK. It lives here because `go:embed` cannot reference a parent directory
 - JavaScript validation uses schema directly
 - Examples validated against current schema
 
 **Change Propagation**:
 
 1. **Schema Update**: Modify `pricing_spec.schema.json`
-2. **Go SDK Sync**: Update embedded schema in `sdk/go/pricing/validate.go`
-3. **Example Validation**: Ensure all examples pass new schema
-4. **Integration Testing**: Verify cross-language validation consistency
+2. **Example Validation**: Ensure all examples pass new schema
+3. **Integration Testing**: Verify cross-language validation consistency
 
 This schema serves as the foundation for consistent pricing specification validation across the entire FinFocus ecosystem,
 ensuring data integrity and interoperability across all implementations and cloud providers.

@@ -128,7 +128,7 @@ cd ../../ && make test && make lint
 **`pricing/` Package - Domain Logic**
 
 - `domain.go` - Comprehensive BillingMode and Provider enumerations (40 billing modes)
-- `validate.go` - JSON Schema validation with embedded schema for PricingSpec documents
+- `validate.go` - JSON Schema validation of PricingSpec documents against the published schema
 - Core domain types: `BillingMode`, `Provider` with validation functions
 
 **`proto/` Package - Generated gRPC Code**
@@ -160,10 +160,9 @@ The `pricing` package defines 40 billing modes organized by category:
 
 **Schema Validation**:
 
-- Embedded JSON schema in `validate.go` for runtime PricingSpec validation
+- `validate.go` compiles the published schema, which the `schemas` package embeds from
+  `../../schemas/pricing_spec.schema.json`
 - `ValidatePricingSpec([]byte) error` function for document validation
-- The embedded schema is a separate copy of `../../schemas/pricing_spec.schema.json` and is currently behind it; see
-  `pricing/CLAUDE.md`
 
 **Testing Framework Architecture**:
 

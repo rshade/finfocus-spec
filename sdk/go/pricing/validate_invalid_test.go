@@ -294,7 +294,7 @@ func TestValidatePricingSpec_InvalidPricingTiers(t *testing.T) {
 		wantErr  bool
 	}{
 		{
-			name: "pricing_tiers missing required min_units",
+			name: "pricing_tiers missing required min_quantity",
 			jsonData: `{
 				"provider": "aws",
 				"resource_type": "s3",
@@ -319,14 +319,14 @@ func TestValidatePricingSpec_InvalidPricingTiers(t *testing.T) {
 				"currency": "USD",
 				"pricing_tiers": [
 					{
-						"min_units": 0
+						"min_quantity": 0
 					}
 				]
 			}`,
 			wantErr: true,
 		},
 		{
-			name: "pricing_tiers negative min_units",
+			name: "pricing_tiers negative min_quantity",
 			jsonData: `{
 				"provider": "aws",
 				"resource_type": "s3",
@@ -335,7 +335,42 @@ func TestValidatePricingSpec_InvalidPricingTiers(t *testing.T) {
 				"currency": "USD",
 				"pricing_tiers": [
 					{
-						"min_units": -1,
+						"min_quantity": -1,
+						"rate_per_unit": 0.023
+					}
+				]
+			}`,
+			wantErr: true,
+		},
+		{
+			name: "pricing_tiers using min_units instead of min_quantity",
+			jsonData: `{
+				"provider": "aws",
+				"resource_type": "s3",
+				"billing_mode": "per_gb_month",
+				"rate_per_unit": 0.023,
+				"currency": "USD",
+				"pricing_tiers": [
+					{
+						"min_units": 0,
+						"rate_per_unit": 0.023
+					}
+				]
+			}`,
+			wantErr: true,
+		},
+		{
+			name: "pricing_tiers using max_units instead of max_quantity",
+			jsonData: `{
+				"provider": "aws",
+				"resource_type": "s3",
+				"billing_mode": "per_gb_month",
+				"rate_per_unit": 0.023,
+				"currency": "USD",
+				"pricing_tiers": [
+					{
+						"min_quantity": 0,
+						"max_units": 50000,
 						"rate_per_unit": 0.023
 					}
 				]
@@ -352,7 +387,7 @@ func TestValidatePricingSpec_InvalidPricingTiers(t *testing.T) {
 				"currency": "USD",
 				"pricing_tiers": [
 					{
-						"min_units": 0,
+						"min_quantity": 0,
 						"rate_per_unit": -0.023
 					}
 				]
