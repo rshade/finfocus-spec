@@ -9,50 +9,36 @@ centered around the FinOps Foundation's FOCUS standard.
 
 ## Immediate Focus
 
-*No active items. Next candidate: [#763](https://github.com/rshade/finfocus-spec/issues/763) (`v0.8.6` TypeScript
-`servePlugin`; #762, which it depends on, is done).*
+- [ ] **Decide Which Services v1.0 Promises to Keep Stable**
+  ([#832](https://github.com/rshade/finfocus-spec/issues/832)) (spike) -
+  Set the rule for stable, experimental, and removed services before v1.0 fixes the contract.
+  *Spike promoted 2026-12-22 - timebox 1d; decide by 2026-12-23*
 
 ---
 
 ## Near-Term Vision
 
-### Milestone v0.8.6
-
-- [ ] **TypeScript `servePlugin` Helper for Plugin Authoring**
-  ([#763](https://github.com/rshade/finfocus-spec/issues/763)) [M] -
-  Stage 2 of multi-language authoring: Connect/Node plugin server lifecycle helper certified by the
-  conformance runner from #762 (`spike-parent: #732`).
-- [ ] **Price-Free `OwnershipSourceService.ResolveOwnership` and `AllocationRow.lineage`**
-  ([#765](https://github.com/rshade/finfocus-spec/issues/765)) [M] -
-  Batch ownership/virtual-tag lookup service and held field 10 (`LineageNode`) on `AllocationRow`
-  (`spike-parent: #729`).
+- [ ] **Downstream Canary for Unreleased Spec Changes**
+  ([#833](https://github.com/rshade/finfocus-spec/issues/833)) [M] -
+  Nightly CI that builds and tests core and the public plugins against spec `main`, and reports only new failures.
 
 ---
 
 ## Future Vision (Long-Term)
 
-### Proposed Features
-
-#### Milestone v0.8.7
-
-- [ ] **Cost and Forecast for an Account, Service, or Workspace Scope**
-  ([#724](https://github.com/rshade/finfocus-spec/issues/724)) [L] -
-  A cost query keyed to a scope instead of a resource, for spend no resource owns and for
-  plugin-supplied account forecasts. Gated on core's spike on unowned spend.
-- [ ] **Pass-Through `UnitCost` and `SciMetric` Fields for Unit Economics and GSF SCI**
-  ([#766](https://github.com/rshade/finfocus-spec/issues/766)) [M] -
-  Phase 1 of `#731`: zero-math pass-through unit-cost and ISO/IEC 21031 SCI fields coordinated with
-  `#724` (`spike-parent: #731`).
-- [ ] **Price-Free `UnitMetricSourceService` for Functional-Unit Denominators**
-  ([#767](https://github.com/rshade/finfocus-spec/issues/767)) [M] -
-  Phase 2 of `#731`: raw functional-unit counts separate from K8s `UsageSourceService` (`spike-parent: #731`).
-- [ ] **`GetSkuPrices` Stable Core RPC on `SupplementalDatasetService` (FOCUS 1.5, Low Priority)**
-  ([#768](https://github.com/rshade/finfocus-spec/issues/768)) [L] -
-  Stable core columns plus opaque preview JSON for `SkuPriceEligibility` and `SkuPriceDetails` AI
-  keys, absorbing `FOCUS_Spec#2768` updates before build (`spike-parent: #723`).
+*No proposed features.*
 
 ### Completed Research
 
+- [x] **Authorization Middleware (OIDC/IAM)**
+  ([#195](https://github.com/rshade/finfocus-spec/issues/195)) (spike) -
+  Verdict: KILL — per-request credentials (spec 056) already carry short-lived tokens, and caller
+  authorization belongs in the host. Revisit with standard `Authorization: Bearer` if remote
+  multi-tenant plugins become a requirement. Dec 2026.
+- [x] **Signed Page Tokens for v2.0**
+  ([#370](https://github.com/rshade/finfocus-spec/issues/370)) (spike) -
+  Verdict: KILL — page tokens are already opaque strings, so a server can sign them today, and key
+  management does not belong in a stateless SDK. Dec 2026.
 - [x] **FOCUS 1.5 SKU Price Dataset Readiness**
   ([#723](https://github.com/rshade/finfocus-spec/issues/723)) (spike) -
   Verdict: GO (Low Priority, Option 2 stable core + opaque preview JSON on
@@ -130,6 +116,15 @@ centered around the FinOps Foundation's FOCUS standard.
 
 ### Q4 2026
 
+- [x] #831 `pricing`: Validate PricingSpec against the published JSON schema. Closed 2026-12-27. [S]
+- [x] #834 `proto`: Declare which days a billing answer covers (`v0.8.9`). Closed 2026-12-27. [M]
+- [x] #766 `proto`: Pass-through UnitCost and SciMetric fields for unit economics (`v0.8.8`). Closed 2026-12-22. [M]
+- [x] #724 `proto`: Cost and forecast for an account, service, or workspace scope (`v0.8.8`). Closed 2026-12-22. [L]
+- [x] #767 `proto`: Price-free UnitMetricSourceService for functional-unit counts (`v0.8.8`). Closed 2026-12-22. [M]
+- [x] #768 `proto`: GetSkuPrices RPC on SupplementalDatasetService (`v0.8.8`). Closed 2026-12-22. [L]
+- [x] #765 `proto`: Price-free OwnershipSourceService and AllocationRow lineage (`v0.8.8`). Closed 2026-12-22. [M]
+- [x] #763 `ts-sdk`: servePlugin helper for TypeScript plugin authoring (`v0.8.7`). Closed 2026-12-21. [M]
+- [x] #801 `pluginsdk`: BatchCost fallback passes descriptor to GetActualCost (`v0.8.6`). Closed 2026-12-20. [S]
 - [x] #795 `sdk`: Shared rate card format with Go and Python parsers (`v0.8.5`). Merged 2026-12-19. [L]
 - [x] #764 `python-sdk`: Plugin serving, clients, builders, validators, and mocks. Closed 2026-12-18. [M]
 - [x] #762 `testing`: Black-box TCP conformance runner for compiled plugins. Closed 2026-12-18. [M]
