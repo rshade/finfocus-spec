@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.18](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.17...finfocus-client-v0.7.18) (2026-12-27)
+
+
+### Features
+
+* **proto:** declare which days a billing answer covers ([#835](https://github.com/rshade/finfocus-spec/issues/835)) ([6852999](https://github.com/rshade/finfocus-spec/commit/68529995fd878fd0d1febcca4a5ed4960986cfb9))
+
 ## [0.7.17](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.16...finfocus-client-v0.7.17) (2026-12-22)
 
 
