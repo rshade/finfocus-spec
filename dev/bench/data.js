@@ -1,9272 +1,8 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797945773333,
+  "lastUpdate": 1798402051297,
   "repoUrl": "https://github.com/rshade/finfocus-spec",
   "entries": {
     "Go Benchmark": [
-      {
-        "commit": {
-          "author": {
-            "email": "131337+rshade@users.noreply.github.com",
-            "name": "Richard Shade",
-            "username": "rshade"
-          },
-          "committer": {
-            "email": "noreply@github.com",
-            "name": "GitHub",
-            "username": "web-flow"
-          },
-          "distinct": true,
-          "id": "c645e1e13b93eaaf226c8fbe50e2d0bf62a20b8c",
-          "message": "fix(pluginsdk): log handled declines at debug instead of ERROR (#669)\n\nA plugin that answers InvalidArgument, Unimplemented, NotFound, or\nFailedPrecondition is giving an answer the contract allows, and hosts\ntreat it as normal. The SDK logged each such answer at ERROR twice per call,\nonce in the RPC wrapper and once in the tracing interceptor.\n\nhandlerLogLevel now picks the level from the gRPC code. The four decline\ncodes log at debug with the same trace id, operation, and error fields.\nInternal, Unknown, Unavailable, DataLoss, every other status, and errors\nwithout a status still log at ERROR. The interceptor and all nine\nhandlerStatus wrappers share the one rule. The status and message the\nhost receives are unchanged.\n\nPlugins must rebuild on this SDK version to pick up the new levels.\nBinaries built on an earlier version keep logging declines at ERROR.\n\nThe design is in specs/605-sdk-decline-log-level/.\n\nCloses #664",
-          "timestamp": "2026-11-03T22:02:05-06:00",
-          "tree_id": "cb50e5bdbc19e6f226fcce1662841c82cc802638",
-          "url": "https://github.com/rshade/finfocus-spec/commit/c645e1e13b93eaaf226c8fbe50e2d0bf62a20b8c"
-        },
-        "date": 1793765564210,
-        "tool": "go",
-        "benches": [
-          {
-            "name": "BenchmarkGetProjectedCostResponse_Construction (github.com/rshade/finfocus-spec/sdk/go)",
-            "value": 93.57,
-            "unit": "ns/op\t     256 B/op\t       1 allocs/op",
-            "extra": "12781473 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCostResponse_Construction (github.com/rshade/finfocus-spec/sdk/go) - ns/op",
-            "value": 93.57,
-            "unit": "ns/op",
-            "extra": "12781473 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCostResponse_Construction (github.com/rshade/finfocus-spec/sdk/go) - B/op",
-            "value": 256,
-            "unit": "B/op",
-            "extra": "12781473 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCostResponse_Construction (github.com/rshade/finfocus-spec/sdk/go) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "12781473 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/USD (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 8.916,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "134406823 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 8.916,
-            "unit": "ns/op",
-            "extra": "134406823 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "134406823 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "134406823 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/MXN (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 8.741,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "137457296 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/MXN (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 8.741,
-            "unit": "ns/op",
-            "extra": "137457296 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/MXN (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "137457296 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/MXN (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "137457296 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/ZWL (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 8.741,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "137248155 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/ZWL (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 8.741,
-            "unit": "ns/op",
-            "extra": "137248155 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/ZWL (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "137248155 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/ZWL (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "137248155 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 10.27,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 10.27,
-            "unit": "ns/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/USD (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 9.239,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "128348384 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 9.239,
-            "unit": "ns/op",
-            "extra": "128348384 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "128348384 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "128348384 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/JPY (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 9.238,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "129841339 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/JPY (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 9.238,
-            "unit": "ns/op",
-            "extra": "129841339 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/JPY (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "129841339 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/JPY (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "129841339 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 10.65,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 10.65,
-            "unit": "ns/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetCurrency/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllCurrencies (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 0.3537,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllCurrencies (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 0.3537,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllCurrencies (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllCurrencies (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCurrency_String (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 0.3519,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCurrency_String (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 0.3519,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCurrency_String (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCurrency_String (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/USD (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 9.151,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "131022870 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 9.151,
-            "unit": "ns/op",
-            "extra": "131022870 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "131022870 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "131022870 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/EUR (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 9.189,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "131548549 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/EUR (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 9.189,
-            "unit": "ns/op",
-            "extra": "131548549 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/EUR (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "131548549 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/EUR (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "131548549 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/CHF_NoSymbol (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 9.147,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "131300752 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/CHF_NoSymbol (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 9.147,
-            "unit": "ns/op",
-            "extra": "131300752 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/CHF_NoSymbol (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "131300752 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/CHF_NoSymbol (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "131300752 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 10.52,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 10.52,
-            "unit": "ns/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetSymbol/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 201.4,
-            "unit": "ns/op\t      64 B/op\t       5 allocs/op",
-            "extra": "5932938 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 201.4,
-            "unit": "ns/op",
-            "extra": "5932938 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 64,
-            "unit": "B/op",
-            "extra": "5932938 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 5,
-            "unit": "allocs/op",
-            "extra": "5932938 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 233.7,
-            "unit": "ns/op\t     104 B/op\t       5 allocs/op",
-            "extra": "5120658 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 233.7,
-            "unit": "ns/op",
-            "extra": "5120658 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 104,
-            "unit": "B/op",
-            "extra": "5120658 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 5,
-            "unit": "allocs/op",
-            "extra": "5120658 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/JPY_NoDecimals (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 188.4,
-            "unit": "ns/op\t      64 B/op\t       4 allocs/op",
-            "extra": "6351105 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/JPY_NoDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 188.4,
-            "unit": "ns/op",
-            "extra": "6351105 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/JPY_NoDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 64,
-            "unit": "B/op",
-            "extra": "6351105 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/JPY_NoDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 4,
-            "unit": "allocs/op",
-            "extra": "6351105 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/KWD_ThreeDecimals (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 211.3,
-            "unit": "ns/op\t      80 B/op\t       5 allocs/op",
-            "extra": "5593527 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/KWD_ThreeDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 211.3,
-            "unit": "ns/op",
-            "extra": "5593527 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/KWD_ThreeDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 80,
-            "unit": "B/op",
-            "extra": "5593527 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmount/KWD_ThreeDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 5,
-            "unit": "allocs/op",
-            "extra": "5593527 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmountNoSymbol/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 174.9,
-            "unit": "ns/op\t      56 B/op\t       4 allocs/op",
-            "extra": "6801055 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmountNoSymbol/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 174.9,
-            "unit": "ns/op",
-            "extra": "6801055 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmountNoSymbol/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 56,
-            "unit": "B/op",
-            "extra": "6801055 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmountNoSymbol/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 4,
-            "unit": "allocs/op",
-            "extra": "6801055 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmountNoSymbol/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency)",
-            "value": 197.3,
-            "unit": "ns/op\t      80 B/op\t       4 allocs/op",
-            "extra": "6030775 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmountNoSymbol/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
-            "value": 197.3,
-            "unit": "ns/op",
-            "extra": "6030775 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmountNoSymbol/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
-            "value": 80,
-            "unit": "B/op",
-            "extra": "6030775 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFormatAmountNoSymbol/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
-            "value": 4,
-            "unit": "allocs/op",
-            "extra": "6030775 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCodeToInt32 (github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv)",
-            "value": 0.3525,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCodeToInt32 (github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv) - ns/op",
-            "value": 0.3525,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCodeToInt32 (github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCodeToInt32 (github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/semver)",
-            "value": 152.7,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "7998030 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - ns/op",
-            "value": 152.7,
-            "unit": "ns/op",
-            "extra": "7998030 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "7998030 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "7998030 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkRegexMatch (github.com/rshade/finfocus-spec/sdk/go/internal/semver)",
-            "value": 151.2,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "8032782 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkRegexMatch (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - ns/op",
-            "value": 151.2,
-            "unit": "ns/op",
-            "extra": "8032782 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkRegexMatch (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "8032782 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkRegexMatch (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "8032782 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidate (github.com/rshade/finfocus-spec/sdk/go/internal/semver)",
-            "value": 153.3,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "7997289 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidate (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - ns/op",
-            "value": 153.3,
-            "unit": "ns/op",
-            "extra": "7997289 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidate (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "7997289 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidate (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "7997289 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidate_Invalid (github.com/rshade/finfocus-spec/sdk/go/internal/semver)",
-            "value": 177.9,
-            "unit": "ns/op\t      96 B/op\t       3 allocs/op",
-            "extra": "6628671 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidate_Invalid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - ns/op",
-            "value": 177.9,
-            "unit": "ns/op",
-            "extra": "6628671 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidate_Invalid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - B/op",
-            "value": 96,
-            "unit": "B/op",
-            "extra": "6628671 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidate_Invalid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "6628671 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGet_WithResourceOverride (github.com/rshade/finfocus-spec/sdk/go/internal/utilization)",
-            "value": 1.763,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "680015625 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGet_WithResourceOverride (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - ns/op",
-            "value": 1.763,
-            "unit": "ns/op",
-            "extra": "680015625 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGet_WithResourceOverride (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "680015625 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGet_WithResourceOverride (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "680015625 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGet_GlobalOnly (github.com/rshade/finfocus-spec/sdk/go/internal/utilization)",
-            "value": 2.116,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "485800056 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGet_GlobalOnly (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - ns/op",
-            "value": 2.116,
-            "unit": "ns/op",
-            "extra": "485800056 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGet_GlobalOnly (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "485800056 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGet_GlobalOnly (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "485800056 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/utilization)",
-            "value": 0.3613,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - ns/op",
-            "value": 0.3613,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerialize_SingleRecord (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
-            "value": 14747,
-            "unit": "ns/op\t    6609 B/op\t     107 allocs/op",
-            "extra": "78801 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerialize_SingleRecord (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
-            "value": 14747,
-            "unit": "ns/op",
-            "extra": "78801 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerialize_SingleRecord (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
-            "value": 6609,
-            "unit": "B/op",
-            "extra": "78801 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerialize_SingleRecord (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
-            "value": 107,
-            "unit": "allocs/op",
-            "extra": "78801 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerialize_SingleRecord_PrettyPrint (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
-            "value": 17382,
-            "unit": "ns/op\t    7891 B/op\t     108 allocs/op",
-            "extra": "68731 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerialize_SingleRecord_PrettyPrint (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
-            "value": 17382,
-            "unit": "ns/op",
-            "extra": "68731 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerialize_SingleRecord_PrettyPrint (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
-            "value": 7891,
-            "unit": "B/op",
-            "extra": "68731 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerialize_SingleRecord_PrettyPrint (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
-            "value": 108,
-            "unit": "allocs/op",
-            "extra": "68731 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_100 (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
-            "value": 1613969,
-            "unit": "ns/op\t  988200 B/op\t   10723 allocs/op",
-            "extra": "742 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_100 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
-            "value": 1613969,
-            "unit": "ns/op",
-            "extra": "742 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_100 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
-            "value": 988200,
-            "unit": "B/op",
-            "extra": "742 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_100 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
-            "value": 10723,
-            "unit": "allocs/op",
-            "extra": "742 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_1000 (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
-            "value": 18037342,
-            "unit": "ns/op\t 9241234 B/op\t  107080 allocs/op",
-            "extra": "62 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_1000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
-            "value": 18037342,
-            "unit": "ns/op",
-            "extra": "62 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_1000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
-            "value": 9241234,
-            "unit": "B/op",
-            "extra": "62 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_1000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
-            "value": 107080,
-            "unit": "allocs/op",
-            "extra": "62 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
-            "value": 179372796,
-            "unit": "ns/op\t108043549 B/op\t 1070117 allocs/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
-            "value": 179372796,
-            "unit": "ns/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
-            "value": 108043549,
-            "unit": "B/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeBatch_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
-            "value": 1070117,
-            "unit": "allocs/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeStream_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
-            "value": 169769261,
-            "unit": "ns/op\t108043166 B/op\t 1070108 allocs/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeStream_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
-            "value": 169769261,
-            "unit": "ns/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeStream_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
-            "value": 108043166,
-            "unit": "B/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeStream_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
-            "value": 1070108,
-            "unit": "allocs/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeStream_Memory (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
-            "value": 172643449,
-            "unit": "ns/op\t98610112 B/op\t 1070110 allocs/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeStream_Memory (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
-            "value": 172643449,
-            "unit": "ns/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeStream_Memory (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
-            "value": 98610112,
-            "unit": "B/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSerializeStream_Memory (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
-            "value": 1070110,
-            "unit": "allocs/op",
-            "extra": "6 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIDGenerator (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
-            "value": 588.3,
-            "unit": "ns/op\t     440 B/op\t      11 allocs/op",
-            "extra": "1873111 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIDGenerator (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
-            "value": 588.3,
-            "unit": "ns/op",
-            "extra": "1873111 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIDGenerator (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
-            "value": 440,
-            "unit": "B/op",
-            "extra": "1873111 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIDGenerator (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
-            "value": 11,
-            "unit": "allocs/op",
-            "extra": "1873111 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContextBuild (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
-            "value": 192.7,
-            "unit": "ns/op\t     352 B/op\t       3 allocs/op",
-            "extra": "6275377 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContextBuild (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
-            "value": 192.7,
-            "unit": "ns/op",
-            "extra": "6275377 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContextBuild (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
-            "value": 352,
-            "unit": "B/op",
-            "extra": "6275377 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContextBuild (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "6275377 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/ProtoClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 645.8,
-            "unit": "ns/op\t     608 B/op\t       9 allocs/op",
-            "extra": "1868284 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/ProtoClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 645.8,
-            "unit": "ns/op",
-            "extra": "1868284 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/ProtoClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 608,
-            "unit": "B/op",
-            "extra": "1868284 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/ProtoClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 9,
-            "unit": "allocs/op",
-            "extra": "1868284 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 342.6,
-            "unit": "ns/op\t     544 B/op\t       5 allocs/op",
-            "extra": "3606572 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 342.6,
-            "unit": "ns/op",
-            "extra": "3606572 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 544,
-            "unit": "B/op",
-            "extra": "3606572 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 5,
-            "unit": "allocs/op",
-            "extra": "3606572 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/ProtoClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 682398,
-            "unit": "ns/op\t  608000 B/op\t    9000 allocs/op",
-            "extra": "1699 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/ProtoClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 682398,
-            "unit": "ns/op",
-            "extra": "1699 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/ProtoClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 608000,
-            "unit": "B/op",
-            "extra": "1699 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/ProtoClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 9000,
-            "unit": "allocs/op",
-            "extra": "1699 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 349232,
-            "unit": "ns/op\t  544000 B/op\t    5000 allocs/op",
-            "extra": "3272 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 349232,
-            "unit": "ns/op",
-            "extra": "3272 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 544000,
-            "unit": "B/op",
-            "extra": "3272 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 5000,
-            "unit": "allocs/op",
-            "extra": "3272 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchResultConstruction_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 403538,
-            "unit": "ns/op\t  616000 B/op\t    7000 allocs/op",
-            "extra": "2847 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchResultConstruction_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 403538,
-            "unit": "ns/op",
-            "extra": "2847 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchResultConstruction_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 616000,
-            "unit": "B/op",
-            "extra": "2847 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchResultConstruction_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 7000,
-            "unit": "allocs/op",
-            "extra": "2847 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCostQueryType_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.62,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "456115172 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCostQueryType_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.62,
-            "unit": "ns/op",
-            "extra": "456115172 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCostQueryType_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "456115172 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCostQueryType_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "456115172 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 67.99,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "17927619 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 67.99,
-            "unit": "ns/op",
-            "extra": "17927619 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "17927619 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "17927619 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_WithAttributes (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 284.1,
-            "unit": "ns/op\t      16 B/op\t       1 allocs/op",
-            "extra": "4256258 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_WithAttributes (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 284.1,
-            "unit": "ns/op",
-            "extra": "4256258 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_WithAttributes (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 16,
-            "unit": "B/op",
-            "extra": "4256258 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_WithAttributes (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "4256258 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 4.575,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "283150816 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 4.575,
-            "unit": "ns/op",
-            "extra": "283150816 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "283150816 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "283150816 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 54.45,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "21967731 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 54.45,
-            "unit": "ns/op",
-            "extra": "21967731 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "21967731 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "21967731 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 4.952,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "242063485 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 4.952,
-            "unit": "ns/op",
-            "extra": "242063485 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "242063485 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsCLIInvocation/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "242063485 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.474,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "422523769 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.474,
-            "unit": "ns/op",
-            "extra": "422523769 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "422523769 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "422523769 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 18.87,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "63631716 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 18.87,
-            "unit": "ns/op",
-            "extra": "63631716 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "63631716 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "63631716 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 3.169,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "378492127 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 3.169,
-            "unit": "ns/op",
-            "extra": "378492127 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "378492127 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFirstPositional/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "378492127 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesDirect (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 60.06,
-            "unit": "ns/op\t      64 B/op\t       1 allocs/op",
-            "extra": "21997837 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesDirect (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 60.06,
-            "unit": "ns/op",
-            "extra": "21997837 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesDirect (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 64,
-            "unit": "B/op",
-            "extra": "21997837 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesDirect (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "21997837 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesMinimal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 50.42,
-            "unit": "ns/op\t      64 B/op\t       1 allocs/op",
-            "extra": "23048085 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesMinimal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 50.42,
-            "unit": "ns/op",
-            "extra": "23048085 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesMinimal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 64,
-            "unit": "B/op",
-            "extra": "23048085 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesMinimal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "23048085 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCapability (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.7052,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCapability (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.7052,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCapability (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCapability (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCapabilitiesToLegacyMetadataWithWarnings (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 264,
-            "unit": "ns/op\t     360 B/op\t       3 allocs/op",
-            "extra": "4522471 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCapabilitiesToLegacyMetadataWithWarnings (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 264,
-            "unit": "ns/op",
-            "extra": "4522471 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCapabilitiesToLegacyMetadataWithWarnings (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 360,
-            "unit": "B/op",
-            "extra": "4522471 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCapabilitiesToLegacyMetadataWithWarnings (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "4522471 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkToConnectError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 300.5,
-            "unit": "ns/op\t     184 B/op\t       4 allocs/op",
-            "extra": "3976995 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkToConnectError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 300.5,
-            "unit": "ns/op",
-            "extra": "3976995 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkToConnectError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 184,
-            "unit": "B/op",
-            "extra": "3976995 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkToConnectError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 4,
-            "unit": "allocs/op",
-            "extra": "3976995 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkToConnectErrorWithDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 517.6,
-            "unit": "ns/op\t     392 B/op\t       9 allocs/op",
-            "extra": "2327658 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkToConnectErrorWithDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 517.6,
-            "unit": "ns/op",
-            "extra": "2327658 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkToConnectErrorWithDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 392,
-            "unit": "B/op",
-            "extra": "2327658 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkToConnectErrorWithDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 9,
-            "unit": "allocs/op",
-            "extra": "2327658 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCredentialAbsent (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 47.4,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "25912652 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCredentialAbsent (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 47.4,
-            "unit": "ns/op",
-            "extra": "25912652 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCredentialAbsent (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "25912652 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCredentialAbsent (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "25912652 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewCredentialsOneEntry (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 266.9,
-            "unit": "ns/op\t     341 B/op\t       3 allocs/op",
-            "extra": "4488105 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewCredentialsOneEntry (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 266.9,
-            "unit": "ns/op",
-            "extra": "4488105 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewCredentialsOneEntry (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 341,
-            "unit": "B/op",
-            "extra": "4488105 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewCredentialsOneEntry (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "4488105 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 38.1,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "31334263 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 38.1,
-            "unit": "ns/op",
-            "extra": "31334263 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "31334263 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "31334263 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_AllFields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 38.13,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "31325079 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_AllFields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 38.13,
-            "unit": "ns/op",
-            "extra": "31325079 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_AllFields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "31325079 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_AllFields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "31325079 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_NaNDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 81.12,
-            "unit": "ns/op\t     112 B/op\t       2 allocs/op",
-            "extra": "14476645 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_NaNDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 81.12,
-            "unit": "ns/op",
-            "extra": "14476645 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_NaNDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 112,
-            "unit": "B/op",
-            "extra": "14476645 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_NaNDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 2,
-            "unit": "allocs/op",
-            "extra": "14476645 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_InfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 80.08,
-            "unit": "ns/op\t     112 B/op\t       2 allocs/op",
-            "extra": "14860296 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_InfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 80.08,
-            "unit": "ns/op",
-            "extra": "14860296 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_InfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 112,
-            "unit": "B/op",
-            "extra": "14860296 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_InfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 2,
-            "unit": "allocs/op",
-            "extra": "14860296 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_NegativeInfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 83.68,
-            "unit": "ns/op\t     112 B/op\t       2 allocs/op",
-            "extra": "14151379 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_NegativeInfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 83.68,
-            "unit": "ns/op",
-            "extra": "14151379 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_NegativeInfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 112,
-            "unit": "B/op",
-            "extra": "14151379 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_NegativeInfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 2,
-            "unit": "allocs/op",
-            "extra": "14151379 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_AggregateMultipleErrors (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 239.5,
-            "unit": "ns/op\t     352 B/op\t       4 allocs/op",
-            "extra": "5006840 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_AggregateMultipleErrors (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 239.5,
-            "unit": "ns/op",
-            "extra": "5006840 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_AggregateMultipleErrors (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 352,
-            "unit": "B/op",
-            "extra": "5006840 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_AggregateMultipleErrors (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 4,
-            "unit": "allocs/op",
-            "extra": "5006840 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_ZeroValues (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 38.14,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "31370950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_ZeroValues (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 38.14,
-            "unit": "ns/op",
-            "extra": "31370950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_ZeroValues (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "31370950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateCostValues_ZeroValues (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "31370950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_ValidValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.819,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "425255023 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_ValidValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.819,
-            "unit": "ns/op",
-            "extra": "425255023 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_ValidValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "425255023 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_ValidValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "425255023 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 50.21,
-            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
-            "extra": "22691574 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 50.21,
-            "unit": "ns/op",
-            "extra": "22691574 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 96,
-            "unit": "B/op",
-            "extra": "22691574 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "22691574 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_Inf (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 49.15,
-            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
-            "extra": "24001224 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_Inf (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 49.15,
-            "unit": "ns/op",
-            "extra": "24001224 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_Inf (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 96,
-            "unit": "B/op",
-            "extra": "24001224 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckCostValue_Inf (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "24001224 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 3.175,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "378247736 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 3.175,
-            "unit": "ns/op",
-            "extra": "378247736 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "378247736 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "378247736 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.462,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "490206709 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.462,
-            "unit": "ns/op",
-            "extra": "490206709 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "490206709 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "490206709 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 216.8,
-            "unit": "ns/op\t     120 B/op\t       3 allocs/op",
-            "extra": "5465998 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 216.8,
-            "unit": "ns/op",
-            "extra": "5465998 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 120,
-            "unit": "B/op",
-            "extra": "5465998 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "5465998 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 155.3,
-            "unit": "ns/op\t      88 B/op\t       3 allocs/op",
-            "extra": "7737330 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 155.3,
-            "unit": "ns/op",
-            "extra": "7737330 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 88,
-            "unit": "B/op",
-            "extra": "7737330 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateConfidenceLevel_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "7737330 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 5.643,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "212413740 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 5.643,
-            "unit": "ns/op",
-            "extra": "212413740 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "212413740 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "212413740 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.465,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "486280926 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.465,
-            "unit": "ns/op",
-            "extra": "486280926 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "486280926 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "486280926 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_ZeroWidth (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 5.993,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "200164881 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_ZeroWidth (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 5.993,
-            "unit": "ns/op",
-            "extra": "200164881 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_ZeroWidth (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "200164881 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_ZeroWidth (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "200164881 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 300.5,
-            "unit": "ns/op\t     128 B/op\t       4 allocs/op",
-            "extra": "3969567 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 300.5,
-            "unit": "ns/op",
-            "extra": "3969567 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 128,
-            "unit": "B/op",
-            "extra": "3969567 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 4,
-            "unit": "allocs/op",
-            "extra": "3969567 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 169.1,
-            "unit": "ns/op\t     104 B/op\t       3 allocs/op",
-            "extra": "7090993 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 169.1,
-            "unit": "ns/op",
-            "extra": "7090993 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 104,
-            "unit": "B/op",
-            "extra": "7090993 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePredictionInterval_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "7090993 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHandlerLogLevel (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 5.287,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "226726077 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHandlerLogLevel (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 5.287,
-            "unit": "ns/op",
-            "extra": "226726077 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHandlerLogLevel (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "226726077 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHandlerLogLevel (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "226726077 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 132.7,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "9051033 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 132.7,
-            "unit": "ns/op",
-            "extra": "9051033 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "9051033 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "9051033 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 4.932,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "243212782 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 4.932,
-            "unit": "ns/op",
-            "extra": "243212782 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "243212782 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "243212782 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 769.7,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1560636 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 769.7,
-            "unit": "ns/op",
-            "extra": "1560636 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1560636 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1560636 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 18.69,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "63488280 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 18.69,
-            "unit": "ns/op",
-            "extra": "63488280 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "63488280 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "63488280 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 26.82,
-            "unit": "ns/op\t       4 B/op\t       1 allocs/op",
-            "extra": "42765950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 26.82,
-            "unit": "ns/op",
-            "extra": "42765950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 4,
-            "unit": "B/op",
-            "extra": "42765950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginsdkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "42765950 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/single_lookup (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 178.4,
-            "unit": "ns/op\t     320 B/op\t       3 allocs/op",
-            "extra": "6666297 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/single_lookup (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 178.4,
-            "unit": "ns/op",
-            "extra": "6666297 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/single_lookup (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 320,
-            "unit": "B/op",
-            "extra": "6666297 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/single_lookup (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "6666297 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/batch_10 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 578.6,
-            "unit": "ns/op\t     568 B/op\t       5 allocs/op",
-            "extra": "2074682 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/batch_10 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 578.6,
-            "unit": "ns/op",
-            "extra": "2074682 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/batch_10 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 568,
-            "unit": "B/op",
-            "extra": "2074682 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/batch_10 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 5,
-            "unit": "allocs/op",
-            "extra": "2074682 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/batch_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 47262,
-            "unit": "ns/op\t   54720 B/op\t       7 allocs/op",
-            "extra": "24187 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/batch_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 47262,
-            "unit": "ns/op",
-            "extra": "24187 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/batch_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 54720,
-            "unit": "B/op",
-            "extra": "24187 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkTypeRegistry_Resolve/batch_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 7,
-            "unit": "allocs/op",
-            "extra": "24187 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostIterator_Next (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 7688,
-            "unit": "ns/op\t    1356 B/op\t      38 allocs/op",
-            "extra": "154416 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostIterator_Next (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 7688,
-            "unit": "ns/op",
-            "extra": "154416 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostIterator_Next (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 1356,
-            "unit": "B/op",
-            "extra": "154416 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostIterator_Next (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 38,
-            "unit": "allocs/op",
-            "extra": "154416 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.059,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.059,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAttributeValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 199.7,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "6153922 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAttributeValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 199.7,
-            "unit": "ns/op",
-            "extra": "6153922 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAttributeValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "6153922 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAttributeValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "6153922 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.411,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "846918583 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.411,
-            "unit": "ns/op",
-            "extra": "846918583 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "846918583 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "846918583 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNormalizeCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.3552,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNormalizeCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.3552,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNormalizeCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNormalizeCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 41.02,
-            "unit": "ns/op\t      80 B/op\t       1 allocs/op",
-            "extra": "27639498 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 41.02,
-            "unit": "ns/op",
-            "extra": "27639498 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 80,
-            "unit": "B/op",
-            "extra": "27639498 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "27639498 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 36.33,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "33094922 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 36.33,
-            "unit": "ns/op",
-            "extra": "33094922 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "33094922 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "33094922 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Actual (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 22.25,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "53929147 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Actual (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 22.25,
-            "unit": "ns/op",
-            "extra": "53929147 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Actual (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "53929147 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateBatchCostRequest_Actual (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "53929147 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewResourceError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 37.95,
-            "unit": "ns/op\t      80 B/op\t       1 allocs/op",
-            "extra": "29592442 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewResourceError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 37.95,
-            "unit": "ns/op",
-            "extra": "29592442 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewResourceError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 80,
-            "unit": "B/op",
-            "extra": "29592442 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewResourceError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "29592442 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewBatchCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 40.09,
-            "unit": "ns/op\t      80 B/op\t       1 allocs/op",
-            "extra": "28420952 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewBatchCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 40.09,
-            "unit": "ns/op",
-            "extra": "28420952 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewBatchCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 80,
-            "unit": "B/op",
-            "extra": "28420952 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewBatchCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "28420952 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCORSMiddleware/preflight_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 86569,
-            "unit": "ns/op\t    7043 B/op\t      87 allocs/op",
-            "extra": "13856 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCORSMiddleware/preflight_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 86569,
-            "unit": "ns/op",
-            "extra": "13856 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCORSMiddleware/preflight_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 7043,
-            "unit": "B/op",
-            "extra": "13856 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCORSMiddleware/preflight_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 87,
-            "unit": "allocs/op",
-            "extra": "13856 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCORSMiddleware/cors_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 123488,
-            "unit": "ns/op\t   12017 B/op\t     150 allocs/op",
-            "extra": "8368 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCORSMiddleware/cors_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 123488,
-            "unit": "ns/op",
-            "extra": "8368 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCORSMiddleware/cors_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 12017,
-            "unit": "B/op",
-            "extra": "8368 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCORSMiddleware/cors_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 150,
-            "unit": "allocs/op",
-            "extra": "8368 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 105.7,
-            "unit": "ns/op\t     128 B/op\t       2 allocs/op",
-            "extra": "10902243 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 105.7,
-            "unit": "ns/op",
-            "extra": "10902243 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 128,
-            "unit": "B/op",
-            "extra": "10902243 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 2,
-            "unit": "allocs/op",
-            "extra": "10902243 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_WithIdentity (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.095,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_WithIdentity (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.095,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_WithIdentity (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_WithIdentity (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_WithFinancials (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.446,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "845666450 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_WithFinancials (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.446,
-            "unit": "ns/op",
-            "extra": "845666450 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_WithFinancials (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "845666450 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentBuilder_WithFinancials (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "845666450 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/benefit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.766,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "679550190 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/benefit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.766,
-            "unit": "ns/op",
-            "extra": "679550190 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/benefit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "679550190 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/benefit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "679550190 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/fulfillment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 3.34,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "371804437 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/fulfillment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 3.34,
-            "unit": "ns/op",
-            "extra": "371804437 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/fulfillment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "371804437 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/fulfillment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "371804437 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/lifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.716,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "484340856 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/lifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.716,
-            "unit": "ns/op",
-            "extra": "484340856 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/lifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "484340856 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/lifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "484340856 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.167,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "546794890 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.167,
-            "unit": "ns/op",
-            "extra": "546794890 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "546794890 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "546794890 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/offer (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.162,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "549542899 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/offer (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.162,
-            "unit": "ns/op",
-            "extra": "549542899 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/offer (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "549542899 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/offer (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "549542899 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/payment-interval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.447,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "502949172 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/payment-interval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.447,
-            "unit": "ns/op",
-            "extra": "502949172 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/payment-interval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "502949172 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/payment-interval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "502949172 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/payment-model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.117,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "609845659 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/payment-model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.117,
-            "unit": "ns/op",
-            "extra": "609845659 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/payment-model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "609845659 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidContractCommitmentEnums/payment-model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "609845659 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusFieldNames (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.3529,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusFieldNames (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.3529,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusFieldNames (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusFieldNames (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewFieldMapping (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 43.66,
-            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
-            "extra": "25810644 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewFieldMapping (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 43.66,
-            "unit": "ns/op",
-            "extra": "25810644 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewFieldMapping (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 96,
-            "unit": "B/op",
-            "extra": "25810644 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewFieldMapping (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "25810644 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllFieldsWithStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 3519,
-            "unit": "ns/op\t    7104 B/op\t      69 allocs/op",
-            "extra": "312499 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllFieldsWithStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 3519,
-            "unit": "ns/op",
-            "extra": "312499 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllFieldsWithStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 7104,
-            "unit": "B/op",
-            "extra": "312499 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllFieldsWithStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 69,
-            "unit": "allocs/op",
-            "extra": "312499 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 50.39,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "23799282 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 50.39,
-            "unit": "ns/op",
-            "extra": "23799282 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "23799282 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "23799282 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatusWithOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 54.71,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "21952491 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatusWithOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 54.71,
-            "unit": "ns/op",
-            "extra": "21952491 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatusWithOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "21952491 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatusWithOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "21952491 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatusNotFound (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 88.61,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "13558104 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatusNotFound (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 88.61,
-            "unit": "ns/op",
-            "extra": "13558104 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatusNotFound (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "13558104 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSetFieldStatusNotFound (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "13558104 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 387,
-            "unit": "ns/op\t     624 B/op\t       7 allocs/op",
-            "extra": "3074614 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 387,
-            "unit": "ns/op",
-            "extra": "3074614 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 624,
-            "unit": "B/op",
-            "extra": "3074614 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 7,
-            "unit": "allocs/op",
-            "extra": "3074614 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 84,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "14309433 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 84,
-            "unit": "ns/op",
-            "extra": "14309433 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "14309433 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "14309433 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecordWithOptions_FailFast (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 83.96,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "14329154 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecordWithOptions_FailFast (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 83.96,
-            "unit": "ns/op",
-            "extra": "14329154 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecordWithOptions_FailFast (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "14329154 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecordWithOptions_FailFast (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "14329154 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecordWithOptions_Aggregate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 83.97,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "14345024 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecordWithOptions_Aggregate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 83.97,
-            "unit": "ns/op",
-            "extra": "14345024 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecordWithOptions_Aggregate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "14345024 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecordWithOptions_Aggregate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "14345024 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_CostHierarchyValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 83.98,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "14300780 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_CostHierarchyValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 83.98,
-            "unit": "ns/op",
-            "extra": "14300780 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_CostHierarchyValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "14300780 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_CostHierarchyValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "14300780 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithCommitmentDiscount (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 83.88,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "14145674 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithCommitmentDiscount (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 83.88,
-            "unit": "ns/op",
-            "extra": "14145674 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithCommitmentDiscount (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "14145674 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithCommitmentDiscount (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "14145674 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithCapacityReservation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 83.9,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "14371465 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithCapacityReservation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 83.9,
-            "unit": "ns/op",
-            "extra": "14371465 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithCapacityReservation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "14371465 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithCapacityReservation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "14371465 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithPricing (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 83.72,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "14316418 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithPricing (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 83.72,
-            "unit": "ns/op",
-            "extra": "14316418 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithPricing (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "14316418 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_WithPricing (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "14316418 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 83.73,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "14423833 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 83.73,
-            "unit": "ns/op",
-            "extra": "14423833 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "14423833 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "14423833 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_ErrorPath (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 434,
-            "unit": "ns/op\t     176 B/op\t       8 allocs/op",
-            "extra": "2762850 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_ErrorPath (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 434,
-            "unit": "ns/op",
-            "extra": "2762850 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_ErrorPath (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 176,
-            "unit": "B/op",
-            "extra": "2762850 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_ErrorPath (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 8,
-            "unit": "allocs/op",
-            "extra": "2762850 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_Focus14Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 318.1,
-            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
-            "extra": "3736905 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_Focus14Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 318.1,
-            "unit": "ns/op",
-            "extra": "3736905 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_Focus14Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 96,
-            "unit": "B/op",
-            "extra": "3736905 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateFocusRecord_Focus14Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "3736905 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 39.8,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "29468485 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 39.8,
-            "unit": "ns/op",
-            "extra": "29468485 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "29468485 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "29468485 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 721.8,
-            "unit": "ns/op\t    1384 B/op\t       8 allocs/op",
-            "extra": "1655755 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 721.8,
-            "unit": "ns/op",
-            "extra": "1655755 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 1384,
-            "unit": "B/op",
-            "extra": "1655755 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 8,
-            "unit": "allocs/op",
-            "extra": "1655755 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_ChainedBuild (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 323.2,
-            "unit": "ns/op\t     352 B/op\t       6 allocs/op",
-            "extra": "3695997 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_ChainedBuild (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 323.2,
-            "unit": "ns/op",
-            "extra": "3695997 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_ChainedBuild (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 352,
-            "unit": "B/op",
-            "extra": "3695997 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_ChainedBuild (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 6,
-            "unit": "allocs/op",
-            "extra": "3695997 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 774.7,
-            "unit": "ns/op\t     928 B/op\t       8 allocs/op",
-            "extra": "1548284 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 774.7,
-            "unit": "ns/op",
-            "extra": "1548284 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 928,
-            "unit": "B/op",
-            "extra": "1548284 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 8,
-            "unit": "allocs/op",
-            "extra": "1548284 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.409,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "850774819 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.409,
-            "unit": "ns/op",
-            "extra": "850774819 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "850774819 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "850774819 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocatedResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.06,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocatedResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.06,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocatedResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocatedResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocatedTags (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 88,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "13599205 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocatedTags (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 88,
-            "unit": "ns/op",
-            "extra": "13599205 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocatedTags (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "13599205 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithAllocatedTags (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "13599205 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithServiceProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.7064,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithServiceProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.7064,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithServiceProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithServiceProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithHostProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.7108,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithHostProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.7108,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithHostProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithHostProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithContractApplied (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.7057,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithContractApplied (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.7057,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithContractApplied (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithContractApplied (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithInvoiceDetailID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.7043,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithInvoiceDetailID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.7043,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithInvoiceDetailID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithInvoiceDetailID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithCommitmentProgramEligibilityDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.7046,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithCommitmentProgramEligibilityDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.7046,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithCommitmentProgramEligibilityDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFocusRecordBuilder_WithCommitmentProgramEligibilityDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPaginateActualCosts (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 40.82,
-            "unit": "ns/op\t       8 B/op\t       2 allocs/op",
-            "extra": "27917252 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPaginateActualCosts (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 40.82,
-            "unit": "ns/op",
-            "extra": "27917252 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPaginateActualCosts (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 8,
-            "unit": "B/op",
-            "extra": "27917252 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPaginateActualCosts (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 2,
-            "unit": "allocs/op",
-            "extra": "27917252 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 91.68,
-            "unit": "ns/op\t     256 B/op\t       1 allocs/op",
-            "extra": "12557564 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 91.68,
-            "unit": "ns/op",
-            "extra": "12557564 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 256,
-            "unit": "B/op",
-            "extra": "12557564 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "12557564 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/ec2_2_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 226.5,
-            "unit": "ns/op\t     512 B/op\t       3 allocs/op",
-            "extra": "5320929 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/ec2_2_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 226.5,
-            "unit": "ns/op",
-            "extra": "5320929 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/ec2_2_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 512,
-            "unit": "B/op",
-            "extra": "5320929 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/ec2_2_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "5320929 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 824.2,
-            "unit": "ns/op\t    2136 B/op\t       5 allocs/op",
-            "extra": "1477502 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 824.2,
-            "unit": "ns/op",
-            "extra": "1477502 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 2136,
-            "unit": "B/op",
-            "extra": "1477502 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 5,
-            "unit": "allocs/op",
-            "extra": "1477502 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostPriceOptions/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 94.39,
-            "unit": "ns/op\t     256 B/op\t       1 allocs/op",
-            "extra": "12474183 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostPriceOptions/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 94.39,
-            "unit": "ns/op",
-            "extra": "12474183 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostPriceOptions/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 256,
-            "unit": "B/op",
-            "extra": "12474183 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostPriceOptions/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "12474183 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostPriceOptions/2_options (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 438.3,
-            "unit": "ns/op\t     496 B/op\t       4 allocs/op",
-            "extra": "2734040 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostPriceOptions/2_options (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 438.3,
-            "unit": "ns/op",
-            "extra": "2734040 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostPriceOptions/2_options (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 496,
-            "unit": "B/op",
-            "extra": "2734040 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithProjectedCostPriceOptions/2_options (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 4,
-            "unit": "allocs/op",
-            "extra": "2734040 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateRecommendation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 15.38,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "77999028 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateRecommendation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 15.38,
-            "unit": "ns/op",
-            "extra": "77999028 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateRecommendation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "77999028 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateRecommendation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "77999028 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBillingPeriodBuilder_WithInvoiceIssuerName (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.7046,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBillingPeriodBuilder_WithInvoiceIssuerName (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.7046,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBillingPeriodBuilder_WithInvoiceIssuerName (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBillingPeriodBuilder_WithInvoiceIssuerName (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInvoiceDetailBuilder_WithBilledCost (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.353,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInvoiceDetailBuilder_WithBilledCost (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.353,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInvoiceDetailBuilder_WithBilledCost (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInvoiceDetailBuilder_WithBilledCost (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInvoiceDetailBuilder_WithChargeCategory (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.3534,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInvoiceDetailBuilder_WithChargeCategory (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.3534,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInvoiceDetailBuilder_WithChargeCategory (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInvoiceDetailBuilder_WithChargeCategory (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidInvoiceEnums (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 3.175,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "429596152 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidInvoiceEnums (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 3.175,
-            "unit": "ns/op",
-            "extra": "429596152 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidInvoiceEnums (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "429596152 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidInvoiceEnums (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "429596152 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginLogger (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 290.5,
-            "unit": "ns/op\t     544 B/op\t       3 allocs/op",
-            "extra": "4094883 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginLogger (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 290.5,
-            "unit": "ns/op",
-            "extra": "4094883 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginLogger (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 544,
-            "unit": "B/op",
-            "extra": "4094883 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginLogger (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "4094883 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLogCall (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 217.6,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "5541391 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLogCall (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 217.6,
-            "unit": "ns/op",
-            "extra": "5541391 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLogCall (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "5541391 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLogCall (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "5541391 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptor (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 794.7,
-            "unit": "ns/op\t     608 B/op\t       9 allocs/op",
-            "extra": "1517968 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptor (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 794.7,
-            "unit": "ns/op",
-            "extra": "1517968 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptor (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 608,
-            "unit": "B/op",
-            "extra": "1517968 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptor (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 9,
-            "unit": "allocs/op",
-            "extra": "1517968 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptorValidation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 787.2,
-            "unit": "ns/op\t     608 B/op\t       9 allocs/op",
-            "extra": "1518783 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptorValidation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 787.2,
-            "unit": "ns/op",
-            "extra": "1518783 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptorValidation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 608,
-            "unit": "B/op",
-            "extra": "1518783 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptorValidation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 9,
-            "unit": "allocs/op",
-            "extra": "1518783 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptorGeneration (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 179.1,
-            "unit": "ns/op\t      96 B/op\t       3 allocs/op",
-            "extra": "6610381 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptorGeneration (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 179.1,
-            "unit": "ns/op",
-            "extra": "6610381 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptorGeneration (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 96,
-            "unit": "B/op",
-            "extra": "6610381 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInterceptorGeneration (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "6610381 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewLogWriter_File (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.453,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "490693474 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewLogWriter_File (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.453,
-            "unit": "ns/op",
-            "extra": "490693474 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewLogWriter_File (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "490693474 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewLogWriter_File (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "490693474 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewLogWriter_Stderr (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.464,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "491835490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewLogWriter_Stderr (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.464,
-            "unit": "ns/op",
-            "extra": "491835490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewLogWriter_Stderr (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "491835490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewLogWriter_Stderr (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "491835490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetLogFilePermissions_Default (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 95.3,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "12564661 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetLogFilePermissions_Default (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 95.3,
-            "unit": "ns/op",
-            "extra": "12564661 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetLogFilePermissions_Default (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "12564661 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetLogFilePermissions_Default (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "12564661 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetLogFilePermissions_Configured (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 60.93,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "19754335 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetLogFilePermissions_Configured (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 60.93,
-            "unit": "ns/op",
-            "extra": "19754335 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetLogFilePermissions_Configured (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "19754335 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetLogFilePermissions_Configured (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "19754335 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMarshalManifestJSON (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 77928,
-            "unit": "ns/op\t   30607 B/op\t     447 allocs/op",
-            "extra": "15373 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMarshalManifestJSON (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 77928,
-            "unit": "ns/op",
-            "extra": "15373 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMarshalManifestJSON (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 30607,
-            "unit": "B/op",
-            "extra": "15373 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMarshalManifestJSON (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 447,
-            "unit": "allocs/op",
-            "extra": "15373 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMarshalManifestYAML (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 781347,
-            "unit": "ns/op\t  962145 B/op\t    2970 allocs/op",
-            "extra": "1490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMarshalManifestYAML (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 781347,
-            "unit": "ns/op",
-            "extra": "1490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMarshalManifestYAML (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 962145,
-            "unit": "B/op",
-            "extra": "1490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMarshalManifestYAML (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 2970,
-            "unit": "allocs/op",
-            "extra": "1490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLoadManifest/.json (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 123362,
-            "unit": "ns/op\t   39721 B/op\t     782 allocs/op",
-            "extra": "9230 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLoadManifest/.json (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 123362,
-            "unit": "ns/op",
-            "extra": "9230 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLoadManifest/.json (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 39721,
-            "unit": "B/op",
-            "extra": "9230 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLoadManifest/.json (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 782,
-            "unit": "allocs/op",
-            "extra": "9230 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLoadManifest/.yaml (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 231938,
-            "unit": "ns/op\t   72938 B/op\t    1517 allocs/op",
-            "extra": "5016 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLoadManifest/.yaml (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 231938,
-            "unit": "ns/op",
-            "extra": "5016 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLoadManifest/.yaml (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 72938,
-            "unit": "B/op",
-            "extra": "5016 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkLoadManifest/.yaml (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1517,
-            "unit": "allocs/op",
-            "extra": "5016 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_Overhead (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 363.3,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "3305005 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_Overhead (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 363.3,
-            "unit": "ns/op",
-            "extra": "3305005 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_Overhead (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "3305005 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_Overhead (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "3305005 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_NoMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.3523,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_NoMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.3523,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_NoMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_NoMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_WithError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 519.2,
-            "unit": "ns/op\t     120 B/op\t       3 allocs/op",
-            "extra": "2313560 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_WithError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 519.2,
-            "unit": "ns/op",
-            "extra": "2313560 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_WithError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 120,
-            "unit": "B/op",
-            "extra": "2313560 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMetricsInterceptor_WithError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "2313560 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 92714,
-            "unit": "ns/op\t   32156 B/op\t     334 allocs/op",
-            "extra": "12885 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 92714,
-            "unit": "ns/op",
-            "extra": "12885 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 32156,
-            "unit": "B/op",
-            "extra": "12885 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 334,
-            "unit": "allocs/op",
-            "extra": "12885 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/normal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 122727,
-            "unit": "ns/op\t    9698 B/op\t     164 allocs/op",
-            "extra": "9220 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/normal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 122727,
-            "unit": "ns/op",
-            "extra": "9220 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/normal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 9698,
-            "unit": "B/op",
-            "extra": "9220 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/normal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 164,
-            "unit": "allocs/op",
-            "extra": "9220 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/rejected (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 131788,
-            "unit": "ns/op\t    9886 B/op\t     153 allocs/op",
-            "extra": "9068 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/rejected (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 131788,
-            "unit": "ns/op",
-            "extra": "9068 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/rejected (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 9886,
-            "unit": "B/op",
-            "extra": "9068 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/rejected (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 153,
-            "unit": "allocs/op",
-            "extra": "9068 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/near_limit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 246059,
-            "unit": "ns/op\t  158185 B/op\t     175 allocs/op",
-            "extra": "4851 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/near_limit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 246059,
-            "unit": "ns/op",
-            "extra": "4851 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/near_limit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 158185,
-            "unit": "B/op",
-            "extra": "4851 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/near_limit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 175,
-            "unit": "allocs/op",
-            "extra": "4851 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/non_parse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 140115,
-            "unit": "ns/op\t   12761 B/op\t     250 allocs/op",
-            "extra": "8596 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/non_parse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 140115,
-            "unit": "ns/op",
-            "extra": "8596 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/non_parse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 12761,
-            "unit": "B/op",
-            "extra": "8596 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseBinaryGuard/non_parse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 250,
-            "unit": "allocs/op",
-            "extra": "8596 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesRPC (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 967.9,
-            "unit": "ns/op\t     872 B/op\t       6 allocs/op",
-            "extra": "1238547 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesRPC (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 967.9,
-            "unit": "ns/op",
-            "extra": "1238547 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesRPC (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 872,
-            "unit": "B/op",
-            "extra": "1238547 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesRPC (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 6,
-            "unit": "allocs/op",
-            "extra": "1238547 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesExplicit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 846.9,
-            "unit": "ns/op\t     864 B/op\t       6 allocs/op",
-            "extra": "1415504 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesExplicit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 846.9,
-            "unit": "ns/op",
-            "extra": "1415504 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesExplicit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 864,
-            "unit": "B/op",
-            "extra": "1415504 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkInferCapabilitiesExplicit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 6,
-            "unit": "allocs/op",
-            "extra": "1415504 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginInfo (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 294.9,
-            "unit": "ns/op\t     512 B/op\t       4 allocs/op",
-            "extra": "4052580 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginInfo (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 294.9,
-            "unit": "ns/op",
-            "extra": "4052580 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginInfo (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 512,
-            "unit": "B/op",
-            "extra": "4052580 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewPluginInfo (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 4,
-            "unit": "allocs/op",
-            "extra": "4052580 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginInfoValidate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 237.3,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "5101166 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginInfoValidate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 237.3,
-            "unit": "ns/op",
-            "extra": "5101166 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginInfoValidate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "5101166 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginInfoValidate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "5101166 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginInfoValidateScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 576.6,
-            "unit": "ns/op\t      96 B/op\t       5 allocs/op",
-            "extra": "2085944 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginInfoValidateScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 576.6,
-            "unit": "ns/op",
-            "extra": "2085944 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginInfoValidateScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 96,
-            "unit": "B/op",
-            "extra": "2085944 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPluginInfoValidateScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 5,
-            "unit": "allocs/op",
-            "extra": "2085944 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 945.8,
-            "unit": "ns/op\t     912 B/op\t      10 allocs/op",
-            "extra": "1268959 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 945.8,
-            "unit": "ns/op",
-            "extra": "1268959 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 912,
-            "unit": "B/op",
-            "extra": "1268959 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkWithScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 10,
-            "unit": "allocs/op",
-            "extra": "1268959 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDecodePolicy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 9065,
-            "unit": "ns/op\t    4071 B/op\t      54 allocs/op",
-            "extra": "132288 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDecodePolicy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 9065,
-            "unit": "ns/op",
-            "extra": "132288 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDecodePolicy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 4071,
-            "unit": "B/op",
-            "extra": "132288 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDecodePolicy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 54,
-            "unit": "allocs/op",
-            "extra": "132288 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 63.11,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "19033276 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 63.11,
-            "unit": "ns/op",
-            "extra": "19033276 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "19033276 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "19033276 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 58.73,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "20521819 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 58.73,
-            "unit": "ns/op",
-            "extra": "20521819 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "20521819 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "20521819 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Providers_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 4.536,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "261608805 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Providers_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 4.536,
-            "unit": "ns/op",
-            "extra": "261608805 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Providers_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "261608805 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Providers_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "261608805 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Providers_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 55.37,
-            "unit": "ns/op\t      64 B/op\t       1 allocs/op",
-            "extra": "21230706 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Providers_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 55.37,
-            "unit": "ns/op",
-            "extra": "21230706 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Providers_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 64,
-            "unit": "B/op",
-            "extra": "21230706 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Providers_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "21230706 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Capabilities_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.817,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "424555656 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Capabilities_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.817,
-            "unit": "ns/op",
-            "extra": "424555656 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Capabilities_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "424555656 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Capabilities_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "424555656 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Capabilities_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 32.23,
-            "unit": "ns/op\t      32 B/op\t       1 allocs/op",
-            "extra": "35022621 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Capabilities_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 32.23,
-            "unit": "ns/op",
-            "extra": "35022621 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Capabilities_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 32,
-            "unit": "B/op",
-            "extra": "35022621 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSliceCopyPatterns/Capabilities_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "35022621 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.409,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "851665062 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.409,
-            "unit": "ns/op",
-            "extra": "851665062 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "851665062 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "851665062 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidUsageProfile_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 3.53,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "340352293 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidUsageProfile_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 3.53,
-            "unit": "ns/op",
-            "extra": "340352293 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidUsageProfile_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "340352293 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidUsageProfile_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "340352293 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkParseUsageProfile (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 15.51,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "77213308 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkParseUsageProfile (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 15.51,
-            "unit": "ns/op",
-            "extra": "77213308 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkParseUsageProfile (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "77213308 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkParseUsageProfile (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "77213308 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkUsageProfileString (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 3.533,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "340229878 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkUsageProfileString (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 3.533,
-            "unit": "ns/op",
-            "extra": "340229878 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkUsageProfileString (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "340229878 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkUsageProfileString (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "340229878 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNormalizeUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 3.156,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "429298196 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNormalizeUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 3.156,
-            "unit": "ns/op",
-            "extra": "429298196 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNormalizeUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "429298196 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNormalizeUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "429298196 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDefaultMonthlyHours (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.455,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "491992582 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDefaultMonthlyHours (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.455,
-            "unit": "ns/op",
-            "extra": "491992582 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDefaultMonthlyHours (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "491992582 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDefaultMonthlyHours (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "491992582 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllUsageProfiles (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.354,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllUsageProfiles (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.354,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllUsageProfiles (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllUsageProfiles (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewValidationError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 49.37,
-            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
-            "extra": "23322463 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewValidationError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 49.37,
-            "unit": "ns/op",
-            "extra": "23322463 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewValidationError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 96,
-            "unit": "B/op",
-            "extra": "23322463 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewValidationError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "23322463 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewValidationErrorWithCause (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 50.8,
-            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
-            "extra": "23302699 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewValidationErrorWithCause (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 50.8,
-            "unit": "ns/op",
-            "extra": "23302699 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewValidationErrorWithCause (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 96,
-            "unit": "B/op",
-            "extra": "23302699 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkNewValidationErrorWithCause (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "23302699 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidationError_Unwrap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.059,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidationError_Unwrap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.059,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidationError_Unwrap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidationError_Unwrap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 7.379,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "162746574 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 7.379,
-            "unit": "ns/op",
-            "extra": "162746574 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "162746574 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "162746574 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 14.08,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "91756468 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 14.08,
-            "unit": "ns/op",
-            "extra": "91756468 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "91756468 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "91756468 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithPredictionInterval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 17.3,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "69131599 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithPredictionInterval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 17.3,
-            "unit": "ns/op",
-            "extra": "69131599 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithPredictionInterval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "69131599 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithPredictionInterval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "69131599 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 946.3,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1293679 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 946.3,
-            "unit": "ns/op",
-            "extra": "1293679 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1293679 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1293679 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32_LongKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 4438,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "273001 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32_LongKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 4438,
-            "unit": "ns/op",
-            "extra": "273001 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32_LongKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "273001 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32_LongKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "273001 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 160.3,
-            "unit": "ns/op\t      88 B/op\t       3 allocs/op",
-            "extra": "7470676 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 160.3,
-            "unit": "ns/op",
-            "extra": "7470676 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 88,
-            "unit": "B/op",
-            "extra": "7470676 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "7470676 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 85.54,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "13977632 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 85.54,
-            "unit": "ns/op",
-            "extra": "13977632 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "13977632 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "13977632 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1477,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "815529 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1477,
-            "unit": "ns/op",
-            "extra": "815529 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "815529 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "815529 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_CostBreakdownSum (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 767.7,
-            "unit": "ns/op\t     312 B/op\t       7 allocs/op",
-            "extra": "1566160 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_CostBreakdownSum (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 767.7,
-            "unit": "ns/op",
-            "extra": "1566160 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_CostBreakdownSum (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 312,
-            "unit": "B/op",
-            "extra": "1566160 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_CostBreakdownSum (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 7,
-            "unit": "allocs/op",
-            "extra": "1566160 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 54.29,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "22000390 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 54.29,
-            "unit": "ns/op",
-            "extra": "22000390 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "22000390 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetProjectedCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "22000390 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 47.58,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "25187613 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 47.58,
-            "unit": "ns/op",
-            "extra": "25187613 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "25187613 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "25187613 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.828,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "425275228 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.828,
-            "unit": "ns/op",
-            "extra": "425275228 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "425275228 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "425275228 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequest_Invalid_EmptyProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.766,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "567304800 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequest_Invalid_EmptyProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.766,
-            "unit": "ns/op",
-            "extra": "567304800 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequest_Invalid_EmptyProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "567304800 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequest_Invalid_EmptyProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "567304800 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 10.93,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 10.93,
-            "unit": "ns/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_Invalid_EmptyResourceID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.114,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "567571050 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_Invalid_EmptyResourceID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.114,
-            "unit": "ns/op",
-            "extra": "567571050 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_Invalid_EmptyResourceID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "567571050 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_Invalid_EmptyResourceID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "567571050 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidMetricKind (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 1.057,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidMetricKind (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 1.057,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidMetricKind (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidMetricKind (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidMetricKind_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.142,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "551456139 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidMetricKind_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.142,
-            "unit": "ns/op",
-            "extra": "551456139 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidMetricKind_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "551456139 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidMetricKind_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "551456139 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsUtilizationValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.3526,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsUtilizationValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.3526,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsUtilizationValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsUtilizationValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsUtilizationValid_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 0.3533,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsUtilizationValid_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 0.3533,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsUtilizationValid_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsUtilizationValid_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequestLenient (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 2.822,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "425367182 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequestLenient (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 2.822,
-            "unit": "ns/op",
-            "extra": "425367182 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequestLenient (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "425367182 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateProjectedCostRequestLenient (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "425367182 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_WithResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 64.25,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "18623853 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_WithResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 64.25,
-            "unit": "ns/op",
-            "extra": "18623853 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_WithResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "18623853 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostRequest_WithResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "18623853 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 159.7,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "7761932 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 159.7,
-            "unit": "ns/op",
-            "extra": "7761932 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "7761932 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "7761932 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
-            "value": 158.1,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "7706588 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
-            "value": 158.1,
-            "unit": "ns/op",
-            "extra": "7706588 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "7706588 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "7706588 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 12.85,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "91343128 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 12.85,
-            "unit": "ns/op",
-            "extra": "91343128 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "91343128 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "91343128 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 11.02,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 11.02,
-            "unit": "ns/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegionFromAZ (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 1.052,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegionFromAZ (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 1.052,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegionFromAZ (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegionFromAZ (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSSKU_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 0.704,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSSKU_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 0.704,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSSKU_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSSKU_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegion_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 0.7056,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegion_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 0.7056,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegion_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAWSRegion_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAzureSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 12.37,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "96783403 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAzureSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 12.37,
-            "unit": "ns/op",
-            "extra": "96783403 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAzureSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "96783403 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAzureSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "96783403 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAzureRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 12.05,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "99114494 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAzureRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 12.05,
-            "unit": "ns/op",
-            "extra": "99114494 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAzureRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "99114494 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractAzureRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "99114494 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 12.36,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "96151149 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 12.36,
-            "unit": "ns/op",
-            "extra": "96151149 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "96151149 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "96151149 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 12.12,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "99675067 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 12.12,
-            "unit": "ns/op",
-            "extra": "99675067 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "99675067 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "99675067 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPRegionFromZone (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 38.76,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "31189098 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPRegionFromZone (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 38.76,
-            "unit": "ns/op",
-            "extra": "31189098 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPRegionFromZone (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "31189098 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractGCPRegionFromZone (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "31189098 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 23.96,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "50039022 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 23.96,
-            "unit": "ns/op",
-            "extra": "50039022 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "50039022 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "50039022 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 17.52,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "69028003 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 17.52,
-            "unit": "ns/op",
-            "extra": "69028003 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "69028003 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "69028003 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion_LastRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 22.32,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "55016500 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion_LastRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 22.32,
-            "unit": "ns/op",
-            "extra": "55016500 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion_LastRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "55016500 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidGCPRegion_LastRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "55016500 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractSKU_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 11.43,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractSKU_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 11.43,
-            "unit": "ns/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractSKU_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractSKU_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractSKU_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 32.23,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "37092724 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractSKU_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 32.23,
-            "unit": "ns/op",
-            "extra": "37092724 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractSKU_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "37092724 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractSKU_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "37092724 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractRegion_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 11.46,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractRegion_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 11.46,
-            "unit": "ns/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractRegion_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractRegion_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractRegion_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 35.25,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "33918193 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractRegion_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 35.25,
-            "unit": "ns/op",
-            "extra": "33918193 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractRegion_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "33918193 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractRegion_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "33918193 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractFromKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 12.93,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "93081723 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractFromKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 12.93,
-            "unit": "ns/op",
-            "extra": "93081723 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractFromKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "93081723 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractFromKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "93081723 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractFromKeys_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
-            "value": 0.707,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractFromKeys_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
-            "value": 0.707,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractFromKeys_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExtractFromKeys_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassSeverity (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 2.12,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "567062384 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassSeverity (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 2.12,
-            "unit": "ns/op",
-            "extra": "567062384 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassSeverity (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "567062384 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassSeverity (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "567062384 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassSeverity_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 3.885,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "283586740 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassSeverity_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 3.885,
-            "unit": "ns/op",
-            "extra": "283586740 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassSeverity_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "283586740 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassSeverity_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "283586740 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassMechanism (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 1.056,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassMechanism (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 1.056,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassMechanism (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassMechanism (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassMechanism_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 6.087,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "195718312 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassMechanism_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 6.087,
-            "unit": "ns/op",
-            "extra": "195718312 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassMechanism_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "195718312 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidBypassMechanism_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "195718312 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllBypassSeverities (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 0.3525,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllBypassSeverities (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 0.3525,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllBypassSeverities (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllBypassSeverities (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllBypassMechanisms (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 0.3533,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllBypassMechanisms (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 0.3533,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllBypassMechanisms (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllBypassMechanisms (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyLinearGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 0.3531,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyLinearGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 0.3531,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyLinearGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyLinearGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyExponentialGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 18.76,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "63794275 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyExponentialGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 18.76,
-            "unit": "ns/op",
-            "extra": "63794275 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyExponentialGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "63794275 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyExponentialGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "63794275 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 20.27,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "57507844 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 20.27,
-            "unit": "ns/op",
-            "extra": "57507844 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "57507844 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkApplyGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "57507844 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkResolveGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 0.3521,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkResolveGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 0.3521,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkResolveGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkResolveGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 2.468,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "486622791 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 2.468,
-            "unit": "ns/op",
-            "extra": "486622791 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "486622791 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "486622791 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckGrowthWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 774.2,
-            "unit": "ns/op\t     328 B/op\t       6 allocs/op",
-            "extra": "1546586 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckGrowthWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 774.2,
-            "unit": "ns/op",
-            "extra": "1546586 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckGrowthWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 328,
-            "unit": "B/op",
-            "extra": "1546586 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckGrowthWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 6,
-            "unit": "allocs/op",
-            "extra": "1546586 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckGrowthWarningsNoWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 2.82,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "425019403 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckGrowthWarningsNoWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 2.82,
-            "unit": "ns/op",
-            "extra": "425019403 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckGrowthWarningsNoWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "425019403 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckGrowthWarningsNoWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "425019403 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckOverflowRisk (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 28.69,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "41383873 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckOverflowRisk (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 28.69,
-            "unit": "ns/op",
-            "extra": "41383873 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckOverflowRisk (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "41383873 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckOverflowRisk (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "41383873 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkProjectCostSafely (github.com/rshade/finfocus-spec/sdk/go/pricing)",
-            "value": 66.46,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "18083490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkProjectCostSafely (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
-            "value": 66.46,
-            "unit": "ns/op",
-            "extra": "18083490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkProjectCostSafely (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "18083490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkProjectCostSafely (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "18083490 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 4.33,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "278416620 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 4.33,
-            "unit": "ns/op",
-            "extra": "278416620 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "278416620 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "278416620 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidDiscoverySource (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 2.897,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "410075660 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidDiscoverySource (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 2.897,
-            "unit": "ns/op",
-            "extra": "410075660 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidDiscoverySource (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "410075660 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidDiscoverySource (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "410075660 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginStatus (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 4.228,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "283709484 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginStatus (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 4.228,
-            "unit": "ns/op",
-            "extra": "283709484 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginStatus (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "283709484 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginStatus (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "283709484 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSecurityLevel (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 3.956,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "304509756 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSecurityLevel (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 3.956,
-            "unit": "ns/op",
-            "extra": "304509756 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSecurityLevel (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "304509756 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSecurityLevel (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "304509756 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidInstallationMethod (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 3.733,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "323868217 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidInstallationMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 3.733,
-            "unit": "ns/op",
-            "extra": "323868217 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidInstallationMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "323868217 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidInstallationMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "323868217 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 5.194,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "230749288 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 5.194,
-            "unit": "ns/op",
-            "extra": "230749288 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "230749288 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "230749288 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSystemPermission (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 3.991,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "299646366 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSystemPermission (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 3.991,
-            "unit": "ns/op",
-            "extra": "299646366 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSystemPermission (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "299646366 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidSystemPermission (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "299646366 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidAuthMethod (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 4.216,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "285010792 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidAuthMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 4.216,
-            "unit": "ns/op",
-            "extra": "285010792 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidAuthMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "285010792 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidAuthMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "285010792 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 12.45,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "98585380 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 12.45,
-            "unit": "ns/op",
-            "extra": "98585380 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "98585380 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProvider_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "98585380 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginCapability_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 11.79,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginCapability_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 11.79,
-            "unit": "ns/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginCapability_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidPluginCapability_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_4Values (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 2.883,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "416446510 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_4Values (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 2.883,
-            "unit": "ns/op",
-            "extra": "416446510 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_4Values (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "416446510 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_4Values (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "416446510 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_5Values (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 4.328,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "278258019 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_5Values (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 4.328,
-            "unit": "ns/op",
-            "extra": "278258019 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_5Values (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "278258019 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_5Values (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "278258019 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_6Values (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 4.35,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "277785417 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_6Values (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 4.35,
-            "unit": "ns/op",
-            "extra": "277785417 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_6Values (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "277785417 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_6Values (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "277785417 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_9Values (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 4.092,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "290958117 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_9Values (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 4.092,
-            "unit": "ns/op",
-            "extra": "290958117 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_9Values (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "290958117 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_9Values (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "290958117 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_32Values (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 5.188,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "231212726 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_32Values (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 5.188,
-            "unit": "ns/op",
-            "extra": "231212726 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_32Values (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "231212726 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidation_32Values (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "231212726 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidServiceMethod (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 8.8,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "138724060 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidServiceMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 8.8,
-            "unit": "ns/op",
-            "extra": "138724060 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidServiceMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "138724060 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidServiceMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "138724060 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProtoPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry)",
-            "value": 8.245,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "145283618 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProtoPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
-            "value": 8.245,
-            "unit": "ns/op",
-            "extra": "145283618 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProtoPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "145283618 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsValidProtoPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "145283618 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHarnessSampleResource/default (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 218.6,
-            "unit": "ns/op\t     528 B/op\t       3 allocs/op",
-            "extra": "5019804 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHarnessSampleResource/default (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 218.6,
-            "unit": "ns/op",
-            "extra": "5019804 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHarnessSampleResource/default (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 528,
-            "unit": "B/op",
-            "extra": "5019804 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHarnessSampleResource/default (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "5019804 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHarnessSampleResource/configured (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 536.5,
-            "unit": "ns/op\t     592 B/op\t       7 allocs/op",
-            "extra": "2205450 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHarnessSampleResource/configured (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 536.5,
-            "unit": "ns/op",
-            "extra": "2205450 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHarnessSampleResource/configured (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 592,
-            "unit": "B/op",
-            "extra": "2205450 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkHarnessSampleResource/configured (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 7,
-            "unit": "allocs/op",
-            "extra": "2205450 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckConservation/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 4989,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "239053 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckConservation/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 4989,
-            "unit": "ns/op",
-            "extra": "239053 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckConservation/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "239053 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckConservation/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "239053 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckConservation/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 60938,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "19524 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckConservation/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 60938,
-            "unit": "ns/op",
-            "extra": "19524 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckConservation/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "19524 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCheckConservation/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "19524 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateAllocateResponse/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 225577,
-            "unit": "ns/op\t   54152 B/op\t      15 allocs/op",
-            "extra": "5890 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateAllocateResponse/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 225577,
-            "unit": "ns/op",
-            "extra": "5890 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateAllocateResponse/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 54152,
-            "unit": "B/op",
-            "extra": "5890 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateAllocateResponse/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 15,
-            "unit": "allocs/op",
-            "extra": "5890 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateAllocateResponse/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 2114429,
-            "unit": "ns/op\t  436408 B/op\t      46 allocs/op",
-            "extra": "568 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateAllocateResponse/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 2114429,
-            "unit": "ns/op",
-            "extra": "568 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateAllocateResponse/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 436408,
-            "unit": "B/op",
-            "extra": "568 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateAllocateResponse/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 46,
-            "unit": "allocs/op",
-            "extra": "568 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkName (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 37212,
-            "unit": "ns/op\t    8725 B/op\t     143 allocs/op",
-            "extra": "36463 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkName (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 37212,
-            "unit": "ns/op",
-            "extra": "36463 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkName (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 8725,
-            "unit": "B/op",
-            "extra": "36463 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkName (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 143,
-            "unit": "allocs/op",
-            "extra": "36463 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSupports (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 43769,
-            "unit": "ns/op\t   10455 B/op\t     183 allocs/op",
-            "extra": "28576 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSupports (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 43769,
-            "unit": "ns/op",
-            "extra": "28576 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSupports (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 10455,
-            "unit": "B/op",
-            "extra": "28576 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkSupports (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 183,
-            "unit": "allocs/op",
-            "extra": "28576 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCost (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 59122,
-            "unit": "ns/op\t   20334 B/op\t     294 allocs/op",
-            "extra": "20070 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCost (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 59122,
-            "unit": "ns/op",
-            "extra": "20070 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCost (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 20334,
-            "unit": "B/op",
-            "extra": "20070 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCost (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 294,
-            "unit": "allocs/op",
-            "extra": "20070 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 42809,
-            "unit": "ns/op\t   10596 B/op\t     181 allocs/op",
-            "extra": "26924 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 42809,
-            "unit": "ns/op",
-            "extra": "26924 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 10596,
-            "unit": "B/op",
-            "extra": "26924 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 181,
-            "unit": "allocs/op",
-            "extra": "26924 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPricingSpec (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 49622,
-            "unit": "ns/op\t   13205 B/op\t     242 allocs/op",
-            "extra": "23326 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPricingSpec (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 49622,
-            "unit": "ns/op",
-            "extra": "23326 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPricingSpec (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 13205,
-            "unit": "B/op",
-            "extra": "23326 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPricingSpec (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 242,
-            "unit": "allocs/op",
-            "extra": "23326 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 35034,
-            "unit": "ns/op\t    9083 B/op\t     149 allocs/op",
-            "extra": "32415 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 35034,
-            "unit": "ns/op",
-            "extra": "32415 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 9083,
-            "unit": "B/op",
-            "extra": "32415 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 149,
-            "unit": "allocs/op",
-            "extra": "32415 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllMethods (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 288562,
-            "unit": "ns/op\t   72178 B/op\t    1192 allocs/op",
-            "extra": "4279 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllMethods (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 288562,
-            "unit": "ns/op",
-            "extra": "4279 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllMethods (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 72178,
-            "unit": "B/op",
-            "extra": "4279 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkAllMethods (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 1192,
-            "unit": "allocs/op",
-            "extra": "4279 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentRequests (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 19343,
-            "unit": "ns/op\t    8566 B/op\t     134 allocs/op",
-            "extra": "58544 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentRequests (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 19343,
-            "unit": "ns/op",
-            "extra": "58544 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentRequests (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 8566,
-            "unit": "B/op",
-            "extra": "58544 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentRequests (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 134,
-            "unit": "allocs/op",
-            "extra": "58544 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 19686,
-            "unit": "ns/op\t    8949 B/op\t     140 allocs/op",
-            "extra": "57944 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 19686,
-            "unit": "ns/op",
-            "extra": "57944 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 8949,
-            "unit": "B/op",
-            "extra": "57944 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 140,
-            "unit": "allocs/op",
-            "extra": "57944 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCost50 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 655703,
-            "unit": "ns/op\t  449677 B/op\t    6931 allocs/op",
-            "extra": "1760 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCost50 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 655703,
-            "unit": "ns/op",
-            "extra": "1760 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCost50 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 449677,
-            "unit": "B/op",
-            "extra": "1760 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCost50 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 6931,
-            "unit": "allocs/op",
-            "extra": "1760 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCostLatency (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 652149,
-            "unit": "ns/op\t  451339 B/op\t    6931 allocs/op",
-            "extra": "1687 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCostLatency (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 652149,
-            "unit": "ns/op",
-            "extra": "1687 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCostLatency (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 451339,
-            "unit": "B/op",
-            "extra": "1687 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkConcurrentEstimateCostLatency (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 6931,
-            "unit": "allocs/op",
-            "extra": "1687 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/1Hour (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 36935,
-            "unit": "ns/op\t    9869 B/op\t     156 allocs/op",
-            "extra": "31237 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/1Hour (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 36935,
-            "unit": "ns/op",
-            "extra": "31237 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/1Hour (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 9869,
-            "unit": "B/op",
-            "extra": "31237 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/1Hour (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 156,
-            "unit": "allocs/op",
-            "extra": "31237 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/24Hours (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 58449,
-            "unit": "ns/op\t   20416 B/op\t     294 allocs/op",
-            "extra": "19528 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/24Hours (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 58449,
-            "unit": "ns/op",
-            "extra": "19528 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/24Hours (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 20416,
-            "unit": "B/op",
-            "extra": "19528 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/24Hours (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 294,
-            "unit": "allocs/op",
-            "extra": "19528 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/7Days (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 156532,
-            "unit": "ns/op\t   88356 B/op\t    1161 allocs/op",
-            "extra": "7800 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/7Days (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 156532,
-            "unit": "ns/op",
-            "extra": "7800 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/7Days (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 88356,
-            "unit": "B/op",
-            "extra": "7800 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/7Days (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 1161,
-            "unit": "allocs/op",
-            "extra": "7800 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/30Days (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 513247,
-            "unit": "ns/op\t  361859 B/op\t    4487 allocs/op",
-            "extra": "2055 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/30Days (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 513247,
-            "unit": "ns/op",
-            "extra": "2055 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/30Days (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 361859,
-            "unit": "B/op",
-            "extra": "2055 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostDataSizes/30Days (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 4487,
-            "unit": "allocs/op",
-            "extra": "2055 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 42306,
-            "unit": "ns/op\t   10592 B/op\t     181 allocs/op",
-            "extra": "27784 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 42306,
-            "unit": "ns/op",
-            "extra": "27784 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 10592,
-            "unit": "B/op",
-            "extra": "27784 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 181,
-            "unit": "allocs/op",
-            "extra": "27784 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 42446,
-            "unit": "ns/op\t   10613 B/op\t     181 allocs/op",
-            "extra": "26794 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 42446,
-            "unit": "ns/op",
-            "extra": "26794 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 10613,
-            "unit": "B/op",
-            "extra": "26794 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 181,
-            "unit": "allocs/op",
-            "extra": "26794 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 42654,
-            "unit": "ns/op\t   10662 B/op\t     181 allocs/op",
-            "extra": "27408 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 42654,
-            "unit": "ns/op",
-            "extra": "27408 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 10662,
-            "unit": "B/op",
-            "extra": "27408 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 181,
-            "unit": "allocs/op",
-            "extra": "27408 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 42589,
-            "unit": "ns/op\t   10639 B/op\t     180 allocs/op",
-            "extra": "26930 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 42589,
-            "unit": "ns/op",
-            "extra": "26930 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 10639,
-            "unit": "B/op",
-            "extra": "26930 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 180,
-            "unit": "allocs/op",
-            "extra": "26930 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_LargeResultSet (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 14907371,
-            "unit": "ns/op\t 7920009 B/op\t  130591 allocs/op",
-            "extra": "70 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_LargeResultSet (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 14907371,
-            "unit": "ns/op",
-            "extra": "70 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_LargeResultSet (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 7920009,
-            "unit": "B/op",
-            "extra": "70 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_LargeResultSet (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 130591,
-            "unit": "allocs/op",
-            "extra": "70 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_LargeResultSetPagination (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 27166013,
-            "unit": "ns/op\t 9343611 B/op\t  181618 allocs/op",
-            "extra": "43 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_LargeResultSetPagination (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 27166013,
-            "unit": "ns/op",
-            "extra": "43 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_LargeResultSetPagination (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 9343611,
-            "unit": "B/op",
-            "extra": "43 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_LargeResultSetPagination (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 181618,
-            "unit": "allocs/op",
-            "extra": "43 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithoutHint (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 0.705,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithoutHint (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 0.705,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithoutHint (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithoutHint (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintNone (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 0.3521,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintNone (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 0.3521,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintNone (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintNone (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRecommended (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 0.3529,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRecommended (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 0.3529,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRecommended (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRecommended (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRequired (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 0.353,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRequired (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 0.353,
-            "unit": "ns/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRequired (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRequired (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "1000000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Unspecified (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 60050,
-            "unit": "ns/op\t   20417 B/op\t     294 allocs/op",
-            "extra": "19537 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Unspecified (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 60050,
-            "unit": "ns/op",
-            "extra": "19537 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Unspecified (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 20417,
-            "unit": "B/op",
-            "extra": "19537 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Unspecified (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 294,
-            "unit": "allocs/op",
-            "extra": "19537 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/None (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 59270,
-            "unit": "ns/op\t   20419 B/op\t     294 allocs/op",
-            "extra": "19587 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/None (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 59270,
-            "unit": "ns/op",
-            "extra": "19587 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/None (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 20419,
-            "unit": "B/op",
-            "extra": "19587 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/None (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 294,
-            "unit": "allocs/op",
-            "extra": "19587 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Recommended (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 60526,
-            "unit": "ns/op\t   20421 B/op\t     294 allocs/op",
-            "extra": "19564 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Recommended (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 60526,
-            "unit": "ns/op",
-            "extra": "19564 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Recommended (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 20421,
-            "unit": "B/op",
-            "extra": "19564 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Recommended (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 294,
-            "unit": "allocs/op",
-            "extra": "19564 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Required (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 59604,
-            "unit": "ns/op\t   20425 B/op\t     294 allocs/op",
-            "extra": "19353 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Required (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 59604,
-            "unit": "ns/op",
-            "extra": "19353 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Required (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 20425,
-            "unit": "B/op",
-            "extra": "19353 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostWithFallbackHint/Required (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 294,
-            "unit": "allocs/op",
-            "extra": "19353 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/Empty (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 2.825,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "416427705 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 2.825,
-            "unit": "ns/op",
-            "extra": "416427705 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "416427705 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "416427705 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/1Result (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 3.17,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "378273777 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/1Result (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 3.17,
-            "unit": "ns/op",
-            "extra": "378273777 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/1Result (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "378273777 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/1Result (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "378273777 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/10Results (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 11.49,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/10Results (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 11.49,
-            "unit": "ns/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/10Results (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/10Results (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/100Results (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 91.83,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "12960614 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/100Results (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 91.83,
-            "unit": "ns/op",
-            "extra": "12960614 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/100Results (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "12960614 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/100Results (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "12960614 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/1000Results (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 1826,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "658452 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/1000Results (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 1826,
-            "unit": "ns/op",
-            "extra": "658452 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/1000Results (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "658452 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateActualCostResponse/1000Results (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "658452 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 34023,
-            "unit": "ns/op\t    9215 B/op\t     149 allocs/op",
-            "extra": "33718 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 34023,
-            "unit": "ns/op",
-            "extra": "33718 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 9215,
-            "unit": "B/op",
-            "extra": "33718 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 149,
-            "unit": "allocs/op",
-            "extra": "33718 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/100Budgets (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 153252,
-            "unit": "ns/op\t   51084 B/op\t     952 allocs/op",
-            "extra": "7258 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/100Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 153252,
-            "unit": "ns/op",
-            "extra": "7258 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/100Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 51084,
-            "unit": "B/op",
-            "extra": "7258 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/100Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 952,
-            "unit": "allocs/op",
-            "extra": "7258 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/250Budgets (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 297348,
-            "unit": "ns/op\t  113455 B/op\t    2158 allocs/op",
-            "extra": "3472 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/250Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 297348,
-            "unit": "ns/op",
-            "extra": "3472 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/250Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 113455,
-            "unit": "B/op",
-            "extra": "3472 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/250Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 2158,
-            "unit": "allocs/op",
-            "extra": "3472 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/500Budgets (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 523803,
-            "unit": "ns/op\t  230067 B/op\t    4163 allocs/op",
-            "extra": "2028 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/500Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 523803,
-            "unit": "ns/op",
-            "extra": "2028 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/500Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 230067,
-            "unit": "B/op",
-            "extra": "2028 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/500Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 4163,
-            "unit": "allocs/op",
-            "extra": "2028 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/1000Budgets (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 922815,
-            "unit": "ns/op\t  458432 B/op\t    8166 allocs/op",
-            "extra": "1168 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/1000Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 922815,
-            "unit": "ns/op",
-            "extra": "1168 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/1000Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 458432,
-            "unit": "B/op",
-            "extra": "1168 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_Scale/1000Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 8166,
-            "unit": "allocs/op",
-            "extra": "1168 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_ConcurrentScale (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 230309,
-            "unit": "ns/op\t  218732 B/op\t    4152 allocs/op",
-            "extra": "4827 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_ConcurrentScale (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 230309,
-            "unit": "ns/op",
-            "extra": "4827 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_ConcurrentScale (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 218732,
-            "unit": "B/op",
-            "extra": "4827 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetBudgets_ConcurrentScale (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 4152,
-            "unit": "allocs/op",
-            "extra": "4827 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 70104,
-            "unit": "ns/op\t   26996 B/op\t     380 allocs/op",
-            "extra": "17211 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 70104,
-            "unit": "ns/op",
-            "extra": "17211 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 26996,
-            "unit": "B/op",
-            "extra": "17211 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 380,
-            "unit": "allocs/op",
-            "extra": "17211 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_WithSimulationParameters (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 72413,
-            "unit": "ns/op\t   28227 B/op\t     404 allocs/op",
-            "extra": "16038 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_WithSimulationParameters (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 72413,
-            "unit": "ns/op",
-            "extra": "16038 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_WithSimulationParameters (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 28227,
-            "unit": "B/op",
-            "extra": "16038 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_WithSimulationParameters (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 404,
-            "unit": "allocs/op",
-            "extra": "16038 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 28300,
-            "unit": "ns/op\t   26919 B/op\t     372 allocs/op",
-            "extra": "41646 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 28300,
-            "unit": "ns/op",
-            "extra": "41646 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 26919,
-            "unit": "B/op",
-            "extra": "41646 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 372,
-            "unit": "allocs/op",
-            "extra": "41646 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 70687,
-            "unit": "ns/op\t   27102 B/op\t     379 allocs/op",
-            "extra": "16779 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 70687,
-            "unit": "ns/op",
-            "extra": "16779 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 27102,
-            "unit": "B/op",
-            "extra": "16779 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 379,
-            "unit": "allocs/op",
-            "extra": "16779 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 69624,
-            "unit": "ns/op\t   26974 B/op\t     379 allocs/op",
-            "extra": "16657 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 69624,
-            "unit": "ns/op",
-            "extra": "16657 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 26974,
-            "unit": "B/op",
-            "extra": "16657 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 379,
-            "unit": "allocs/op",
-            "extra": "16657 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 71717,
-            "unit": "ns/op\t   27124 B/op\t     379 allocs/op",
-            "extra": "16604 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 71717,
-            "unit": "ns/op",
-            "extra": "16604 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 27124,
-            "unit": "B/op",
-            "extra": "16604 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 379,
-            "unit": "allocs/op",
-            "extra": "16604 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 71425,
-            "unit": "ns/op\t   27034 B/op\t     379 allocs/op",
-            "extra": "16464 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 71425,
-            "unit": "ns/op",
-            "extra": "16464 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 27034,
-            "unit": "B/op",
-            "extra": "16464 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkDryRun_DifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 379,
-            "unit": "allocs/op",
-            "extra": "16464 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPluginInfo (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 38253,
-            "unit": "ns/op\t    9643 B/op\t     161 allocs/op",
-            "extra": "30489 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPluginInfo (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 38253,
-            "unit": "ns/op",
-            "extra": "30489 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPluginInfo (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 9643,
-            "unit": "B/op",
-            "extra": "30489 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPluginInfo (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 161,
-            "unit": "allocs/op",
-            "extra": "30489 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPluginInfo_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 19682,
-            "unit": "ns/op\t    8930 B/op\t     140 allocs/op",
-            "extra": "56932 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPluginInfo_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 19682,
-            "unit": "ns/op",
-            "extra": "56932 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPluginInfo_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 8930,
-            "unit": "B/op",
-            "extra": "56932 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetPluginInfo_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 140,
-            "unit": "allocs/op",
-            "extra": "56932 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostPaginated/SinglePage (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 164179,
-            "unit": "ns/op\t  238158 B/op\t    2352 allocs/op",
-            "extra": "7274 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostPaginated/SinglePage (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 164179,
-            "unit": "ns/op",
-            "extra": "7274 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostPaginated/SinglePage (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 238158,
-            "unit": "B/op",
-            "extra": "7274 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostPaginated/SinglePage (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 2352,
-            "unit": "allocs/op",
-            "extra": "7274 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostPaginated/FullIteration (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 1883021,
-            "unit": "ns/op\t 2511332 B/op\t   25569 allocs/op",
-            "extra": "628 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostPaginated/FullIteration (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 1883021,
-            "unit": "ns/op",
-            "extra": "628 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostPaginated/FullIteration (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 2511332,
-            "unit": "B/op",
-            "extra": "628 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetActualCostPaginated/FullIteration (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 25569,
-            "unit": "allocs/op",
-            "extra": "628 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 6.349,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "188921305 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 6.349,
-            "unit": "ns/op",
-            "extra": "188921305 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "188921305 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "188921305 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/ActualCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 4.232,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "262351516 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/ActualCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 4.232,
-            "unit": "ns/op",
-            "extra": "262351516 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/ActualCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "262351516 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/ActualCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "262351516 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsProjectedCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 6.001,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "189179702 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsProjectedCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 6.001,
-            "unit": "ns/op",
-            "extra": "189179702 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsProjectedCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "189179702 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsProjectedCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "189179702 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/ProjectedCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 4.216,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "284774874 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/ProjectedCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 4.216,
-            "unit": "ns/op",
-            "extra": "284774874 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/ProjectedCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "284774874 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/ProjectedCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "284774874 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsEstimateCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 6.351,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "188879202 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsEstimateCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 6.351,
-            "unit": "ns/op",
-            "extra": "188879202 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsEstimateCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "188879202 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsEstimateCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "188879202 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/EstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 4.241,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "283257090 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/EstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 4.241,
-            "unit": "ns/op",
-            "extra": "283257090 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/EstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "283257090 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/EstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "283257090 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/WithEstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 115.9,
-            "unit": "ns/op\t     208 B/op\t       2 allocs/op",
-            "extra": "9802581 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/WithEstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 115.9,
-            "unit": "ns/op",
-            "extra": "9802581 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/WithEstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 208,
-            "unit": "B/op",
-            "extra": "9802581 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/WithEstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 2,
-            "unit": "allocs/op",
-            "extra": "9802581 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired_Nil (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 2.119,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "486800472 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired_Nil (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 2.119,
-            "unit": "ns/op",
-            "extra": "486800472 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired_Nil (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "486800472 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired_Nil (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "486800472 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostWithExpiresAt/WithoutExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 42700,
-            "unit": "ns/op\t   12650 B/op\t     188 allocs/op",
-            "extra": "27409 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostWithExpiresAt/WithoutExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 42700,
-            "unit": "ns/op",
-            "extra": "27409 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostWithExpiresAt/WithoutExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 12650,
-            "unit": "B/op",
-            "extra": "27409 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostWithExpiresAt/WithoutExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 188,
-            "unit": "allocs/op",
-            "extra": "27409 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostWithExpiresAt/WithExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 45093,
-            "unit": "ns/op\t   13609 B/op\t     200 allocs/op",
-            "extra": "26377 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostWithExpiresAt/WithExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 45093,
-            "unit": "ns/op",
-            "extra": "26377 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostWithExpiresAt/WithExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 13609,
-            "unit": "B/op",
-            "extra": "26377 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkActualCostWithExpiresAt/WithExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 200,
-            "unit": "allocs/op",
-            "extra": "26377 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_10 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 118211,
-            "unit": "ns/op\t   35659 B/op\t     880 allocs/op",
-            "extra": "9202 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_10 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 118211,
-            "unit": "ns/op",
-            "extra": "9202 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_10 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 35659,
-            "unit": "B/op",
-            "extra": "9202 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_10 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 880,
-            "unit": "allocs/op",
-            "extra": "9202 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_50 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 354568,
-            "unit": "ns/op\t  134752 B/op\t    3799 allocs/op",
-            "extra": "3088 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 354568,
-            "unit": "ns/op",
-            "extra": "3088 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 134752,
-            "unit": "B/op",
-            "extra": "3088 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 3799,
-            "unit": "allocs/op",
-            "extra": "3088 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_100 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 625138,
-            "unit": "ns/op\t  261202 B/op\t    7451 allocs/op",
-            "extra": "1777 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_100 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 625138,
-            "unit": "ns/op",
-            "extra": "1777 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_100 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 261202,
-            "unit": "B/op",
-            "extra": "1777 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostEstimate/resources_100 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 7451,
-            "unit": "allocs/op",
-            "extra": "1777 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostActual (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 473666,
-            "unit": "ns/op\t  288814 B/op\t    4555 allocs/op",
-            "extra": "2176 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostActual (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 473666,
-            "unit": "ns/op",
-            "extra": "2176 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostActual (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 288814,
-            "unit": "B/op",
-            "extra": "2176 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostActual (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 4555,
-            "unit": "allocs/op",
-            "extra": "2176 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostFallback/custom_handler (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 355038,
-            "unit": "ns/op\t  134519 B/op\t    3799 allocs/op",
-            "extra": "3031 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostFallback/custom_handler (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 355038,
-            "unit": "ns/op",
-            "extra": "3031 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostFallback/custom_handler (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 134519,
-            "unit": "B/op",
-            "extra": "3031 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostFallback/custom_handler (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 3799,
-            "unit": "allocs/op",
-            "extra": "3031 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostConcurrent (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 44517,
-            "unit": "ns/op\t   35556 B/op\t     873 allocs/op",
-            "extra": "26787 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostConcurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 44517,
-            "unit": "ns/op",
-            "extra": "26787 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostConcurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 35556,
-            "unit": "B/op",
-            "extra": "26787 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkBatchCostConcurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 873,
-            "unit": "allocs/op",
-            "extra": "26787 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 6.553,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "199829353 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 6.553,
-            "unit": "ns/op",
-            "extra": "199829353 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "199829353 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "199829353 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_WithTags (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 65.02,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "19351885 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_WithTags (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 65.02,
-            "unit": "ns/op",
-            "extra": "19351885 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_WithTags (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "19351885 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateResourceDescriptor_WithTags (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "19351885 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTimeRange (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 91.72,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "13087688 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTimeRange (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 91.72,
-            "unit": "ns/op",
-            "extra": "13087688 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTimeRange (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "13087688 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTimeRange (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "13087688 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/0Tags (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 8.1,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "154773643 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/0Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 8.1,
-            "unit": "ns/op",
-            "extra": "154773643 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/0Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "154773643 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/0Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "154773643 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/5Tags (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 68,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "17404380 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/5Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 68,
-            "unit": "ns/op",
-            "extra": "17404380 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/5Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "17404380 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/5Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "17404380 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/25Tags (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 235.9,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "5179711 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/25Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 235.9,
-            "unit": "ns/op",
-            "extra": "5179711 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/25Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "5179711 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/25Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "5179711 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/50Tags (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 431,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "2815300 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/50Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 431,
-            "unit": "ns/op",
-            "extra": "2815300 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/50Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "2815300 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateTags/50Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "2815300 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetActualCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 147.8,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "8132656 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetActualCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 147.8,
-            "unit": "ns/op",
-            "extra": "8132656 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetActualCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "8132656 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetActualCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "8132656 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 487.9,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "2383646 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 487.9,
-            "unit": "ns/op",
-            "extra": "2383646 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "2383646 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "2383646 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 12.11,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 12.11,
-            "unit": "ns/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "100000000 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkRunStandardContractTests (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 6713,
-            "unit": "ns/op\t    4224 B/op\t      39 allocs/op",
-            "extra": "177158 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkRunStandardContractTests (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 6713,
-            "unit": "ns/op",
-            "extra": "177158 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkRunStandardContractTests (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 4224,
-            "unit": "B/op",
-            "extra": "177158 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkRunStandardContractTests (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 39,
-            "unit": "allocs/op",
-            "extra": "177158 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateSupportsRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 6.338,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "192249417 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateSupportsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 6.338,
-            "unit": "ns/op",
-            "extra": "192249417 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateSupportsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "192249417 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateSupportsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "192249417 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/none (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 579.4,
-            "unit": "ns/op\t     456 B/op\t       8 allocs/op",
-            "extra": "2039269 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/none (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 579.4,
-            "unit": "ns/op",
-            "extra": "2039269 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/none (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 456,
-            "unit": "B/op",
-            "extra": "2039269 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/none (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 8,
-            "unit": "allocs/op",
-            "extra": "2039269 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/2_entries (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 934.4,
-            "unit": "ns/op\t     712 B/op\t      10 allocs/op",
-            "extra": "1284170 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/2_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 934.4,
-            "unit": "ns/op",
-            "extra": "1284170 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/2_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 712,
-            "unit": "B/op",
-            "extra": "1284170 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/2_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 10,
-            "unit": "allocs/op",
-            "extra": "1284170 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 2972,
-            "unit": "ns/op\t    2336 B/op\t      12 allocs/op",
-            "extra": "377732 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 2972,
-            "unit": "ns/op",
-            "extra": "377732 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 2336,
-            "unit": "B/op",
-            "extra": "377732 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 12,
-            "unit": "allocs/op",
-            "extra": "377732 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/valid (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 145.3,
-            "unit": "ns/op\t      16 B/op\t       1 allocs/op",
-            "extra": "8116807 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 145.3,
-            "unit": "ns/op",
-            "extra": "8116807 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 16,
-            "unit": "B/op",
-            "extra": "8116807 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "8116807 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/rejected (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 212,
-            "unit": "ns/op\t     176 B/op\t       3 allocs/op",
-            "extra": "5695140 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 212,
-            "unit": "ns/op",
-            "extra": "5695140 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 176,
-            "unit": "B/op",
-            "extra": "5695140 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "5695140 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/near_limit (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 146.5,
-            "unit": "ns/op\t      16 B/op\t       1 allocs/op",
-            "extra": "8056966 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 146.5,
-            "unit": "ns/op",
-            "extra": "8056966 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 16,
-            "unit": "B/op",
-            "extra": "8056966 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseRequest/near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "8056966 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/valid (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 186.5,
-            "unit": "ns/op\t     117 B/op\t       4 allocs/op",
-            "extra": "6396300 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 186.5,
-            "unit": "ns/op",
-            "extra": "6396300 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 117,
-            "unit": "B/op",
-            "extra": "6396300 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 4,
-            "unit": "allocs/op",
-            "extra": "6396300 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/rejected (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 432.4,
-            "unit": "ns/op\t     229 B/op\t       7 allocs/op",
-            "extra": "2781014 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 432.4,
-            "unit": "ns/op",
-            "extra": "2781014 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 229,
-            "unit": "B/op",
-            "extra": "2781014 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 7,
-            "unit": "allocs/op",
-            "extra": "2781014 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/max_int64 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 230.2,
-            "unit": "ns/op\t     136 B/op\t       4 allocs/op",
-            "extra": "5283109 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/max_int64 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 230.2,
-            "unit": "ns/op",
-            "extra": "5283109 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/max_int64 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 136,
-            "unit": "B/op",
-            "extra": "5283109 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseMetadata/max_int64 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 4,
-            "unit": "allocs/op",
-            "extra": "5283109 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/valid (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 52.84,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "22657519 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 52.84,
-            "unit": "ns/op",
-            "extra": "22657519 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "22657519 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "22657519 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/rejected (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 196.8,
-            "unit": "ns/op\t      80 B/op\t       2 allocs/op",
-            "extra": "6008012 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 196.8,
-            "unit": "ns/op",
-            "extra": "6008012 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 80,
-            "unit": "B/op",
-            "extra": "6008012 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 2,
-            "unit": "allocs/op",
-            "extra": "6008012 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/nested_unknown (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 128,
-            "unit": "ns/op\t      32 B/op\t       1 allocs/op",
-            "extra": "9242070 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/nested_unknown (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 128,
-            "unit": "ns/op",
-            "extra": "9242070 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/nested_unknown (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 32,
-            "unit": "B/op",
-            "extra": "9242070 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/nested_unknown (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "9242070 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/warning_heavy (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 318.9,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "3763197 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/warning_heavy (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 318.9,
-            "unit": "ns/op",
-            "extra": "3763197 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/warning_heavy (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "3763197 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/warning_heavy (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "3763197 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/descriptor_near_limit (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 297,
-            "unit": "ns/op\t      16 B/op\t       1 allocs/op",
-            "extra": "4006279 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/descriptor_near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 297,
-            "unit": "ns/op",
-            "extra": "4006279 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/descriptor_near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 16,
-            "unit": "B/op",
-            "extra": "4006279 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkCostParseResponse/descriptor_near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "4006279 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePluginSettings_Empty (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 2.466,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "486435592 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePluginSettings_Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 2.466,
-            "unit": "ns/op",
-            "extra": "486435592 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePluginSettings_Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "486435592 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidatePluginSettings_Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "486435592 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 7.411,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "161850324 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 7.411,
-            "unit": "ns/op",
-            "extra": "161850324 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "161850324 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateEstimateCostResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "161850324 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkParseScorerLimits (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 321.9,
-            "unit": "ns/op\t      96 B/op\t       5 allocs/op",
-            "extra": "3707275 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkParseScorerLimits (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 321.9,
-            "unit": "ns/op",
-            "extra": "3707275 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkParseScorerLimits (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 96,
-            "unit": "B/op",
-            "extra": "3707275 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkParseScorerLimits (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 5,
-            "unit": "allocs/op",
-            "extra": "3707275 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsBatchTooLarge (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 1037,
-            "unit": "ns/op\t     640 B/op\t      12 allocs/op",
-            "extra": "999778 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsBatchTooLarge (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 1037,
-            "unit": "ns/op",
-            "extra": "999778 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsBatchTooLarge (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 640,
-            "unit": "B/op",
-            "extra": "999778 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkIsBatchTooLarge (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 12,
-            "unit": "allocs/op",
-            "extra": "999778 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateScoreRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 73.92,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "16692457 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateScoreRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 73.92,
-            "unit": "ns/op",
-            "extra": "16692457 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateScoreRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "16692457 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateScoreRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "16692457 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateScoreRecommendationsRequestOmittedFields (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 463.5,
-            "unit": "ns/op\t     240 B/op\t       1 allocs/op",
-            "extra": "2592884 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateScoreRecommendationsRequestOmittedFields (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 463.5,
-            "unit": "ns/op",
-            "extra": "2592884 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateScoreRecommendationsRequestOmittedFields (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 240,
-            "unit": "B/op",
-            "extra": "2592884 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateScoreRecommendationsRequestOmittedFields (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 1,
-            "unit": "allocs/op",
-            "extra": "2592884 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 133.6,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "8980666 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 133.6,
-            "unit": "ns/op",
-            "extra": "8980666 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "8980666 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "8980666 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 19.19,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "62129262 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 19.19,
-            "unit": "ns/op",
-            "extra": "62129262 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "62129262 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "62129262 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 18.34,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "65181345 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 18.34,
-            "unit": "ns/op",
-            "extra": "65181345 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "65181345 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "65181345 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_50 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 12126,
-            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
-            "extra": "99066 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 12126,
-            "unit": "ns/op",
-            "extra": "99066 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 0,
-            "unit": "B/op",
-            "extra": "99066 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 0,
-            "unit": "allocs/op",
-            "extra": "99066 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_1000 (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 199211,
-            "unit": "ns/op\t   54608 B/op\t       5 allocs/op",
-            "extra": "5688 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 199211,
-            "unit": "ns/op",
-            "extra": "5688 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 54608,
-            "unit": "B/op",
-            "extra": "5688 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 5,
-            "unit": "allocs/op",
-            "extra": "5688 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 80.85,
-            "unit": "ns/op\t      12 B/op\t       3 allocs/op",
-            "extra": "14643189 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 80.85,
-            "unit": "ns/op",
-            "extra": "14643189 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 12,
-            "unit": "B/op",
-            "extra": "14643189 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 3,
-            "unit": "allocs/op",
-            "extra": "14643189 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockContractCommitmentSource (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 38208,
-            "unit": "ns/op\t   33512 B/op\t     354 allocs/op",
-            "extra": "31548 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockContractCommitmentSource (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 38208,
-            "unit": "ns/op",
-            "extra": "31548 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockContractCommitmentSource (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 33512,
-            "unit": "B/op",
-            "extra": "31548 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkMockContractCommitmentSource (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 354,
-            "unit": "allocs/op",
-            "extra": "31548 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/UNSPECIFIED (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 38022,
-            "unit": "ns/op\t    9706 B/op\t     157 allocs/op",
-            "extra": "31093 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/UNSPECIFIED (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 38022,
-            "unit": "ns/op",
-            "extra": "31093 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/UNSPECIFIED (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 9706,
-            "unit": "B/op",
-            "extra": "31093 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/UNSPECIFIED (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 157,
-            "unit": "allocs/op",
-            "extra": "31093 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/PROD (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 37992,
-            "unit": "ns/op\t    9713 B/op\t     157 allocs/op",
-            "extra": "31308 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/PROD (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 37992,
-            "unit": "ns/op",
-            "extra": "31308 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/PROD (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 9713,
-            "unit": "B/op",
-            "extra": "31308 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/PROD (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 157,
-            "unit": "allocs/op",
-            "extra": "31308 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/DEV (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 38876,
-            "unit": "ns/op\t    9713 B/op\t     157 allocs/op",
-            "extra": "31504 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/DEV (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 38876,
-            "unit": "ns/op",
-            "extra": "31504 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/DEV (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 9713,
-            "unit": "B/op",
-            "extra": "31504 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/DEV (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 157,
-            "unit": "allocs/op",
-            "extra": "31504 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/BURST (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 37773,
-            "unit": "ns/op\t    9722 B/op\t     157 allocs/op",
-            "extra": "31611 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/BURST (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 37773,
-            "unit": "ns/op",
-            "extra": "31611 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/BURST (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 9722,
-            "unit": "B/op",
-            "extra": "31611 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetProjectedCost_WithProfile/BURST (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 157,
-            "unit": "allocs/op",
-            "extra": "31611 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_WithProfile (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 70599,
-            "unit": "ns/op\t   17144 B/op\t     323 allocs/op",
-            "extra": "16818 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_WithProfile (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 70599,
-            "unit": "ns/op",
-            "extra": "16818 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_WithProfile (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 17144,
-            "unit": "B/op",
-            "extra": "16818 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkGetRecommendations_WithProfile (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 323,
-            "unit": "allocs/op",
-            "extra": "16818 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateStatsResponse (github.com/rshade/finfocus-spec/sdk/go/testing)",
-            "value": 94333,
-            "unit": "ns/op\t   50488 B/op\t     747 allocs/op",
-            "extra": "12729 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateStatsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
-            "value": 94333,
-            "unit": "ns/op",
-            "extra": "12729 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateStatsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
-            "value": 50488,
-            "unit": "B/op",
-            "extra": "12729 times\n4 procs"
-          },
-          {
-            "name": "BenchmarkValidateStatsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
-            "value": 747,
-            "unit": "allocs/op",
-            "extra": "12729 times\n4 procs"
-          }
-        ]
-      },
       {
         "commit": {
           "author": {
@@ -982680,6 +973416,10326 @@ window.BENCHMARK_DATA = {
             "value": 0,
             "unit": "allocs/op",
             "extra": "1404282 times\n4 procs"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "4071ac8bf4566eaf5013d72e1e66526a288d441c",
+          "message": "chore(deps): Update Node.js to v26.15.1 (#829)\n\n> [!IMPORTANT]\nMend-hosted Renovate will be moving to a proxy for Maven Central in\nearly 2027.\n>\n>Learn more [about why we're making the change, and the dates we're\ncurrently targeting in the announcement\nthread](https://redirect.github.com/renovatebot/renovate/discussions/48599).\n<hr>\n\nThis PR contains the following updates:\n\n| Package | Type | Update | Change |\n|---|---|---|---|\n| [node](https://nodejs.org)\n([source](https://redirect.github.com/nodejs/node)) | engines | major |\n[`>=24.24.0` →\n`>=26.15.1`](https://renovatebot.com/diffs/npm/node/v24.24.0/v26.15.1) |\n\n---\n\n### Release Notes\n\n<details>\n<summary>nodejs/node (node)</summary>\n\n###\n[`v26.15.1`](https://redirect.github.com/nodejs/node/releases/tag/v26.15.1):\n2026-12-17, Version 26.15.1 'Lithium' (LTS), @&#8203;RafaelGSS\n\n[Compare\nSource](https://redirect.github.com/nodejs/node/compare/v26.15.0...v26.15.1)\n\n##### Commits\n\n-\n\\[[`e849f9ed85`](https://redirect.github.com/nodejs/node/commit/e849f9ed85)]\n- **benchmark**: throw on invalid type in fs and webstorage (Minho Yoo)\n[#&#8203;66647](https://redirect.github.com/nodejs/node/pull/66647)\n-\n\\[[`89056a33fd`](https://redirect.github.com/nodejs/node/commit/89056a33fd)]\n- **buffer**: use typed arrays for 64-bit BigInt accessors (Gürgün\nDayıoğlu)\n[#&#8203;67549](https://redirect.github.com/nodejs/node/pull/67549)\n-\n\\[[`dc62ea4d7c`](https://redirect.github.com/nodejs/node/commit/dc62ea4d7c)]\n- **buffer**: share search range logic between indexOf implementations\n(James M Snell)\n[#&#8203;67495](https://redirect.github.com/nodejs/node/pull/67495)\n-\n\\[[`1ad6ffb6da`](https://redirect.github.com/nodejs/node/commit/1ad6ffb6da)]\n- **buffer**: stop clamping indexOf byteOffset to int32 (Ved Chaudhari)\n[#&#8203;67009](https://redirect.github.com/nodejs/node/pull/67009)\n-\n\\[[`362265582c`](https://redirect.github.com/nodejs/node/commit/362265582c)]\n- **build**: keep PGO settings out of addon builds (Vladimir Morozov)\n[#&#8203;67638](https://redirect.github.com/nodejs/node/pull/67638)\n-\n\\[[`130fcef226`](https://redirect.github.com/nodejs/node/commit/130fcef226)]\n- **build**: re-run configure to regenerate out/Makefile (Christian\nAurich Zanettini Martins)\n[#&#8203;67534](https://redirect.github.com/nodejs/node/pull/67534)\n-\n\\[[`6381c2fc68`](https://redirect.github.com/nodejs/node/commit/6381c2fc68)]\n- **build**: trigger devcontainer build from daily (Ethan Arrowood)\n[#&#8203;67153](https://redirect.github.com/nodejs/node/pull/67153)\n-\n\\[[`9eea805220`](https://redirect.github.com/nodejs/node/commit/9eea805220)]\n- **build**: fix AIX shared library exports generation (Stewart X\nAddison)\n[#&#8203;67359](https://redirect.github.com/nodejs/node/pull/67359)\n-\n\\[[`cedca7d95a`](https://redirect.github.com/nodejs/node/commit/cedca7d95a)]\n- **build**: fix GCC warnings when building V8 with gnu++20 (Joyee\nCheung)\n[#&#8203;67279](https://redirect.github.com/nodejs/node/pull/67279)\n-\n\\[[`9b89681ba9`](https://redirect.github.com/nodejs/node/commit/9b89681ba9)]\n- **build,win**: update WinGet configurations to Python 3.15 (Mike\nMcCready)\n[#&#8203;67431](https://redirect.github.com/nodejs/node/pull/67431)\n-\n\\[[`951875ec87`](https://redirect.github.com/nodejs/node/commit/951875ec87)]\n- **child_process**: copy split permission flag values (RafaelGSS)\n[#&#8203;66725](https://redirect.github.com/nodejs/node/pull/66725)\n-\n\\[[`9858cf2d8c`](https://redirect.github.com/nodejs/node/commit/9858cf2d8c)]\n- **crypto**: deduplicate WebCrypto\n[SPKI/PKCS#8](https://redirect.github.com/SPKI/PKCS/issues/8) exporter\nlookup (James M Snell)\n[#&#8203;67495](https://redirect.github.com/nodejs/node/pull/67495)\n-\n\\[[`aaaf7482c8`](https://redirect.github.com/nodejs/node/commit/aaaf7482c8)]\n- **crypto**: share asymmetric WebCrypto key import logic (James M\nSnell)\n[#&#8203;67495](https://redirect.github.com/nodejs/node/pull/67495)\n-\n\\[[`d3ef015333`](https://redirect.github.com/nodejs/node/commit/d3ef015333)]\n- **crypto**: use const STACK_OF(SSL_CIPHER)\\* for SSL_get_ciphers (Lily\nChen)\n[#&#8203;67443](https://redirect.github.com/nodejs/node/pull/67443)\n-\n\\[[`d89041a063`](https://redirect.github.com/nodejs/node/commit/d89041a063)]\n- **deps**: V8: cherry-pick\n[`c00d450`](https://redirect.github.com/nodejs/node/commit/c00d450dc609)\n(pthier)\n[#&#8203;68338](https://redirect.github.com/nodejs/node/pull/68338)\n-\n\\[[`01443a2608`](https://redirect.github.com/nodejs/node/commit/01443a2608)]\n- **deps**: update histogram to 0.12.1 (Node.js GitHub Bot)\n[#&#8203;66818](https://redirect.github.com/nodejs/node/pull/66818)\n-\n\\[[`93f2d76bac`](https://redirect.github.com/nodejs/node/commit/93f2d76bac)]\n- **deps**: update ada to 4.1.1 (Node.js GitHub Bot)\n[#&#8203;67624](https://redirect.github.com/nodejs/node/pull/67624)\n-\n\\[[`166a311a3c`](https://redirect.github.com/nodejs/node/commit/166a311a3c)]\n- **deps**: update googletest to\n[`e882c36`](https://redirect.github.com/nodejs/node/commit/e882c36410197464e3429546e6a7d5e217bde51e)\n(Node.js GitHub Bot)\n[#&#8203;67477](https://redirect.github.com/nodejs/node/pull/67477)\n-\n\\[[`89816ab22f`](https://redirect.github.com/nodejs/node/commit/89816ab22f)]\n- **deps**: update inspector_protocol to\n[`c004505`](https://redirect.github.com/nodejs/node/commit/c0045057ce801744c5e88596a2f1bab1802e)\n(Node.js GitHub Bot)\n[#&#8203;66653](https://redirect.github.com/nodejs/node/pull/66653)\n-\n\\[[`a3852fbbaa`](https://redirect.github.com/nodejs/node/commit/a3852fbbaa)]\n- **dgram**: fix abort on negative zero buffer size (JuHyeong424)\n[#&#8203;67662](https://redirect.github.com/nodejs/node/pull/67662)\n-\n\\[[`6f59f9efbe`](https://redirect.github.com/nodejs/node/commit/6f59f9efbe)]\n- **doc**: run license-builder (github-actions\\[bot])\n[#&#8203;67718](https://redirect.github.com/nodejs/node/pull/67718)\n-\n\\[[`75b61537ea`](https://redirect.github.com/nodejs/node/commit/75b61537ea)]\n- **doc**: fix http response.writeProcessing() description (Yuya Inoue)\n[#&#8203;67705](https://redirect.github.com/nodejs/node/pull/67705)\n-\n\\[[`fc9c728c8d`](https://redirect.github.com/nodejs/node/commit/fc9c728c8d)]\n- **doc**: document stream/iter iterator results and from() identity\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`fc3aba859d`](https://redirect.github.com/nodejs/node/commit/fc3aba859d)]\n- **doc**: add verification steps of V8 major upgrades (Chengzhong Wu)\n[#&#8203;67559](https://redirect.github.com/nodejs/node/pull/67559)\n-\n\\[[`9c06330896`](https://redirect.github.com/nodejs/node/commit/9c06330896)]\n- **doc**: fix SEA implementation link in maintaining guide (Faris Basha\nTM) [#&#8203;67555](https://redirect.github.com/nodejs/node/pull/67555)\n-\n\\[[`5153957019`](https://redirect.github.com/nodejs/node/commit/5153957019)]\n- **doc**: clarify cumulative output limits for zlib streams (sophia)\n[#&#8203;67373](https://redirect.github.com/nodejs/node/pull/67373)\n-\n\\[[`481109682c`](https://redirect.github.com/nodejs/node/commit/481109682c)]\n- **doc**: fix http response.writeInformation() signature (Yuya Inoue)\n[#&#8203;67492](https://redirect.github.com/nodejs/node/pull/67492)\n-\n\\[[`d77a0b46be`](https://redirect.github.com/nodejs/node/commit/d77a0b46be)]\n- **doc**: swap `util.TextDecoder` and `util.TextEncoder` with globals\n(LiviaMedeiros)\n[#&#8203;67461](https://redirect.github.com/nodejs/node/pull/67461)\n-\n\\[[`324dd37f9c`](https://redirect.github.com/nodejs/node/commit/324dd37f9c)]\n- **doc**: use global `TextDecoder` and `TextEncoder` instead of `util`\n(LiviaMedeiros)\n[#&#8203;67461](https://redirect.github.com/nodejs/node/pull/67461)\n-\n\\[[`4a7fc21551`](https://redirect.github.com/nodejs/node/commit/4a7fc21551)]\n- **doc,test**: clarify http1 insecure validation (Ethan Arrowood)\n[#&#8203;67560](https://redirect.github.com/nodejs/node/pull/67560)\n-\n\\[[`b6cafd5880`](https://redirect.github.com/nodejs/node/commit/b6cafd5880)]\n- **esm**: avoid dictionary-mode objects in import() (Matteo Collina)\n[#&#8203;67554](https://redirect.github.com/nodejs/node/pull/67554)\n-\n\\[[`1e9652afaf`](https://redirect.github.com/nodejs/node/commit/1e9652afaf)]\n- **fs**: restore stack traces of fs/promises stat permission errors\n(Ved Chaudhari)\n[#&#8203;67525](https://redirect.github.com/nodejs/node/pull/67525)\n-\n\\[[`568727a7b4`](https://redirect.github.com/nodejs/node/commit/568727a7b4)]\n- **fs**: restore stack traces of fs/promises readFile and writeFile\nerrors (Ved Chaudhari)\n[#&#8203;66757](https://redirect.github.com/nodejs/node/pull/66757)\n-\n\\[[`e843ae51d7`](https://redirect.github.com/nodejs/node/commit/e843ae51d7)]\n- **fs**: report EROFS from recursive mkdir() (Yohannes Desta)\n[#&#8203;67500](https://redirect.github.com/nodejs/node/pull/67500)\n-\n\\[[`52a50dba33`](https://redirect.github.com/nodejs/node/commit/52a50dba33)]\n- **fs**: stat src through symlinks in cpSync() when dereference is set\n(Yohannes Desta)\n[#&#8203;67340](https://redirect.github.com/nodejs/node/pull/67340)\n-\n\\[[`b0a135d633`](https://redirect.github.com/nodejs/node/commit/b0a135d633)]\n- **fs**: read data when highWaterMark is 0 (Hamza Kargin)\n[#&#8203;67669](https://redirect.github.com/nodejs/node/pull/67669)\n-\n\\[[`b07d9df27d`](https://redirect.github.com/nodejs/node/commit/b07d9df27d)]\n- **fs**: fix abort on negative zero write length (Christian Aurich\nZanettini Martins)\n[#&#8203;67524](https://redirect.github.com/nodejs/node/pull/67524)\n-\n\\[[`5c173240a3`](https://redirect.github.com/nodejs/node/commit/5c173240a3)]\n- **fs**: use try...finally for abort race (René)\n[#&#8203;67545](https://redirect.github.com/nodejs/node/pull/67545)\n-\n\\[[`4c02c05ec0`](https://redirect.github.com/nodejs/node/commit/4c02c05ec0)]\n- **fs**: validate opendir() bufferSize before opening the directory\n(Yohannes Desta)\n[#&#8203;67183](https://redirect.github.com/nodejs/node/pull/67183)\n-\n\\[[`c008384117`](https://redirect.github.com/nodejs/node/commit/c008384117)]\n- **fs**: use GetAsyncReqWrap() in the remaining async/sync bindings\n(James M Snell)\n[#&#8203;67497](https://redirect.github.com/nodejs/node/pull/67497)\n-\n\\[[`8a0b618872`](https://redirect.github.com/nodejs/node/commit/8a0b618872)]\n- **fs**: check permissions once in bindings with async and sync paths\n(James M Snell)\n[#&#8203;67497](https://redirect.github.com/nodejs/node/pull/67497)\n-\n\\[[`9821b7723f`](https://redirect.github.com/nodejs/node/commit/9821b7723f)]\n- **fs**: respect setDefaultHighWaterMark in ReadStream (Hamza Kargin)\n[#&#8203;66956](https://redirect.github.com/nodejs/node/pull/66956)\n-\n\\[[`6f10a2783e`](https://redirect.github.com/nodejs/node/commit/6f10a2783e)]\n- **fs**: use correct position when retrying writev (Christian Aurich\nZanettini Martins)\n[#&#8203;66203](https://redirect.github.com/nodejs/node/pull/66203)\n-\n\\[[`add1f5a5f0`](https://redirect.github.com/nodejs/node/commit/add1f5a5f0)]\n- **http**: keep request option copies in fast mode (Gürgün Dayıoğlu)\n[#&#8203;67395](https://redirect.github.com/nodejs/node/pull/67395)\n-\n\\[[`5501d8f701`](https://redirect.github.com/nodejs/node/commit/5501d8f701)]\n- **http**: do not reuse expired free sockets (dennev)\n[#&#8203;67292](https://redirect.github.com/nodejs/node/pull/67292)\n-\n\\[[`77c3ca413b`](https://redirect.github.com/nodejs/node/commit/77c3ca413b)]\n- **http**: compute body chunk length from decoded bytes (Paolo Insogna)\n[#&#8203;67615](https://redirect.github.com/nodejs/node/pull/67615)\n-\n\\[[`8e5bb831e4`](https://redirect.github.com/nodejs/node/commit/8e5bb831e4)]\n- **http**: share insecureHTTPParser/httpValidation option handling\n(James M Snell)\n[#&#8203;67495](https://redirect.github.com/nodejs/node/pull/67495)\n-\n\\[[`22fa09edf5`](https://redirect.github.com/nodejs/node/commit/22fa09edf5)]\n- **http2**: submit RST_STREAM before emitting 'aborted' (Tim Perry)\n[#&#8203;66314](https://redirect.github.com/nodejs/node/pull/66314)\n-\n\\[[`d70712ec97`](https://redirect.github.com/nodejs/node/commit/d70712ec97)]\n- **http2**: do not end compat requests reset before END_STREAM (Matteo\nCollina)\n[#&#8203;67061](https://redirect.github.com/nodejs/node/pull/67061)\n-\n\\[[`e37d74fffc`](https://redirect.github.com/nodejs/node/commit/e37d74fffc)]\n- **http2**: fix eos() for HTTP/2 streams after clean end & close (Tim\nPerry)\n[#&#8203;67553](https://redirect.github.com/nodejs/node/pull/67553)\n-\n\\[[`dd30e2c9cf`](https://redirect.github.com/nodejs/node/commit/dd30e2c9cf)]\n- **inspector**: fix builds without SQLite (Christian Aurich Zanettini\nMartins)\n[#&#8203;67722](https://redirect.github.com/nodejs/node/pull/67722)\n-\n\\[[`9ed557c34d`](https://redirect.github.com/nodejs/node/commit/9ed557c34d)]\n- **inspector**: disconnect handles before releasing interfaces (fatih)\n[#&#8203;67281](https://redirect.github.com/nodejs/node/pull/67281)\n-\n\\[[`8f5c329450`](https://redirect.github.com/nodejs/node/commit/8f5c329450)]\n- **lib**: implement source map scopes decoder (Chengzhong Wu)\n[#&#8203;67594](https://redirect.github.com/nodejs/node/pull/67594)\n-\n\\[[`f99214ddd3`](https://redirect.github.com/nodejs/node/commit/f99214ddd3)]\n- **lib**: move source map VLQ decoding into its own module (Chengzhong\nWu) [#&#8203;67594](https://redirect.github.com/nodejs/node/pull/67594)\n-\n\\[[`ae00f072b7`](https://redirect.github.com/nodejs/node/commit/ae00f072b7)]\n- **lib**: recognize `<LS>` and `<PS>` as line terminators (Livia\nMedeiros)\n[#&#8203;67695](https://redirect.github.com/nodejs/node/pull/67695)\n-\n\\[[`6280bae33c`](https://redirect.github.com/nodejs/node/commit/6280bae33c)]\n- **lib**: use indexed append in ZIP central directory parser (Roberto\nBianchi)\n[#&#8203;67456](https://redirect.github.com/nodejs/node/pull/67456)\n-\n\\[[`7dc2a2a87b`](https://redirect.github.com/nodejs/node/commit/7dc2a2a87b)]\n- **lib**: replace `SafePromiseAll` with `SafePromiseAllReturn*` (Livia\nMedeiros)\n[#&#8203;67602](https://redirect.github.com/nodejs/node/pull/67602)\n-\n\\[[`498a18e7da`](https://redirect.github.com/nodejs/node/commit/498a18e7da)]\n- **lib**: stop refreshing composite AbortSignals (Robert Nagy)\n[#&#8203;67543](https://redirect.github.com/nodejs/node/pull/67543)\n-\n\\[[`cc383d99bf`](https://redirect.github.com/nodejs/node/commit/cc383d99bf)]\n- **lib**: end --eval crypto wrapper code with a newline (Lazizbek\nErgashev)\n[#&#8203;67162](https://redirect.github.com/nodejs/node/pull/67162)\n-\n\\[[`be62d7b449`](https://redirect.github.com/nodejs/node/commit/be62d7b449)]\n- **lib**: use indexed appends for dependent signals (Roberto Bianchi)\n[#&#8203;67299](https://redirect.github.com/nodejs/node/pull/67299)\n-\n\\[[`f731900541`](https://redirect.github.com/nodejs/node/commit/f731900541)]\n- **meta**: add christianaurichzm to .mailmap (Christian Aurich\nZanettini Martins)\n[#&#8203;67625](https://redirect.github.com/nodejs/node/pull/67625)\n-\n\\[[`7625e3124e`](https://redirect.github.com/nodejs/node/commit/7625e3124e)]\n- **module**: disable the compile cache while V8 coverage is collected\n(Shelley Vohr)\n[#&#8203;67120](https://redirect.github.com/nodejs/node/pull/67120)\n-\n\\[[`5b23d1a807`](https://redirect.github.com/nodejs/node/commit/5b23d1a807)]\n- **module**: don't map a trailing generated-only segment (Jacky Zhao)\n[#&#8203;66264](https://redirect.github.com/nodejs/node/pull/66264)\n-\n\\[[`a113bb59ba`](https://redirect.github.com/nodejs/node/commit/a113bb59ba)]\n- **module**: store source map mappings in a typed array (Jacky Zhao)\n[#&#8203;66261](https://redirect.github.com/nodejs/node/pull/66261)\n-\n\\[[`6d89c59364`](https://redirect.github.com/nodejs/node/commit/6d89c59364)]\n- **module**: keep ESM load cache entries in fast mode (Matteo Collina)\n[#&#8203;66276](https://redirect.github.com/nodejs/node/pull/66276)\n-\n\\[[`a8bc0e9970`](https://redirect.github.com/nodejs/node/commit/a8bc0e9970)]\n- **net**: validate onread buffers before each read (Fatih Güzel)\n[#&#8203;67407](https://redirect.github.com/nodejs/node/pull/67407)\n-\n\\[[`c6a11f59f4`](https://redirect.github.com/nodejs/node/commit/c6a11f59f4)]\n- **net**: clear closed handles before emitting close (inoway46)\n[#&#8203;67215](https://redirect.github.com/nodejs/node/pull/67215)\n-\n\\[[`fe2a126c7a`](https://redirect.github.com/nodejs/node/commit/fe2a126c7a)]\n- **os**: fix abort on negative zero pid or priority (Zelalem Habtamu)\n[#&#8203;67651](https://redirect.github.com/nodejs/node/pull/67651)\n-\n\\[[`6a8df1c44c`](https://redirect.github.com/nodejs/node/commit/6a8df1c44c)]\n- **path**: avoid building error label per argument in resolve (Rafael\nGonzaga)\n[#&#8203;66616](https://redirect.github.com/nodejs/node/pull/66616)\n-\n\\[[`44c898e1af`](https://redirect.github.com/nodejs/node/commit/44c898e1af)]\n- **permission**: reject empty reference in drop() (Rafael Gonzaga)\n[#&#8203;66732](https://redirect.github.com/nodejs/node/pull/66732)\n-\n\\[[`f1f71e7a2b`](https://redirect.github.com/nodejs/node/commit/f1f71e7a2b)]\n- **permission**: drop fs grants regardless of the path's current type\n(Rafael Gonzaga)\n[#&#8203;66766](https://redirect.github.com/nodejs/node/pull/66766)\n-\n\\[[`78a219e294`](https://redirect.github.com/nodejs/node/commit/78a219e294)]\n- **quic**: fix abort on handshake failure in connect() (Christian\nAurich Zanettini Martins)\n[#&#8203;67617](https://redirect.github.com/nodejs/node/pull/67617)\n-\n\\[[`c905f3d916`](https://redirect.github.com/nodejs/node/commit/c905f3d916)]\n- **quic**: honor enableEarlyData on servers (Efe Karasakal)\n[#&#8203;67562](https://redirect.github.com/nodejs/node/pull/67562)\n-\n\\[[`ce08d3c067`](https://redirect.github.com/nodejs/node/commit/ce08d3c067)]\n- **quic**: fix h3 session close on early stream destroy (Ethan\nArrowood)\n[#&#8203;67446](https://redirect.github.com/nodejs/node/pull/67446)\n-\n\\[[`d2d74def2f`](https://redirect.github.com/nodejs/node/commit/d2d74def2f)]\n- **quic**: validate maxPayloadSize range (Christian Aurich Zanettini\nMartins)\n[#&#8203;67531](https://redirect.github.com/nodejs/node/pull/67531)\n-\n\\[[`0198333153`](https://redirect.github.com/nodejs/node/commit/0198333153)]\n- **quic**: handle application-specific no-error codes (Efe Karasakal)\n[#&#8203;67094](https://redirect.github.com/nodejs/node/pull/67094)\n-\n\\[[`594fc5ac1c`](https://redirect.github.com/nodejs/node/commit/594fc5ac1c)]\n- **quic**: create gen. getWriter for stream/iter (Marten Richter)\n[#&#8203;66513](https://redirect.github.com/nodejs/node/pull/66513)\n-\n\\[[`fc3d2505c1`](https://redirect.github.com/nodejs/node/commit/fc3d2505c1)]\n- **quic**: fix edge cases where stream FIN would be lost (Tim Perry)\n[#&#8203;66759](https://redirect.github.com/nodejs/node/pull/66759)\n-\n\\[[`bd675f6485`](https://redirect.github.com/nodejs/node/commit/bd675f6485)]\n- **quic**: fix per-session SSL leak (Tim Perry)\n[#&#8203;66730](https://redirect.github.com/nodejs/node/pull/66730)\n-\n\\[[`84d8bddbd4`](https://redirect.github.com/nodejs/node/commit/84d8bddbd4)]\n- **sea**: mount vfsArchive at layer 0 and in workers (Philipp Dunkel)\n[#&#8203;66709](https://redirect.github.com/nodejs/node/pull/66709)\n-\n\\[[`dfcf33cd23`](https://redirect.github.com/nodejs/node/commit/dfcf33cd23)]\n- **sqlite**: enforce permission model in Database (Matteo Collina)\n[#&#8203;62957](https://redirect.github.com/nodejs/node/pull/62957)\n-\n\\[[`86e05856e4`](https://redirect.github.com/nodejs/node/commit/86e05856e4)]\n- **sqlite**: guard re-entrant reset of a virtual table cursor (Jiawen\nGeng)\n[#&#8203;67540](https://redirect.github.com/nodejs/node/pull/67540)\n-\n\\[[`d53bba16e4`](https://redirect.github.com/nodejs/node/commit/d53bba16e4)]\n- **sqlite**: skip query trace while an exception is pending (Jiawen\nGeng)\n[#&#8203;67538](https://redirect.github.com/nodejs/node/pull/67538)\n-\n\\[[`989ecc1293`](https://redirect.github.com/nodejs/node/commit/989ecc1293)]\n- **sqlite**: finalize statements prepared during close (Jiawen Geng)\n[#&#8203;67539](https://redirect.github.com/nodejs/node/pull/67539)\n-\n\\[[`3c6d3c746f`](https://redirect.github.com/nodejs/node/commit/3c6d3c746f)]\n- **sqlite**: bind empty ArrayBuffer as empty blob (Guilherme Araújo)\n[#&#8203;67657](https://redirect.github.com/nodejs/node/pull/67657)\n-\n\\[[`68b842d699`](https://redirect.github.com/nodejs/node/commit/68b842d699)]\n- **sqlite**: avoid resetting a finalized statement (Guilherme Araújo)\n[#&#8203;67557](https://redirect.github.com/nodejs/node/pull/67557)\n-\n\\[[`1957e8e925`](https://redirect.github.com/nodejs/node/commit/1957e8e925)]\n- **sqlite**: share SQLTagStore statement preparation (James M Snell)\n[#&#8203;67495](https://redirect.github.com/nodejs/node/pull/67495)\n-\n\\[[`b7100ca841`](https://redirect.github.com/nodejs/node/commit/b7100ca841)]\n- **src**: share snapshot Serialize()/Deserialize() logic for binding\ndata (James M Snell)\n[#&#8203;67497](https://redirect.github.com/nodejs/node/pull/67497)\n-\n\\[[`f074c73008`](https://redirect.github.com/nodejs/node/commit/f074c73008)]\n- **src**: write strings to streams without flattening (Guilherme\nAraújo)\n[#&#8203;67435](https://redirect.github.com/nodejs/node/pull/67435)\n-\n\\[[`4ed3c0c3ea`](https://redirect.github.com/nodejs/node/commit/4ed3c0c3ea)]\n- **src**: rethrow linked binding initializer errors (René Larch)\n[#&#8203;67571](https://redirect.github.com/nodejs/node/pull/67571)\n-\n\\[[`32fc68baa7`](https://redirect.github.com/nodejs/node/commit/32fc68baa7)]\n- **src**: speed up heap profile serialization (Ilyas Shabi)\n[#&#8203;67685](https://redirect.github.com/nodejs/node/pull/67685)\n-\n\\[[`dc93ce988f`](https://redirect.github.com/nodejs/node/commit/dc93ce988f)]\n- **src**: cache trace category lookups on hot paths (Gürgün Dayıoğlu)\n[#&#8203;67502](https://redirect.github.com/nodejs/node/pull/67502)\n-\n\\[[`b2f67567b1`](https://redirect.github.com/nodejs/node/commit/b2f67567b1)]\n- **src**: skip the async id stack when nobody sees it (Nigro Simone)\n[#&#8203;66511](https://redirect.github.com/nodejs/node/pull/66511)\n-\n\\[[`31e89a61f8`](https://redirect.github.com/nodejs/node/commit/31e89a61f8)]\n- **src**: reserve simdjson padding in parsePackageJSON (Daniel Lemire)\n[#&#8203;67623](https://redirect.github.com/nodejs/node/pull/67623)\n-\n\\[[`d98c4bc1a5`](https://redirect.github.com/nodejs/node/commit/d98c4bc1a5)]\n- **src**: fix hang when joining workers in process.exit() (Manzoor\nWani)\n[#&#8203;66171](https://redirect.github.com/nodejs/node/pull/66171)\n-\n\\[[`bdc846f915`](https://redirect.github.com/nodejs/node/commit/bdc846f915)]\n- **src**: do not shrink async resources on every pop (Nigro Simone)\n[#&#8203;66344](https://redirect.github.com/nodejs/node/pull/66344)\n-\n\\[[`e28f9b620b`](https://redirect.github.com/nodejs/node/commit/e28f9b620b)]\n- **src**: avoid aborting on filesystem errors in node --run (Jason\nZhang)\n[#&#8203;67270](https://redirect.github.com/nodejs/node/pull/67270)\n-\n\\[[`fca97da584`](https://redirect.github.com/nodejs/node/commit/fca97da584)]\n- **src**: give small stream reads their own buffer (Orgad Shaneh)\n[#&#8203;67327](https://redirect.github.com/nodejs/node/pull/67327)\n-\n\\[[`20a547c8b9`](https://redirect.github.com/nodejs/node/commit/20a547c8b9)]\n- **src**: adopt FallthroughCallback signature of Dispatchable\n(Chengzhong Wu)\n[#&#8203;66653](https://redirect.github.com/nodejs/node/pull/66653)\n-\n\\[[`4d379d78ce`](https://redirect.github.com/nodejs/node/commit/4d379d78ce)]\n- **src,permission**: throw remaining fs errors async (Rafael Gonzaga)\n[#&#8203;67037](https://redirect.github.com/nodejs/node/pull/67037)\n-\n\\[[`12a1e7943e`](https://redirect.github.com/nodejs/node/commit/12a1e7943e)]\n- **stream**: forward compose tail error after finish (Matteo Collina)\n[#&#8203;67674](https://redirect.github.com/nodejs/node/pull/67674)\n-\n\\[[`e45abe6de4`](https://redirect.github.com/nodejs/node/commit/e45abe6de4)]\n- **stream**: keep data buffered during synchronous flow (jakecastelli)\n[#&#8203;67599](https://redirect.github.com/nodejs/node/pull/67599)\n-\n\\[[`7c4f7d423b`](https://redirect.github.com/nodejs/node/commit/7c4f7d423b)]\n- **stream**: reject operators on empty streams with aborted signal (Ved\nChaudhari)\n[#&#8203;67637](https://redirect.github.com/nodejs/node/pull/67637)\n-\n\\[[`474bd9bc9a`](https://redirect.github.com/nodejs/node/commit/474bd9bc9a)]\n- **stream**: retry read after construct when hwm is 0 (Hamza Kargin)\n[#&#8203;67670](https://redirect.github.com/nodejs/node/pull/67670)\n-\n\\[[`054b37283b`](https://redirect.github.com/nodejs/node/commit/054b37283b)]\n- **stream**: fix stale byte stream queue size (Mattias Buelens)\n[#&#8203;67499](https://redirect.github.com/nodejs/node/pull/67499)\n-\n\\[[`f0f5ca8b28`](https://redirect.github.com/nodejs/node/commit/f0f5ca8b28)]\n- **stream**: run a replaced write() in the flowing pipe (Nigro Simone)\n[#&#8203;66596](https://redirect.github.com/nodejs/node/pull/66596)\n-\n\\[[`06445c8fbf`](https://redirect.github.com/nodejs/node/commit/06445c8fbf)]\n- **stream**: swap the order of stream/iter result fields (James M\nSnell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`b9894c306b`](https://redirect.github.com/nodejs/node/commit/b9894c306b)]\n- **stream**: only release stream/iter reads cancellable while pending\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`cff93a580d`](https://redirect.github.com/nodejs/node/commit/cff93a580d)]\n- **stream**: lighten single-chunk stream/iter broadcast()/share()\nbatches (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`c0cc8c22ac`](https://redirect.github.com/nodejs/node/commit/c0cc8c22ac)]\n- **stream**: skip batch entry for single-chunk stream/iter push()\nwrites (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`2b782e7791`](https://redirect.github.com/nodejs/node/commit/2b782e7791)]\n- **stream**: avoid a promise per stream/iter from() read in pipelines\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`fbefc9e973`](https://redirect.github.com/nodejs/node/commit/fbefc9e973)]\n- **stream**: create the stream/iter share() read reaction once per\nconsumer (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`dec5617cbe`](https://redirect.github.com/nodejs/node/commit/dec5617cbe)]\n- **stream**: keep stream/iter broadcast waiters in reused lists (James\nM Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`bcda3a99fa`](https://redirect.github.com/nodejs/node/commit/bcda3a99fa)]\n- **stream**: create stream/iter pending promises without a result\nobject (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`e55bdd7736`](https://redirect.github.com/nodejs/node/commit/e55bdd7736)]\n- **stream**: do not keep stream/iter from() sync sources busy for a\ntick (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`2f2f119d6c`](https://redirect.github.com/nodejs/node/commit/2f2f119d6c)]\n- **stream**: read a single stream/iter merge() source without a\ngenerator (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`93e458e9ae`](https://redirect.github.com/nodejs/node/commit/93e458e9ae)]\n- **stream**: normalize stream/iter fromSync() inputs without generators\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`0ec25a5e61`](https://redirect.github.com/nodejs/node/commit/0ec25a5e61)]\n- **stream**: create stream/iter from() value streams as class instances\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`d1d3d614e5`](https://redirect.github.com/nodejs/node/commit/d1d3d614e5)]\n- **stream**: pump stream/iter Broadcast.from() sources with fewer\nlayers (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`4ab4b52c29`](https://redirect.github.com/nodejs/node/commit/4ab4b52c29)]\n- **stream**: read stream/iter share() sync sources at once (James M\nSnell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`b409368d1f`](https://redirect.github.com/nodejs/node/commit/b409368d1f)]\n- **stream**: read stream/iter from() sync sources without a generator\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`23830e996e`](https://redirect.github.com/nodejs/node/commit/23830e996e)]\n- **stream**: apply stream/iter stateful transforms without async\ngenerators (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`f279b3ee7a`](https://redirect.github.com/nodejs/node/commit/f279b3ee7a)]\n- **stream**: read stream/iter share() consumers without a chain per\nread (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`bcc1904aad`](https://redirect.github.com/nodejs/node/commit/bcc1904aad)]\n- **stream**: encode small stream/iter strings into a pool (James M\nSnell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`59509556ad`](https://redirect.github.com/nodejs/node/commit/59509556ad)]\n- **stream**: write to stream/iter writers with only write() inline\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`07c24acc85`](https://redirect.github.com/nodejs/node/commit/07c24acc85)]\n- **stream**: check stream/iter byte views by their byteLength alone\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`3cd5020c00`](https://redirect.github.com/nodejs/node/commit/3cd5020c00)]\n- **stream**: read stream/iter from() async sources in one reaction\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`664adef906`](https://redirect.github.com/nodejs/node/commit/664adef906)]\n- **stream**: read stream/iter consumer sources without a layer per\nsignal (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`5865866a93`](https://redirect.github.com/nodejs/node/commit/5865866a93)]\n- **stream**: keep stream/iter pipeTo() fast paths with a signal (James\nM Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`bd9730756b`](https://redirect.github.com/nodejs/node/commit/bd9730756b)]\n- **stream**: handle stream/iter pipeline aborts in one place (James M\nSnell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`683e1d6233`](https://redirect.github.com/nodejs/node/commit/683e1d6233)]\n- **stream**: create stream/iter transform signals and options lazily\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`75775e0ced`](https://redirect.github.com/nodejs/node/commit/75775e0ced)]\n- **stream**: create stream/iter from() values without async generators\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`7ed689d219`](https://redirect.github.com/nodejs/node/commit/7ed689d219)]\n- **stream**: return stream/iter from() results unchanged from from()\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`d9928b1a5d`](https://redirect.github.com/nodejs/node/commit/d9928b1a5d)]\n- **stream**: do not retain a promise per read in stream/iter share()\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`5d882876d5`](https://redirect.github.com/nodejs/node/commit/5d882876d5)]\n- **stream**: read async sources more cheaply in stream/iter pipeTo()\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`e311600cc8`](https://redirect.github.com/nodejs/node/commit/e311600cc8)]\n- **stream**: read sync sources synchronously in stream/iter pipeTo()\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`4dd1d73d01`](https://redirect.github.com/nodejs/node/commit/4dd1d73d01)]\n- **stream**: check stream/iter pipe writes more cheaply (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`e98e6bc641`](https://redirect.github.com/nodejs/node/commit/e98e6bc641)]\n- **stream**: resolve stream/iter push() return() with its value (James\nM Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`69a206d5a1`](https://redirect.github.com/nodejs/node/commit/69a206d5a1)]\n- **stream**: snapshot common stream/iter byte views in fewer fields\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`b6dc9676e4`](https://redirect.github.com/nodejs/node/commit/b6dc9676e4)]\n- **stream**: avoid allocations on every stream/iter push() write (James\nM Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`23eec6cbe7`](https://redirect.github.com/nodejs/node/commit/23eec6cbe7)]\n- **stream**: read stream/iter push() readables without normalizing\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`722a239b79`](https://redirect.github.com/nodejs/node/commit/722a239b79)]\n- **stream**: append to arrays with indexed stores in stream/iter hot\npaths (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`4df10560b5`](https://redirect.github.com/nodejs/node/commit/4df10560b5)]\n- **stream**: use a RingBuffer for the stream/iter operation queue\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`07314681ce`](https://redirect.github.com/nodejs/node/commit/07314681ce)]\n- **stream**: use a RingBuffer for stream/iter broadcast pending reads\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`c77bb10358`](https://redirect.github.com/nodejs/node/commit/c77bb10358)]\n- **stream**: use a RingBuffer for stream/iter merge()'s ready queue\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`40a1a130ab`](https://redirect.github.com/nodejs/node/commit/40a1a130ab)]\n- **stream**: avoid quadratic batching in zlib/iter transforms (James M\nSnell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`58ba79caa1`](https://redirect.github.com/nodejs/node/commit/58ba79caa1)]\n- **stream**: remove async generator layers from stream/iter pull()\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`4815025bfd`](https://redirect.github.com/nodejs/node/commit/4815025bfd)]\n- **stream**: read stream/iter sources with one abort listener (James M\nSnell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`af3a2b5f89`](https://redirect.github.com/nodejs/node/commit/af3a2b5f89)]\n- **stream**: run stream/iter transforms without async generators (James\nM Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`af25b36e75`](https://redirect.github.com/nodejs/node/commit/af25b36e75)]\n- **stream**: normalize sync sources without an async generator in\nfrom() (James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`8f2be569fd`](https://redirect.github.com/nodejs/node/commit/8f2be569fd)]\n- **stream**: normalize async sources without a generator in from()\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`30557149fb`](https://redirect.github.com/nodejs/node/commit/30557149fb)]\n- **stream**: wait without an async function in stream/iter from()\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`3f02bc294c`](https://redirect.github.com/nodejs/node/commit/3f02bc294c)]\n- **stream**: avoid batch entries for single-chunk pipeTo() writes\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`36637e9c5c`](https://redirect.github.com/nodejs/node/commit/36637e9c5c)]\n- **stream**: yield bounded batches directly in stream/iter from()\n(James M Snell)\n[#&#8203;66504](https://redirect.github.com/nodejs/node/pull/66504)\n-\n\\[[`1bf24a51f9`](https://redirect.github.com/nodejs/node/commit/1bf24a51f9)]\n- **stream**: stop reusing a detached onread buffer (Matteo Collina)\n[#&#8203;67542](https://redirect.github.com/nodejs/node/pull/67542)\n-\n\\[[`32e6d654f0`](https://redirect.github.com/nodejs/node/commit/32e6d654f0)]\n- **stream**: deduplicate string chunk encoding in web stream adapters\n(James M Snell)\n[#&#8203;67495](https://redirect.github.com/nodejs/node/pull/67495)\n-\n\\[[`0d6a1db063`](https://redirect.github.com/nodejs/node/commit/0d6a1db063)]\n- **stream**: use distinct webstreams brand checks (Matteo Collina)\n[#&#8203;67433](https://redirect.github.com/nodejs/node/pull/67433)\n-\n\\[[`06ef144aff`](https://redirect.github.com/nodejs/node/commit/06ef144aff)]\n- **stream**: close Utf8Stream fd after pending write (Christian Aurich\nZanettini Martins)\n[#&#8203;67355](https://redirect.github.com/nodejs/node/pull/67355)\n-\n\\[[`f26e0059fb`](https://redirect.github.com/nodejs/node/commit/f26e0059fb)]\n- **stream**: drop rejection step for sync transforms (Matteo Collina)\n[#&#8203;67339](https://redirect.github.com/nodejs/node/pull/67339)\n-\n\\[[`1b6723cd96`](https://redirect.github.com/nodejs/node/commit/1b6723cd96)]\n- **test**: fix `vfs-addon-sequence` failing when TMPDIR mounted with\nnoexec (Livia Medeiros)\n[#&#8203;67566](https://redirect.github.com/nodejs/node/pull/67566)\n-\n\\[[`0e3b3b3f00`](https://redirect.github.com/nodejs/node/commit/0e3b3b3f00)]\n- **test**: update test426-fixtures to\n[`bc255a7`](https://redirect.github.com/nodejs/node/commit/bc255a703449b2bc10989772d940df5bf37acf4)\n(Node.js GitHub Bot)\n[#&#8203;67687](https://redirect.github.com/nodejs/node/pull/67687)\n-\n\\[[`0024d3da30`](https://redirect.github.com/nodejs/node/commit/0024d3da30)]\n- **test**: update WPT for WebCryptoAPI to\n[`4ba9d1b`](https://redirect.github.com/nodejs/node/commit/4ba9d1b8e4)\n(Node.js GitHub Bot)\n[#&#8203;67686](https://redirect.github.com/nodejs/node/pull/67686)\n-\n\\[[`0fe2f0b74e`](https://redirect.github.com/nodejs/node/commit/0fe2f0b74e)]\n- **test**: keep response open in http2 response limits test (Yuya\nInoue)\n[#&#8203;67656](https://redirect.github.com/nodejs/node/pull/67656)\n-\n\\[[`fd714dd123`](https://redirect.github.com/nodejs/node/commit/fd714dd123)]\n- **test**: check the TLS server name on address-family fallback locally\n(Tamir Duberstein)\n[#&#8203;67595](https://redirect.github.com/nodejs/node/pull/67595)\n-\n\\[[`84bf8152b0`](https://redirect.github.com/nodejs/node/commit/84bf8152b0)]\n- **test**: allow change events in fs watcher ref/unref test (Yuya\nInoue)\n[#&#8203;67644](https://redirect.github.com/nodejs/node/pull/67644)\n-\n\\[[`3a23483648`](https://redirect.github.com/nodejs/node/commit/3a23483648)]\n- **test**: update WPT for url to\n[`2fa965b`](https://redirect.github.com/nodejs/node/commit/2fa965b55c)\n(Yagiz Nizipli)\n[#&#8203;67624](https://redirect.github.com/nodejs/node/pull/67624)\n-\n\\[[`8e0657b70c`](https://redirect.github.com/nodejs/node/commit/8e0657b70c)]\n- **test**: use FIPS-compatible PBKDF2 inputs (Filip Skokan)\n[#&#8203;67675](https://redirect.github.com/nodejs/node/pull/67675)\n-\n\\[[`489960cd3b`](https://redirect.github.com/nodejs/node/commit/489960cd3b)]\n- **test**: limit concurrency in gc-http-client tests (Matteo Collina)\n[#&#8203;67607](https://redirect.github.com/nodejs/node/pull/67607)\n-\n\\[[`24a50f64ea`](https://redirect.github.com/nodejs/node/commit/24a50f64ea)]\n- **test**: restrict `os.tmpdir()` in favour of `common/tmpdir` (Livia\nMedeiros)\n[#&#8203;67567](https://redirect.github.com/nodejs/node/pull/67567)\n-\n\\[[`3df00d543c`](https://redirect.github.com/nodejs/node/commit/3df00d543c)]\n- **test**: make test-v8-collect-gc-profile-minor-ms more robust (Joyee\nCheung)\n[#&#8203;67547](https://redirect.github.com/nodejs/node/pull/67547)\n-\n\\[[`38de6a310f`](https://redirect.github.com/nodejs/node/commit/38de6a310f)]\n- **test**: fix zipinfo non-ascii check in test-zlib-zip-interop (Ravi\nArnan Irianto)\n[#&#8203;66978](https://redirect.github.com/nodejs/node/pull/66978)\n-\n\\[[`d364cb240d`](https://redirect.github.com/nodejs/node/commit/d364cb240d)]\n- **test**: reduce flakiness of `test-worker-memory` (Antoine du Hamel)\n[#&#8203;67513](https://redirect.github.com/nodejs/node/pull/67513)\n-\n\\[[`3f2d1d4342`](https://redirect.github.com/nodejs/node/commit/3f2d1d4342)]\n- **test**: ignore `ECONNRESET` in `test-gc-net-timeout` (Antoine du\nHamel)\n[#&#8203;67514](https://redirect.github.com/nodejs/node/pull/67514)\n-\n\\[[`7b0fb80584`](https://redirect.github.com/nodejs/node/commit/7b0fb80584)]\n- **test**: deflake test-process-timeout-blocked (Christian Aurich\nZanettini Martins)\n[#&#8203;67481](https://redirect.github.com/nodejs/node/pull/67481)\n-\n\\[[`e2030df54e`](https://redirect.github.com/nodejs/node/commit/e2030df54e)]\n- **test**: remove unnecessary imports for `TextDecoder` and\n`TextEncoder` (LiviaMedeiros)\n[#&#8203;67461](https://redirect.github.com/nodejs/node/pull/67461)\n-\n\\[[`6f7e5f6910`](https://redirect.github.com/nodejs/node/commit/6f7e5f6910)]\n- **test_runner**: junit fixes (Aviv Keller)\n[#&#8203;67160](https://redirect.github.com/nodejs/node/pull/67160)\n-\n\\[[`09bbb23b76`](https://redirect.github.com/nodejs/node/commit/09bbb23b76)]\n- **test_runner**: scope rerun ids to the entry file (Moshe Atlow)\n[#&#8203;67512](https://redirect.github.com/nodejs/node/pull/67512)\n-\n\\[[`018e50f801`](https://redirect.github.com/nodejs/node/commit/018e50f801)]\n- **test_runner**: resolve entryFile against the cwd option (Moshe\nAtlow)\n[#&#8203;67512](https://redirect.github.com/nodejs/node/pull/67512)\n-\n\\[[`002fca46ba`](https://redirect.github.com/nodejs/node/commit/002fca46ba)]\n- **test_runner**: remove `failure` attribute from JUnit reporter\n(Aliaksandr)\n[#&#8203;66072](https://redirect.github.com/nodejs/node/pull/66072)\n-\n\\[[`b035557758`](https://redirect.github.com/nodejs/node/commit/b035557758)]\n- **tls**: normalize session buffer views (Matteo Collina)\n[#&#8203;67251](https://redirect.github.com/nodejs/node/pull/67251)\n-\n\\[[`3bdd2a95b2`](https://redirect.github.com/nodejs/node/commit/3bdd2a95b2)]\n- **tls**: fix OpenSSL compression leak that breaks tests under ASAN\n(Tim Perry)\n[#&#8203;66600](https://redirect.github.com/nodejs/node/pull/66600)\n-\n\\[[`53aa6e95ad`](https://redirect.github.com/nodejs/node/commit/53aa6e95ad)]\n- **tls**: fix abort on negative zero sessionTimeout (JuHyeong424)\n[#&#8203;67661](https://redirect.github.com/nodejs/node/pull/67661)\n-\n\\[[`e8704e7aa9`](https://redirect.github.com/nodejs/node/commit/e8704e7aa9)]\n- **tls**: fix newSession after destroy and OCSP cert (Paolo Insogna)\n[#&#8203;67650](https://redirect.github.com/nodejs/node/pull/67650)\n-\n\\[[`8c7b677b81`](https://redirect.github.com/nodejs/node/commit/8c7b677b81)]\n- **tls**: destroy sockets after fatal errors (inoway46)\n[#&#8203;67215](https://redirect.github.com/nodejs/node/pull/67215)\n-\n\\[[`acc91c1143`](https://redirect.github.com/nodejs/node/commit/acc91c1143)]\n- **tls**: pop errors from failed session parsing (Lazizbek Ergashev)\n[#&#8203;67212](https://redirect.github.com/nodejs/node/pull/67212)\n-\n\\[[`2970058043`](https://redirect.github.com/nodejs/node/commit/2970058043)]\n- **tools**: cache Rust builds in GHA workflows (René)\n[#&#8203;67694](https://redirect.github.com/nodejs/node/pull/67694)\n-\n\\[[`2dec1a96f7`](https://redirect.github.com/nodejs/node/commit/2dec1a96f7)]\n- **tools**: set GHA cache to readonly in stress-test workflow (René)\n[#&#8203;67694](https://redirect.github.com/nodejs/node/pull/67694)\n-\n\\[[`1f9c9f5410`](https://redirect.github.com/nodejs/node/commit/1f9c9f5410)]\n- **tools**: update sccache to 0.19.0 (René)\n[#&#8203;67694](https://redirect.github.com/nodejs/node/pull/67694)\n-\n\\[[`8f984d1fc6`](https://redirect.github.com/nodejs/node/commit/8f984d1fc6)]\n- **tools**: avoid early exit in release proposal linter (Antoine du\nHamel)\n[#&#8203;67666](https://redirect.github.com/nodejs/node/pull/67666)\n-\n\\[[`29e810c2c0`](https://redirect.github.com/nodejs/node/commit/29e810c2c0)]\n- **tools**: disallow constructing an Error without using it (Minho Yoo)\n[#&#8203;66647](https://redirect.github.com/nodejs/node/pull/66647)\n-\n\\[[`da2fae7aa0`](https://redirect.github.com/nodejs/node/commit/da2fae7aa0)]\n- **tools**: avoid swallowing errors in GHA (Antoine du Hamel)\n[#&#8203;67548](https://redirect.github.com/nodejs/node/pull/67548)\n-\n\\[[`6e9f8c91f8`](https://redirect.github.com/nodejs/node/commit/6e9f8c91f8)]\n- **tools**: apply http lint rule to lib/internal/http (Ethan Arrowood)\n[#&#8203;67529](https://redirect.github.com/nodejs/node/pull/67529)\n-\n\\[[`156ec08e9b`](https://redirect.github.com/nodejs/node/commit/156ec08e9b)]\n- **tools**: add a workflow to send reminder about v8 backports (Joyee\nCheung)\n[#&#8203;67436](https://redirect.github.com/nodejs/node/pull/67436)\n-\n\\[[`235504f867`](https://redirect.github.com/nodejs/node/commit/235504f867)]\n- **url**: keep urlToHttpOptions() result in fast mode (Yaroslav Chuhai)\n[#&#8203;67683](https://redirect.github.com/nodejs/node/pull/67683)\n-\n\\[[`43c8dd340a`](https://redirect.github.com/nodejs/node/commit/43c8dd340a)]\n- **url**: keep the next '=' across pairs in parseParams (Aayush)\n[#&#8203;67653](https://redirect.github.com/nodejs/node/pull/67653)\n-\n\\[[`b0fdc9cf3a`](https://redirect.github.com/nodejs/node/commit/b0fdc9cf3a)]\n- **url**: restrict option copying in urlToHttpOptions to URL instances\n(Matteo Collina)\n[#&#8203;67454](https://redirect.github.com/nodejs/node/pull/67454)\n-\n\\[[`bbad61d7c0`](https://redirect.github.com/nodejs/node/commit/bbad61d7c0)]\n- **url**: share URLPattern exec() and test() argument parsing (James M\nSnell)\n[#&#8203;67495](https://redirect.github.com/nodejs/node/pull/67495)\n-\n\\[[`0b46bcbc79`](https://redirect.github.com/nodejs/node/commit/0b46bcbc79)]\n- **url**: validate href setter receiver first (Hilary Asogwa)\n[#&#8203;67350](https://redirect.github.com/nodejs/node/pull/67350)\n-\n\\[[`908d60fe88`](https://redirect.github.com/nodejs/node/commit/908d60fe88)]\n- **util**: share helpers between debounce() and throttle() (James M\nSnell)\n[#&#8203;67495](https://redirect.github.com/nodejs/node/pull/67495)\n-\n\\[[`b9702aae46`](https://redirect.github.com/nodejs/node/commit/b9702aae46)]\n- **util**: fix debounce/throttle abort listener leak (Ved Chaudhari)\n[#&#8203;66839](https://redirect.github.com/nodejs/node/pull/66839)\n-\n\\[[`726347d83e`](https://redirect.github.com/nodejs/node/commit/726347d83e)]\n- **util**: use indexed writes in Set and Map inspection (Roberto\nBianchi)\n[#&#8203;67295](https://redirect.github.com/nodejs/node/pull/67295)\n-\n\\[[`cc5783891c`](https://redirect.github.com/nodejs/node/commit/cc5783891c)]\n- **util**: use indexed writes for inspected object properties (Roberto\nBianchi)\n[#&#8203;67297](https://redirect.github.com/nodejs/node/pull/67297)\n-\n\\[[`281f82836f`](https://redirect.github.com/nodejs/node/commit/281f82836f)]\n- **vfs**: normalize RealFSProvider mkdir return paths (Trivikram Kamat)\n[#&#8203;66221](https://redirect.github.com/nodejs/node/pull/66221)\n-\n\\[[`0cba048294`](https://redirect.github.com/nodejs/node/commit/0cba048294)]\n- **zlib**: handle close before initialization (Adithya kumar Reddy\nGopavaram)\n[#&#8203;67507](https://redirect.github.com/nodejs/node/pull/67507)\n\n###\n[`v26.15.0`](https://redirect.github.com/nodejs/node/releases/tag/v26.15.0):\n2026-12-09, Version 26.15.0 'Lithium' (LTS), @&#8203;aduh95\n\n[Compare\nSource](https://redirect.github.com/nodejs/node/compare/v26.14.0...v26.15.0)\n\nThis is a security release.\n\n##### Notable Changes\n\n</details>\n\n> [!IMPORTANT]\n> ✂ Section was truncated to here.\n\n---\n\n### Configuration\n\n📅 **Schedule**: (in timezone UTC)\n\n- Branch creation\n  - \"before 4am on monday\"\n- Automerge\n  - At any time (no schedule defined)\n\n🚦 **Automerge**: Disabled by config. Please merge this manually once you\nare satisfied.\n\n♻ **Rebasing**: Whenever PR becomes conflicted, or you tick the\nrebase/retry checkbox.\n\n🔕 **Ignore**: Close this PR and you won't be reminded about this update\nagain.\n\n---\n\n- [ ] <!-- rebase-check -->If you want to rebase/retry this PR, check\nthis box\n\n---\n\nThis PR was generated by [Mend Renovate](https://mend.io/renovate/).\nView the [repository job\nlog](https://developer.mend.io/github/rshade/finfocus-spec).\n\n<!--renovate-debug:eyJjcmVhdGVkSW5WZXIiOiI0NS40Ny4xIiwibGFiZWxzIjpbImRlcGVuZGVuY2llcyIsInJlbm92YXRlIl0sInRhcmdldEJyYW5jaCI6Im1haW4iLCJ1cGRhdGVkSW5WZXIiOiI0NS40Ny4xIn0=-->\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-27T13:55:47-06:00",
+          "tree_id": "043bdb4186eb1a64f40b745cca85ca3c0866d339",
+          "url": "https://github.com/rshade/finfocus-spec/commit/4071ac8bf4566eaf5013d72e1e66526a288d441c"
+        },
+        "date": 1798402015435,
+        "tool": "go",
+        "benches": [
+          {
+            "name": "BenchmarkGetProjectedCostResponse_Construction (github.com/rshade/finfocus-spec/sdk/go)",
+            "value": 122.7,
+            "unit": "ns/op\t     352 B/op\t       1 allocs/op",
+            "extra": "9996470 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCostResponse_Construction (github.com/rshade/finfocus-spec/sdk/go) - ns/op",
+            "value": 122.7,
+            "unit": "ns/op",
+            "extra": "9996470 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCostResponse_Construction (github.com/rshade/finfocus-spec/sdk/go) - B/op",
+            "value": 352,
+            "unit": "B/op",
+            "extra": "9996470 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCostResponse_Construction (github.com/rshade/finfocus-spec/sdk/go) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "9996470 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/USD (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 5.386,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "222945502 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 5.386,
+            "unit": "ns/op",
+            "extra": "222945502 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "222945502 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "222945502 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/MXN (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 5.395,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "221076691 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/MXN (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 5.395,
+            "unit": "ns/op",
+            "extra": "221076691 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/MXN (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "221076691 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/MXN (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "221076691 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/ZWL (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 6.866,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "174869852 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/ZWL (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 6.866,
+            "unit": "ns/op",
+            "extra": "174869852 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/ZWL (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "174869852 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/ZWL (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "174869852 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 4.865,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "246942093 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 4.865,
+            "unit": "ns/op",
+            "extra": "246942093 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "246942093 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "246942093 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/USD (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 5.539,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "216950109 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 5.539,
+            "unit": "ns/op",
+            "extra": "216950109 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "216950109 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "216950109 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/JPY (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 5.537,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "217000099 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/JPY (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 5.537,
+            "unit": "ns/op",
+            "extra": "217000099 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/JPY (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "217000099 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/JPY (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "217000099 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 4.969,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "241762670 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 4.969,
+            "unit": "ns/op",
+            "extra": "241762670 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "241762670 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetCurrency/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "241762670 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllCurrencies (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 0.1922,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllCurrencies (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 0.1922,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllCurrencies (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllCurrencies (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCurrency_String (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 0.2095,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCurrency_String (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 0.2095,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCurrency_String (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCurrency_String (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/USD (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 5.627,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "216301765 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 5.627,
+            "unit": "ns/op",
+            "extra": "216301765 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "216301765 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/USD (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "216301765 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/EUR (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 8.205,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "145134116 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/EUR (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 8.205,
+            "unit": "ns/op",
+            "extra": "145134116 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/EUR (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "145134116 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/EUR (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "145134116 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/CHF_NoSymbol (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 5.53,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "215940039 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/CHF_NoSymbol (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 5.53,
+            "unit": "ns/op",
+            "extra": "215940039 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/CHF_NoSymbol (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "215940039 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/CHF_NoSymbol (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "215940039 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 5.054,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "238026279 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 5.054,
+            "unit": "ns/op",
+            "extra": "238026279 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "238026279 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetSymbol/Invalid (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "238026279 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 137.6,
+            "unit": "ns/op\t      64 B/op\t       5 allocs/op",
+            "extra": "8624473 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 137.6,
+            "unit": "ns/op",
+            "extra": "8624473 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 64,
+            "unit": "B/op",
+            "extra": "8624473 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 5,
+            "unit": "allocs/op",
+            "extra": "8624473 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 161.9,
+            "unit": "ns/op\t     104 B/op\t       5 allocs/op",
+            "extra": "7376138 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 161.9,
+            "unit": "ns/op",
+            "extra": "7376138 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 104,
+            "unit": "B/op",
+            "extra": "7376138 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 5,
+            "unit": "allocs/op",
+            "extra": "7376138 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/JPY_NoDecimals (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 123.1,
+            "unit": "ns/op\t      64 B/op\t       4 allocs/op",
+            "extra": "9703482 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/JPY_NoDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 123.1,
+            "unit": "ns/op",
+            "extra": "9703482 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/JPY_NoDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 64,
+            "unit": "B/op",
+            "extra": "9703482 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/JPY_NoDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 4,
+            "unit": "allocs/op",
+            "extra": "9703482 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/KWD_ThreeDecimals (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 148.1,
+            "unit": "ns/op\t      80 B/op\t       5 allocs/op",
+            "extra": "8083716 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/KWD_ThreeDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 148.1,
+            "unit": "ns/op",
+            "extra": "8083716 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/KWD_ThreeDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 80,
+            "unit": "B/op",
+            "extra": "8083716 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmount/KWD_ThreeDecimals (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 5,
+            "unit": "allocs/op",
+            "extra": "8083716 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmountNoSymbol/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 113.5,
+            "unit": "ns/op\t      56 B/op\t       4 allocs/op",
+            "extra": "10506340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmountNoSymbol/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 113.5,
+            "unit": "ns/op",
+            "extra": "10506340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmountNoSymbol/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 56,
+            "unit": "B/op",
+            "extra": "10506340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmountNoSymbol/USD_Simple (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 4,
+            "unit": "allocs/op",
+            "extra": "10506340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmountNoSymbol/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency)",
+            "value": 133.8,
+            "unit": "ns/op\t      80 B/op\t       4 allocs/op",
+            "extra": "8873901 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmountNoSymbol/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - ns/op",
+            "value": 133.8,
+            "unit": "ns/op",
+            "extra": "8873901 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmountNoSymbol/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - B/op",
+            "value": 80,
+            "unit": "B/op",
+            "extra": "8873901 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFormatAmountNoSymbol/USD_Large (github.com/rshade/finfocus-spec/sdk/go/currency) - allocs/op",
+            "value": 4,
+            "unit": "allocs/op",
+            "extra": "8873901 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCodeToInt32 (github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv)",
+            "value": 0.1912,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCodeToInt32 (github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv) - ns/op",
+            "value": 0.1912,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCodeToInt32 (github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCodeToInt32 (github.com/rshade/finfocus-spec/sdk/go/internal/grpcconv) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/semver)",
+            "value": 95.41,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "12584205 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - ns/op",
+            "value": 95.41,
+            "unit": "ns/op",
+            "extra": "12584205 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "12584205 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "12584205 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRegexMatch (github.com/rshade/finfocus-spec/sdk/go/internal/semver)",
+            "value": 94.59,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "12609256 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRegexMatch (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - ns/op",
+            "value": 94.59,
+            "unit": "ns/op",
+            "extra": "12609256 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRegexMatch (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "12609256 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRegexMatch (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "12609256 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidate (github.com/rshade/finfocus-spec/sdk/go/internal/semver)",
+            "value": 96.62,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "12428773 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidate (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - ns/op",
+            "value": 96.62,
+            "unit": "ns/op",
+            "extra": "12428773 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidate (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "12428773 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidate (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "12428773 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidate_Invalid (github.com/rshade/finfocus-spec/sdk/go/internal/semver)",
+            "value": 142.8,
+            "unit": "ns/op\t      96 B/op\t       3 allocs/op",
+            "extra": "8350549 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidate_Invalid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - ns/op",
+            "value": 142.8,
+            "unit": "ns/op",
+            "extra": "8350549 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidate_Invalid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "8350549 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidate_Invalid (github.com/rshade/finfocus-spec/sdk/go/internal/semver) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "8350549 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGet_WithResourceOverride (github.com/rshade/finfocus-spec/sdk/go/internal/utilization)",
+            "value": 0.9523,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGet_WithResourceOverride (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - ns/op",
+            "value": 0.9523,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGet_WithResourceOverride (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGet_WithResourceOverride (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGet_GlobalOnly (github.com/rshade/finfocus-spec/sdk/go/internal/utilization)",
+            "value": 0.7915,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGet_GlobalOnly (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - ns/op",
+            "value": 0.7915,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGet_GlobalOnly (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGet_GlobalOnly (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/utilization)",
+            "value": 0.1922,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - ns/op",
+            "value": 0.1922,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValid (github.com/rshade/finfocus-spec/sdk/go/internal/utilization) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeCarbonEmission (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 4458,
+            "unit": "ns/op\t    2609 B/op\t      45 allocs/op",
+            "extra": "269557 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeCarbonEmission (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 4458,
+            "unit": "ns/op",
+            "extra": "269557 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeCarbonEmission (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 2609,
+            "unit": "B/op",
+            "extra": "269557 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeCarbonEmission (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 45,
+            "unit": "allocs/op",
+            "extra": "269557 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeRecommendation (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 15215,
+            "unit": "ns/op\t    9962 B/op\t     132 allocs/op",
+            "extra": "78759 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeRecommendation (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 15215,
+            "unit": "ns/op",
+            "extra": "78759 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeRecommendation (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 9962,
+            "unit": "B/op",
+            "extra": "78759 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeRecommendation (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 132,
+            "unit": "allocs/op",
+            "extra": "78759 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeAllocationRow (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 7030,
+            "unit": "ns/op\t    4606 B/op\t      73 allocs/op",
+            "extra": "170607 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeAllocationRow (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 7030,
+            "unit": "ns/op",
+            "extra": "170607 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeAllocationRow (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 4606,
+            "unit": "B/op",
+            "extra": "170607 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeAllocationRow (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 73,
+            "unit": "allocs/op",
+            "extra": "170607 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteCarbonEmissionNDJSON_32 (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 117644,
+            "unit": "ns/op\t   94166 B/op\t     937 allocs/op",
+            "extra": "10000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteCarbonEmissionNDJSON_32 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 117644,
+            "unit": "ns/op",
+            "extra": "10000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteCarbonEmissionNDJSON_32 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 94166,
+            "unit": "B/op",
+            "extra": "10000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWriteCarbonEmissionNDJSON_32 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 937,
+            "unit": "allocs/op",
+            "extra": "10000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerialize_SingleRecord (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 11543,
+            "unit": "ns/op\t    6610 B/op\t     107 allocs/op",
+            "extra": "93454 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerialize_SingleRecord (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 11543,
+            "unit": "ns/op",
+            "extra": "93454 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerialize_SingleRecord (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 6610,
+            "unit": "B/op",
+            "extra": "93454 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerialize_SingleRecord (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 107,
+            "unit": "allocs/op",
+            "extra": "93454 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerialize_SingleRecord_PrettyPrint (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 13169,
+            "unit": "ns/op\t    7891 B/op\t     108 allocs/op",
+            "extra": "89434 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerialize_SingleRecord_PrettyPrint (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 13169,
+            "unit": "ns/op",
+            "extra": "89434 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerialize_SingleRecord_PrettyPrint (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 7891,
+            "unit": "B/op",
+            "extra": "89434 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerialize_SingleRecord_PrettyPrint (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 108,
+            "unit": "allocs/op",
+            "extra": "89434 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_100 (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 1236589,
+            "unit": "ns/op\t  988735 B/op\t   10725 allocs/op",
+            "extra": "963 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_100 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 1236589,
+            "unit": "ns/op",
+            "extra": "963 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_100 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 988735,
+            "unit": "B/op",
+            "extra": "963 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_100 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 10725,
+            "unit": "allocs/op",
+            "extra": "963 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_1000 (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 12815854,
+            "unit": "ns/op\t 9242785 B/op\t  107089 allocs/op",
+            "extra": "93 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_1000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 12815854,
+            "unit": "ns/op",
+            "extra": "93 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_1000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 9242785,
+            "unit": "B/op",
+            "extra": "93 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_1000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 107089,
+            "unit": "allocs/op",
+            "extra": "93 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 125095687,
+            "unit": "ns/op\t108049779 B/op\t 1070139 allocs/op",
+            "extra": "8 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 125095687,
+            "unit": "ns/op",
+            "extra": "8 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 108049779,
+            "unit": "B/op",
+            "extra": "8 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeBatch_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 1070139,
+            "unit": "allocs/op",
+            "extra": "8 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeStream_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 127329766,
+            "unit": "ns/op\t108047554 B/op\t 1070128 allocs/op",
+            "extra": "9 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeStream_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 127329766,
+            "unit": "ns/op",
+            "extra": "9 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeStream_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 108047554,
+            "unit": "B/op",
+            "extra": "9 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeStream_10000 (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 1070128,
+            "unit": "allocs/op",
+            "extra": "9 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeStream_Memory (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 119101269,
+            "unit": "ns/op\t98610416 B/op\t 1070116 allocs/op",
+            "extra": "9 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeStream_Memory (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 119101269,
+            "unit": "ns/op",
+            "extra": "9 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeStream_Memory (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 98610416,
+            "unit": "B/op",
+            "extra": "9 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSerializeStream_Memory (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 1070116,
+            "unit": "allocs/op",
+            "extra": "9 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIDGenerator (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 413.9,
+            "unit": "ns/op\t     440 B/op\t      11 allocs/op",
+            "extra": "2906701 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIDGenerator (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 413.9,
+            "unit": "ns/op",
+            "extra": "2906701 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIDGenerator (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 440,
+            "unit": "B/op",
+            "extra": "2906701 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIDGenerator (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 11,
+            "unit": "allocs/op",
+            "extra": "2906701 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContextBuild (github.com/rshade/finfocus-spec/sdk/go/jsonld)",
+            "value": 141.5,
+            "unit": "ns/op\t     352 B/op\t       3 allocs/op",
+            "extra": "8405533 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContextBuild (github.com/rshade/finfocus-spec/sdk/go/jsonld) - ns/op",
+            "value": 141.5,
+            "unit": "ns/op",
+            "extra": "8405533 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContextBuild (github.com/rshade/finfocus-spec/sdk/go/jsonld) - B/op",
+            "value": 352,
+            "unit": "B/op",
+            "extra": "8405533 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContextBuild (github.com/rshade/finfocus-spec/sdk/go/jsonld) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "8405533 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/ProtoClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 477.9,
+            "unit": "ns/op\t     608 B/op\t       9 allocs/op",
+            "extra": "2542606 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/ProtoClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 477.9,
+            "unit": "ns/op",
+            "extra": "2542606 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/ProtoClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 608,
+            "unit": "B/op",
+            "extra": "2542606 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/ProtoClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 9,
+            "unit": "allocs/op",
+            "extra": "2542606 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 251.8,
+            "unit": "ns/op\t     544 B/op\t       5 allocs/op",
+            "extra": "4783162 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 251.8,
+            "unit": "ns/op",
+            "extra": "4783162 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 544,
+            "unit": "B/op",
+            "extra": "4783162 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 5,
+            "unit": "allocs/op",
+            "extra": "4783162 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/ProtoClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 481453,
+            "unit": "ns/op\t  608000 B/op\t    9000 allocs/op",
+            "extra": "2386 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/ProtoClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 481453,
+            "unit": "ns/op",
+            "extra": "2386 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/ProtoClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 608000,
+            "unit": "B/op",
+            "extra": "2386 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/ProtoClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 9000,
+            "unit": "allocs/op",
+            "extra": "2386 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 248349,
+            "unit": "ns/op\t  544000 B/op\t    5000 allocs/op",
+            "extra": "4758 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 248349,
+            "unit": "ns/op",
+            "extra": "4758 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 544000,
+            "unit": "B/op",
+            "extra": "4758 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDescriptorClone/DescriptorClone/N=1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 5000,
+            "unit": "allocs/op",
+            "extra": "4758 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchResultConstruction_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 285874,
+            "unit": "ns/op\t  616000 B/op\t    7000 allocs/op",
+            "extra": "4059 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchResultConstruction_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 285874,
+            "unit": "ns/op",
+            "extra": "4059 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchResultConstruction_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 616000,
+            "unit": "B/op",
+            "extra": "4059 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchResultConstruction_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 7000,
+            "unit": "allocs/op",
+            "extra": "4059 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCostQueryType_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.443,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "794676824 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCostQueryType_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.443,
+            "unit": "ns/op",
+            "extra": "794676824 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCostQueryType_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "794676824 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCostQueryType_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "794676824 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 46.22,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "26021589 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 46.22,
+            "unit": "ns/op",
+            "extra": "26021589 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "26021589 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_ZeroAllocs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "26021589 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_WithAttributes (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 200.7,
+            "unit": "ns/op\t      16 B/op\t       1 allocs/op",
+            "extra": "5922102 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_WithAttributes (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 200.7,
+            "unit": "ns/op",
+            "extra": "5922102 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_WithAttributes (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 16,
+            "unit": "B/op",
+            "extra": "5922102 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_WithAttributes (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "5922102 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.821,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "659583421 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.821,
+            "unit": "ns/op",
+            "extra": "659583421 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "659583421 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "659583421 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 35.06,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "33932948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 35.06,
+            "unit": "ns/op",
+            "extra": "33932948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "33932948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "33932948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 2.209,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "541376828 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 2.209,
+            "unit": "ns/op",
+            "extra": "541376828 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "541376828 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsCLIInvocation/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "541376828 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.046,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.046,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/NoArgs (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 12.06,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "99674107 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 12.06,
+            "unit": "ns/op",
+            "extra": "99674107 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "99674107 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/PortOption (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "99674107 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.559,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "769807596 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.559,
+            "unit": "ns/op",
+            "extra": "769807596 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "769807596 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFirstPositional/DryRunCommand (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "769807596 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesDirect (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 66.54,
+            "unit": "ns/op\t     112 B/op\t       1 allocs/op",
+            "extra": "17563095 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesDirect (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 66.54,
+            "unit": "ns/op",
+            "extra": "17563095 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesDirect (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 112,
+            "unit": "B/op",
+            "extra": "17563095 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesDirect (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "17563095 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesMinimal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 65.34,
+            "unit": "ns/op\t     112 B/op\t       1 allocs/op",
+            "extra": "17964926 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesMinimal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 65.34,
+            "unit": "ns/op",
+            "extra": "17964926 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesMinimal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 112,
+            "unit": "B/op",
+            "extra": "17964926 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesMinimal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "17964926 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCapability (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.5197,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCapability (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.5197,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCapability (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCapability (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCapabilitiesToLegacyMetadataWithWarnings (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 200.2,
+            "unit": "ns/op\t     360 B/op\t       3 allocs/op",
+            "extra": "5963197 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCapabilitiesToLegacyMetadataWithWarnings (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 200.2,
+            "unit": "ns/op",
+            "extra": "5963197 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCapabilitiesToLegacyMetadataWithWarnings (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 360,
+            "unit": "B/op",
+            "extra": "5963197 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCapabilitiesToLegacyMetadataWithWarnings (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "5963197 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkToConnectError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 134.4,
+            "unit": "ns/op\t     176 B/op\t       2 allocs/op",
+            "extra": "8834066 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkToConnectError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 134.4,
+            "unit": "ns/op",
+            "extra": "8834066 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkToConnectError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 176,
+            "unit": "B/op",
+            "extra": "8834066 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkToConnectError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "8834066 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkToConnectErrorWithDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 363.5,
+            "unit": "ns/op\t     480 B/op\t       8 allocs/op",
+            "extra": "3331768 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkToConnectErrorWithDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 363.5,
+            "unit": "ns/op",
+            "extra": "3331768 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkToConnectErrorWithDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 480,
+            "unit": "B/op",
+            "extra": "3331768 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkToConnectErrorWithDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 8,
+            "unit": "allocs/op",
+            "extra": "3331768 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 8.54,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "140287984 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 8.54,
+            "unit": "ns/op",
+            "extra": "140287984 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "140287984 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "140287984 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCredentialAbsent (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 34.52,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "34936142 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCredentialAbsent (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 34.52,
+            "unit": "ns/op",
+            "extra": "34936142 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCredentialAbsent (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "34936142 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCredentialAbsent (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "34936142 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewCredentialsOneEntry (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 218.4,
+            "unit": "ns/op\t     341 B/op\t       3 allocs/op",
+            "extra": "5402122 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewCredentialsOneEntry (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 218.4,
+            "unit": "ns/op",
+            "extra": "5402122 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewCredentialsOneEntry (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 341,
+            "unit": "B/op",
+            "extra": "5402122 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewCredentialsOneEntry (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "5402122 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 23.44,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "50533939 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 23.44,
+            "unit": "ns/op",
+            "extra": "50533939 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "50533939 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "50533939 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_AllFields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 25.04,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "47443650 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_AllFields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 25.04,
+            "unit": "ns/op",
+            "extra": "47443650 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_AllFields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "47443650 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_AllFields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "47443650 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_NaNDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 60.58,
+            "unit": "ns/op\t     112 B/op\t       2 allocs/op",
+            "extra": "19389063 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_NaNDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 60.58,
+            "unit": "ns/op",
+            "extra": "19389063 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_NaNDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 112,
+            "unit": "B/op",
+            "extra": "19389063 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_NaNDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "19389063 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_InfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 60.46,
+            "unit": "ns/op\t     112 B/op\t       2 allocs/op",
+            "extra": "20081198 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_InfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 60.46,
+            "unit": "ns/op",
+            "extra": "20081198 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_InfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 112,
+            "unit": "B/op",
+            "extra": "20081198 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_InfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "20081198 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_NegativeInfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 62.49,
+            "unit": "ns/op\t     112 B/op\t       2 allocs/op",
+            "extra": "18818139 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_NegativeInfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 62.49,
+            "unit": "ns/op",
+            "extra": "18818139 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_NegativeInfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 112,
+            "unit": "B/op",
+            "extra": "18818139 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_NegativeInfDetection (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "18818139 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_AggregateMultipleErrors (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 186.6,
+            "unit": "ns/op\t     352 B/op\t       4 allocs/op",
+            "extra": "6422070 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_AggregateMultipleErrors (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 186.6,
+            "unit": "ns/op",
+            "extra": "6422070 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_AggregateMultipleErrors (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 352,
+            "unit": "B/op",
+            "extra": "6422070 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_AggregateMultipleErrors (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 4,
+            "unit": "allocs/op",
+            "extra": "6422070 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_ZeroValues (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 23.36,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "49240840 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_ZeroValues (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 23.36,
+            "unit": "ns/op",
+            "extra": "49240840 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_ZeroValues (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "49240840 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostValues_ZeroValues (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "49240840 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_ValidValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.517,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "792915469 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_ValidValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.517,
+            "unit": "ns/op",
+            "extra": "792915469 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_ValidValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "792915469 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_ValidValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "792915469 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 40.62,
+            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
+            "extra": "28556670 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 40.62,
+            "unit": "ns/op",
+            "extra": "28556670 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "28556670 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "28556670 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_Inf (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 40.62,
+            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
+            "extra": "29061594 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_Inf (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 40.62,
+            "unit": "ns/op",
+            "extra": "29061594 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_Inf (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "29061594 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckCostValue_Inf (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "29061594 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 2.1,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "570842166 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 2.1,
+            "unit": "ns/op",
+            "extra": "570842166 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "570842166 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "570842166 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.9563,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.9563,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 169.4,
+            "unit": "ns/op\t     120 B/op\t       3 allocs/op",
+            "extra": "7006494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 169.4,
+            "unit": "ns/op",
+            "extra": "7006494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 120,
+            "unit": "B/op",
+            "extra": "7006494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "7006494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 115,
+            "unit": "ns/op\t      88 B/op\t       3 allocs/op",
+            "extra": "10463116 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 115,
+            "unit": "ns/op",
+            "extra": "10463116 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 88,
+            "unit": "B/op",
+            "extra": "10463116 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateConfidenceLevel_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "10463116 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 4.341,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "276303897 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 4.341,
+            "unit": "ns/op",
+            "extra": "276303897 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "276303897 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "276303897 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.306,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "916909611 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.306,
+            "unit": "ns/op",
+            "extra": "916909611 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "916909611 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Nil (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "916909611 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_ZeroWidth (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 4.866,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "246657998 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_ZeroWidth (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 4.866,
+            "unit": "ns/op",
+            "extra": "246657998 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_ZeroWidth (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "246657998 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_ZeroWidth (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "246657998 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 222.1,
+            "unit": "ns/op\t     128 B/op\t       4 allocs/op",
+            "extra": "5402173 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 222.1,
+            "unit": "ns/op",
+            "extra": "5402173 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 128,
+            "unit": "B/op",
+            "extra": "5402173 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 4,
+            "unit": "allocs/op",
+            "extra": "5402173 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 124.7,
+            "unit": "ns/op\t     104 B/op\t       3 allocs/op",
+            "extra": "9557364 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 124.7,
+            "unit": "ns/op",
+            "extra": "9557364 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 104,
+            "unit": "B/op",
+            "extra": "9557364 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePredictionInterval_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "9557364 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHandlerLogLevel (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 4.535,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "266627614 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHandlerLogLevel (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 4.535,
+            "unit": "ns/op",
+            "extra": "266627614 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHandlerLogLevel (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "266627614 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHandlerLogLevel (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "266627614 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 114.6,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "10463512 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 114.6,
+            "unit": "ns/op",
+            "extra": "10463512 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "10463512 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "10463512 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 2.573,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "460658067 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 2.573,
+            "unit": "ns/op",
+            "extra": "460658067 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "460658067 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "460658067 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 659.2,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1819191 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 659.2,
+            "unit": "ns/op",
+            "extra": "1819191 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1819191 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkValidateGetContractCommitmentsResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1819191 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 14.42,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "98236321 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 14.42,
+            "unit": "ns/op",
+            "extra": "98236321 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "98236321 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "98236321 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 17.93,
+            "unit": "ns/op\t       4 B/op\t       1 allocs/op",
+            "extra": "62735424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 17.93,
+            "unit": "ns/op",
+            "extra": "62735424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 4,
+            "unit": "B/op",
+            "extra": "62735424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginsdkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "62735424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSupportPhaseAt (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 27.24,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "44096188 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSupportPhaseAt (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 27.24,
+            "unit": "ns/op",
+            "extra": "44096188 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSupportPhaseAt (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "44096188 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSupportPhaseAt (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "44096188 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNextSupportTransition (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 16.6,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "71910146 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNextSupportTransition (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 16.6,
+            "unit": "ns/op",
+            "extra": "71910146 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNextSupportTransition (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "71910146 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNextSupportTransition (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "71910146 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAdvertisesResourceType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 86.84,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "13823355 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAdvertisesResourceType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 86.84,
+            "unit": "ns/op",
+            "extra": "13823355 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAdvertisesResourceType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "13823355 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAdvertisesResourceType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "13823355 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRequestedCapability/known (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.129,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRequestedCapability/known (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.129,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRequestedCapability/known (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRequestedCapability/known (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRequestedCapability/unspecified (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.038,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRequestedCapability/unspecified (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.038,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRequestedCapability/unspecified (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRequestedCapability/unspecified (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTraceContextNoHeader (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 28.14,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "42583340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTraceContextNoHeader (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 28.14,
+            "unit": "ns/op",
+            "extra": "42583340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTraceContextNoHeader (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "42583340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTraceContextNoHeader (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "42583340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/single_lookup (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 142.6,
+            "unit": "ns/op\t     320 B/op\t       3 allocs/op",
+            "extra": "8262440 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/single_lookup (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 142.6,
+            "unit": "ns/op",
+            "extra": "8262440 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/single_lookup (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 320,
+            "unit": "B/op",
+            "extra": "8262440 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/single_lookup (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "8262440 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/batch_10 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 414.2,
+            "unit": "ns/op\t     568 B/op\t       5 allocs/op",
+            "extra": "2893750 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/batch_10 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 414.2,
+            "unit": "ns/op",
+            "extra": "2893750 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/batch_10 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 568,
+            "unit": "B/op",
+            "extra": "2893750 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/batch_10 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 5,
+            "unit": "allocs/op",
+            "extra": "2893750 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/batch_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 32230,
+            "unit": "ns/op\t   54720 B/op\t       7 allocs/op",
+            "extra": "37185 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/batch_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 32230,
+            "unit": "ns/op",
+            "extra": "37185 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/batch_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 54720,
+            "unit": "B/op",
+            "extra": "37185 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkTypeRegistry_Resolve/batch_1000 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 7,
+            "unit": "allocs/op",
+            "extra": "37185 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostIterator_Next (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 5812,
+            "unit": "ns/op\t    1356 B/op\t      38 allocs/op",
+            "extra": "201516 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostIterator_Next (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 5812,
+            "unit": "ns/op",
+            "extra": "201516 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostIterator_Next (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 1356,
+            "unit": "B/op",
+            "extra": "201516 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostIterator_Next (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 38,
+            "unit": "allocs/op",
+            "extra": "201516 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.7791,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.7791,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAttributeValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 151.8,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "7917058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAttributeValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 151.8,
+            "unit": "ns/op",
+            "extra": "7917058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAttributeValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "7917058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAttributeValue (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "7917058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.9266,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.9266,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNormalizeCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.1892,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNormalizeCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.1892,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNormalizeCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNormalizeCostQueryType (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 34.37,
+            "unit": "ns/op\t      80 B/op\t       1 allocs/op",
+            "extra": "33231811 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 34.37,
+            "unit": "ns/op",
+            "extra": "33231811 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 80,
+            "unit": "B/op",
+            "extra": "33231811 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "33231811 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 29.56,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "40115143 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 29.56,
+            "unit": "ns/op",
+            "extra": "40115143 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "40115143 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "40115143 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Actual (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 17.78,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "67142805 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Actual (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 17.78,
+            "unit": "ns/op",
+            "extra": "67142805 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Actual (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "67142805 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateBatchCostRequest_Actual (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "67142805 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewResourceError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 32.09,
+            "unit": "ns/op\t      80 B/op\t       1 allocs/op",
+            "extra": "35905770 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewResourceError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 32.09,
+            "unit": "ns/op",
+            "extra": "35905770 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewResourceError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 80,
+            "unit": "B/op",
+            "extra": "35905770 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewResourceError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "35905770 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewBatchCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 33.81,
+            "unit": "ns/op\t      80 B/op\t       1 allocs/op",
+            "extra": "35085108 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewBatchCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 33.81,
+            "unit": "ns/op",
+            "extra": "35085108 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewBatchCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 80,
+            "unit": "B/op",
+            "extra": "35085108 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewBatchCostResponse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "35085108 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCORSMiddleware/preflight_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 37066,
+            "unit": "ns/op\t    7042 B/op\t      87 allocs/op",
+            "extra": "32368 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCORSMiddleware/preflight_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 37066,
+            "unit": "ns/op",
+            "extra": "32368 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCORSMiddleware/preflight_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 7042,
+            "unit": "B/op",
+            "extra": "32368 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCORSMiddleware/preflight_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 87,
+            "unit": "allocs/op",
+            "extra": "32368 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCORSMiddleware/cors_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 56116,
+            "unit": "ns/op\t   11199 B/op\t     146 allocs/op",
+            "extra": "21135 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCORSMiddleware/cors_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 56116,
+            "unit": "ns/op",
+            "extra": "21135 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCORSMiddleware/cors_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 11199,
+            "unit": "B/op",
+            "extra": "21135 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCORSMiddleware/cors_request (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 146,
+            "unit": "allocs/op",
+            "extra": "21135 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 76.85,
+            "unit": "ns/op\t     128 B/op\t       2 allocs/op",
+            "extra": "15469928 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 76.85,
+            "unit": "ns/op",
+            "extra": "15469928 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 128,
+            "unit": "B/op",
+            "extra": "15469928 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "15469928 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_WithIdentity (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.7778,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_WithIdentity (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.7778,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_WithIdentity (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_WithIdentity (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_WithFinancials (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.9283,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_WithFinancials (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.9283,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_WithFinancials (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentBuilder_WithFinancials (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/benefit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.9976,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/benefit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.9976,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/benefit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/benefit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/fulfillment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.926,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "717670761 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/fulfillment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.926,
+            "unit": "ns/op",
+            "extra": "717670761 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/fulfillment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "717670761 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/fulfillment (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "717670761 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/lifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.925,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "631693496 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/lifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.925,
+            "unit": "ns/op",
+            "extra": "631693496 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/lifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "631693496 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/lifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "631693496 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.9416,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.9416,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/offer (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.9603,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/offer (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.9603,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/offer (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/offer (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/payment-interval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.542,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "838000027 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/payment-interval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.542,
+            "unit": "ns/op",
+            "extra": "838000027 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/payment-interval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "838000027 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/payment-interval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "838000027 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/payment-model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.948,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/payment-model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.948,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/payment-model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidContractCommitmentEnums/payment-model (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusFieldNames (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.1385,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusFieldNames (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.1385,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusFieldNames (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusFieldNames (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewFieldMapping (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 37.03,
+            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
+            "extra": "31811600 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewFieldMapping (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 37.03,
+            "unit": "ns/op",
+            "extra": "31811600 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewFieldMapping (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "31811600 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewFieldMapping (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "31811600 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllFieldsWithStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 3171,
+            "unit": "ns/op\t    7552 B/op\t      73 allocs/op",
+            "extra": "362792 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllFieldsWithStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 3171,
+            "unit": "ns/op",
+            "extra": "362792 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllFieldsWithStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 7552,
+            "unit": "B/op",
+            "extra": "362792 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllFieldsWithStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 73,
+            "unit": "allocs/op",
+            "extra": "362792 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 38.87,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "30280161 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 38.87,
+            "unit": "ns/op",
+            "extra": "30280161 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "30280161 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatus (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "30280161 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatusWithOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 45.83,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "26141985 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatusWithOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 45.83,
+            "unit": "ns/op",
+            "extra": "26141985 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatusWithOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "26141985 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatusWithOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "26141985 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatusNotFound (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 81.52,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "15191947 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatusNotFound (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 81.52,
+            "unit": "ns/op",
+            "extra": "15191947 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatusNotFound (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "15191947 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSetFieldStatusNotFound (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "15191947 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 312.6,
+            "unit": "ns/op\t     624 B/op\t       7 allocs/op",
+            "extra": "3789894 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 312.6,
+            "unit": "ns/op",
+            "extra": "3789894 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 624,
+            "unit": "B/op",
+            "extra": "3789894 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 7,
+            "unit": "allocs/op",
+            "extra": "3789894 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 62.49,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "19167637 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 62.49,
+            "unit": "ns/op",
+            "extra": "19167637 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "19167637 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_ValidRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "19167637 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecordWithOptions_FailFast (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 62.35,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "19245004 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecordWithOptions_FailFast (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 62.35,
+            "unit": "ns/op",
+            "extra": "19245004 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecordWithOptions_FailFast (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "19245004 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecordWithOptions_FailFast (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "19245004 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecordWithOptions_Aggregate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 63.33,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "19517854 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecordWithOptions_Aggregate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 63.33,
+            "unit": "ns/op",
+            "extra": "19517854 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecordWithOptions_Aggregate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "19517854 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecordWithOptions_Aggregate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "19517854 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_CostHierarchyValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 62.98,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "19062086 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_CostHierarchyValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 62.98,
+            "unit": "ns/op",
+            "extra": "19062086 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_CostHierarchyValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "19062086 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_CostHierarchyValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "19062086 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithCommitmentDiscount (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 63.64,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "19481437 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithCommitmentDiscount (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 63.64,
+            "unit": "ns/op",
+            "extra": "19481437 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithCommitmentDiscount (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "19481437 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithCommitmentDiscount (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "19481437 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithCapacityReservation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 62.12,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "18746810 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithCapacityReservation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 62.12,
+            "unit": "ns/op",
+            "extra": "18746810 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithCapacityReservation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "18746810 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithCapacityReservation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "18746810 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithPricing (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 63.99,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "19063196 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithPricing (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 63.99,
+            "unit": "ns/op",
+            "extra": "19063196 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithPricing (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "19063196 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_WithPricing (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "19063196 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 63.29,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "18840668 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 63.29,
+            "unit": "ns/op",
+            "extra": "18840668 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "18840668 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "18840668 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_ErrorPath (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 353.9,
+            "unit": "ns/op\t     176 B/op\t       8 allocs/op",
+            "extra": "3355263 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_ErrorPath (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 353.9,
+            "unit": "ns/op",
+            "extra": "3355263 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_ErrorPath (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 176,
+            "unit": "B/op",
+            "extra": "3355263 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_ErrorPath (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 8,
+            "unit": "allocs/op",
+            "extra": "3355263 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_Focus14Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 270.4,
+            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
+            "extra": "4444424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_Focus14Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 270.4,
+            "unit": "ns/op",
+            "extra": "4444424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_Focus14Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "4444424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_Focus14Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "4444424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_Focus15Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 7597,
+            "unit": "ns/op\t    4740 B/op\t      89 allocs/op",
+            "extra": "158029 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_Focus15Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 7597,
+            "unit": "ns/op",
+            "extra": "158029 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_Focus15Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 4740,
+            "unit": "B/op",
+            "extra": "158029 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateFocusRecord_Focus15Fields (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 89,
+            "unit": "allocs/op",
+            "extra": "158029 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 25.04,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "47914282 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 25.04,
+            "unit": "ns/op",
+            "extra": "47914282 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "47914282 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewFocusRecordBuilder (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "47914282 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 643.1,
+            "unit": "ns/op\t    1384 B/op\t       8 allocs/op",
+            "extra": "1856234 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 643.1,
+            "unit": "ns/op",
+            "extra": "1856234 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 1384,
+            "unit": "B/op",
+            "extra": "1856234 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_Build (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 8,
+            "unit": "allocs/op",
+            "extra": "1856234 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_ChainedBuild (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 267,
+            "unit": "ns/op\t     352 B/op\t       6 allocs/op",
+            "extra": "4476634 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_ChainedBuild (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 267,
+            "unit": "ns/op",
+            "extra": "4476634 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_ChainedBuild (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 352,
+            "unit": "B/op",
+            "extra": "4476634 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_ChainedBuild (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 6,
+            "unit": "allocs/op",
+            "extra": "4476634 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 624.3,
+            "unit": "ns/op\t     928 B/op\t       8 allocs/op",
+            "extra": "1915756 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 624.3,
+            "unit": "ns/op",
+            "extra": "1915756 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 928,
+            "unit": "B/op",
+            "extra": "1915756 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_FullRecord (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 8,
+            "unit": "allocs/op",
+            "extra": "1915756 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.7796,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.7796,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocatedResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.7787,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocatedResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.7787,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocatedResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocatedResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocatedTags (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 54.4,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "22804764 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocatedTags (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 54.4,
+            "unit": "ns/op",
+            "extra": "22804764 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocatedTags (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "22804764 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithAllocatedTags (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "22804764 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithServiceProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.4322,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithServiceProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.4322,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithServiceProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithServiceProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithHostProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.4322,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithHostProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.4322,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithHostProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithHostProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithContractApplied (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.5186,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithContractApplied (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.5186,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithContractApplied (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithContractApplied (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithInvoiceDetailID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.4325,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithInvoiceDetailID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.4325,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithInvoiceDetailID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithInvoiceDetailID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithCommitmentProgramEligibilityDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.4327,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithCommitmentProgramEligibilityDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.4327,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithCommitmentProgramEligibilityDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFocusRecordBuilder_WithCommitmentProgramEligibilityDetails (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPaginateActualCosts (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 27.66,
+            "unit": "ns/op\t       8 B/op\t       2 allocs/op",
+            "extra": "40949058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPaginateActualCosts (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 27.66,
+            "unit": "ns/op",
+            "extra": "40949058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPaginateActualCosts (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 8,
+            "unit": "B/op",
+            "extra": "40949058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPaginateActualCosts (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "40949058 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 117,
+            "unit": "ns/op\t     352 B/op\t       1 allocs/op",
+            "extra": "10160354 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 117,
+            "unit": "ns/op",
+            "extra": "10160354 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 352,
+            "unit": "B/op",
+            "extra": "10160354 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "10160354 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/ec2_2_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 226.9,
+            "unit": "ns/op\t     608 B/op\t       3 allocs/op",
+            "extra": "5254969 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/ec2_2_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 226.9,
+            "unit": "ns/op",
+            "extra": "5254969 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/ec2_2_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 608,
+            "unit": "B/op",
+            "extra": "5254969 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/ec2_2_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "5254969 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 779.9,
+            "unit": "ns/op\t    2232 B/op\t       5 allocs/op",
+            "extra": "1558801 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 779.9,
+            "unit": "ns/op",
+            "extra": "1558801 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 2232,
+            "unit": "B/op",
+            "extra": "1558801 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 5,
+            "unit": "allocs/op",
+            "extra": "1558801 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostPriceOptions/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 113,
+            "unit": "ns/op\t     352 B/op\t       1 allocs/op",
+            "extra": "10363652 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostPriceOptions/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 113,
+            "unit": "ns/op",
+            "extra": "10363652 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostPriceOptions/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 352,
+            "unit": "B/op",
+            "extra": "10363652 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostPriceOptions/empty (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "10363652 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostPriceOptions/2_options (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 364.1,
+            "unit": "ns/op\t     592 B/op\t       4 allocs/op",
+            "extra": "3310232 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostPriceOptions/2_options (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 364.1,
+            "unit": "ns/op",
+            "extra": "3310232 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostPriceOptions/2_options (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 592,
+            "unit": "B/op",
+            "extra": "3310232 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithProjectedCostPriceOptions/2_options (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 4,
+            "unit": "allocs/op",
+            "extra": "3310232 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 12.49,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "96616459 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 12.49,
+            "unit": "ns/op",
+            "extra": "96616459 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "96616459 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "96616459 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendationWithImpactMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 29.93,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "39697155 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendationWithImpactMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 29.93,
+            "unit": "ns/op",
+            "extra": "39697155 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendationWithImpactMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "39697155 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendationWithImpactMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "39697155 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBillingPeriodBuilder_WithInvoiceIssuerName (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.4318,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBillingPeriodBuilder_WithInvoiceIssuerName (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.4318,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBillingPeriodBuilder_WithInvoiceIssuerName (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBillingPeriodBuilder_WithInvoiceIssuerName (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInvoiceDetailBuilder_WithBilledCost (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.2596,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInvoiceDetailBuilder_WithBilledCost (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.2596,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInvoiceDetailBuilder_WithBilledCost (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInvoiceDetailBuilder_WithBilledCost (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInvoiceDetailBuilder_WithChargeCategory (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.2529,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInvoiceDetailBuilder_WithChargeCategory (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.2529,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInvoiceDetailBuilder_WithChargeCategory (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInvoiceDetailBuilder_WithChargeCategory (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidInvoiceEnums (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.451,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "838682032 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidInvoiceEnums (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.451,
+            "unit": "ns/op",
+            "extra": "838682032 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidInvoiceEnums (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "838682032 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidInvoiceEnums (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "838682032 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginLogger (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 236.2,
+            "unit": "ns/op\t     544 B/op\t       3 allocs/op",
+            "extra": "5020828 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginLogger (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 236.2,
+            "unit": "ns/op",
+            "extra": "5020828 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginLogger (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 544,
+            "unit": "B/op",
+            "extra": "5020828 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginLogger (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "5020828 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogCall (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 157.3,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "7684851 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogCall (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 157.3,
+            "unit": "ns/op",
+            "extra": "7684851 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogCall (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "7684851 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLogCall (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "7684851 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptor (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 625.6,
+            "unit": "ns/op\t     608 B/op\t       9 allocs/op",
+            "extra": "1902798 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptor (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 625.6,
+            "unit": "ns/op",
+            "extra": "1902798 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptor (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 608,
+            "unit": "B/op",
+            "extra": "1902798 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptor (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 9,
+            "unit": "allocs/op",
+            "extra": "1902798 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptorValidation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 625.3,
+            "unit": "ns/op\t     608 B/op\t       9 allocs/op",
+            "extra": "1916136 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptorValidation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 625.3,
+            "unit": "ns/op",
+            "extra": "1916136 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptorValidation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 608,
+            "unit": "B/op",
+            "extra": "1916136 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptorValidation (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 9,
+            "unit": "allocs/op",
+            "extra": "1916136 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptorGeneration (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 133.2,
+            "unit": "ns/op\t      96 B/op\t       3 allocs/op",
+            "extra": "8867068 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptorGeneration (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 133.2,
+            "unit": "ns/op",
+            "extra": "8867068 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptorGeneration (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "8867068 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInterceptorGeneration (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "8867068 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewLogWriter_File (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.9011,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewLogWriter_File (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.9011,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewLogWriter_File (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewLogWriter_File (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewLogWriter_Stderr (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.884,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewLogWriter_Stderr (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.884,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewLogWriter_Stderr (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewLogWriter_Stderr (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetLogFilePermissions_Default (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 49.44,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "24292064 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetLogFilePermissions_Default (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 49.44,
+            "unit": "ns/op",
+            "extra": "24292064 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetLogFilePermissions_Default (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "24292064 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetLogFilePermissions_Default (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "24292064 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetLogFilePermissions_Configured (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 33.64,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "35597577 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetLogFilePermissions_Configured (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 33.64,
+            "unit": "ns/op",
+            "extra": "35597577 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetLogFilePermissions_Configured (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "35597577 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetLogFilePermissions_Configured (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "35597577 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMarshalManifestJSON (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 60950,
+            "unit": "ns/op\t   30589 B/op\t     447 allocs/op",
+            "extra": "19740 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMarshalManifestJSON (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 60950,
+            "unit": "ns/op",
+            "extra": "19740 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMarshalManifestJSON (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 30589,
+            "unit": "B/op",
+            "extra": "19740 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMarshalManifestJSON (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 447,
+            "unit": "allocs/op",
+            "extra": "19740 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMarshalManifestYAML (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 673874,
+            "unit": "ns/op\t  961695 B/op\t    2968 allocs/op",
+            "extra": "1755 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMarshalManifestYAML (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 673874,
+            "unit": "ns/op",
+            "extra": "1755 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMarshalManifestYAML (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 961695,
+            "unit": "B/op",
+            "extra": "1755 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMarshalManifestYAML (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 2968,
+            "unit": "allocs/op",
+            "extra": "1755 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLoadManifest/.json (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 85896,
+            "unit": "ns/op\t   39667 B/op\t     782 allocs/op",
+            "extra": "13970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLoadManifest/.json (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 85896,
+            "unit": "ns/op",
+            "extra": "13970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLoadManifest/.json (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 39667,
+            "unit": "B/op",
+            "extra": "13970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLoadManifest/.json (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 782,
+            "unit": "allocs/op",
+            "extra": "13970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLoadManifest/.yaml (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 162548,
+            "unit": "ns/op\t   72928 B/op\t    1517 allocs/op",
+            "extra": "7298 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLoadManifest/.yaml (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 162548,
+            "unit": "ns/op",
+            "extra": "7298 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLoadManifest/.yaml (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 72928,
+            "unit": "B/op",
+            "extra": "7298 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLoadManifest/.yaml (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1517,
+            "unit": "allocs/op",
+            "extra": "7298 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_Overhead (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 294.3,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "4144560 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_Overhead (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 294.3,
+            "unit": "ns/op",
+            "extra": "4144560 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_Overhead (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "4144560 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_Overhead (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "4144560 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_NoMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.1912,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_NoMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.1912,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_NoMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_NoMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_WithError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 418.7,
+            "unit": "ns/op\t     120 B/op\t       3 allocs/op",
+            "extra": "2856543 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_WithError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 418.7,
+            "unit": "ns/op",
+            "extra": "2856543 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_WithError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 120,
+            "unit": "B/op",
+            "extra": "2856543 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMetricsInterceptor_WithError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "2856543 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 63402,
+            "unit": "ns/op\t   32185 B/op\t     334 allocs/op",
+            "extra": "18942 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 63402,
+            "unit": "ns/op",
+            "extra": "18942 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 32185,
+            "unit": "B/op",
+            "extra": "18942 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginMetrics (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 334,
+            "unit": "allocs/op",
+            "extra": "18942 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRecordIteratorOnePage (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 134.2,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "8927889 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRecordIteratorOnePage (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 134.2,
+            "unit": "ns/op",
+            "extra": "8927889 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRecordIteratorOnePage (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "8927889 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRecordIteratorOnePage (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "8927889 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRecordIteratorOpaqueTokens (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 2011,
+            "unit": "ns/op\t    2016 B/op\t      29 allocs/op",
+            "extra": "586906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRecordIteratorOpaqueTokens (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 2011,
+            "unit": "ns/op",
+            "extra": "586906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRecordIteratorOpaqueTokens (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 2016,
+            "unit": "B/op",
+            "extra": "586906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRecordIteratorOpaqueTokens (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 29,
+            "unit": "allocs/op",
+            "extra": "586906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/normal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 56620,
+            "unit": "ns/op\t    9756 B/op\t     163 allocs/op",
+            "extra": "20994 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/normal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 56620,
+            "unit": "ns/op",
+            "extra": "20994 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/normal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 9756,
+            "unit": "B/op",
+            "extra": "20994 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/normal (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 163,
+            "unit": "allocs/op",
+            "extra": "20994 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/rejected (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 59887,
+            "unit": "ns/op\t    9966 B/op\t     151 allocs/op",
+            "extra": "19867 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/rejected (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 59887,
+            "unit": "ns/op",
+            "extra": "19867 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/rejected (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 9966,
+            "unit": "B/op",
+            "extra": "19867 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/rejected (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 151,
+            "unit": "allocs/op",
+            "extra": "19867 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/near_limit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 212083,
+            "unit": "ns/op\t  163156 B/op\t     174 allocs/op",
+            "extra": "5695 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/near_limit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 212083,
+            "unit": "ns/op",
+            "extra": "5695 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/near_limit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 163156,
+            "unit": "B/op",
+            "extra": "5695 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/near_limit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 174,
+            "unit": "allocs/op",
+            "extra": "5695 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/non_parse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 68742,
+            "unit": "ns/op\t   12836 B/op\t     249 allocs/op",
+            "extra": "17532 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/non_parse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 68742,
+            "unit": "ns/op",
+            "extra": "17532 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/non_parse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 12836,
+            "unit": "B/op",
+            "extra": "17532 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseBinaryGuard/non_parse (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 249,
+            "unit": "allocs/op",
+            "extra": "17532 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesRPC (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 705.3,
+            "unit": "ns/op\t     888 B/op\t       6 allocs/op",
+            "extra": "1697157 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesRPC (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 705.3,
+            "unit": "ns/op",
+            "extra": "1697157 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesRPC (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 888,
+            "unit": "B/op",
+            "extra": "1697157 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesRPC (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 6,
+            "unit": "allocs/op",
+            "extra": "1697157 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesExplicit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 604.1,
+            "unit": "ns/op\t     880 B/op\t       6 allocs/op",
+            "extra": "1980342 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesExplicit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 604.1,
+            "unit": "ns/op",
+            "extra": "1980342 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesExplicit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 880,
+            "unit": "B/op",
+            "extra": "1980342 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkInferCapabilitiesExplicit (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 6,
+            "unit": "allocs/op",
+            "extra": "1980342 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginInfo (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 230,
+            "unit": "ns/op\t     544 B/op\t       4 allocs/op",
+            "extra": "5218677 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginInfo (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 230,
+            "unit": "ns/op",
+            "extra": "5218677 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginInfo (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 544,
+            "unit": "B/op",
+            "extra": "5218677 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewPluginInfo (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 4,
+            "unit": "allocs/op",
+            "extra": "5218677 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginInfoValidate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 145.2,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "8240983 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginInfoValidate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 145.2,
+            "unit": "ns/op",
+            "extra": "8240983 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginInfoValidate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "8240983 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginInfoValidate (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "8240983 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginInfoValidateScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 415.8,
+            "unit": "ns/op\t      96 B/op\t       5 allocs/op",
+            "extra": "2861922 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginInfoValidateScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 415.8,
+            "unit": "ns/op",
+            "extra": "2861922 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginInfoValidateScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "2861922 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPluginInfoValidateScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 5,
+            "unit": "allocs/op",
+            "extra": "2861922 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 719.9,
+            "unit": "ns/op\t     944 B/op\t      10 allocs/op",
+            "extra": "1657324 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 719.9,
+            "unit": "ns/op",
+            "extra": "1657324 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 944,
+            "unit": "B/op",
+            "extra": "1657324 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkWithScorerLimits (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 10,
+            "unit": "allocs/op",
+            "extra": "1657324 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecodePolicy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 6370,
+            "unit": "ns/op\t    4072 B/op\t      54 allocs/op",
+            "extra": "190088 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecodePolicy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 6370,
+            "unit": "ns/op",
+            "extra": "190088 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecodePolicy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 4072,
+            "unit": "B/op",
+            "extra": "190088 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDecodePolicy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 54,
+            "unit": "allocs/op",
+            "extra": "190088 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 45.29,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "25586343 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 45.29,
+            "unit": "ns/op",
+            "extra": "25586343 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "25586343 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "25586343 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 41.73,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "28823613 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 41.73,
+            "unit": "ns/op",
+            "extra": "28823613 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "28823613 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_WithRegionPrices (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "28823613 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Providers_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 3.114,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "385043594 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Providers_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 3.114,
+            "unit": "ns/op",
+            "extra": "385043594 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Providers_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "385043594 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Providers_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "385043594 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Providers_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 40.35,
+            "unit": "ns/op\t      64 B/op\t       1 allocs/op",
+            "extra": "29428791 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Providers_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 40.35,
+            "unit": "ns/op",
+            "extra": "29428791 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Providers_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 64,
+            "unit": "B/op",
+            "extra": "29428791 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Providers_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "29428791 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Capabilities_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.797,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "678660796 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Capabilities_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.797,
+            "unit": "ns/op",
+            "extra": "678660796 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Capabilities_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "678660796 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Capabilities_MakeCopy (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "678660796 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Capabilities_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 21.54,
+            "unit": "ns/op\t      32 B/op\t       1 allocs/op",
+            "extra": "50421573 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Capabilities_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 21.54,
+            "unit": "ns/op",
+            "extra": "50421573 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Capabilities_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 32,
+            "unit": "B/op",
+            "extra": "50421573 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSliceCopyPatterns/Capabilities_Append (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "50421573 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.9261,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.9261,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidUsageProfile_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.654,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "675171042 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidUsageProfile_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.654,
+            "unit": "ns/op",
+            "extra": "675171042 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidUsageProfile_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "675171042 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidUsageProfile_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "675171042 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseUsageProfile (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 11.62,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "100000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseUsageProfile (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 11.62,
+            "unit": "ns/op",
+            "extra": "100000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseUsageProfile (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "100000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseUsageProfile (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "100000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageProfileString (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 2.343,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "513099566 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageProfileString (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 2.343,
+            "unit": "ns/op",
+            "extra": "513099566 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageProfileString (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "513099566 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUsageProfileString (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "513099566 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNormalizeUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.434,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "838419804 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNormalizeUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.434,
+            "unit": "ns/op",
+            "extra": "838419804 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNormalizeUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "838419804 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNormalizeUsageProfile_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "838419804 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDefaultMonthlyHours (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.8571,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDefaultMonthlyHours (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.8571,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDefaultMonthlyHours (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDefaultMonthlyHours (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllUsageProfiles (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.1911,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllUsageProfiles (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.1911,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllUsageProfiles (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllUsageProfiles (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewValidationError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 38.79,
+            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
+            "extra": "30281329 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewValidationError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 38.79,
+            "unit": "ns/op",
+            "extra": "30281329 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewValidationError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "30281329 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewValidationError (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "30281329 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewValidationErrorWithCause (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 40.43,
+            "unit": "ns/op\t      96 B/op\t       1 allocs/op",
+            "extra": "29503172 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewValidationErrorWithCause (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 40.43,
+            "unit": "ns/op",
+            "extra": "29503172 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewValidationErrorWithCause (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "29503172 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkNewValidationErrorWithCause (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "29503172 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidationError_Unwrap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.7807,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidationError_Unwrap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.7807,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidationError_Unwrap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidationError_Unwrap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 6.141,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "195023625 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 6.141,
+            "unit": "ns/op",
+            "extra": "195023625 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "195023625 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "195023625 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 10.38,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "100000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 10.38,
+            "unit": "ns/op",
+            "extra": "100000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "100000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "100000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithPredictionInterval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 12.66,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "93459136 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithPredictionInterval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 12.66,
+            "unit": "ns/op",
+            "extra": "93459136 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithPredictionInterval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "93459136 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithPredictionInterval (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "93459136 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 692.5,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1698384 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 692.5,
+            "unit": "ns/op",
+            "extra": "1698384 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1698384 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1698384 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32_LongKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 3048,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "391646 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32_LongKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 3048,
+            "unit": "ns/op",
+            "extra": "391646 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32_LongKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "391646 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithMetadata32_LongKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "391646 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 114.2,
+            "unit": "ns/op\t      88 B/op\t       3 allocs/op",
+            "extra": "10364475 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 114.2,
+            "unit": "ns/op",
+            "extra": "10364475 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 88,
+            "unit": "B/op",
+            "extra": "10364475 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_NaN (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "10364475 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 61.6,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "19467781 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 61.6,
+            "unit": "ns/op",
+            "extra": "19467781 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "19467781 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "19467781 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1274,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "943488 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1274,
+            "unit": "ns/op",
+            "extra": "943488 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "943488 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithCostBreakdown32 (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "943488 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_CostBreakdownSum (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 613,
+            "unit": "ns/op\t     328 B/op\t       8 allocs/op",
+            "extra": "1941819 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_CostBreakdownSum (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 613,
+            "unit": "ns/op",
+            "extra": "1941819 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_CostBreakdownSum (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 328,
+            "unit": "B/op",
+            "extra": "1941819 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_Invalid_CostBreakdownSum (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 8,
+            "unit": "allocs/op",
+            "extra": "1941819 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 37.49,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "31947838 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 37.49,
+            "unit": "ns/op",
+            "extra": "31947838 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "31947838 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "31947838 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 32.76,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "37274569 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 32.76,
+            "unit": "ns/op",
+            "extra": "37274569 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "37274569 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse_WithPriceOptions (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "37274569 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.676,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "734296351 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.676,
+            "unit": "ns/op",
+            "extra": "734296351 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "734296351 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "734296351 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequest_Invalid_EmptyProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.7787,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequest_Invalid_EmptyProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.7787,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequest_Invalid_EmptyProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequest_Invalid_EmptyProvider (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 7.122,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "166620830 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 7.122,
+            "unit": "ns/op",
+            "extra": "166620830 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "166620830 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_Valid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "166620830 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_Invalid_EmptyResourceID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.8904,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_Invalid_EmptyResourceID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.8904,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_Invalid_EmptyResourceID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_Invalid_EmptyResourceID (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidMetricKind (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.6775,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidMetricKind (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.6775,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidMetricKind (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidMetricKind (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidMetricKind_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.505,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "778250497 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidMetricKind_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.505,
+            "unit": "ns/op",
+            "extra": "778250497 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidMetricKind_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "778250497 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidMetricKind_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "778250497 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsUtilizationValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.1964,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsUtilizationValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.1964,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsUtilizationValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsUtilizationValid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsUtilizationValid_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 0.2253,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsUtilizationValid_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 0.2253,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsUtilizationValid_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsUtilizationValid_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequestLenient (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 1.311,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "913915906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequestLenient (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 1.311,
+            "unit": "ns/op",
+            "extra": "913915906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequestLenient (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "913915906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateProjectedCostRequestLenient (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "913915906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_WithResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 43,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "27914194 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_WithResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 43,
+            "unit": "ns/op",
+            "extra": "27914194 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_WithResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "27914194 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostRequest_WithResource (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "27914194 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithSupportLifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 77.61,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "15447346 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithSupportLifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 77.61,
+            "unit": "ns/op",
+            "extra": "15447346 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithSupportLifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "15447346 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetProjectedCostResponse_WithSupportLifecycle (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "15447346 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 101.7,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "11773772 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 101.7,
+            "unit": "ns/op",
+            "extra": "11773772 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "11773772 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "11773772 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk)",
+            "value": 101.5,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "11780590 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - ns/op",
+            "value": 101.5,
+            "unit": "ns/op",
+            "extra": "11780590 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "11780590 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSpecVersion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "11780590 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 6.986,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "171465657 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 6.986,
+            "unit": "ns/op",
+            "extra": "171465657 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "171465657 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "171465657 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 6.154,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "194913494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 6.154,
+            "unit": "ns/op",
+            "extra": "194913494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "194913494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "194913494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegionFromAZ (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 0.5192,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegionFromAZ (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 0.5192,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegionFromAZ (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegionFromAZ (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSSKU_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 0.519,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSSKU_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 0.519,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSSKU_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSSKU_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegion_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 0.5189,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegion_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 0.5189,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegion_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAWSRegion_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAzureSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 6.925,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "173187205 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAzureSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 6.925,
+            "unit": "ns/op",
+            "extra": "173187205 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAzureSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "173187205 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAzureSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "173187205 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAzureRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 6.73,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "178399573 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAzureRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 6.73,
+            "unit": "ns/op",
+            "extra": "178399573 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAzureRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "178399573 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractAzureRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "178399573 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 6.94,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "172858672 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 6.94,
+            "unit": "ns/op",
+            "extra": "172858672 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "172858672 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPSKU (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "172858672 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 6.582,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "182334950 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 6.582,
+            "unit": "ns/op",
+            "extra": "182334950 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "182334950 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "182334950 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPRegionFromZone (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 28.98,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "40650750 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPRegionFromZone (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 28.98,
+            "unit": "ns/op",
+            "extra": "40650750 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPRegionFromZone (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "40650750 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractGCPRegionFromZone (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "40650750 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 18.85,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "65834821 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 18.85,
+            "unit": "ns/op",
+            "extra": "65834821 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "65834821 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "65834821 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 15.1,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "77868960 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 15.1,
+            "unit": "ns/op",
+            "extra": "77868960 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "77868960 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion_Invalid (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "77868960 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion_LastRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 14.87,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "79722639 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion_LastRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 14.87,
+            "unit": "ns/op",
+            "extra": "79722639 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion_LastRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "79722639 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidGCPRegion_LastRegion (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "79722639 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractSKU_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 7.093,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "169105356 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractSKU_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 7.093,
+            "unit": "ns/op",
+            "extra": "169105356 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractSKU_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "169105356 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractSKU_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "169105356 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractSKU_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 21.11,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "56123215 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractSKU_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 21.11,
+            "unit": "ns/op",
+            "extra": "56123215 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractSKU_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "56123215 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractSKU_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "56123215 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractRegion_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 6.511,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "184443129 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractRegion_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 6.511,
+            "unit": "ns/op",
+            "extra": "184443129 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractRegion_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "184443129 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractRegion_DefaultKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "184443129 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractRegion_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 21.08,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "56476606 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractRegion_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 21.08,
+            "unit": "ns/op",
+            "extra": "56476606 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractRegion_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "56476606 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractRegion_CustomKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "56476606 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractFromKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 6.978,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "171962032 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractFromKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 6.978,
+            "unit": "ns/op",
+            "extra": "171962032 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractFromKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "171962032 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractFromKeys (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "171962032 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractFromKeys_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping)",
+            "value": 0.5189,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractFromKeys_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - ns/op",
+            "value": 0.5189,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractFromKeys_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExtractFromKeys_NilMap (github.com/rshade/finfocus-spec/sdk/go/pluginsdk/mapping) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassSeverity (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 1.475,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "788930671 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassSeverity (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 1.475,
+            "unit": "ns/op",
+            "extra": "788930671 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassSeverity (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "788930671 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassSeverity (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "788930671 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassSeverity_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 1.819,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "660013731 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassSeverity_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 1.819,
+            "unit": "ns/op",
+            "extra": "660013731 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassSeverity_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "660013731 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassSeverity_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "660013731 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassMechanism (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 0.6793,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassMechanism (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 0.6793,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassMechanism (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassMechanism (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassMechanism_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 2.269,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "524993905 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassMechanism_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 2.269,
+            "unit": "ns/op",
+            "extra": "524993905 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassMechanism_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "524993905 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidBypassMechanism_Invalid (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "524993905 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllBypassSeverities (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 0.1952,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllBypassSeverities (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 0.1952,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllBypassSeverities (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllBypassSeverities (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllBypassMechanisms (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 0.1873,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllBypassMechanisms (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 0.1873,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllBypassMechanisms (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllBypassMechanisms (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyLinearGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 0.2397,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyLinearGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 0.2397,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyLinearGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyLinearGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyExponentialGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 13.57,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "87861450 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyExponentialGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 13.57,
+            "unit": "ns/op",
+            "extra": "87861450 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyExponentialGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "87861450 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyExponentialGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "87861450 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 14.37,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "83285252 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 14.37,
+            "unit": "ns/op",
+            "extra": "83285252 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "83285252 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkApplyGrowth (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "83285252 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkResolveGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 0.2432,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkResolveGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 0.2432,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkResolveGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkResolveGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 1.138,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 1.138,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGrowthParams (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckGrowthWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 641.7,
+            "unit": "ns/op\t     328 B/op\t       6 allocs/op",
+            "extra": "1959656 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckGrowthWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 641.7,
+            "unit": "ns/op",
+            "extra": "1959656 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckGrowthWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 328,
+            "unit": "B/op",
+            "extra": "1959656 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckGrowthWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 6,
+            "unit": "allocs/op",
+            "extra": "1959656 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckGrowthWarningsNoWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 1.907,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "624420992 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckGrowthWarningsNoWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 1.907,
+            "unit": "ns/op",
+            "extra": "624420992 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckGrowthWarningsNoWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "624420992 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckGrowthWarningsNoWarnings (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "624420992 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckOverflowRisk (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 14.74,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "78488180 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckOverflowRisk (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 14.74,
+            "unit": "ns/op",
+            "extra": "78488180 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckOverflowRisk (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "78488180 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckOverflowRisk (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "78488180 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkProjectCostSafely (github.com/rshade/finfocus-spec/sdk/go/pricing)",
+            "value": 32.39,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "37098081 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkProjectCostSafely (github.com/rshade/finfocus-spec/sdk/go/pricing) - ns/op",
+            "value": 32.39,
+            "unit": "ns/op",
+            "extra": "37098081 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkProjectCostSafely (github.com/rshade/finfocus-spec/sdk/go/pricing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "37098081 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkProjectCostSafely (github.com/rshade/finfocus-spec/sdk/go/pricing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "37098081 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/10_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard)",
+            "value": 78493,
+            "unit": "ns/op\t   56932 B/op\t     719 allocs/op",
+            "extra": "15288 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/10_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard) - ns/op",
+            "value": 78493,
+            "unit": "ns/op",
+            "extra": "15288 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/10_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard) - B/op",
+            "value": 56932,
+            "unit": "B/op",
+            "extra": "15288 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/10_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard) - allocs/op",
+            "value": 719,
+            "unit": "allocs/op",
+            "extra": "15288 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/100_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard)",
+            "value": 660758,
+            "unit": "ns/op\t  395470 B/op\t    6132 allocs/op",
+            "extra": "1821 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/100_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard) - ns/op",
+            "value": 660758,
+            "unit": "ns/op",
+            "extra": "1821 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/100_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard) - B/op",
+            "value": 395470,
+            "unit": "B/op",
+            "extra": "1821 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/100_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard) - allocs/op",
+            "value": 6132,
+            "unit": "allocs/op",
+            "extra": "1821 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/1000_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard)",
+            "value": 6869354,
+            "unit": "ns/op\t 3886635 B/op\t   60904 allocs/op",
+            "extra": "174 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/1000_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard) - ns/op",
+            "value": 6869354,
+            "unit": "ns/op",
+            "extra": "174 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/1000_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard) - B/op",
+            "value": 3886635,
+            "unit": "B/op",
+            "extra": "174 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParse/1000_lines (github.com/rshade/finfocus-spec/sdk/go/ratecard) - allocs/op",
+            "value": 60904,
+            "unit": "allocs/op",
+            "extra": "174 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLookup (github.com/rshade/finfocus-spec/sdk/go/ratecard)",
+            "value": 44.91,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "26543875 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLookup (github.com/rshade/finfocus-spec/sdk/go/ratecard) - ns/op",
+            "value": 44.91,
+            "unit": "ns/op",
+            "extra": "26543875 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLookup (github.com/rshade/finfocus-spec/sdk/go/ratecard) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "26543875 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkLookup (github.com/rshade/finfocus-spec/sdk/go/ratecard) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "26543875 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.474,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "346176698 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.474,
+            "unit": "ns/op",
+            "extra": "346176698 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "346176698 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "346176698 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidDiscoverySource (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 2.365,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "506448034 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidDiscoverySource (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 2.365,
+            "unit": "ns/op",
+            "extra": "506448034 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidDiscoverySource (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "506448034 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidDiscoverySource (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "506448034 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginStatus (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.329,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "362041458 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginStatus (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.329,
+            "unit": "ns/op",
+            "extra": "362041458 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginStatus (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "362041458 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginStatus (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "362041458 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSecurityLevel (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.425,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "350991202 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSecurityLevel (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.425,
+            "unit": "ns/op",
+            "extra": "350991202 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSecurityLevel (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "350991202 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSecurityLevel (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "350991202 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidInstallationMethod (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.174,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "378649154 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidInstallationMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.174,
+            "unit": "ns/op",
+            "extra": "378649154 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidInstallationMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "378649154 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidInstallationMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "378649154 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.874,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "309756936 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.874,
+            "unit": "ns/op",
+            "extra": "309756936 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "309756936 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "309756936 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSystemPermission (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.544,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "339996906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSystemPermission (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.544,
+            "unit": "ns/op",
+            "extra": "339996906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSystemPermission (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "339996906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidSystemPermission (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "339996906 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidAuthMethod (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.601,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "329069438 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidAuthMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.601,
+            "unit": "ns/op",
+            "extra": "329069438 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidAuthMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "329069438 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidAuthMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "329069438 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 8.627,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "138742622 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 8.627,
+            "unit": "ns/op",
+            "extra": "138742622 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "138742622 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProvider_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "138742622 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginCapability_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 6.448,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "186984820 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginCapability_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 6.448,
+            "unit": "ns/op",
+            "extra": "186984820 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginCapability_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "186984820 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidPluginCapability_MapBased (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "186984820 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_4Values (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 2.362,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "509048172 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_4Values (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 2.362,
+            "unit": "ns/op",
+            "extra": "509048172 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_4Values (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "509048172 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_4Values (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "509048172 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_5Values (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.475,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "346574516 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_5Values (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.475,
+            "unit": "ns/op",
+            "extra": "346574516 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_5Values (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "346574516 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_5Values (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "346574516 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_6Values (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.43,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "351896424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_6Values (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.43,
+            "unit": "ns/op",
+            "extra": "351896424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_6Values (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "351896424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_6Values (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "351896424 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_9Values (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.496,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "343245970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_9Values (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.496,
+            "unit": "ns/op",
+            "extra": "343245970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_9Values (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "343245970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_9Values (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "343245970 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_32Values (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 3.638,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "329857968 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_32Values (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 3.638,
+            "unit": "ns/op",
+            "extra": "329857968 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_32Values (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "329857968 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidation_32Values (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "329857968 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidServiceMethod (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 6.776,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "177083564 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidServiceMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 6.776,
+            "unit": "ns/op",
+            "extra": "177083564 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidServiceMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "177083564 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidServiceMethod (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "177083564 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProtoPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry)",
+            "value": 6.15,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "194667453 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProtoPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - ns/op",
+            "value": 6.15,
+            "unit": "ns/op",
+            "extra": "194667453 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProtoPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "194667453 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsValidProtoPluginCapability (github.com/rshade/finfocus-spec/sdk/go/registry) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "194667453 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetLicenseEntitlementsResponse (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 9328,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "128857 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetLicenseEntitlementsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 9328,
+            "unit": "ns/op",
+            "extra": "128857 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetLicenseEntitlementsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "128857 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetLicenseEntitlementsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "128857 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHarnessSampleResource/default (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 119.9,
+            "unit": "ns/op\t     528 B/op\t       3 allocs/op",
+            "extra": "9462480 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHarnessSampleResource/default (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 119.9,
+            "unit": "ns/op",
+            "extra": "9462480 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHarnessSampleResource/default (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 528,
+            "unit": "B/op",
+            "extra": "9462480 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHarnessSampleResource/default (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "9462480 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHarnessSampleResource/configured (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 395.7,
+            "unit": "ns/op\t     592 B/op\t       7 allocs/op",
+            "extra": "3038404 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHarnessSampleResource/configured (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 395.7,
+            "unit": "ns/op",
+            "extra": "3038404 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHarnessSampleResource/configured (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 592,
+            "unit": "B/op",
+            "extra": "3038404 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkHarnessSampleResource/configured (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 7,
+            "unit": "allocs/op",
+            "extra": "3038404 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckConservation/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 3524,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "333026 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckConservation/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 3524,
+            "unit": "ns/op",
+            "extra": "333026 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckConservation/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "333026 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckConservation/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "333026 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckConservation/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 48071,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "24921 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckConservation/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 48071,
+            "unit": "ns/op",
+            "extra": "24921 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckConservation/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "24921 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCheckConservation/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "24921 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateAllocateResponse/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 177027,
+            "unit": "ns/op\t   54152 B/op\t      15 allocs/op",
+            "extra": "6652 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateAllocateResponse/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 177027,
+            "unit": "ns/op",
+            "extra": "6652 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateAllocateResponse/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 54152,
+            "unit": "B/op",
+            "extra": "6652 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateAllocateResponse/rows=1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 15,
+            "unit": "allocs/op",
+            "extra": "6652 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateAllocateResponse/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 1766835,
+            "unit": "ns/op\t  436408 B/op\t      46 allocs/op",
+            "extra": "673 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateAllocateResponse/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 1766835,
+            "unit": "ns/op",
+            "extra": "673 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateAllocateResponse/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 436408,
+            "unit": "B/op",
+            "extra": "673 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateAllocateResponse/rows=10000 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 46,
+            "unit": "allocs/op",
+            "extra": "673 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkName (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 21170,
+            "unit": "ns/op\t    8811 B/op\t     142 allocs/op",
+            "extra": "61447 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkName (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 21170,
+            "unit": "ns/op",
+            "extra": "61447 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkName (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 8811,
+            "unit": "B/op",
+            "extra": "61447 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkName (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 142,
+            "unit": "allocs/op",
+            "extra": "61447 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSupports (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 25434,
+            "unit": "ns/op\t   10612 B/op\t     182 allocs/op",
+            "extra": "46837 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSupports (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 25434,
+            "unit": "ns/op",
+            "extra": "46837 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSupports (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 10612,
+            "unit": "B/op",
+            "extra": "46837 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkSupports (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 182,
+            "unit": "allocs/op",
+            "extra": "46837 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCost (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 37724,
+            "unit": "ns/op\t   21225 B/op\t     293 allocs/op",
+            "extra": "31524 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCost (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 37724,
+            "unit": "ns/op",
+            "extra": "31524 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCost (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 21225,
+            "unit": "B/op",
+            "extra": "31524 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCost (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 293,
+            "unit": "allocs/op",
+            "extra": "31524 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 25591,
+            "unit": "ns/op\t   10830 B/op\t     180 allocs/op",
+            "extra": "44649 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 25591,
+            "unit": "ns/op",
+            "extra": "44649 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 10830,
+            "unit": "B/op",
+            "extra": "44649 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 180,
+            "unit": "allocs/op",
+            "extra": "44649 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPricingSpec (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 30589,
+            "unit": "ns/op\t   13239 B/op\t     241 allocs/op",
+            "extra": "39216 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPricingSpec (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 30589,
+            "unit": "ns/op",
+            "extra": "39216 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPricingSpec (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 13239,
+            "unit": "B/op",
+            "extra": "39216 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPricingSpec (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 241,
+            "unit": "allocs/op",
+            "extra": "39216 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 21877,
+            "unit": "ns/op\t    9382 B/op\t     148 allocs/op",
+            "extra": "51980 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 21877,
+            "unit": "ns/op",
+            "extra": "51980 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 9382,
+            "unit": "B/op",
+            "extra": "51980 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 148,
+            "unit": "allocs/op",
+            "extra": "51980 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllMethods (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 172713,
+            "unit": "ns/op\t   74120 B/op\t    1186 allocs/op",
+            "extra": "6754 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllMethods (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 172713,
+            "unit": "ns/op",
+            "extra": "6754 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllMethods (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 74120,
+            "unit": "B/op",
+            "extra": "6754 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAllMethods (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 1186,
+            "unit": "allocs/op",
+            "extra": "6754 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentRequests (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 14098,
+            "unit": "ns/op\t    8665 B/op\t     133 allocs/op",
+            "extra": "81902 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentRequests (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 14098,
+            "unit": "ns/op",
+            "extra": "81902 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentRequests (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 8665,
+            "unit": "B/op",
+            "extra": "81902 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentRequests (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 133,
+            "unit": "allocs/op",
+            "extra": "81902 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 14244,
+            "unit": "ns/op\t    9241 B/op\t     139 allocs/op",
+            "extra": "80134 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 14244,
+            "unit": "ns/op",
+            "extra": "80134 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 9241,
+            "unit": "B/op",
+            "extra": "80134 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCost (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 139,
+            "unit": "allocs/op",
+            "extra": "80134 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCost50 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 505965,
+            "unit": "ns/op\t  465795 B/op\t    6881 allocs/op",
+            "extra": "2281 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCost50 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 505965,
+            "unit": "ns/op",
+            "extra": "2281 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCost50 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 465795,
+            "unit": "B/op",
+            "extra": "2281 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCost50 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 6881,
+            "unit": "allocs/op",
+            "extra": "2281 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCostLatency (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 507121,
+            "unit": "ns/op\t  466365 B/op\t    6881 allocs/op",
+            "extra": "2282 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCostLatency (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 507121,
+            "unit": "ns/op",
+            "extra": "2282 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCostLatency (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 466365,
+            "unit": "B/op",
+            "extra": "2282 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkConcurrentEstimateCostLatency (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 6881,
+            "unit": "allocs/op",
+            "extra": "2282 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/1Hour (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 22642,
+            "unit": "ns/op\t    9922 B/op\t     155 allocs/op",
+            "extra": "50719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/1Hour (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 22642,
+            "unit": "ns/op",
+            "extra": "50719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/1Hour (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 9922,
+            "unit": "B/op",
+            "extra": "50719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/1Hour (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 155,
+            "unit": "allocs/op",
+            "extra": "50719 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/24Hours (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 37364,
+            "unit": "ns/op\t   21209 B/op\t     293 allocs/op",
+            "extra": "31119 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/24Hours (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 37364,
+            "unit": "ns/op",
+            "extra": "31119 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/24Hours (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 21209,
+            "unit": "B/op",
+            "extra": "31119 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/24Hours (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 293,
+            "unit": "allocs/op",
+            "extra": "31119 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/7Days (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 113378,
+            "unit": "ns/op\t   94030 B/op\t    1160 allocs/op",
+            "extra": "10000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/7Days (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 113378,
+            "unit": "ns/op",
+            "extra": "10000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/7Days (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 94030,
+            "unit": "B/op",
+            "extra": "10000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/7Days (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 1160,
+            "unit": "allocs/op",
+            "extra": "10000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/30Days (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 432785,
+            "unit": "ns/op\t  386877 B/op\t    4485 allocs/op",
+            "extra": "2576 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/30Days (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 432785,
+            "unit": "ns/op",
+            "extra": "2576 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/30Days (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 386877,
+            "unit": "B/op",
+            "extra": "2576 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostDataSizes/30Days (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 4485,
+            "unit": "allocs/op",
+            "extra": "2576 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 25653,
+            "unit": "ns/op\t   10826 B/op\t     180 allocs/op",
+            "extra": "45129 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 25653,
+            "unit": "ns/op",
+            "extra": "45129 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 10826,
+            "unit": "B/op",
+            "extra": "45129 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 180,
+            "unit": "allocs/op",
+            "extra": "45129 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 25471,
+            "unit": "ns/op\t   10861 B/op\t     180 allocs/op",
+            "extra": "45283 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 25471,
+            "unit": "ns/op",
+            "extra": "45283 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 10861,
+            "unit": "B/op",
+            "extra": "45283 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 180,
+            "unit": "allocs/op",
+            "extra": "45283 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 25408,
+            "unit": "ns/op\t   10889 B/op\t     180 allocs/op",
+            "extra": "45375 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 25408,
+            "unit": "ns/op",
+            "extra": "45375 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 10889,
+            "unit": "B/op",
+            "extra": "45375 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 180,
+            "unit": "allocs/op",
+            "extra": "45375 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 25550,
+            "unit": "ns/op\t   10872 B/op\t     179 allocs/op",
+            "extra": "45200 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 25550,
+            "unit": "ns/op",
+            "extra": "45200 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 10872,
+            "unit": "B/op",
+            "extra": "45200 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 179,
+            "unit": "allocs/op",
+            "extra": "45200 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_LargeResultSet (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 14694906,
+            "unit": "ns/op\t13651294 B/op\t  164579 allocs/op",
+            "extra": "73 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_LargeResultSet (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 14694906,
+            "unit": "ns/op",
+            "extra": "73 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_LargeResultSet (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 13651294,
+            "unit": "B/op",
+            "extra": "73 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_LargeResultSet (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 164579,
+            "unit": "allocs/op",
+            "extra": "73 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_LargeResultSetPagination (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 21540051,
+            "unit": "ns/op\t11029327 B/op\t  212622 allocs/op",
+            "extra": "55 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_LargeResultSetPagination (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 21540051,
+            "unit": "ns/op",
+            "extra": "55 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_LargeResultSetPagination (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 11029327,
+            "unit": "B/op",
+            "extra": "55 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_LargeResultSetPagination (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 212622,
+            "unit": "allocs/op",
+            "extra": "55 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithoutHint (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 0.1874,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithoutHint (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 0.1874,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithoutHint (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithoutHint (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintNone (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 0.131,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintNone (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 0.131,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintNone (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintNone (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRecommended (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 0.2416,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRecommended (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 0.2416,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRecommended (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRecommended (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRequired (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 0.1871,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRequired (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 0.1871,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRequired (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkFallbackHintResponseCreation/WithFallbackHintRequired (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Unspecified (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 37286,
+            "unit": "ns/op\t   21152 B/op\t     293 allocs/op",
+            "extra": "31357 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Unspecified (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 37286,
+            "unit": "ns/op",
+            "extra": "31357 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Unspecified (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 21152,
+            "unit": "B/op",
+            "extra": "31357 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Unspecified (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 293,
+            "unit": "allocs/op",
+            "extra": "31357 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/None (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 37005,
+            "unit": "ns/op\t   21213 B/op\t     293 allocs/op",
+            "extra": "31558 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/None (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 37005,
+            "unit": "ns/op",
+            "extra": "31558 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/None (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 21213,
+            "unit": "B/op",
+            "extra": "31558 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/None (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 293,
+            "unit": "allocs/op",
+            "extra": "31558 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Recommended (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 37093,
+            "unit": "ns/op\t   21211 B/op\t     293 allocs/op",
+            "extra": "31501 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Recommended (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 37093,
+            "unit": "ns/op",
+            "extra": "31501 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Recommended (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 21211,
+            "unit": "B/op",
+            "extra": "31501 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Recommended (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 293,
+            "unit": "allocs/op",
+            "extra": "31501 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Required (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 36878,
+            "unit": "ns/op\t   21211 B/op\t     293 allocs/op",
+            "extra": "31335 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Required (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 36878,
+            "unit": "ns/op",
+            "extra": "31335 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Required (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 21211,
+            "unit": "B/op",
+            "extra": "31335 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostWithFallbackHint/Required (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 293,
+            "unit": "allocs/op",
+            "extra": "31335 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/Empty (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 1.18,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "913406436 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 1.18,
+            "unit": "ns/op",
+            "extra": "913406436 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "913406436 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "913406436 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/1Result (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 3.267,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "363596598 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/1Result (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 3.267,
+            "unit": "ns/op",
+            "extra": "363596598 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/1Result (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "363596598 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/1Result (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "363596598 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/10Results (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 24.72,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "48190494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/10Results (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 24.72,
+            "unit": "ns/op",
+            "extra": "48190494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/10Results (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "48190494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/10Results (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "48190494 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/100Results (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 209.6,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "5718642 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/100Results (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 209.6,
+            "unit": "ns/op",
+            "extra": "5718642 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/100Results (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "5718642 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/100Results (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "5718642 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/1000Results (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 2103,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "569110 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/1000Results (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 2103,
+            "unit": "ns/op",
+            "extra": "569110 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/1000Results (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "569110 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateActualCostResponse/1000Results (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "569110 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 21737,
+            "unit": "ns/op\t    9268 B/op\t     148 allocs/op",
+            "extra": "54092 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 21737,
+            "unit": "ns/op",
+            "extra": "54092 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 9268,
+            "unit": "B/op",
+            "extra": "54092 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 148,
+            "unit": "allocs/op",
+            "extra": "54092 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/100Budgets (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 104813,
+            "unit": "ns/op\t   50840 B/op\t     951 allocs/op",
+            "extra": "9972 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/100Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 104813,
+            "unit": "ns/op",
+            "extra": "9972 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/100Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 50840,
+            "unit": "B/op",
+            "extra": "9972 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/100Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 951,
+            "unit": "allocs/op",
+            "extra": "9972 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/250Budgets (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 219553,
+            "unit": "ns/op\t  113177 B/op\t    2156 allocs/op",
+            "extra": "4773 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/250Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 219553,
+            "unit": "ns/op",
+            "extra": "4773 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/250Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 113177,
+            "unit": "B/op",
+            "extra": "4773 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/250Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 2156,
+            "unit": "allocs/op",
+            "extra": "4773 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/500Budgets (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 446370,
+            "unit": "ns/op\t  233569 B/op\t    4161 allocs/op",
+            "extra": "2475 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/500Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 446370,
+            "unit": "ns/op",
+            "extra": "2475 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/500Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 233569,
+            "unit": "B/op",
+            "extra": "2475 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/500Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 4161,
+            "unit": "allocs/op",
+            "extra": "2475 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/1000Budgets (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 771280,
+            "unit": "ns/op\t  449136 B/op\t    8164 allocs/op",
+            "extra": "1434 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/1000Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 771280,
+            "unit": "ns/op",
+            "extra": "1434 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/1000Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 449136,
+            "unit": "B/op",
+            "extra": "1434 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_Scale/1000Budgets (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 8164,
+            "unit": "allocs/op",
+            "extra": "1434 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_ConcurrentScale (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 176002,
+            "unit": "ns/op\t  218277 B/op\t    4150 allocs/op",
+            "extra": "6331 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_ConcurrentScale (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 176002,
+            "unit": "ns/op",
+            "extra": "6331 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_ConcurrentScale (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 218277,
+            "unit": "B/op",
+            "extra": "6331 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetBudgets_ConcurrentScale (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 4150,
+            "unit": "allocs/op",
+            "extra": "6331 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 44302,
+            "unit": "ns/op\t   28074 B/op\t     391 allocs/op",
+            "extra": "26870 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 44302,
+            "unit": "ns/op",
+            "extra": "26870 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 28074,
+            "unit": "B/op",
+            "extra": "26870 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 391,
+            "unit": "allocs/op",
+            "extra": "26870 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_WithSimulationParameters (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 46218,
+            "unit": "ns/op\t   29162 B/op\t     415 allocs/op",
+            "extra": "25977 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_WithSimulationParameters (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 46218,
+            "unit": "ns/op",
+            "extra": "25977 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_WithSimulationParameters (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 29162,
+            "unit": "B/op",
+            "extra": "25977 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_WithSimulationParameters (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 415,
+            "unit": "allocs/op",
+            "extra": "25977 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 20994,
+            "unit": "ns/op\t   27893 B/op\t     383 allocs/op",
+            "extra": "57183 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 20994,
+            "unit": "ns/op",
+            "extra": "57183 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 27893,
+            "unit": "B/op",
+            "extra": "57183 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 383,
+            "unit": "allocs/op",
+            "extra": "57183 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 44139,
+            "unit": "ns/op\t   28029 B/op\t     390 allocs/op",
+            "extra": "26596 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 44139,
+            "unit": "ns/op",
+            "extra": "26596 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 28029,
+            "unit": "B/op",
+            "extra": "26596 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/AWS (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 390,
+            "unit": "allocs/op",
+            "extra": "26596 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 44819,
+            "unit": "ns/op\t   28041 B/op\t     390 allocs/op",
+            "extra": "26211 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 44819,
+            "unit": "ns/op",
+            "extra": "26211 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 28041,
+            "unit": "B/op",
+            "extra": "26211 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/Azure (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 390,
+            "unit": "allocs/op",
+            "extra": "26211 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 45058,
+            "unit": "ns/op\t   28070 B/op\t     390 allocs/op",
+            "extra": "26176 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 45058,
+            "unit": "ns/op",
+            "extra": "26176 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 28070,
+            "unit": "B/op",
+            "extra": "26176 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/GCP (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 390,
+            "unit": "allocs/op",
+            "extra": "26176 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 44947,
+            "unit": "ns/op\t   28102 B/op\t     390 allocs/op",
+            "extra": "26587 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 44947,
+            "unit": "ns/op",
+            "extra": "26587 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 28102,
+            "unit": "B/op",
+            "extra": "26587 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkDryRun_DifferentProviders/Kubernetes (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 390,
+            "unit": "allocs/op",
+            "extra": "26587 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPluginInfo (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 23930,
+            "unit": "ns/op\t    9722 B/op\t     160 allocs/op",
+            "extra": "47553 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPluginInfo (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 23930,
+            "unit": "ns/op",
+            "extra": "47553 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPluginInfo (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 9722,
+            "unit": "B/op",
+            "extra": "47553 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPluginInfo (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 160,
+            "unit": "allocs/op",
+            "extra": "47553 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPluginInfo_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 14777,
+            "unit": "ns/op\t    9041 B/op\t     139 allocs/op",
+            "extra": "79558 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPluginInfo_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 14777,
+            "unit": "ns/op",
+            "extra": "79558 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPluginInfo_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 9041,
+            "unit": "B/op",
+            "extra": "79558 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetPluginInfo_Concurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 139,
+            "unit": "allocs/op",
+            "extra": "79558 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostPaginated/SinglePage (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 119482,
+            "unit": "ns/op\t  254981 B/op\t    2351 allocs/op",
+            "extra": "10114 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostPaginated/SinglePage (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 119482,
+            "unit": "ns/op",
+            "extra": "10114 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostPaginated/SinglePage (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 254981,
+            "unit": "B/op",
+            "extra": "10114 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostPaginated/SinglePage (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 2351,
+            "unit": "allocs/op",
+            "extra": "10114 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostPaginated/FullIteration (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 1422442,
+            "unit": "ns/op\t 2688895 B/op\t   25558 allocs/op",
+            "extra": "829 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostPaginated/FullIteration (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 1422442,
+            "unit": "ns/op",
+            "extra": "829 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostPaginated/FullIteration (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 2688895,
+            "unit": "B/op",
+            "extra": "829 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetActualCostPaginated/FullIteration (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 25558,
+            "unit": "allocs/op",
+            "extra": "829 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 4.47,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "268140872 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 4.47,
+            "unit": "ns/op",
+            "extra": "268140872 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "268140872 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "268140872 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/ActualCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 2.346,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "507667520 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/ActualCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 2.346,
+            "unit": "ns/op",
+            "extra": "507667520 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/ActualCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "507667520 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/ActualCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "507667520 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsProjectedCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 3.951,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "305268990 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsProjectedCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 3.951,
+            "unit": "ns/op",
+            "extra": "305268990 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsProjectedCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "305268990 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsProjectedCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "305268990 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/ProjectedCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 2.458,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "493359730 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/ProjectedCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 2.458,
+            "unit": "ns/op",
+            "extra": "493359730 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/ProjectedCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "493359730 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/ProjectedCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "493359730 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsEstimateCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 4.393,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "273836534 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsEstimateCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 4.393,
+            "unit": "ns/op",
+            "extra": "273836534 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsEstimateCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "273836534 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsEstimateCostExpired (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "273836534 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/EstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 2.341,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "512081683 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/EstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 2.341,
+            "unit": "ns/op",
+            "extra": "512081683 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/EstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "512081683 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/EstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "512081683 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/WithEstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 96.19,
+            "unit": "ns/op\t     304 B/op\t       2 allocs/op",
+            "extra": "12348080 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/WithEstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 96.19,
+            "unit": "ns/op",
+            "extra": "12348080 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/WithEstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 304,
+            "unit": "B/op",
+            "extra": "12348080 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/WithEstimateCostExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "12348080 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired_Nil (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 1.06,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired_Nil (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 1.06,
+            "unit": "ns/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired_Nil (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkExpiresAtHelpers/IsActualCostExpired_Nil (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1000000000 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostWithExpiresAt/WithoutExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 27625,
+            "unit": "ns/op\t   12921 B/op\t     187 allocs/op",
+            "extra": "41782 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostWithExpiresAt/WithoutExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 27625,
+            "unit": "ns/op",
+            "extra": "41782 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostWithExpiresAt/WithoutExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 12921,
+            "unit": "B/op",
+            "extra": "41782 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostWithExpiresAt/WithoutExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 187,
+            "unit": "allocs/op",
+            "extra": "41782 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostWithExpiresAt/WithExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 28982,
+            "unit": "ns/op\t   13843 B/op\t     199 allocs/op",
+            "extra": "40294 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostWithExpiresAt/WithExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 28982,
+            "unit": "ns/op",
+            "extra": "40294 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostWithExpiresAt/WithExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 13843,
+            "unit": "B/op",
+            "extra": "40294 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkActualCostWithExpiresAt/WithExpiresAt (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 199,
+            "unit": "allocs/op",
+            "extra": "40294 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_10 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 77724,
+            "unit": "ns/op\t   37639 B/op\t     879 allocs/op",
+            "extra": "15315 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_10 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 77724,
+            "unit": "ns/op",
+            "extra": "15315 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_10 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 37639,
+            "unit": "B/op",
+            "extra": "15315 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_10 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 879,
+            "unit": "allocs/op",
+            "extra": "15315 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_50 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 255645,
+            "unit": "ns/op\t  144358 B/op\t    3798 allocs/op",
+            "extra": "4076 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 255645,
+            "unit": "ns/op",
+            "extra": "4076 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 144358,
+            "unit": "B/op",
+            "extra": "4076 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 3798,
+            "unit": "allocs/op",
+            "extra": "4076 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_100 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 461997,
+            "unit": "ns/op\t  280528 B/op\t    7450 allocs/op",
+            "extra": "2402 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_100 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 461997,
+            "unit": "ns/op",
+            "extra": "2402 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_100 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 280528,
+            "unit": "B/op",
+            "extra": "2402 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostEstimate/resources_100 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 7450,
+            "unit": "allocs/op",
+            "extra": "2402 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostActual (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 358979,
+            "unit": "ns/op\t  304024 B/op\t    4552 allocs/op",
+            "extra": "2959 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostActual (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 358979,
+            "unit": "ns/op",
+            "extra": "2959 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostActual (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 304024,
+            "unit": "B/op",
+            "extra": "2959 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostActual (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 4552,
+            "unit": "allocs/op",
+            "extra": "2959 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostFallback/custom_handler (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 256978,
+            "unit": "ns/op\t  144709 B/op\t    3798 allocs/op",
+            "extra": "4149 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostFallback/custom_handler (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 256978,
+            "unit": "ns/op",
+            "extra": "4149 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostFallback/custom_handler (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 144709,
+            "unit": "B/op",
+            "extra": "4149 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostFallback/custom_handler (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 3798,
+            "unit": "allocs/op",
+            "extra": "4149 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostConcurrent (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 33163,
+            "unit": "ns/op\t   37542 B/op\t     871 allocs/op",
+            "extra": "36204 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostConcurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 33163,
+            "unit": "ns/op",
+            "extra": "36204 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostConcurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 37542,
+            "unit": "B/op",
+            "extra": "36204 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkBatchCostConcurrent (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 871,
+            "unit": "allocs/op",
+            "extra": "36204 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePortAnnouncement (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 6.891,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "173985495 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePortAnnouncement (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 6.891,
+            "unit": "ns/op",
+            "extra": "173985495 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePortAnnouncement (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "173985495 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParsePortAnnouncement (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "173985495 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 3.181,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "378747580 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 3.181,
+            "unit": "ns/op",
+            "extra": "378747580 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "378747580 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "378747580 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_WithTags (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 46.1,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "26222403 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_WithTags (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 46.1,
+            "unit": "ns/op",
+            "extra": "26222403 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_WithTags (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "26222403 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateResourceDescriptor_WithTags (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "26222403 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTimeRange (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 69.29,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "17311431 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTimeRange (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 69.29,
+            "unit": "ns/op",
+            "extra": "17311431 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTimeRange (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "17311431 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTimeRange (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "17311431 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/0Tags (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 3.645,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "329184744 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/0Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 3.645,
+            "unit": "ns/op",
+            "extra": "329184744 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/0Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "329184744 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/0Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "329184744 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/5Tags (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 51.71,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "23272942 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/5Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 51.71,
+            "unit": "ns/op",
+            "extra": "23272942 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/5Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "23272942 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/5Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "23272942 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/25Tags (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 195.9,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "6170624 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/25Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 195.9,
+            "unit": "ns/op",
+            "extra": "6170624 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/25Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "6170624 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/25Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "6170624 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/50Tags (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 340.5,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "3572173 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/50Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 340.5,
+            "unit": "ns/op",
+            "extra": "3572173 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/50Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "3572173 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateTags/50Tags (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "3572173 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetActualCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 107.9,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "11157111 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetActualCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 107.9,
+            "unit": "ns/op",
+            "extra": "11157111 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetActualCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "11157111 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetActualCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "11157111 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 319.1,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "3752907 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 319.1,
+            "unit": "ns/op",
+            "extra": "3752907 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "3752907 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "3752907 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 8.017,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "149277340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 8.017,
+            "unit": "ns/op",
+            "extra": "149277340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "149277340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "149277340 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRunStandardContractTests (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 4805,
+            "unit": "ns/op\t    4224 B/op\t      39 allocs/op",
+            "extra": "244872 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRunStandardContractTests (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 4805,
+            "unit": "ns/op",
+            "extra": "244872 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRunStandardContractTests (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 4224,
+            "unit": "B/op",
+            "extra": "244872 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkRunStandardContractTests (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 39,
+            "unit": "allocs/op",
+            "extra": "244872 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportsRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 3.227,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "371675901 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 3.227,
+            "unit": "ns/op",
+            "extra": "371675901 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "371675901 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "371675901 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/none (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 522,
+            "unit": "ns/op\t     552 B/op\t       8 allocs/op",
+            "extra": "2300101 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/none (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 522,
+            "unit": "ns/op",
+            "extra": "2300101 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/none (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 552,
+            "unit": "B/op",
+            "extra": "2300101 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/none (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 8,
+            "unit": "allocs/op",
+            "extra": "2300101 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/2_entries (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 792.9,
+            "unit": "ns/op\t     808 B/op\t      10 allocs/op",
+            "extra": "1517178 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/2_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 792.9,
+            "unit": "ns/op",
+            "extra": "1517178 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/2_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 808,
+            "unit": "B/op",
+            "extra": "1517178 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/2_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 10,
+            "unit": "allocs/op",
+            "extra": "1517178 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 2211,
+            "unit": "ns/op\t    2432 B/op\t      12 allocs/op",
+            "extra": "517779 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 2211,
+            "unit": "ns/op",
+            "extra": "517779 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 2432,
+            "unit": "B/op",
+            "extra": "517779 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockGetProjectedCost_CostBreakdown/32_entries (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 12,
+            "unit": "allocs/op",
+            "extra": "517779 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostEvent (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 25.49,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "47565844 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostEvent (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 25.49,
+            "unit": "ns/op",
+            "extra": "47565844 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostEvent (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "47565844 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostEvent (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "47565844 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateListCostEventsRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 15.71,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "75009924 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateListCostEventsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 15.71,
+            "unit": "ns/op",
+            "extra": "75009924 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateListCostEventsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "75009924 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateListCostEventsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "75009924 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateListCostEventsResponse (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 6658,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "180168 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateListCostEventsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 6658,
+            "unit": "ns/op",
+            "extra": "180168 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateListCostEventsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "180168 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateListCostEventsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "180168 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostProvenance (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 1.321,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "905558851 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostProvenance (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 1.321,
+            "unit": "ns/op",
+            "extra": "905558851 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostProvenance (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "905558851 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateCostProvenance (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "905558851 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkOwnershipRecord (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 5.922,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "202335757 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkOwnershipRecord (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 5.922,
+            "unit": "ns/op",
+            "extra": "202335757 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkOwnershipRecord (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "202335757 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkOwnershipRecord (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "202335757 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/valid (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 116.1,
+            "unit": "ns/op\t      16 B/op\t       1 allocs/op",
+            "extra": "10297753 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 116.1,
+            "unit": "ns/op",
+            "extra": "10297753 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 16,
+            "unit": "B/op",
+            "extra": "10297753 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "10297753 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/rejected (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 186,
+            "unit": "ns/op\t     176 B/op\t       3 allocs/op",
+            "extra": "6478694 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 186,
+            "unit": "ns/op",
+            "extra": "6478694 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 176,
+            "unit": "B/op",
+            "extra": "6478694 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "6478694 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/near_limit (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 115.4,
+            "unit": "ns/op\t      16 B/op\t       1 allocs/op",
+            "extra": "10252748 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 115.4,
+            "unit": "ns/op",
+            "extra": "10252748 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 16,
+            "unit": "B/op",
+            "extra": "10252748 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseRequest/near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "10252748 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/valid (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 152.3,
+            "unit": "ns/op\t     117 B/op\t       4 allocs/op",
+            "extra": "7977496 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 152.3,
+            "unit": "ns/op",
+            "extra": "7977496 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 117,
+            "unit": "B/op",
+            "extra": "7977496 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 4,
+            "unit": "allocs/op",
+            "extra": "7977496 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/rejected (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 350.3,
+            "unit": "ns/op\t     229 B/op\t       7 allocs/op",
+            "extra": "3441085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 350.3,
+            "unit": "ns/op",
+            "extra": "3441085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 229,
+            "unit": "B/op",
+            "extra": "3441085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 7,
+            "unit": "allocs/op",
+            "extra": "3441085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/max_int64 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 180,
+            "unit": "ns/op\t     136 B/op\t       4 allocs/op",
+            "extra": "6646563 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/max_int64 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 180,
+            "unit": "ns/op",
+            "extra": "6646563 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/max_int64 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 136,
+            "unit": "B/op",
+            "extra": "6646563 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseMetadata/max_int64 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 4,
+            "unit": "allocs/op",
+            "extra": "6646563 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/valid (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 41.18,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "28829862 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 41.18,
+            "unit": "ns/op",
+            "extra": "28829862 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "28829862 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/valid (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "28829862 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/rejected (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 154.9,
+            "unit": "ns/op\t      80 B/op\t       2 allocs/op",
+            "extra": "7624384 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 154.9,
+            "unit": "ns/op",
+            "extra": "7624384 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 80,
+            "unit": "B/op",
+            "extra": "7624384 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/rejected (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 2,
+            "unit": "allocs/op",
+            "extra": "7624384 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/nested_unknown (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 98.3,
+            "unit": "ns/op\t      32 B/op\t       1 allocs/op",
+            "extra": "12124755 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/nested_unknown (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 98.3,
+            "unit": "ns/op",
+            "extra": "12124755 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/nested_unknown (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 32,
+            "unit": "B/op",
+            "extra": "12124755 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/nested_unknown (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "12124755 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/warning_heavy (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 210.6,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "5687433 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/warning_heavy (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 210.6,
+            "unit": "ns/op",
+            "extra": "5687433 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/warning_heavy (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "5687433 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/warning_heavy (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "5687433 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/descriptor_near_limit (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 251.6,
+            "unit": "ns/op\t      16 B/op\t       1 allocs/op",
+            "extra": "4749369 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/descriptor_near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 251.6,
+            "unit": "ns/op",
+            "extra": "4749369 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/descriptor_near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 16,
+            "unit": "B/op",
+            "extra": "4749369 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkCostParseResponse/descriptor_near_limit (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "4749369 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMapTerraformPlanActions (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 1.964,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "606384344 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMapTerraformPlanActions (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 1.964,
+            "unit": "ns/op",
+            "extra": "606384344 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMapTerraformPlanActions (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "606384344 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMapTerraformPlanActions (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "606384344 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidPlanSourceID (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 27.43,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "43505884 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidPlanSourceID (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 27.43,
+            "unit": "ns/op",
+            "extra": "43505884 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidPlanSourceID (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "43505884 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidPlanSourceID (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "43505884 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePluginSettings_Empty (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 1.228,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "989924816 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePluginSettings_Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 1.228,
+            "unit": "ns/op",
+            "extra": "989924816 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePluginSettings_Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "989924816 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidatePluginSettings_Empty (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "989924816 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPackPolicyEvaluation (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 198.2,
+            "unit": "ns/op\t     144 B/op\t       3 allocs/op",
+            "extra": "6076044 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPackPolicyEvaluation (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 198.2,
+            "unit": "ns/op",
+            "extra": "6076044 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPackPolicyEvaluation (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 144,
+            "unit": "B/op",
+            "extra": "6076044 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPackPolicyEvaluation (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "6076044 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnpackPolicyEvaluation (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 222.3,
+            "unit": "ns/op\t     168 B/op\t       4 allocs/op",
+            "extra": "5357491 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnpackPolicyEvaluation (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 222.3,
+            "unit": "ns/op",
+            "extra": "5357491 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnpackPolicyEvaluation (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 168,
+            "unit": "B/op",
+            "extra": "5357491 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkUnpackPolicyEvaluation (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 4,
+            "unit": "allocs/op",
+            "extra": "5357491 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEvaluatePoliciesResponse (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 404895,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "2961 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEvaluatePoliciesResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 404895,
+            "unit": "ns/op",
+            "extra": "2961 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEvaluatePoliciesResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "2961 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEvaluatePoliciesResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "2961 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 6.377,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "187029926 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 6.377,
+            "unit": "ns/op",
+            "extra": "187029926 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "187029926 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateEstimateCostResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "187029926 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendationImpactMetrics (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 23.34,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "51610360 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendationImpactMetrics (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 23.34,
+            "unit": "ns/op",
+            "extra": "51610360 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendationImpactMetrics (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "51610360 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateRecommendationImpactMetrics (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "51610360 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkScopedCost (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 89.11,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "13441958 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkScopedCost (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 89.11,
+            "unit": "ns/op",
+            "extra": "13441958 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkScopedCost (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "13441958 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkScopedCost (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "13441958 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseScorerLimits (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 252.9,
+            "unit": "ns/op\t      96 B/op\t       5 allocs/op",
+            "extra": "4713462 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseScorerLimits (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 252.9,
+            "unit": "ns/op",
+            "extra": "4713462 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseScorerLimits (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 96,
+            "unit": "B/op",
+            "extra": "4713462 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkParseScorerLimits (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 5,
+            "unit": "allocs/op",
+            "extra": "4713462 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsBatchTooLarge (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 745.3,
+            "unit": "ns/op\t     640 B/op\t      12 allocs/op",
+            "extra": "1603197 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsBatchTooLarge (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 745.3,
+            "unit": "ns/op",
+            "extra": "1603197 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsBatchTooLarge (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 640,
+            "unit": "B/op",
+            "extra": "1603197 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkIsBatchTooLarge (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 12,
+            "unit": "allocs/op",
+            "extra": "1603197 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateScoreRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 51.34,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "23423085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateScoreRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 51.34,
+            "unit": "ns/op",
+            "extra": "23423085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateScoreRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "23423085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateScoreRecommendationsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "23423085 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateScoreRecommendationsRequestOmittedFields (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 343.4,
+            "unit": "ns/op\t     240 B/op\t       1 allocs/op",
+            "extra": "3515420 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateScoreRecommendationsRequestOmittedFields (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 343.4,
+            "unit": "ns/op",
+            "extra": "3515420 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateScoreRecommendationsRequestOmittedFields (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 240,
+            "unit": "B/op",
+            "extra": "3515420 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateScoreRecommendationsRequestOmittedFields (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 1,
+            "unit": "allocs/op",
+            "extra": "3515420 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSkuPrice (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 35.47,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "33701386 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSkuPrice (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 35.47,
+            "unit": "ns/op",
+            "extra": "33701386 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSkuPrice (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "33701386 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSkuPrice (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "33701386 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 110.8,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "10823053 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 110.8,
+            "unit": "ns/op",
+            "extra": "10823053 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "10823053 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateContractCommitment (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "10823053 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 13.99,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "84603835 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 13.99,
+            "unit": "ns/op",
+            "extra": "84603835 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "84603835 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "84603835 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 14.18,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "85485093 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 14.18,
+            "unit": "ns/op",
+            "extra": "85485093 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "85485093 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkContractCommitmentMatchesWindow (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "85485093 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_50 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 9139,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "131948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 9139,
+            "unit": "ns/op",
+            "extra": "131948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "131948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_50 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "131948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_1000 (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 155973,
+            "unit": "ns/op\t   54608 B/op\t       5 allocs/op",
+            "extra": "7215 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 155973,
+            "unit": "ns/op",
+            "extra": "7215 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 54608,
+            "unit": "B/op",
+            "extra": "7215 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetContractCommitmentsResponse/page_1000 (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 5,
+            "unit": "allocs/op",
+            "extra": "7215 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 58.59,
+            "unit": "ns/op\t      12 B/op\t       3 allocs/op",
+            "extra": "19886004 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 58.59,
+            "unit": "ns/op",
+            "extra": "19886004 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 12,
+            "unit": "B/op",
+            "extra": "19886004 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkPaginateContractCommitments (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 3,
+            "unit": "allocs/op",
+            "extra": "19886004 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockContractCommitmentSource (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 28302,
+            "unit": "ns/op\t   33512 B/op\t     354 allocs/op",
+            "extra": "41620 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockContractCommitmentSource (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 28302,
+            "unit": "ns/op",
+            "extra": "41620 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockContractCommitmentSource (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 33512,
+            "unit": "B/op",
+            "extra": "41620 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMockContractCommitmentSource (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 354,
+            "unit": "allocs/op",
+            "extra": "41620 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetSupportLifecyclesResponse (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 1777,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "675170 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetSupportLifecyclesResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 1777,
+            "unit": "ns/op",
+            "extra": "675170 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetSupportLifecyclesResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "675170 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetSupportLifecyclesResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "675170 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportLifecycle (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 55.61,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "22027748 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportLifecycle (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 55.61,
+            "unit": "ns/op",
+            "extra": "22027748 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportLifecycle (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "22027748 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportLifecycle (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "22027748 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMatchResourceTypePattern (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 151.9,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "7884151 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMatchResourceTypePattern (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 151.9,
+            "unit": "ns/op",
+            "extra": "7884151 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMatchResourceTypePattern (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "7884151 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkMatchResourceTypePattern (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "7884151 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportedResources (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 4223,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "283548 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportedResources (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 4223,
+            "unit": "ns/op",
+            "extra": "283548 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportedResources (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "283548 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateSupportedResources (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "283548 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAdvertisesSupportedResource (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 113.9,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "10608025 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAdvertisesSupportedResource (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 113.9,
+            "unit": "ns/op",
+            "extra": "10608025 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAdvertisesSupportedResource (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "10608025 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkAdvertisesSupportedResource (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "10608025 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkScopedUnitEconomics (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 39.4,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "30501316 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkScopedUnitEconomics (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 39.4,
+            "unit": "ns/op",
+            "extra": "30501316 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkScopedUnitEconomics (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "30501316 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkScopedUnitEconomics (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "30501316 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUnitMetricRow (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 14.28,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "88067350 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUnitMetricRow (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 14.28,
+            "unit": "ns/op",
+            "extra": "88067350 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUnitMetricRow (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "88067350 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateUnitMetricRow (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "88067350 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetUnitMetricsRequest (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 25.31,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "47071410 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetUnitMetricsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 25.31,
+            "unit": "ns/op",
+            "extra": "47071410 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetUnitMetricsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "47071410 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetUnitMetricsRequest (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "47071410 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/UNSPECIFIED (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 25142,
+            "unit": "ns/op\t    9961 B/op\t     156 allocs/op",
+            "extra": "47251 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/UNSPECIFIED (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 25142,
+            "unit": "ns/op",
+            "extra": "47251 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/UNSPECIFIED (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 9961,
+            "unit": "B/op",
+            "extra": "47251 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/UNSPECIFIED (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 156,
+            "unit": "allocs/op",
+            "extra": "47251 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/PROD (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 24771,
+            "unit": "ns/op\t    9979 B/op\t     156 allocs/op",
+            "extra": "47948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/PROD (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 24771,
+            "unit": "ns/op",
+            "extra": "47948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/PROD (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 9979,
+            "unit": "B/op",
+            "extra": "47948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/PROD (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 156,
+            "unit": "allocs/op",
+            "extra": "47948 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/DEV (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 24652,
+            "unit": "ns/op\t    9977 B/op\t     156 allocs/op",
+            "extra": "48632 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/DEV (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 24652,
+            "unit": "ns/op",
+            "extra": "48632 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/DEV (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 9977,
+            "unit": "B/op",
+            "extra": "48632 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/DEV (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 156,
+            "unit": "allocs/op",
+            "extra": "48632 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/BURST (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 24796,
+            "unit": "ns/op\t    9973 B/op\t     156 allocs/op",
+            "extra": "48266 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/BURST (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 24796,
+            "unit": "ns/op",
+            "extra": "48266 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/BURST (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 9973,
+            "unit": "B/op",
+            "extra": "48266 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetProjectedCost_WithProfile/BURST (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 156,
+            "unit": "allocs/op",
+            "extra": "48266 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_WithProfile (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 48051,
+            "unit": "ns/op\t   18534 B/op\t     345 allocs/op",
+            "extra": "24619 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_WithProfile (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 48051,
+            "unit": "ns/op",
+            "extra": "24619 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_WithProfile (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 18534,
+            "unit": "B/op",
+            "extra": "24619 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkGetRecommendations_WithProfile (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 345,
+            "unit": "allocs/op",
+            "extra": "24619 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateStatsResponse (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 73040,
+            "unit": "ns/op\t   50488 B/op\t     747 allocs/op",
+            "extra": "16383 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateStatsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 73040,
+            "unit": "ns/op",
+            "extra": "16383 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateStatsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 50488,
+            "unit": "B/op",
+            "extra": "16383 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateStatsResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 747,
+            "unit": "allocs/op",
+            "extra": "16383 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetVulnerabilitiesResponse (github.com/rshade/finfocus-spec/sdk/go/testing)",
+            "value": 854.1,
+            "unit": "ns/op\t       0 B/op\t       0 allocs/op",
+            "extra": "1405944 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetVulnerabilitiesResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - ns/op",
+            "value": 854.1,
+            "unit": "ns/op",
+            "extra": "1405944 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetVulnerabilitiesResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - B/op",
+            "value": 0,
+            "unit": "B/op",
+            "extra": "1405944 times\n4 procs"
+          },
+          {
+            "name": "BenchmarkValidateGetVulnerabilitiesResponse (github.com/rshade/finfocus-spec/sdk/go/testing) - allocs/op",
+            "value": 0,
+            "unit": "allocs/op",
+            "extra": "1405944 times\n4 procs"
           }
         ]
       }
