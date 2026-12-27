@@ -1,6 +1,8 @@
 package pricing_test
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/rshade/finfocus-spec/sdk/go/pricing"
@@ -70,12 +72,12 @@ func TestValidatePricingSpec_ValidAWSExamples(t *testing.T) {
 				],
 				"pricing_tiers": [
 					{
-						"min_units": 0,
-						"max_units": 50000,
+						"min_quantity": 0,
+						"max_quantity": 50000,
 						"rate_per_unit": 0.023
 					},
 					{
-						"min_units": 50000,
+						"min_quantity": 50000,
 						"rate_per_unit": 0.022
 					}
 				],
@@ -435,17 +437,17 @@ func TestValidatePricingSpec_ComplexValidExamples(t *testing.T) {
 				],
 				"pricing_tiers": [
 					{
-						"min_units": 0,
-						"max_units": 50000,
+						"min_quantity": 0,
+						"max_quantity": 50000,
 						"rate_per_unit": 0.023
 					},
 					{
-						"min_units": 50000,
-						"max_units": 450000,
+						"min_quantity": 50000,
+						"max_quantity": 450000,
 						"rate_per_unit": 0.022
 					},
 					{
-						"min_units": 450000,
+						"min_quantity": 450000,
 						"rate_per_unit": 0.021
 					}
 				],
@@ -536,6 +538,28 @@ func TestValidatePricingSpec_ComplexValidExamples(t *testing.T) {
 			err := pricing.ValidatePricingSpec([]byte(tt.jsonData))
 			if err != nil {
 				t.Errorf("pricing.ValidatePricingSpec() error = %v, expected nil", err)
+			}
+		})
+	}
+}
+
+func TestValidatePricingSpec_PublishedExamples(t *testing.T) {
+	files, err := filepath.Glob("../../../examples/specs/*.json")
+	if err != nil {
+		t.Fatalf("listing examples: %v", err)
+	}
+	if len(files) == 0 {
+		t.Fatal("no JSON files found in examples/specs")
+	}
+
+	for _, file := range files {
+		t.Run(filepath.Base(file), func(t *testing.T) {
+			doc, readErr := os.ReadFile(file)
+			if readErr != nil {
+				t.Fatalf("reading example: %v", readErr)
+			}
+			if validateErr := pricing.ValidatePricingSpec(doc); validateErr != nil {
+				t.Errorf("pricing.ValidatePricingSpec() error = %v, want nil", validateErr)
 			}
 		})
 	}

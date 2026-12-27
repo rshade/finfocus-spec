@@ -269,12 +269,12 @@ func TestValidatePricingSpec_CombinedTagsAndMetadata(t *testing.T) {
 				},
 				"pricing_tiers": [
 					{
-						"min_units": 0,
-						"max_units": 50000,
+						"min_quantity": 0,
+						"max_quantity": 50000,
 						"rate_per_unit": 0.023
 					},
 					{
-						"min_units": 50000,
+						"min_quantity": 50000,
 						"rate_per_unit": 0.022
 					}
 				],

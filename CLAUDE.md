@@ -76,8 +76,8 @@ delegates to them.
 
 ### Schemas and Examples
 
-- `schemas/pricing_spec.schema.json` validates PricingSpec documents. `sdk/go/pricing/validate.go` embeds its own copy
-  as a string, and no test compares the two: change both. As of 0.8.7 the embedded copy is behind the canonical file.
+- `schemas/pricing_spec.schema.json` validates PricingSpec documents. The `schemas` Go package embeds
+  that file for `sdk/go/pricing/validate.go`, so a schema change needs one edit.
 - `make validate-examples` takes no per-file argument. It checks `examples/specs` against the schema and budget-named
   request files against `budget_spec`; `examples/recommendations` and `examples/budgets` get a syntax check only.
 - Every `examples/requests` file must decode strictly as its proto message:

@@ -132,10 +132,8 @@ bypass := pricing.NewBypassMetadata(
 
 **Embedded Schema System**:
 
-- **Complete JSON Schema** embedded as `schemaJSON` constant (600+ lines)
-- A hand-maintained copy of `../../../schemas/pricing_spec.schema.json`. No test compares them, and the copy is behind:
-  it lacks `tiered`, `not_implemented`, `unit`, and `assumptions`, and uses `min_units` where the canonical file has
-  `min_quantity`. `ValidatePricingSpec` therefore rejects 4 of the 9 JSON files in `examples/specs/`
+- Compiles `../../../schemas/pricing_spec.schema.json`, embedded by the `schemas` package. There is no second copy
+- `TestValidatePricingSpec_PublishedExamples` runs every JSON file in `examples/specs/` through the validator
 - Comprehensive validation covering all PricingSpec fields and nested structures
 - **Runtime validation** via `ValidatePricingSpec([]byte) error`
 
@@ -254,8 +252,8 @@ package pattern.
 
 The validation system uses **embedded schema compilation**:
 
-1. **Schema Embedding**: JSON Schema embedded as string constant
-2. **Runtime Compilation**: Schema compiled to validator on first use
+1. **Schema Embedding**: the `schemas` package embeds the published JSON Schema file
+2. **Runtime Compilation**: Schema compiled on every `ValidatePricingSpec` call
 3. **Validation Pipeline**: JSON unmarshaling → schema validation
 4. **Error Propagation**: Detailed validation errors with field context
 
@@ -289,23 +287,22 @@ Tests are organized by **functional categories**:
 
 1. **Add constant** in appropriate category block in `domain.go`
 2. **Update `getAllBillingModes()`** function to include new mode
-3. **Update embedded schema** in `validate.go` (billing_mode enum array)
+3. **Update the schema** in `../../../schemas/pricing_spec.schema.json` (billing_mode enum array)
 4. **Add test case** in `domain_test.go` for the new mode
 5. **Update expected count** in `TestAllBillingModesCompleteness`
 
 ### Schema Updates
 
-1. **Modify embedded `schemaJSON`** constant in `validate.go`
-2. **Ensure synchronization** with `../../../schemas/pricing_spec.schema.json`
-3. **Add validation tests** for new fields in `validate_test.go`
-4. **Add invalid cases** in `validate_invalid_test.go`
-5. **Verify completeness** by running full test suite
+1. **Modify** `../../../schemas/pricing_spec.schema.json`
+2. **Add validation tests** for new fields in `validate_test.go`
+3. **Add invalid cases** in `validate_invalid_test.go`
+4. **Verify completeness** by running full test suite
 
 ### Provider Extensions
 
 1. **Add provider constant** to Provider enum in `domain.go`
 2. **Update `GetAllProviders()`** to include new provider
-3. **Update schema enum** in embedded JSON schema
+3. **Update the schema enum** in `../../../schemas/pricing_spec.schema.json`
 4. **Add test coverage** in `domain_test.go` and validation tests
 5. **Update expected count** in provider completeness test
 
@@ -383,7 +380,6 @@ go test -run TestBypassMetadata_CrossServiceBoundary ../testing/
 
 ### Schema Synchronization
 
-- **Embedded schema** is a separate copy; update it with the canonical file
 - **Single source of truth** in `schemas/pricing_spec.schema.json`
 - **Runtime compilation** balances performance and flexibility
 
