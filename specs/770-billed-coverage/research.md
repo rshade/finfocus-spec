@@ -47,15 +47,24 @@ extra. Without coverage the validators pay one nil check.
 
 ## R8 Conformance window and errors
 
-**Decision**: Ask for the 14 UTC days that end today at midnight, page size 10, up to 100 pages. If the first page has
-no coverage, or the first call fails, report a skip. After coverage is seen, a failed later call fails the check,
-except `NotFound` and `Unavailable`, which skip. Hitting the page limit skips. A repeated page token fails.
+**Decision**: Ask for the 14 UTC days that end today at midnight, page size 10, up to 100 pages. Report a skip when no
+page has coverage or the first call fails. After coverage is seen, a failed later call fails the check, except
+`NotFound`, `Unavailable`, and `Aborted`, which skip unless the pages already read break a rule. The page limit works
+the same way. A repeated page token fails.
 **Rationale**: The other actual-cost checks ask for the last 24 hours, which holds no settled day. Fourteen days fits
 short provider retention. A plugin that refuses this window passes today and must keep passing; error codes are the
-job of the other checks. Stopping after an uncovered first page adds one call for plugins that do not use the field.
+job of the other checks. Only the whole walk shows that a plugin sets no coverage: one page without it may be followed
+by a page with it, which breaks FR-009.
 
 ## R9 Iterators
 
 **Decision**: Leave the Go and TypeScript iterators unchanged. **Rationale**: They yield results, not responses. A Go
 host collects responses inside its fetch function; a TypeScript host loops over `getActualCost`. Both are documented.
 A joined-coverage accessor would hide pages that disagree.
+
+## R10 Billing corrections during a walk
+
+**Decision**: The contract requires one snapshot for all pages, and `ABORTED` when a plugin cannot keep it. The host
+then starts again. **Rationale**: A correction can change amounts and nothing else, so page checks cannot see it.
+**Alternative**: A revision field on `BilledCoverage` would make mixtures detectable. It can be added later without a
+breaking change.

@@ -68,6 +68,9 @@ func WithBilledCoverage(coverage *pbc.BilledCoverage) ActualCostResponseOption {
 // number of joined results, and the rules hold for those results. Pages that all lack
 // coverage pass. It checks coverage only;
 // ValidateActualCostResponse checks the other rules for each page.
+//
+// It cannot tell pages of one answer from pages read before and after a billing
+// correction: see the snapshot rule on BilledCoverage.
 func ValidateBilledCoveragePages(pages []*pbc.GetActualCostResponse) error {
 	return plugintesting.ValidateBilledCoveragePages(pages)
 }

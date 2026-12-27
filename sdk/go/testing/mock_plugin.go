@@ -1313,7 +1313,8 @@ func (m *MockPlugin) mockBilledCoverage(start, end time.Time) *pbc.BilledCoverag
 		firstDay = firstDay.Add(day)
 	}
 	lastDay := end.UTC().Truncate(day)
-	if !firstDay.Before(lastDay) {
+	// Sub saturates at about 292 years, which would generate fewer days than are covered.
+	if !firstDay.Before(lastDay) || lastDay.Sub(firstDay) == math.MaxInt64 {
 		return nil
 	}
 	settledBefore := lastDay.Add(-mockUnsettledDays * day)

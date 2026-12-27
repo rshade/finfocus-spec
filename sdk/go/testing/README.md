@@ -1097,7 +1097,7 @@ The conformance suite provides multi-level validation across four test categorie
   fails with `ErrInvalidCostProvenance`, naming the page, result, and value)
 - `RPCCorrectness_GetActualCostBilledCoverage` - When the plugin sets `billed_coverage`, the rules hold over
   every page for the last 14 whole UTC days (Standard; skipped, as a pass whose details start with
-  `skipped:`, when the plugin sets no coverage or does not answer that window)
+  `skipped:`, when no page sets coverage or the plugin does not answer the whole window)
 - `RPCCorrectness_GetProjectedCostWithAttributes` - GetProjectedCost accepts a descriptor carrying nested
   `attributes` (Basic; a plugin that ignores the field passes)
 - `RPCCorrectness_GetRecommendationsSpot` - Every recommendation it reads (up to 100 pages) pairs a non-zero

@@ -94,6 +94,17 @@ func TestMockPluginBilledCoverageNeedsAWholeDay(t *testing.T) {
 	assert.Nil(t, resp.GetBilledCoverage(), "a window without a whole UTC day covers no day")
 }
 
+func TestMockPluginBilledCoverageSkipsWindowsBeyondDuration(t *testing.T) {
+	resp, err := coveredMock().GetActualCost(t.Context(), &pbc.GetActualCostRequest{
+		ResourceId: "custom-1",
+		Start:      timestamppb.New(time.Date(1600, 1, 1, 0, 0, 0, 0, time.UTC)),
+		End:        timestamppb.New(time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)),
+	})
+	require.NoError(t, err)
+	require.NoError(t, plugintesting.ValidateActualCostResponse(resp))
+	assert.Nil(t, resp.GetBilledCoverage())
+}
+
 // coverageCheckPlugin wraps the covered mock and lets a case change or refuse a page.
 type coverageCheckPlugin struct {
 	*plugintesting.MockPlugin
@@ -120,6 +131,16 @@ func (p *coverageCheckPlugin) GetActualCost(
 		}
 	}
 	return resp, nil
+}
+
+// onPage changes only the page that call number want returns.
+func onPage(want int, change func(*pbc.GetActualCostResponse)) func(int, *pbc.GetActualCostResponse) error {
+	return func(call int, resp *pbc.GetActualCostResponse) error {
+		if call == want {
+			change(resp)
+		}
+		return nil
+	}
 }
 
 func billedCoverageCheck(t *testing.T) plugintesting.ConformanceSuiteTest {
@@ -155,7 +176,33 @@ func TestRPCCorrectness_GetActualCostBilledCoverage(t *testing.T) {
 		wantCalls int
 	}{
 		{name: "compliant", wantCalls: 2},
-		{name: "sets no coverage", uncovered: true, wantSkip: true, wantCalls: 1},
+		{name: "sets no coverage", uncovered: true, wantSkip: true},
+		{name: "sets no coverage and fails later", uncovered: true, change: onCall(2, codes.Internal), wantSkip: true},
+		{name: "sets no coverage and repeats a token", uncovered: true,
+			change: func(_ int, resp *pbc.GetActualCostResponse) error {
+				resp.NextPageToken = repeatedToken
+				return nil
+			}, wantSkip: true, wantCalls: 2},
+		{
+			name: "sets coverage only after the first page",
+			change: onPage(1, func(resp *pbc.GetActualCostResponse) {
+				resp.BilledCoverage = nil
+			}),
+			wantErr:   plugintesting.ErrBilledCoveragePages,
+			wantCalls: 2,
+		},
+		{
+			name: "breaks a rule before the backend goes away",
+			change: func(call int, resp *pbc.GetActualCostResponse) error {
+				if call == 2 {
+					return status.Error(codes.Unavailable, "refused")
+				}
+				resp.Results[0].Provenance = estimatedCost
+				return nil
+			},
+			wantErr: plugintesting.ErrEstimatedSettledDay,
+		},
+		{name: "restarts because the bills changed", change: onCall(2, codes.Aborted), wantSkip: true},
 		{name: "omits a settled day", change: func(call int, resp *pbc.GetActualCostResponse) error {
 			if call == 1 {
 				resp.Results = resp.GetResults()[1:]
@@ -167,18 +214,12 @@ func TestRPCCorrectness_GetActualCostBilledCoverage(t *testing.T) {
 			resp.TotalCount++
 			return nil
 		}, wantErr: plugintesting.ErrBilledCoveragePages},
-		{name: "changes coverage between pages", change: func(call int, resp *pbc.GetActualCostResponse) error {
-			if call == 2 {
-				resp.BilledCoverage.SettledBefore = resp.GetBilledCoverage().GetStart()
-			}
-			return nil
-		}, wantErr: plugintesting.ErrBilledCoveragePages},
-		{name: "estimates a settled day", change: func(call int, resp *pbc.GetActualCostResponse) error {
-			if call == 1 {
-				resp.Results[0].Provenance = estimatedCost
-			}
-			return nil
-		}, wantErr: plugintesting.ErrEstimatedSettledDay},
+		{name: "changes coverage between pages", change: onPage(2, func(resp *pbc.GetActualCostResponse) {
+			resp.BilledCoverage.SettledBefore = resp.GetBilledCoverage().GetStart()
+		}), wantErr: plugintesting.ErrBilledCoveragePages},
+		{name: "estimates a settled day", change: onPage(1, func(resp *pbc.GetActualCostResponse) {
+			resp.Results[0].Provenance = estimatedCost
+		}), wantErr: plugintesting.ErrEstimatedSettledDay},
 		{name: "repeats a page token", change: func(_ int, resp *pbc.GetActualCostResponse) error {
 			resp.NextPageToken = repeatedToken
 			return nil

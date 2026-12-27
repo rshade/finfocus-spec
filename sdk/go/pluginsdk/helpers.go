@@ -1210,6 +1210,9 @@ func DecodePageToken(token string) (int, error) {
 // automatically set to len(results). Page tokens are base64-encoded offsets
 // compatible with EncodePageToken/DecodePageToken.
 //
+// The tokens do not pin the data. When the answer sets billed_coverage, results must
+// come from one snapshot of the billing data for every page: see BilledCoverage.
+//
 // Example usage in a plugin's GetActualCost handler:
 //
 //	allResults, err := p.fetchCostData(ctx, req)

@@ -2468,10 +2468,17 @@ fetch := func(ctx context.Context, token string, size int32) (*pbc.GetActualCost
     page, err := client.GetActualCost(ctx, &pbc.GetActualCostRequest{
         ResourceId: "custom-1", Start: start, End: end, PageToken: token, PageSize: size,
     })
-    if err == nil {
-        pages = append(pages, page)
+    if err != nil {
+        return nil, err
     }
-    return page, err
+    next := page.GetNextPageToken()
+    for _, earlier := range pages {
+        if next != "" && earlier.GetNextPageToken() == next {
+            return nil, pluginsdk.ErrRepeatedPageToken
+        }
+    }
+    pages = append(pages, page)
+    return page, nil
 }
 iter := pluginsdk.NewActualCostIterator(ctx, fetch, 100)
 for iter.Next() {

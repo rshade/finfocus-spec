@@ -170,7 +170,10 @@ parallel subtests complete.
   between 5.3 and 6.4 ns with code layout: checking before and after the results loop swapped places as the faster
   one when only other files changed. Rebuild both variants before blaming either order.
 - The conformance check asks for 14 whole UTC days, because the 24-hour window of the other checks holds no
-  settled day. It skips when the first call fails or sets no coverage, so it cannot fail a plugin that passed before.
+  settled day. It reads every page before it skips for no coverage, and it reports a broken rule in the
+  pages it has before it skips for `NotFound`, `Unavailable`, or `Aborted`.
+- A billing correction between pages is undetectable (only amounts change), so the contract requires one snapshot or
+  `ABORTED`. A revision field is the additive alternative (research R10).
 - The TS client's `lib` has no `BigInt`: convert protobuf seconds with `Number()`. Vitest does not type-check, so
   only `npm run build` shows this.
 

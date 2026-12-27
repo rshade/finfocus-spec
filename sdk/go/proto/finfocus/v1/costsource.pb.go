@@ -1578,6 +1578,9 @@ func (x *GetActualCostResponse) GetBilledCoverage() *BilledCoverage {
 //   - Every settled day MUST have at least one BILLED result. A day with no charge
 //     gets a BILLED result with cost 0.
 //   - A settled day MUST NOT have an ESTIMATED result.
+//   - All pages MUST come from one snapshot of the billing data. If the data
+//     changes or the snapshot is lost between pages, return ABORTED. No check can
+//     detect a mixture, because a correction can change only the amounts.
 //   - Results with cost_not_reported set carry no money, so they neither satisfy
 //     nor break these rules.
 //
@@ -1587,6 +1590,8 @@ func (x *GetActualCostResponse) GetBilledCoverage() *BilledCoverage {
 //   - MUST let a later BILLED amount replace an earlier one, and MUST NOT let an
 //     ESTIMATED or UNSPECIFIED amount replace a BILLED one.
 //   - SHOULD save a day before source_retention runs out, when it is set.
+//   - MUST drop the pages it has and start again from the first page when a later
+//     page returns ABORTED.
 type BilledCoverage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// First UTC day the provider's billing data covers in this answer. Required.

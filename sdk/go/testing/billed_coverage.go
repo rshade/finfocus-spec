@@ -86,6 +86,9 @@ func ValidateBilledCoverage(resp *pbc.GetActualCostResponse) error {
 // number of joined results, and the rules hold for those results. Pages that all lack
 // coverage pass. It checks coverage only; validate each page for
 // the other rules.
+//
+// It cannot tell pages of one answer from pages read before and after a billing
+// correction: see the snapshot rule on BilledCoverage.
 func ValidateBilledCoveragePages(pages []*pbc.GetActualCostResponse) error {
 	_, err := settledBills(pages)
 	return err
@@ -113,33 +116,64 @@ func KeepableBilledDays(pages []*pbc.GetActualCostResponse) ([]BilledDay, error)
 // settled day, keyed by the Unix seconds of the day's midnight. The map is empty when
 // the pages carry no coverage.
 func settledBills(pages []*pbc.GetActualCostResponse) (map[int64][]*pbc.ActualCostResult, error) {
-	bills := map[int64][]*pbc.ActualCostResult{}
-	if len(pages) == 0 {
-		return bills, nil
+	coverage, err := sharedCoverage(pages)
+	if err != nil || coverage == nil {
+		return nil, err
 	}
-	coverage := pages[0].GetBilledCoverage()
-	for i, page := range pages[1:] {
-		if !proto.Equal(coverage, page.GetBilledCoverage()) {
+	if err = requireWholeAnswer(pages); err != nil {
+		return nil, err
+	}
+	bills, err := collectPages(coverage, pages)
+	if err != nil {
+		return nil, err
+	}
+	if err = requireEverySettledDay(coverage, bills); err != nil {
+		return nil, err
+	}
+	return bills, nil
+}
+
+// validatePartialAnswer applies the rules that hold for any run of pages: the same well
+// formed coverage on each, and valid BILLED and ESTIMATED results. It does not report
+// missing days or missing pages.
+func validatePartialAnswer(pages []*pbc.GetActualCostResponse) error {
+	coverage, err := sharedCoverage(pages)
+	if err != nil || coverage == nil {
+		return err
+	}
+	_, err = collectPages(coverage, pages)
+	return err
+}
+
+// sharedCoverage returns the well formed coverage that every page carries, or nil when
+// no page carries any.
+func sharedCoverage(pages []*pbc.GetActualCostResponse) (*pbc.BilledCoverage, error) {
+	var coverage *pbc.BilledCoverage
+	for i, page := range pages {
+		if i == 0 {
+			coverage = page.GetBilledCoverage()
+		} else if !proto.Equal(coverage, page.GetBilledCoverage()) {
 			return nil, fmt.Errorf("%w: page %d has different billed_coverage than page 0",
-				ErrBilledCoveragePages, i+1)
+				ErrBilledCoveragePages, i)
 		}
 	}
-	if coverage == nil {
-		return bills, nil
+	if coverage != nil {
+		if err := validateCoverageFields(coverage); err != nil {
+			return nil, err
+		}
 	}
-	if err := validateCoverageFields(coverage); err != nil {
-		return nil, err
-	}
-	if err := requireWholeAnswer(pages); err != nil {
-		return nil, err
-	}
+	return coverage, nil
+}
+
+func collectPages(
+	coverage *pbc.BilledCoverage,
+	pages []*pbc.GetActualCostResponse,
+) (map[int64][]*pbc.ActualCostResult, error) {
+	bills := map[int64][]*pbc.ActualCostResult{}
 	for i, page := range pages {
 		if err := collectSettledBills(coverage, page.GetResults(), bills); err != nil {
 			return nil, fmt.Errorf("page %d %w", i, err)
 		}
-	}
-	if err := requireEverySettledDay(coverage, bills); err != nil {
-		return nil, err
 	}
 	return bills, nil
 }

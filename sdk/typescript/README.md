@@ -279,11 +279,16 @@ import {
 
 async function billedDays(client: CostSourceClient, request: GetActualCostRequest): Promise<BilledDay[]> {
   const pages: GetActualCostResponse[] = [];
+  const seen = new Set<string>();
   let pageToken = "";
   do {
+    seen.add(pageToken);
     const page = await client.getActualCost({ ...request, pageToken });
     pages.push(page);
     pageToken = page.nextPageToken;
+    if (pageToken && seen.has(pageToken)) {
+      throw new Error("the plugin repeated a page token");
+    }
   } while (pageToken);
   return keepableBilledDays(pages);
 }

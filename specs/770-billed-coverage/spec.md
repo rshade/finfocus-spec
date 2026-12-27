@@ -137,7 +137,8 @@ field.
 - **FR-007**: Each covered day before the settled boundary MUST have at least one billed result that reports a cost,
   including $0.
 - **FR-008**: No estimated result that reports a cost may fall on a covered day before the settled boundary.
-- **FR-009**: Every page of an answer MUST carry the same coverage. FR-007 applies to all pages together.
+- **FR-009**: Every page of an answer MUST carry the same coverage. FR-007 applies to all pages together. All pages MUST
+  come from one snapshot of the billing data, or the plugin MUST tell the host to start again.
 
 #### Enforcement
 

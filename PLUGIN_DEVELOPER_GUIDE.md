@@ -471,6 +471,9 @@ A settled day is a day from `start` up to, but not including, `settled_before`. 
 - Every settled day has at least one `BILLED` result. Return cost 0 for a day with no charge
 - No settled day has an `ESTIMATED` result. Estimates on other days are fine
 - Every page carries the same value, and the rules apply to all pages together
+- All pages come from one snapshot of the billing data. `PaginateActualCosts` only slices the results you give
+  it, so don't fetch bills again for each page: cache them for the walk, or return `codes.Aborted` when they
+  changed, and the host starts again from the first page
 
 ```go
 day := 24 * time.Hour
@@ -490,7 +493,10 @@ resp := pluginsdk.NewActualCostResponse(
 `next_page_token` or by a `total_count` above its number of results, it doesn't report missing days. If you
 page without a `total_count`, the last page looks like a whole answer, so check all pages with
 `pluginsdk.ValidateBilledCoveragePages` instead. When you do set `total_count`, it must count this answer's
-results exactly. Pages that hold a different number, repeat a token, or come from two answers are rejected.
+results exactly. Pages that hold a different number or repeat a token are rejected.
+No check can detect pages that mix bills from before and after a correction, so the snapshot rule is yours to
+keep.
+
 The Standard conformance check `RPCCorrectness_GetActualCostBilledCoverage` runs the page rules over your
 last 14 days and is skipped when you don't set the field.
 

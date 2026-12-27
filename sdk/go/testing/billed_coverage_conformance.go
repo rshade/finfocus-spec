@@ -34,12 +34,14 @@ const (
 	coverageCheckPageSize = 10
 	// maxCoverageCheckPages bounds how many pages the check follows.
 	maxCoverageCheckPages = 100
+
+	skipNoCoverage = "the plugin sets no billed coverage"
 )
 
-// testGetActualCostBilledCoverage asks for the last 14 whole UTC days and, when the
-// first page sets billed_coverage, checks the rules over every page. It skips, as a
-// passing result, when the plugin sets no coverage or does not answer this window:
-// other checks judge the plugin's error codes.
+// testGetActualCostBilledCoverage asks for the last 14 whole UTC days and, when any
+// page sets billed_coverage, checks the rules over every page. It skips, as a passing
+// result, when no page sets coverage or the plugin does not answer the whole window and
+// the pages it did return break no rule. Other checks judge the plugin's error codes.
 func testGetActualCostBilledCoverage(harness *TestHarness) TestResult {
 	start := time.Now()
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultTestTimeoutSeconds*time.Second)
@@ -66,7 +68,8 @@ func testGetActualCostBilledCoverage(harness *TestHarness) TestResult {
 }
 
 // fetchCoveredPages returns every page of the answer, or the reason the check does not
-// apply. A repeated page token ends the fetch, which leaves the last page with a token
+// apply. It reads on after an uncovered page, because coverage on only some pages breaks
+// the rules. A repeated page token ends the fetch, which leaves the last page with a token
 // for ValidateBilledCoveragePages to reject.
 func fetchCoveredPages(
 	ctx context.Context,
@@ -82,25 +85,36 @@ func fetchCoveredPages(
 		PageSize:   coverageCheckPageSize,
 	}
 	var pages []*pbc.GetActualCostResponse
+	covered := false
 	seen := map[string]struct{}{}
 	for range maxCoverageCheckPages {
 		resp, err := harness.Client().GetActualCost(ctx, req)
 		if err != nil {
-			if code := status.Code(err); len(pages) == 0 || code == codes.NotFound || code == codes.Unavailable {
-				return nil, fmt.Sprintf("the plugin did not answer the %d-day window: %v", coverageCheckDays, code), nil
+			code := status.Code(err)
+			switch {
+			case len(pages) > 0 && !covered:
+				return nil, skipNoCoverage, nil
+			case len(pages) == 0, code == codes.NotFound, code == codes.Unavailable, code == codes.Aborted:
+				skip := fmt.Sprintf("the plugin did not answer the %d-day window: %v", coverageCheckDays, code)
+				return nil, skip, validatePartialAnswer(pages)
+			default:
+				return nil, "", fmt.Errorf("page %d: %w", len(pages), err)
 			}
-			return nil, "", fmt.Errorf("page %d: %w", len(pages), err)
-		}
-		if len(pages) == 0 && resp.GetBilledCoverage() == nil {
-			return nil, "the plugin sets no billed coverage", nil
 		}
 		pages = append(pages, resp)
+		covered = covered || resp.GetBilledCoverage() != nil
 		token := resp.GetNextPageToken()
 		if _, repeated := seen[token]; token == "" || repeated {
+			if !covered {
+				return nil, skipNoCoverage, nil
+			}
 			return pages, "", nil
 		}
 		seen[token] = struct{}{}
 		req.PageToken = token
 	}
-	return nil, fmt.Sprintf("the answer has more than %d pages", maxCoverageCheckPages), nil
+	if !covered {
+		return nil, skipNoCoverage, nil
+	}
+	return nil, fmt.Sprintf("the answer has more than %d pages", maxCoverageCheckPages), validatePartialAnswer(pages)
 }
