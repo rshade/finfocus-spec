@@ -494,6 +494,7 @@ resp := pluginsdk.NewActualCostResponse(
 page without a `total_count`, the last page looks like a whole answer, so check all pages with
 `pluginsdk.ValidateBilledCoveragePages` instead. When you do set `total_count`, it must count this answer's
 results exactly. Pages that hold a different number or repeat a token are rejected.
+Set it when you can: without it, a host that loses a page can miss some of a day's charges unnoticed.
 No check can detect pages that mix bills from before and after a correction, so the snapshot rule is yours to
 keep.
 

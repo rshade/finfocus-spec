@@ -120,7 +120,9 @@ def validate_actual_pages(pages: Sequence[pb.GetActualCostResponse]) -> None:
 
     With coverage set, each page must carry the same value, only the last page may lack a
     next_page_token, no token may repeat, a total_count that is set must equal the number of
-    joined results, and every settled day needs a billed result on some page.
+    joined results, and every settled day needs a billed result on some page. Pass every page:
+    a lost page before the last is found only when a settled day is left without a billed
+    result or total_count is set.
     """
     for i, page in enumerate(pages):
         _actual_rows(page, f"pages[{i}].")
@@ -145,7 +147,7 @@ def validate_actual_pages(pages: Sequence[pb.GetActualCostResponse]) -> None:
 
 
 def _whole_answer(pages):
-    """Reject pages that lose, repeat, or mix in results from another answer."""
+    """Reject pages that show a lost page, a repeated page, or a second answer."""
     last = len(pages) - 1
     tokens = set()
     for i, page in enumerate(pages):

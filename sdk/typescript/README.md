@@ -258,8 +258,9 @@ function provenanceRank(result: ActualCostResult): number {
 finished posting, so a host can keep a bill after the provider drops it. The
 [plugin developer guide](../../PLUGIN_DEVELOPER_GUIDE.md) lists the rules.
 
-- `keepableBilledDays(pages)` returns each settled day with its billed results. Pass every page, in order. It
-  returns no days when the plugin sets no coverage
+- `keepableBilledDays(pages)` returns each settled day with its billed results. Pass every page, in order:
+  a lost page can go unnoticed when the plugin sets no `totalCount`. It returns no days when the plugin sets no
+  coverage
 - `shouldReplaceActualCost(stored, incoming)` decides whether a new amount replaces a stored one. Only a bill
   replaces a bill
 - `validateBilledCoverage(response)` checks one response, and `validateBilledCoveragePages(pages)` checks a

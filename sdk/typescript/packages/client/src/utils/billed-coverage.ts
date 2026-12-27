@@ -77,6 +77,9 @@ export function validateBilledCoverage(response: GetActualCostResponse): void {
  * broken: each page carries the same coverage, only the last page has no nextPageToken, no token
  * repeats, a totalCount that is set equals the number of joined results, and the rules
  * hold for those results. Pages that all lack coverage pass.
+ *
+ * Pass every page you fetched. A lost page before the last is found only when a settled
+ * day is left without a bill or totalCount is set.
  */
 export function validateBilledCoveragePages(pages: readonly GetActualCostResponse[]): void {
   keepableBilledDays(pages);
@@ -84,7 +87,8 @@ export function validateBilledCoveragePages(pages: readonly GetActualCostRespons
 
 /**
  * Returns the days of one answer that a host can keep, in date order: every settled day
- * with its BILLED results. Pass every page, in order. Pages without coverage give no
+ * with its BILLED results. Pass every page, in order: a lost page can
+ * go unnoticed and leave a day with only some of its charges. Pages without coverage give no
  * days, because the plugin makes no promise. Pages that break a rule throw a
  * ValidationError. Results are not summed: they may differ in service or currency.
  * Results on a settled day that are not marked BILLED are left out.
@@ -131,8 +135,8 @@ function provenanceStrength(p: CostProvenance): number {
 }
 
 /**
- * Rejects pages that are not exactly one answer. A lost page would leave a day with only
- * some of its charges, and a repeated page or a second answer would count charges twice.
+ * Rejects pages that show they are not exactly one answer. A lost page would leave a day
+ * with only some of its charges, and a repeated page or a second answer would count charges twice.
  */
 function requireWholeAnswer(pages: readonly GetActualCostResponse[]): void {
   const last = pages.length - 1;

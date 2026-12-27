@@ -2452,13 +2452,13 @@ checks one response, and `ValidateBilledCoveragePages(pages)` checks all pages o
 wrap `ErrInvalidBilledCoverage`, `ErrMissingBilledDay`, `ErrEstimatedSettledDay`, or
 `ErrBilledCoveragePages`.
 
-A host that keeps history needs two calls. Pass the pages of one answer only: use a new slice for each resource
-and each refetch. `KeepableBilledDays(pages)` returns each settled day with its
-billed results, in date order. It returns no days when the plugin sets no coverage, and an error when the
-answer breaks a rule or has pages left to fetch. Results on a settled day that are not marked `BILLED` are left
-out. `ShouldReplaceActualCost(stored, incoming)` decides whether a
-new amount replaces a stored one: billed ranks above unspecified, which ranks above estimated, and an amount
-replaces one of the same or lower rank.
+A host that keeps history needs two calls. Pass every page of one answer and no others: use a new slice for each
+resource and each refetch. A lost page before the last can go unnoticed when the plugin sets no `total_count`.
+`KeepableBilledDays(pages)` returns each settled day with its billed results, in date order. It returns no days when
+the plugin sets no coverage, and an error when the answer breaks a rule or has pages left to fetch. Results on a
+settled day that are not marked `BILLED` are left out. `ShouldReplaceActualCost(stored, incoming)` decides whether a
+new amount replaces a stored one: billed ranks above unspecified, which ranks above estimated, and an amount replaces
+one of the same or lower rank.
 
 `ActualCostIterator` yields results, not responses, so collect the pages in its fetch function:
 

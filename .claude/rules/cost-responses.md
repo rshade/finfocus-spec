@@ -165,7 +165,8 @@ parallel subtests complete.
   or when `total_count` exceeds its results. Only then are missing days ignored. Never validate a last page
   without a `total_count` alone.
 - The page rule (`requireWholeAnswer`) must reject a repeated page and a second answer, not only a lost page: a host
-  sums a day's results, so merged pages store doubled money as final.
+  sums a day's results, so merged pages store doubled money as final. Without a `total_count` it cannot see a lost
+  middle page.
 - The no-coverage guard in `pluginsdk.ValidateActualCostResponse` allocates nothing, but the 5.4 ns benchmark moves
   between 5.3 and 6.4 ns with code layout: checking before and after the results loop swapped places as the faster
   one when only other files changed. Rebuild both variants before blaming either order.

@@ -145,8 +145,9 @@ field.
 - **FR-010**: Validating one answer MUST enforce FR-005, FR-006, and FR-008, and MUST enforce FR-007 unless the answer
   is known to be partial (more pages follow, or its total count exceeds its results).
 - **FR-011**: A separate check MUST validate all pages of an answer together against FR-005 to FR-009, and MUST reject
-  a set that is not exactly one answer: a lost page, a repeated page, results of a second answer, or a total count that
-  differs from the joined results.
+  a set that shows it is not exactly one answer: a missing last page, a repeated page, results of a second answer, or a
+  total count that differs from the joined results. A lost earlier page is detectable only when it leaves a settled day
+  without a bill or the total count is set, so the documentation MUST tell hosts to pass every page they fetched.
 - **FR-012**: Each kind of failure MUST be distinguishable by callers, and missing-day errors MUST name the day.
 - **FR-013**: The conformance suite MUST check FR-005 to FR-009 across pages when a plugin sets coverage, and MUST
   report a skip when it does not. A plugin that conforms today MUST NOT fail because of this check.

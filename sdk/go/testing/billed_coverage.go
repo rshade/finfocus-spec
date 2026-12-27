@@ -87,15 +87,17 @@ func ValidateBilledCoverage(resp *pbc.GetActualCostResponse) error {
 // coverage pass. It checks coverage only; validate each page for
 // the other rules.
 //
-// It cannot tell pages of one answer from pages read before and after a billing
-// correction: see the snapshot rule on BilledCoverage.
+// Pass every page you fetched. A lost page before the last is found only when a settled
+// day is left without a bill or total_count is set. Pages read before and after a
+// billing correction cannot be told apart: see the snapshot rule on BilledCoverage.
 func ValidateBilledCoveragePages(pages []*pbc.GetActualCostResponse) error {
 	_, err := settledBills(pages)
 	return err
 }
 
 // KeepableBilledDays returns the days of one answer that a host can keep, in date
-// order: every settled day with its BILLED results. Pass every page, in order. Pages
+// order: every settled day with its BILLED results. Pass every page, in order: a lost page can
+// go unnoticed and leave a day with only some of its charges. Pages
 // without coverage give no days, because the plugin makes no promise. Pages that
 // break a rule of ValidateBilledCoveragePages give its error and no days. Results on a
 // settled day that are not marked BILLED are left out.
@@ -178,8 +180,8 @@ func collectPages(
 	return bills, nil
 }
 
-// requireWholeAnswer rejects pages that are not exactly one answer. A lost page would
-// leave a day with only some of its charges, and a repeated page or a second answer
+// requireWholeAnswer rejects pages that show they are not exactly one answer. A lost page
+// would leave a day with only some of its charges, and a repeated page or a second answer
 // would count charges twice.
 func requireWholeAnswer(pages []*pbc.GetActualCostResponse) error {
 	last, joined := len(pages)-1, 0
