@@ -248,7 +248,7 @@ export function utcDay(ts: Timestamp | undefined): Span | undefined {
 function instant(ts: Timestamp | undefined): Instant | undefined {
   const seconds = Number(ts?.seconds);
   const inRange = seconds >= MIN_SECONDS && seconds <= MAX_SECONDS;
-  if (!ts || !inRange || ts.nanos < 0 || ts.nanos >= NANOS_PER_SECOND) {
+  if (!ts || !inRange || !Number.isInteger(ts.nanos) || ts.nanos < 0 || ts.nanos >= NANOS_PER_SECOND) {
     return undefined;
   }
   return { seconds, nanos: ts.nanos };

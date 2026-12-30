@@ -58,6 +58,12 @@ describe('split charge checks over the shared Go case file', () => {
     expect(failure(tc.check, load(tc))?.code).toBe(tc.wantError && codes[tc.wantError]);
   });
 
+  it.each([NaN, 0.5])('rejects %s nanoseconds', (nanos) => {
+    const results = load(cases.find((tc) => tc.name === 'one share equals the whole charge')!);
+    results[0].timestamp!.nanos = nanos;
+    expect(failure('split', results)?.code).toBe('invalid_split_charge');
+  });
+
   it('names the charge and both amounts', () => {
     const over = cases.find((tc) => tc.name === 'shares total more than the charge')!;
     const err = failure(over.check, load(over));

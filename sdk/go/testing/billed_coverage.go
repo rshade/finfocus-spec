@@ -117,7 +117,7 @@ func KeepableBilledDays(pages []*pbc.GetActualCostResponse) ([]BilledDay, error)
 	if len(pages) == 0 || pages[0].GetBilledCoverage() == nil {
 		return nil, nil
 	}
-	if err = validateSharesAndDailyBills(pages); err != nil || len(bills) == 0 {
+	if _, err = validateSharesAndDailyBills(pages); err != nil || len(bills) == 0 {
 		return nil, err
 	}
 	coverage := pages[0].GetBilledCoverage()
@@ -130,20 +130,21 @@ func KeepableBilledDays(pages []*pbc.GetActualCostResponse) ([]BilledDay, error)
 
 // validateSharesAndDailyBills applies the rules on shares to all pages together, and the
 // daily rule to each page with coverage. They stay out of ValidateBilledCoveragePages
-// because an answer that breaks them still has a correct total.
-func validateSharesAndDailyBills(pages []*pbc.GetActualCostResponse) error {
+// because an answer that breaks them still has a correct total. It returns the shares of
+// all pages, added up by charge.
+func validateSharesAndDailyBills(pages []*pbc.GetActualCostResponse) (splitLedger, error) {
 	var ledger splitLedger
 	for i, page := range pages {
 		if page.GetBilledCoverage() != nil {
 			if err := requireDailyBills(page.GetResults()); err != nil {
-				return fmt.Errorf("page %d %w", i, err)
+				return splitLedger{}, fmt.Errorf("page %d %w", i, err)
 			}
 		}
 		if err := ledger.addAll(page.GetResults()); err != nil {
-			return fmt.Errorf("page %d %w", i, err)
+			return splitLedger{}, fmt.Errorf("page %d %w", i, err)
 		}
 	}
-	return ledger.checkNotExceeded()
+	return ledger, ledger.checkNotExceeded()
 }
 
 // requireDailyBills checks every BILLED result that reports a cost, settled or not.

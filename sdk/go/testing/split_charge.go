@@ -148,6 +148,22 @@ func (l *splitLedger) checkComplete() error {
 	return nil
 }
 
+// checkSameCharges reports a charge that both ledgers hold but describe differently. The
+// ledgers come from separate requests, so their totals are not added.
+func (l *splitLedger) checkSameCharges(other splitLedger) error {
+	for _, shares := range other.charges {
+		known := l.byID[shares.charge.GetChargeId()]
+		if known == nil {
+			continue
+		}
+		if field := splitChargeDifference(known, shares.charge, shares.currency); field != "" {
+			return fmt.Errorf("%w: charge %q has a different %s than in another request",
+				ErrSplitChargeMismatch, shares.charge.GetChargeId(), field)
+		}
+	}
+	return nil
+}
+
 // splitChargeProblem says what is wrong with one share, or returns "".
 func splitChargeProblem(result *pbc.ActualCostResult, charge *pbc.SplitCharge) string {
 	if reason := splitChargeFieldProblem(charge); reason != "" {

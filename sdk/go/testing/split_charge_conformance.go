@@ -59,7 +59,8 @@ func checkSplitCharges(ctx context.Context, harness *TestHarness) (string, error
 		// The pages may hold the same share twice, so their totals prove nothing.
 		return skippedDetailPrefix + "the plugin repeats a page token", nil
 	}
-	if err := validateSharesAndDailyBills(long.pages); err != nil {
+	longShares, err := validateSharesAndDailyBills(long.pages)
+	if err != nil {
 		return "", err
 	}
 	if long.err != nil || long.truncated {
@@ -76,15 +77,19 @@ func checkSplitCharges(ctx context.Context, harness *TestHarness) (string, error
 	}
 	short := fetchActualCostPages(ctx, harness, splitCheckShortDays, end)
 	if !short.repeated {
-		if err := validateSharesAndDailyBills(short.pages); err != nil {
-			return "", fmt.Errorf("%d-day window: %w", splitCheckShortDays, err)
+		shortShares, shortErr := validateSharesAndDailyBills(short.pages)
+		if shortErr == nil {
+			shortErr = longShares.checkSameCharges(shortShares)
+		}
+		if shortErr != nil {
+			return "", fmt.Errorf("%d-day window: %w", splitCheckShortDays, shortErr)
 		}
 	}
 	if !short.whole() {
 		return fmt.Sprintf("Checked split charges and daily bills on %d pages; the %d-day window was not answered",
 			len(long.pages), splitCheckShortDays), nil
 	}
-	if err := compareShares(want, sharesByDay(short.pages, from, end)); err != nil {
+	if err = compareShares(want, sharesByDay(short.pages, from, end)); err != nil {
 		return "", err
 	}
 	return fmt.Sprintf("Checked split charges and daily bills on %d pages and compared two windows",

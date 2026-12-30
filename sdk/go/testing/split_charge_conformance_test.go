@@ -250,6 +250,10 @@ func TestRPCCorrectness_GetActualCostSplitCharges(t *testing.T) {
 		{name: "shares depend on the window", plugin: splitMock(true),
 			change:   changeShares(coveredFirstCalls, addCost(0.5)),
 			wantMsgs: []string{"mock-support-", time.Now().UTC().AddDate(0, 0, -7).Format("2006-01")}},
+		{name: "charge amount depends on the window", plugin: splitMock(true),
+			change: changeShares(coveredFirstCalls, func(share *pbc.ActualCostResult) {
+				share.SplitCharge.ChargeCost *= 2
+			}), wantErr: plugintesting.ErrSplitChargeMismatch, wantMsgs: []string{"mock-support-", "charge_cost"}},
 		{name: "shares differ by a rounding error", plugin: splitMock(true),
 			change: changeShares(coveredFirstCalls, addCost(1e-9))},
 		{name: "drops the shares from the short window", plugin: splitMock(true),
