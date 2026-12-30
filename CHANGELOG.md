@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.10](https://github.com/rshade/finfocus-spec/compare/v0.8.9...v0.8.10) (2026-12-30)
+
+
+### Added
+
+* **pluginsdk:** add plugin init and a refresh-data command ([#843](https://github.com/rshade/finfocus-spec/issues/843)) ([b6cfd54](https://github.com/rshade/finfocus-spec/commit/b6cfd548d827ef1cfc16f442a413b6436a898090))
+
+
+### Fixed
+
+* **pricing:** validate PricingSpec against the published JSON schema ([#837](https://github.com/rshade/finfocus-spec/issues/837)) ([8262da6](https://github.com/rshade/finfocus-spec/commit/8262da6e28afe29d88b84d3f370003ef59bd6c30)), refs [#831](https://github.com/rshade/finfocus-spec/issues/831)
+
+
+### Documentation
+
+* sync roadmap with v0.8.9 release ([#839](https://github.com/rshade/finfocus-spec/issues/839)) ([7dfb53a](https://github.com/rshade/finfocus-spec/commit/7dfb53af54df7e187625f14835929ec84abf3548))
+
 ## [0.8.9](https://github.com/rshade/finfocus-spec/compare/v0.8.8...v0.8.9) (2026-12-27)
 
 
