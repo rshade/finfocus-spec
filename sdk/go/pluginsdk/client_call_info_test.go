@@ -60,6 +60,9 @@ func TestClient_KeepsCallerCallInfoHeaders(t *testing.T) {
 		})
 	}()
 	t.Cleanup(func() {
+		// The recorder and the health probe share http.DefaultTransport, which can
+		// pool an unused dial that Shutdown waits 5s for.
+		http.DefaultClient.CloseIdleConnections()
 		cancel()
 		select {
 		case <-errCh:
