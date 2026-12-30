@@ -467,6 +467,26 @@ func TestCancelDuringPrepareServeAnnouncesNoPort(t *testing.T) {
 	assert.Empty(t, stdout.String())
 }
 
+func TestDataMissingWinsOverShutdown(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	cfg := testServeConfig(&mockPlugin{name: "missing-and-cancelled"}, "v1.0.0")
+	cfg.PrepareServe = func(hookCtx context.Context) error {
+		cancel()
+		<-hookCtx.Done()
+		return errors.Join(ErrDataMissing, hookCtx.Err())
+	}
+
+	var stdout, stderr bytes.Buffer
+	code := runCLI(ctx, cfg, []string{"serve"}, &stdout, &stderr, bytes.NewReader(nil))
+
+	assert.Equal(t, ExitDataMissing, code)
+	assert.Empty(t, stdout.String())
+	assert.Contains(t, stderr.String(), errCodeDataMissing)
+}
+
 func TestRefreshDataRejectsArguments(t *testing.T) {
 	t.Parallel()
 
@@ -612,5 +632,5 @@ func TestExitDataMissingDistinctFromAxCodes(t *testing.T) {
 		ax.ExitAuth,
 	}
 	assert.NotContains(t, axCodes, ExitDataMissing)
-	assert.Positive(t, ExitDataMissing)
+	assert.Equal(t, 10, ExitDataMissing, "hosts depend on this documented value")
 }
