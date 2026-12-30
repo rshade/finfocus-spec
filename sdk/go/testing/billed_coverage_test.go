@@ -365,3 +365,128 @@ func TestKeepableBilledDaysWithoutDays(t *testing.T) {
 	require.ErrorIs(t, err, plugintesting.ErrBilledCoveragePages)
 	assert.Nil(t, days, "an incomplete answer yields no days")
 }
+
+// unsplitExample answers ten settled days of $12 usage and one $100 fee for all of them.
+func unsplitExample(c *pbc.BilledCoverage) *pbc.GetActualCostResponse {
+	var rows []*pbc.ActualCostResult
+	for day := 1; day <= 10; day++ {
+		usage := costRow(day, billedCost)
+		usage.Cost = 12
+		rows = append(rows, usage)
+	}
+	fee := costRow(1, billedCost)
+	fee.Cost = 100
+	fee.FocusRecord = &pbc.FocusCostRecord{ChargePeriodStart: coverageDay(1), ChargePeriodEnd: coverageDay(11)}
+	return answer(c, append(rows, fee)...)
+}
+
+func TestUnsplitChargeKeepsItsPlaceInTheTotal(t *testing.T) {
+	for name, c := range map[string]*pbc.BilledCoverage{"no coverage": nil, "coverage": coverage(1, 11, 11)} {
+		t.Run(name, func(t *testing.T) {
+			resp := unsplitExample(c)
+			require.NoError(t, plugintesting.ValidateActualCostResponse(resp))
+			require.NoError(t, plugintesting.ValidateBilledCoveragePages([]*pbc.GetActualCostResponse{resp}))
+			total := 0.0
+			for _, row := range resp.GetResults() {
+				total += row.GetCost()
+			}
+			assert.InDelta(t, 220, total, 1e-9)
+		})
+	}
+
+	days, err := plugintesting.KeepableBilledDays([]*pbc.GetActualCostResponse{unsplitExample(coverage(1, 11, 11))})
+	require.ErrorIs(t, err, plugintesting.ErrBilledResultNotDaily)
+	assert.Nil(t, days, "never a $112 day")
+	for _, want := range []string{"results[10]", "2026-03-01", "2026-03-11", "split_charge"} {
+		assert.Contains(t, err.Error(), want)
+	}
+}
+
+func TestKeepableBilledDaysNeedsDailyBills(t *testing.T) {
+	hour := func(day, hours int) *timestamppb.Timestamp {
+		return timestamppb.New(coverageDay(day).AsTime().Add(time.Duration(hours) * time.Hour))
+	}
+	cases := []struct {
+		name       string
+		start, end *timestamppb.Timestamp
+		wantErr    bool
+	}{
+		{name: "nothing stated"},
+		{name: "exactly the day", start: coverageDay(2), end: coverageDay(3)},
+		{name: "part of the day", start: hour(2, 5), end: hour(2, 6)},
+		{name: "no length", start: coverageDay(2), end: coverageDay(2)},
+		{name: "only a start on the day", start: hour(2, 23)},
+		{name: "only an end at the next midnight", end: coverageDay(3)},
+		{name: "several days", start: coverageDay(2), end: coverageDay(5), wantErr: true},
+		{name: "across midnight", start: hour(2, 12), end: hour(3, 12), wantErr: true},
+		{name: "another day", start: coverageDay(1), end: coverageDay(2), wantErr: true},
+		{name: "only a start on another day", start: coverageDay(3), wantErr: true},
+		{name: "only an end after the next midnight", end: hour(3, 1), wantErr: true},
+		{name: "only an end at the start of the day", end: coverageDay(2), wantErr: true},
+		{name: "start after end", start: hour(2, 6), end: hour(2, 5), wantErr: true},
+		{name: "invalid start", start: &timestamppb.Timestamp{Nanos: -1}, wantErr: true},
+	}
+	for _, tc := range cases {
+		for name, settledBefore := range map[string]int{"settled": 3, "not settled": 1} {
+			t.Run(tc.name+", "+name, func(t *testing.T) {
+				bill := costRow(2, billedCost)
+				bill.FocusRecord = &pbc.FocusCostRecord{ChargePeriodStart: tc.start, ChargePeriodEnd: tc.end}
+				pages := []*pbc.GetActualCostResponse{
+					answer(coverage(1, 5, settledBefore), costRow(1, billedCost)),
+					answer(coverage(1, 5, settledBefore), bill),
+				}
+				pages[0].NextPageToken = "1"
+				require.NoError(t, plugintesting.ValidateBilledCoveragePages(pages))
+				days, err := plugintesting.KeepableBilledDays(pages)
+				if !tc.wantErr {
+					require.NoError(t, err)
+					assert.Len(t, days, settledBefore-1)
+					return
+				}
+				require.ErrorIs(t, err, plugintesting.ErrBilledResultNotDaily)
+				assert.Contains(t, err.Error(), "page 1 results[0]")
+				assert.Nil(t, days)
+			})
+		}
+	}
+
+	estimate, impact := costRow(3, estimatedCost), impactOnlyRow(1, billedCost)
+	long := &pbc.FocusCostRecord{ChargePeriodStart: coverageDay(1), ChargePeriodEnd: coverageDay(9)}
+	estimate.FocusRecord, impact.FocusRecord = long, long
+	_, err := plugintesting.KeepableBilledDays([]*pbc.GetActualCostResponse{
+		answer(coverage(1, 5, 2), costRow(1, billedCost), estimate, impact),
+	})
+	require.NoError(t, err, "only bills that report a cost must be daily")
+}
+
+func TestKeepableBilledDaysRefusesABadSplit(t *testing.T) {
+	badSplit := func(settledBefore int) []*pbc.GetActualCostResponse {
+		pages := []*pbc.GetActualCostResponse{
+			answer(coverage(1, 3, settledBefore), shareRow(1, 55)),
+			answer(coverage(1, 3, settledBefore), shareRow(2, 55)),
+		}
+		pages[0].NextPageToken = "1"
+		pages[0].TotalCount, pages[1].TotalCount = 2, 2
+		return pages
+	}
+	for name, settledBefore := range map[string]int{"settled": 3, "nothing settled": 1} {
+		t.Run(name, func(t *testing.T) {
+			pages := badSplit(settledBefore)
+			require.NoError(t, plugintesting.ValidateBilledCoveragePages(pages))
+			for _, page := range pages {
+				require.NoError(t, plugintesting.ValidateActualCostResponse(page))
+			}
+			days, err := plugintesting.KeepableBilledDays(pages)
+			require.ErrorIs(t, err, plugintesting.ErrSplitChargeExceeded)
+			assert.Nil(t, days)
+		})
+	}
+
+	uncovered := badSplit(3)
+	for _, page := range uncovered {
+		page.BilledCoverage = nil
+	}
+	days, err := plugintesting.KeepableBilledDays(uncovered)
+	require.NoError(t, err, "without coverage there are no days to keep")
+	assert.Empty(t, days)
+}

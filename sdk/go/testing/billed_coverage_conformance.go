@@ -17,6 +17,7 @@ package testing
 import (
 	"context"
 	"fmt"
+	"slices"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -68,53 +69,96 @@ func testGetActualCostBilledCoverage(harness *TestHarness) TestResult {
 }
 
 // fetchCoveredPages returns every page of the answer, or the reason the check does not
-// apply. It reads on after an uncovered page, because coverage on only some pages breaks
-// the rules. A repeated page token ends the fetch, which leaves the last page with a token
-// for ValidateBilledCoveragePages to reject.
+// apply. Coverage on only some pages breaks the rules, so one covered page is enough to
+// return them all. A repeated page token leaves the last page with a token for
+// ValidateBilledCoveragePages to reject.
 func fetchCoveredPages(
 	ctx context.Context,
 	harness *TestHarness,
 ) ([]*pbc.GetActualCostResponse, string, error) {
-	const day = HoursPerDay * time.Hour
-	today := time.Now().UTC().Truncate(day)
+	answer := fetchActualCostPages(ctx, harness, coverageCheckDays, lastUTCMidnight())
+	covered := slices.ContainsFunc(answer.pages, hasBilledCoverage)
+	switch {
+	case len(answer.pages) > 0 && !covered:
+		return nil, skipNoCoverage, nil
+	case answer.err != nil:
+		if skip := answer.skipReason(); skip != "" {
+			return nil, skip, validatePartialAnswer(answer.pages)
+		}
+		return nil, "", fmt.Errorf("page %d: %w", len(answer.pages), answer.err)
+	case answer.truncated:
+		return nil, answer.skipReason(), validatePartialAnswer(answer.pages)
+	}
+	return answer.pages, "", nil
+}
+
+func hasBilledCoverage(page *pbc.GetActualCostResponse) bool { return page.GetBilledCoverage() != nil }
+
+func lastUTCMidnight() time.Time {
+	return time.Now().UTC().Truncate(HoursPerDay * time.Hour)
+}
+
+// actualCostAnswer is what a plugin returned for one window, as far as it could be read.
+type actualCostAnswer struct {
+	days  int
+	pages []*pbc.GetActualCostResponse
+	// err stopped the fetch after pages.
+	err error
+	// truncated reports that more than maxCoverageCheckPages pages follow.
+	truncated bool
+	// repeated reports that the last page's token was seen before.
+	repeated bool
+}
+
+// whole reports that every page was read once.
+func (a actualCostAnswer) whole() bool {
+	return a.err == nil && !a.truncated && !a.repeated
+}
+
+// skipReason says why an answer that is not whole cannot be judged, or returns "" when
+// the error is the plugin's fault. A plugin may refuse a window, and its backend may go
+// away between pages.
+func (a actualCostAnswer) skipReason() string {
+	if a.truncated {
+		return fmt.Sprintf("the answer has more than %d pages", maxCoverageCheckPages)
+	}
+	code := status.Code(a.err)
+	switch {
+	case len(a.pages) == 0, code == codes.NotFound, code == codes.Unavailable, code == codes.Aborted:
+		return fmt.Sprintf("the plugin did not answer the %d-day window: %v", a.days, code)
+	}
+	return ""
+}
+
+// fetchActualCostPages asks for the whole UTC days before end and follows the pages until
+// the answer ends, a call fails, or a page token repeats.
+func fetchActualCostPages(ctx context.Context, harness *TestHarness, days int, end time.Time) actualCostAnswer {
+	answer := actualCostAnswer{days: days}
 	req := &pbc.GetActualCostRequest{
 		ResourceId: testResourceID,
 		Resource:   harness.SampleResource(),
-		Start:      timestamppb.New(today.Add(-coverageCheckDays * day)),
-		End:        timestamppb.New(today),
+		Start:      timestamppb.New(end.AddDate(0, 0, -days)),
+		End:        timestamppb.New(end),
 		PageSize:   coverageCheckPageSize,
 	}
-	var pages []*pbc.GetActualCostResponse
-	covered := false
 	seen := map[string]struct{}{}
 	for range maxCoverageCheckPages {
 		resp, err := harness.Client().GetActualCost(ctx, req)
 		if err != nil {
-			code := status.Code(err)
-			switch {
-			case len(pages) > 0 && !covered:
-				return nil, skipNoCoverage, nil
-			case len(pages) == 0, code == codes.NotFound, code == codes.Unavailable, code == codes.Aborted:
-				skip := fmt.Sprintf("the plugin did not answer the %d-day window: %v", coverageCheckDays, code)
-				return nil, skip, validatePartialAnswer(pages)
-			default:
-				return nil, "", fmt.Errorf("page %d: %w", len(pages), err)
-			}
+			answer.err = err
+			return answer
 		}
-		pages = append(pages, resp)
-		covered = covered || resp.GetBilledCoverage() != nil
+		answer.pages = append(answer.pages, resp)
 		token := resp.GetNextPageToken()
-		if _, repeated := seen[token]; token == "" || repeated {
-			if !covered {
-				return nil, skipNoCoverage, nil
-			}
-			return pages, "", nil
+		if token == "" {
+			return answer
+		}
+		if _, answer.repeated = seen[token]; answer.repeated {
+			return answer
 		}
 		seen[token] = struct{}{}
 		req.PageToken = token
 	}
-	if !covered {
-		return nil, skipNoCoverage, nil
-	}
-	return nil, fmt.Sprintf("the answer has more than %d pages", maxCoverageCheckPages), validatePartialAnswer(pages)
+	answer.truncated = true
+	return answer
 }

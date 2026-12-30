@@ -113,6 +113,7 @@ export {
   validateBilledCoveragePages,
 } from "./utils/billed-coverage.js";
 export type { BilledDay } from "./utils/billed-coverage.js";
+export { validateCompleteSplitCharges, validateSplitCharges } from "./utils/split-charge.js";
 export {
   nextSupportTransition,
   mergeSupportLifecycle,

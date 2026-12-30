@@ -258,6 +258,35 @@ def test_registry_resolution_and_inference():
     )
 
 
+def test_batch_actual_cost_carries_split_charge():
+    share = pb.ActualCostResult(
+        source="custom",
+        cost=10,
+        timestamp={"seconds": 0},
+        split_charge={
+            "charge_id": "support-1",
+            "charge_cost": 100,
+            "charge_start": {"seconds": 0},
+            "charge_end": {"seconds": 10 * 86400},
+            "method": "even-by-day",
+        },
+    )
+
+    class PluginImpl(Plugin):
+        def GetActualCost(self, req, context):
+            return actual_cost([share])
+
+    with loopback(PluginImpl(plugin_info("test", "1.0.0"))) as client:
+        req = pb.BatchCostRequest(
+            resources=[resource("custom", "vm")],
+            query_type=enums.COST_QUERY_TYPE_ACTUAL,
+            start={"seconds": 0},
+            end={"seconds": 86400},
+        )
+        row = client.BatchCost(req, timeout=2).results[0]
+    assert list(row.cost_data.actual_cost.results) == [share]
+
+
 def test_batch_actual_cost_carries_billed_coverage():
     coverage = pb.BilledCoverage(
         start={"seconds": 0}, end={"seconds": 86400}, settled_before={"seconds": 0}

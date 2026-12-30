@@ -532,7 +532,7 @@ class ResourceDescriptor(_message.Message):
     def __init__(self, provider: _Optional[str] = ..., resource_type: _Optional[str] = ..., sku: _Optional[str] = ..., region: _Optional[str] = ..., tags: _Optional[_Mapping[str, str]] = ..., utilization_percentage: _Optional[float] = ..., id: _Optional[str] = ..., arn: _Optional[str] = ..., growth_type: _Optional[_Union[_enums_pb2.GrowthType, str]] = ..., growth_rate: _Optional[float] = ..., lineage: _Optional[_Union[LineageNode, _Mapping]] = ..., attributes: _Optional[_Union[_struct_pb2.Struct, _Mapping]] = ...) -> None: ...
 
 class ActualCostResult(_message.Message):
-    __slots__ = ("timestamp", "cost", "usage_amount", "usage_unit", "source", "focus_record", "impact_metrics", "expires_at", "lineage", "provenance", "cost_not_reported")
+    __slots__ = ("timestamp", "cost", "usage_amount", "usage_unit", "source", "focus_record", "impact_metrics", "expires_at", "lineage", "provenance", "cost_not_reported", "split_charge")
     TIMESTAMP_FIELD_NUMBER: _ClassVar[int]
     COST_FIELD_NUMBER: _ClassVar[int]
     USAGE_AMOUNT_FIELD_NUMBER: _ClassVar[int]
@@ -544,6 +544,7 @@ class ActualCostResult(_message.Message):
     LINEAGE_FIELD_NUMBER: _ClassVar[int]
     PROVENANCE_FIELD_NUMBER: _ClassVar[int]
     COST_NOT_REPORTED_FIELD_NUMBER: _ClassVar[int]
+    SPLIT_CHARGE_FIELD_NUMBER: _ClassVar[int]
     timestamp: _timestamp_pb2.Timestamp
     cost: float
     usage_amount: float
@@ -555,7 +556,22 @@ class ActualCostResult(_message.Message):
     lineage: LineageNode
     provenance: CostProvenance
     cost_not_reported: bool
-    def __init__(self, timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., cost: _Optional[float] = ..., usage_amount: _Optional[float] = ..., usage_unit: _Optional[str] = ..., source: _Optional[str] = ..., focus_record: _Optional[_Union[_focus_pb2.FocusCostRecord, _Mapping]] = ..., impact_metrics: _Optional[_Iterable[_Union[ImpactMetric, _Mapping]]] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., lineage: _Optional[_Union[LineageNode, _Mapping]] = ..., provenance: _Optional[_Union[CostProvenance, str]] = ..., cost_not_reported: _Optional[bool] = ...) -> None: ...
+    split_charge: SplitCharge
+    def __init__(self, timestamp: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., cost: _Optional[float] = ..., usage_amount: _Optional[float] = ..., usage_unit: _Optional[str] = ..., source: _Optional[str] = ..., focus_record: _Optional[_Union[_focus_pb2.FocusCostRecord, _Mapping]] = ..., impact_metrics: _Optional[_Iterable[_Union[ImpactMetric, _Mapping]]] = ..., expires_at: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., lineage: _Optional[_Union[LineageNode, _Mapping]] = ..., provenance: _Optional[_Union[CostProvenance, str]] = ..., cost_not_reported: _Optional[bool] = ..., split_charge: _Optional[_Union[SplitCharge, _Mapping]] = ...) -> None: ...
+
+class SplitCharge(_message.Message):
+    __slots__ = ("charge_id", "charge_cost", "charge_start", "charge_end", "method")
+    CHARGE_ID_FIELD_NUMBER: _ClassVar[int]
+    CHARGE_COST_FIELD_NUMBER: _ClassVar[int]
+    CHARGE_START_FIELD_NUMBER: _ClassVar[int]
+    CHARGE_END_FIELD_NUMBER: _ClassVar[int]
+    METHOD_FIELD_NUMBER: _ClassVar[int]
+    charge_id: str
+    charge_cost: float
+    charge_start: _timestamp_pb2.Timestamp
+    charge_end: _timestamp_pb2.Timestamp
+    method: str
+    def __init__(self, charge_id: _Optional[str] = ..., charge_cost: _Optional[float] = ..., charge_start: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., charge_end: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., method: _Optional[str] = ...) -> None: ...
 
 class UsageMetricHint(_message.Message):
     __slots__ = ("metric", "unit")

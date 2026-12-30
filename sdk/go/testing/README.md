@@ -650,6 +650,24 @@ plugin := plugintesting.NewMockPlugin()
 plugin.ActualCostBilledCoverage = true
 ```
 
+`KeepableBilledDays` also fails with `ErrBilledResultNotDaily` when a billed result states a charge period outside its
+UTC day, and with the errors below when a split charge is wrong. The two validators accept both, because the answer's
+total is still right.
+
+### Split Charge Helpers
+
+`ValidateSplitCharges(results)` checks the results that carry a `split_charge`, and `ValidateCompleteSplitCharges(results)`
+also checks that the shares of each charge total its full amount. Failures wrap `ErrInvalidSplitCharge`,
+`ErrSplitChargeMismatch`, `ErrSplitChargeExceeded`, or `ErrSplitChargeIncomplete`.
+
+`MockPlugin.ActualCostSplitCharge` adds one share of a monthly fee for each whole UTC day in the window. Each
+resource has its own fee of 1.00 for each day of the month, so every share is 1.00:
+
+```go
+plugin := plugintesting.NewMockPlugin()
+plugin.ActualCostSplitCharge = true
+```
+
 ### Recommendation Scorer Testing
 
 Helpers for plugins that implement `RecommendationScorerService.ScoreRecommendations` (see
@@ -1098,6 +1116,8 @@ The conformance suite provides multi-level validation across four test categorie
 - `RPCCorrectness_GetActualCostBilledCoverage` - When the plugin sets `billed_coverage`, the rules hold over
   every page for the last 14 whole UTC days (Standard; skipped, as a pass whose details start with
   `skipped:`, when no page sets coverage or the plugin does not answer the whole window)
+- `RPCCorrectness_GetActualCostSplitCharges` - When the plugin returns split charges or `billed_coverage`, shares add
+  up, bills are daily, and shares are the same in a 14-day and a 7-day window; otherwise skipped (Standard)
 - `RPCCorrectness_GetProjectedCostWithAttributes` - GetProjectedCost accepts a descriptor carrying nested
   `attributes` (Basic; a plugin that ignores the field passes)
 - `RPCCorrectness_GetRecommendationsSpot` - Every recommendation it reads (up to 100 pages) pairs a non-zero

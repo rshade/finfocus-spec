@@ -2465,7 +2465,9 @@ wrap `ErrInvalidBilledCoverage`, `ErrMissingBilledDay`, `ErrEstimatedSettledDay`
 A host that keeps history needs two calls. Pass every page of one answer and no others: use a new slice for each
 resource and each refetch. A lost page before the last can go unnoticed when the plugin sets no `total_count`.
 `KeepableBilledDays(pages)` returns each settled day with its billed results, in date order. It returns no days when
-the plugin sets no coverage, and an error when the answer breaks a rule or has pages left to fetch. Results on a
+the plugin sets no coverage, and an error when the answer breaks a rule or has pages left to fetch. It also returns an
+error when a billed result covers more than its UTC day (`ErrBilledResultNotDaily`) or a [split charge](#split-charges)
+is wrong. Such an answer is still valid, so keep counting its costs. Results on a
 settled day that are not marked `BILLED` are left out. `ShouldReplaceActualCost(stored, incoming)` decides whether a
 new amount replaces a stored one: billed ranks above unspecified, which ranks above estimated, and an amount replaces
 one of the same or lower rank.
@@ -2510,6 +2512,38 @@ for _, day := range days {
 `BatchCost` returns the same value in `ActualCostData.billed_coverage`. Copy that message's four other
 fields and the coverage into a `GetActualCostResponse` to use it as the first page.
 
+### Split Charges
+
+`ActualCostResult.split_charge` marks a result as one share of a larger charge, such as one day of a monthly support
+fee. The plugin divides the charge its own way and marks each share with `WithActualCostResultSplitCharge`; the
+[plugin developer guide](../../../PLUGIN_DEVELOPER_GUIDE.md) has an example and lists the rules.
+
+`ValidateSplitCharges(results)` checks the shares of one answer. `ValidateCompleteSplitCharges(results)` also checks
+that they total the full charge, so pass it every share. Failures wrap one of these errors:
+
+| Error | Meaning |
+| --- | --- |
+| `ErrInvalidSplitCharge` | A field is missing or malformed, or the share is outside the charge's period |
+| `ErrSplitChargeMismatch` | Shares with one `charge_id` differ in amount, period, method, or currency |
+| `ErrSplitChargeExceeded` | The shares total more than the charge |
+| `ErrSplitChargeIncomplete` | A complete set of shares totals less than the charge |
+
+Use these checks in tests. `ValidateActualCostResponse` doesn't run them, so a bad split never costs a host the answer.
+
+A host adds `cost` to its totals, as for any result, and never `charge_cost`. To show how much of an answer was billed
+directly and how much was divided from a larger charge:
+
+```go
+direct, shared := 0.0, map[string]float64{}
+for _, result := range resp.GetResults() {
+    if charge := result.GetSplitCharge(); charge != nil {
+        shared[charge.GetChargeId()] += result.GetCost()
+    } else {
+        direct += result.GetCost()
+    }
+}
+```
+
 ### Validation Helpers
 
 Validate responses before returning:
@@ -2535,6 +2569,8 @@ Available validation functions:
 - `ValidateActualCostResponse(resp)` - Validates results are non-nil with non-negative costs and a
   defined `provenance`, and checks `billed_coverage` when it is set
 - `ValidateBilledCoveragePages(pages)` - Validates `billed_coverage` over every page of one answer
+- `ValidateSplitCharges(results)` - Validates `split_charge` over the results of one answer
+- `ValidateCompleteSplitCharges(results)` - Also checks that all shares of a charge total its full amount
 - `ValidateRecommendation(rec)` - Validates recommendation has all required fields
 - `ValidateResourceRecommendationInfo(res)` - Validates resource info fields
 - `ValidateRecommendationImpact(impact)` - Validates impact with ISO 4217 currency and finite,

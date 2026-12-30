@@ -268,8 +268,12 @@ func TestActualCostChecksSendResource(t *testing.T) {
 			}
 		}
 	}
-	require.Len(t, actual, 6,
-		"invalid time range, plain, billing-account, with-resource, provenance, and billed-coverage checks")
+	require.Len(
+		t,
+		actual,
+		7,
+		"invalid time range, plain, billing-account, with-resource, provenance, billed-coverage, and split-charge checks",
+	)
 	for _, r := range actual {
 		assert.True(t, r.Success, "%s: %v", r.Details, r.Error)
 	}

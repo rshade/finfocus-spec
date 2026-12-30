@@ -42,7 +42,7 @@ var (
 type BilledDay = plugintesting.BilledDay
 
 // WithBilledCoverage declares which UTC days the answer's billing data covers. Set it
-// only when every BILLED result is one UTC day, and set the same value on every page.
+// only when every BILLED result is one UTC day (see WithActualCostResultSplitCharge), and set the same value on every page.
 // It does not validate; ValidateActualCostResponse and ValidateBilledCoveragePages do.
 //
 // Example:
@@ -82,6 +82,11 @@ func ValidateBilledCoveragePages(pages []*pbc.GetActualCostResponse) error {
 // without coverage give no days, because the plugin makes no promise. Pages that
 // break a rule of ValidateBilledCoveragePages give its error and no days. Results on a
 // settled day that are not marked BILLED are left out.
+//
+// Pages with coverage also give an error and no days when a BILLED result states a charge
+// period outside its UTC day (ErrBilledResultNotDaily), or when shares break a rule of
+// ValidateSplitCharges. The answer itself stays valid: keep counting its costs, but don't
+// store them as daily bills.
 //
 // Results are not summed: they may differ in service or currency.
 func KeepableBilledDays(pages []*pbc.GetActualCostResponse) ([]BilledDay, error) {

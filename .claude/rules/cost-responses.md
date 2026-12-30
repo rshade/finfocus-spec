@@ -1,10 +1,12 @@
 ---
 paths:
   - "proto/finfocus/v1/costsource.proto"
-  - "sdk/go/pluginsdk/{helpers,validation,batch,attributes,cost_provenance,billed_coverage,usage_profile,unknown_value_warner,actual_cost,on_demand_equivalent,region_price}*.go"
-  - "sdk/go/testing/{harness,contract,cost_breakdown,region_price,price_options,on_demand_equivalent,cost_provenance,billed_coverage,attributes,usage_profile,mock_plugin,mock_actual_cost,mock_billing}*.go"
+  - "sdk/go/pluginsdk/{helpers,validation,batch,attributes,cost_provenance,billed_coverage,split_charge,usage_profile,unknown_value_warner,actual_cost,on_demand_equivalent,region_price}*.go"
+  - "sdk/go/testing/{harness,contract,cost_breakdown,region_price,price_options,on_demand_equivalent,cost_provenance,billed_coverage,split_charge,attributes,usage_profile,mock_plugin,mock_actual_cost,mock_billing}*.go"
   - "sdk/go/internal/descriptorlimits/**"
-  - "sdk/typescript/packages/client/src/utils/{usage-profile,cost-provenance,billed-coverage,pagination}.ts"
+  - "sdk/typescript/packages/client/src/utils/{usage-profile,cost-provenance,billed-coverage,split-charge,pagination}.ts"
+  - "sdk/go/testing/testdata/split_charge_cases.json"
+  - "sdk/python/src/finfocus/plugin/split_charge.py"
 ---
 
 # Cost Requests and Responses
@@ -177,6 +179,26 @@ parallel subtests complete.
   `ABORTED`. A revision field is the additive alternative (research R10).
 - The TS client's `lib` has no `BigInt`: convert protobuf seconds with `Number()`. Vitest does not type-check, so
   only `npm run build` shows this.
+
+## Split Charge Pattern (771-split-charge)
+
+- `ActualCostResult.split_charge` (12) marks a result as a share of a larger charge. The plugin divides the charge; the
+  SDK only checks, and offers no function that splits (constitution III).
+- **The rules never run in answer validation.** `ValidateActualCostResponse`, `ValidateBilledCoverage`, and
+  `ValidateBilledCoveragePages` accept a bad split and an unsplit multi-day bill, because plugins turn a validation
+  failure into an error and every cost in the answer would be lost. The rules run in the two split checks, in
+  `KeepableBilledDays`, and in conformance. In TypeScript both page functions call the private `settledBills`; keep new
+  rules out of it.
+- `KeepableBilledDays` checks before its early return for no settled days, so an unsettled multi-day bill is found too.
+- A share's UTC day must overlap the charge's period. Don't compare the timestamp with `charge_start`: bills are dated
+  at UTC midnight, and a charge can start at another hour.
+- `charge_cost` must match exactly across shares (it is copied); totals, and shares compared between windows, use the
+  allocation tolerance (they are computed).
+- `sdk/go/testing/testdata/split_charge_cases.json` holds the shared cases. Go, TypeScript, and Python run all of them;
+  add a rule's cases there first. Python has no days-to-keep helper. "Blank" is Go's `strings.TrimSpace` set in all
+  three: `String.trim` and `str.strip` each differ from it.
+- The conformance check compares a 14-day and a 7-day window that end at the same midnight. It skips an answer that
+  repeats a page token, because the pages may hold a share twice.
 
 ## Resource Attributes Pattern (596-resource-descriptor-attributes)
 

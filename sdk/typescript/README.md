@@ -267,6 +267,9 @@ finished posting, so a host can keep a bill after the provider drops it. The
   whole answer
 
 The validators and `keepableBilledDays` throw a `ValidationError` whose `field` names the problem.
+`keepableBilledDays` also throws when a billed result covers more than its UTC day (`code` is
+`billed_result_not_daily`) or a [split charge](#split-charges) is wrong. Such an answer is still valid, so keep
+counting its costs.
 `actualCostIterator` yields results, not responses, so fetch the pages yourself:
 
 ```typescript
@@ -294,6 +297,35 @@ async function billedDays(client: CostSourceClient, request: GetActualCostReques
   return keepableBilledDays(pages);
 }
 ```
+
+### Split Charges
+
+A result with a `splitCharge` is one share of a larger charge, such as one day of a monthly support fee. The
+[plugin developer guide](../../PLUGIN_DEVELOPER_GUIDE.md) lists the rules. Add `cost` to totals, as for any result, and
+never `chargeCost`. To separate shares from direct charges:
+
+```typescript
+import type { GetActualCostResponse } from "@rshade/finfocus-client";
+
+function directAndShared(response: GetActualCostResponse) {
+  let direct = 0;
+  const shared = new Map<string, number>();
+  for (const { cost, splitCharge } of response.results) {
+    if (splitCharge) {
+      shared.set(splitCharge.chargeId, (shared.get(splitCharge.chargeId) ?? 0) + cost);
+    } else {
+      direct += cost;
+    }
+  }
+  return { direct, shared };
+}
+```
+
+- `validateSplitCharges(results)` checks the shares of one answer
+- `validateCompleteSplitCharges(results)` also checks that they total the full charge, so pass it every share
+
+Both throw a `ValidationError` whose `code` is `invalid_split_charge`, `split_charge_mismatch`,
+`split_charge_exceeded`, or `split_charge_incomplete`. Use them in tests, and don't discard an answer that fails.
 
 ### UsageSourceClient
 

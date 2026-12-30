@@ -26,6 +26,7 @@ import {
   type BilledCoverage,
   type GetActualCostResponse,
 } from "../generated/finfocus/v1/costsource_pb.js";
+import { statedPeriodInside, utcDay, validateSplitChargePages } from "./split-charge.js";
 
 const COVERAGE_REGISTRY = createRegistry(BilledCoverageSchema);
 
@@ -82,7 +83,7 @@ export function validateBilledCoverage(response: GetActualCostResponse): void {
  * day is left without a bill or totalCount is set.
  */
 export function validateBilledCoveragePages(pages: readonly GetActualCostResponse[]): void {
-  keepableBilledDays(pages);
+  settledBills(pages);
 }
 
 /**
@@ -92,8 +93,30 @@ export function validateBilledCoveragePages(pages: readonly GetActualCostRespons
  * days, because the plugin makes no promise. Pages that break a rule throw a
  * ValidationError. Results are not summed: they may differ in service or currency.
  * Results on a settled day that are not marked BILLED are left out.
+ *
+ * Pages with coverage also throw when a BILLED result states a charge period outside its
+ * UTC day (code `billed_result_not_daily`), or when shares break a rule of
+ * validateSplitCharges. The answer itself stays valid: keep counting its costs, but don't
+ * store them as daily bills.
  */
 export function keepableBilledDays(pages: readonly GetActualCostResponse[]): BilledDay[] {
+  const bills = settledBills(pages);
+  if (!pages[0]?.billedCoverage) {
+    return [];
+  }
+  pages.forEach((page, i) => requireDailyBills(page.results, `pages[${i}].`));
+  validateSplitChargePages(pages);
+  return [...bills.keys()]
+    .sort((a, b) => a - b)
+    .map((day) => ({ day: toDate(day), results: bills.get(day) ?? [] }));
+}
+
+/**
+ * Validates the pages of one answer and returns its billed results by settled day. The map
+ * is empty when the pages carry no coverage.
+ */
+function settledBills(pages: readonly GetActualCostResponse[]): SettledBills {
+  const bills: SettledBills = new Map();
   const coverage = pages[0]?.billedCoverage;
   pages.forEach((page, i) => {
     if (!sameCoverage(coverage, page.billedCoverage)) {
@@ -101,16 +124,13 @@ export function keepableBilledDays(pages: readonly GetActualCostResponse[]): Bil
     }
   });
   if (!coverage) {
-    return [];
+    return bills;
   }
   const range = settledRange(coverage);
   requireWholeAnswer(pages);
-  const bills: SettledBills = new Map();
   pages.forEach((page, i) => collectSettledBills(range, page.results, bills, `pages[${i}].`));
   requireEverySettledDay(range, bills);
-  return [...bills.keys()]
-    .sort((a, b) => a - b)
-    .map((day) => ({ day: toDate(day), results: bills.get(day) ?? [] }));
+  return bills;
 }
 
 /**
@@ -246,6 +266,37 @@ function requireEverySettledDay(range: { first: number; end: number }, bills: Se
       throw invalid("billed_coverage", `no billed result for ${formatDay(day)}`);
     }
   }
+}
+
+/**
+ * Checks every BILLED result that reports a cost, settled or not. This stays out of
+ * validateBilledCoveragePages because an answer with a longer bill still has a correct total.
+ */
+function requireDailyBills(results: readonly ActualCostResult[], prefix: string): void {
+  results.forEach((result, i) => {
+    const day = utcDay(result.timestamp);
+    if (result.costNotReported || result.provenance !== CostProvenance.BILLED || !day) {
+      return;
+    }
+    if (!statedPeriodInside(result, day)) {
+      const field = `${prefix}results[${i}]`;
+      const { chargePeriodStart, chargePeriodEnd } = result.focusRecord ?? {};
+      throw new ValidationError(
+        `${field}: dated ${formatDay(Number(result.timestamp?.seconds))} but its charge period is ` +
+          `${formatInstant(chargePeriodStart)} to ${formatInstant(chargePeriodEnd)}; ` +
+          "return a longer charge as daily shares with split_charge",
+        field,
+        "billed_result_not_daily",
+      );
+    }
+  });
+}
+
+function formatInstant(ts: Timestamp | undefined): string {
+  if (!ts) {
+    return "unset";
+  }
+  return utcDay(ts) ? toDate(Number(ts.seconds)).toISOString() : "invalid";
 }
 
 function toDate(seconds: number): Date {

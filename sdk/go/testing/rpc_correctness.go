@@ -725,7 +725,7 @@ func testInvalidTimeRangeHandling(harness *TestHarness) TestResult {
 func RPCCorrectnessTests() []ConformanceSuiteTest {
 	tests := append(coreRPCCorrectnessTests(), recommendationsSpotTest(), supportsCapabilityTest(),
 		supportedResourcesMatchSupportsTest(), actualCostProvenanceTest(), actualCostBilledCoverageTest(),
-		supportLifecycleTest())
+		actualCostSplitChargesTest(), supportLifecycleTest())
 	return append(tests, costSourceGapTests()...)
 }
 
@@ -755,6 +755,21 @@ func actualCostBilledCoverageTest() ConformanceSuiteTest {
 		TestFunc: withCapability(
 			pbc.PluginCapability_PLUGIN_CAPABILITY_ACTUAL_COSTS,
 			testGetActualCostBilledCoverage,
+		),
+	}
+}
+
+// actualCostSplitChargesTest returns the Standard check that shares of split charges add
+// up and don't depend on the window. Plugins with neither shares nor billed coverage skip it.
+func actualCostSplitChargesTest() ConformanceSuiteTest {
+	return ConformanceSuiteTest{
+		Name:        "RPCCorrectness_GetActualCostSplitCharges",
+		Description: "Checks split charges and daily bills, and compares shares between two windows",
+		Category:    CategoryRPCCorrectness,
+		MinLevel:    ConformanceLevelStandard,
+		TestFunc: withCapability(
+			pbc.PluginCapability_PLUGIN_CAPABILITY_ACTUAL_COSTS,
+			testGetActualCostSplitCharges,
 		),
 	}
 }
