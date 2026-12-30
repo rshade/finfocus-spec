@@ -105,6 +105,7 @@ func addHostCommands(root *cobra.Command, config ServeConfig) {
 func newHostCommand(config ServeConfig, spec hostCommandSpec, run CommandFunc) *cobra.Command {
 	return &cobra.Command{
 		Use:   string(spec.command),
+		Args:  cobra.NoArgs,
 		Short: spec.short,
 		Long: spec.long + " Progress is written to stderr. Interrupt and SIGTERM cancel it. " +
 			"With --dry-run, print the planned action without running it.",
@@ -124,6 +125,9 @@ func newHostCommand(config ServeConfig, spec hostCommandSpec, run CommandFunc) *
 func runHostCommand(ctx context.Context, run CommandFunc) error {
 	runCtx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
 	defer stop()
+	// Release the handler after the first signal, so that a second one ends a
+	// function that ignores its context.
+	defer context.AfterFunc(runCtx, stop)()
 	err := run(runCtx)
 	if err == nil {
 		// A function may clean up and return nil after a cancel. The work was
@@ -131,20 +135,21 @@ func runHostCommand(ctx context.Context, run CommandFunc) error {
 		err = runCtx.Err()
 	}
 	if err != nil {
-		return hostCommandError(ctx, err)
+		return pluginError(ctx, err)
 	}
 	return nil
 }
 
-// hostCommandError keeps the code, exit status, and hints of an *ax.Error from
-// the plugin. It copies the error, which the plugin owns, so that the message
-// can include any text the plugin wrapped around it.
-func hostCommandError(ctx context.Context, err error) error {
+// pluginError keeps the code, exit status, and hints of an *ax.Error from plugin
+// code. It copies the error, which the plugin owns, so that the message can
+// include any text the plugin wrapped around it.
+func pluginError(ctx context.Context, err error) *ax.Error {
 	var axErr *ax.Error
 	if errors.As(err, &axErr) && axErr != nil {
 		structured := *axErr
 		structured.Message = err.Error()
 		return &structured
 	}
-	return dryRunError(ctx, errCodeInternal, err.Error(), ax.ExitInternal, ax.WithErrorCause(err))
+	return ax.NewError(ctx, errCodeInternal, err.Error(),
+		ax.WithErrorExitCode(ax.ExitInternal), ax.WithErrorCause(err))
 }

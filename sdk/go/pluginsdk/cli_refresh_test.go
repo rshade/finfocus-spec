@@ -23,6 +23,7 @@ import (
 	"fmt"
 	"net"
 	"os"
+	"os/exec"
 	"os/signal"
 	"runtime"
 	"strings"
@@ -376,24 +377,166 @@ func TestNonServingCommandsSkipPrepareServe(t *testing.T) {
 	assert.Zero(t, prepareCalls.Load(), "non-serving commands must not call PrepareServe")
 }
 
-func TestPrepareServeOtherErrorIsNotDataMissing(t *testing.T) {
+func TestPrepareServeErrorsReachTheHost(t *testing.T) {
 	t.Parallel()
 
-	cfg := testServeConfig(&mockPlugin{name: "broken-prepare"}, "v1.0.0")
-	cfg.PrepareServe = func(context.Context) error { return errors.New("pricing cache is corrupt") }
+	authErr := ax.NewError(context.Background(), "auth_error", "login required",
+		ax.WithErrorExitCode(ax.ExitAuth),
+		ax.WithActionableFix("sign in and retry"),
+	)
+	missingWithHint := ax.NewError(context.Background(), "no_prices", "no price files",
+		ax.WithErrorCause(ErrDataMissing),
+		ax.WithActionableFix("run refresh-data"),
+	)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	for _, tc := range []struct {
+		name     string
+		err      error
+		wantExit int
+		wantCode string
+		wantFix  string
+	}{
+		{name: "plain", err: errors.New("cache is corrupt"), wantExit: ax.ExitInternal, wantCode: errCodeInternal},
+		{
+			name:     "cancelled sub-context without a signal",
+			err:      fmt.Errorf("load prices: %w", context.Canceled),
+			wantExit: ax.ExitInternal,
+			wantCode: errCodeInternal,
+		},
+		{
+			name:     "data missing joined with cancelled",
+			err:      errors.Join(ErrDataMissing, context.Canceled),
+			wantExit: ExitDataMissing,
+			wantCode: errCodeDataMissing,
+		},
+		{
+			name:     "structured",
+			err:      authErr,
+			wantExit: ax.ExitAuth,
+			wantCode: "auth_error",
+			wantFix:  "sign in and retry",
+		},
+		{
+			name:     "structured data missing",
+			err:      missingWithHint,
+			wantExit: ExitDataMissing,
+			wantCode: errCodeDataMissing,
+			wantFix:  "run refresh-data",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			cfg := testServeConfig(&mockPlugin{name: "failing-prepare"}, "v1.0.0")
+			cfg.PrepareServe = func(context.Context) error { return tc.err }
+
+			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			defer cancel()
+			var stdout, stderr bytes.Buffer
+			code := runCLI(ctx, cfg, []string{"serve"}, &stdout, &stderr, bytes.NewReader(nil))
+
+			assert.Equal(t, tc.wantExit, code)
+			assert.Empty(t, stdout.String())
+			var got ax.Error
+			require.NoError(t, json.Unmarshal(stderr.Bytes(), &got), "stderr=%s", stderr.String())
+			assert.Equal(t, tc.wantCode, got.ErrorCode)
+			assert.Equal(t, tc.err.Error(), got.Message)
+			assert.Equal(t, tc.wantFix, got.ActionableFix)
+			assert.Equal(t, pluginCLIName(cfg), got.Tool)
+			assert.Equal(t, "v1.0.0", got.Version)
+		})
+	}
+}
+
+func TestCancelDuringPrepareServeAnnouncesNoPort(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
+	cfg := testServeConfig(&mockPlugin{name: "cancelled-prepare"}, "v1.0.0")
+	cfg.PrepareServe = func(hookCtx context.Context) error {
+		cancel()
+		<-hookCtx.Done()
+		return nil
+	}
+
 	var stdout, stderr bytes.Buffer
 	code := runCLI(ctx, cfg, []string{"serve"}, &stdout, &stderr, bytes.NewReader(nil))
 
-	assert.Equal(t, ax.ExitInternal, code)
+	assert.Equal(t, ax.ExitSuccess, code, "stderr=%s", stderr.String())
 	assert.Empty(t, stdout.String())
+}
 
-	var got ax.Error
-	require.NoError(t, json.Unmarshal(stderr.Bytes(), &got))
-	assert.Equal(t, errCodeInternal, got.ErrorCode)
-	assert.Equal(t, "pricing cache is corrupt", got.Message)
+func TestRefreshDataRejectsArguments(t *testing.T) {
+	t.Parallel()
+
+	for _, args := range [][]string{
+		{"refresh-data", "help"},
+		{"refresh-data", "--", "--dry-run"},
+	} {
+		var called atomic.Bool
+		cfg := testServeConfig(&mockPlugin{name: "extra-args"}, "v1.0.0")
+		cfg.Commands = map[Command]CommandFunc{CommandRefreshData: func(context.Context) error {
+			called.Store(true)
+			return nil
+		}}
+
+		var stdout, stderr bytes.Buffer
+		code := runCLI(context.Background(), cfg, args, &stdout, &stderr, bytes.NewReader(nil))
+
+		assert.NotEqual(t, ax.ExitSuccess, code, "args=%v", args)
+		assert.False(t, called.Load(), "args=%v", args)
+	}
+}
+
+func TestSecondSignalStopsStuckCommand(t *testing.T) {
+	const childEnv = "FINFOCUS_TEST_STUCK_COMMAND"
+	if os.Getenv(childEnv) != "" {
+		cfg := testServeConfig(&mockPlugin{name: "stuck"}, "v1.0.0")
+		cfg.Commands = map[Command]CommandFunc{CommandRefreshData: func(ctx context.Context) error {
+			fmt.Fprintln(os.Stderr, "started")
+			<-ctx.Done()
+			fmt.Fprintln(os.Stderr, "ignoring cancel")
+			time.Sleep(10 * time.Second)
+			return nil
+		}}
+		os.Exit(runCLI(context.Background(), cfg, []string{"refresh-data"}, os.Stdout, os.Stderr, os.Stdin))
+	}
+	if runtime.GOOS == "windows" {
+		t.Skip("os.Process.Signal cannot send SIGTERM on Windows")
+	}
+	t.Parallel()
+
+	var stderr syncBuffer
+	child := exec.Command(os.Args[0], "-test.run=^TestSecondSignalStopsStuckCommand$")
+	child.Env = append(os.Environ(), childEnv+"=1")
+	child.Stderr = &stderr
+	require.NoError(t, child.Start())
+	done := make(chan error, 1)
+	go func() { done <- child.Wait() }()
+	defer func() { _ = child.Process.Kill() }()
+
+	waitFor := func(text string) {
+		require.Eventually(t, func() bool { return strings.Contains(stderr.String(), text) },
+			5*time.Second, 10*time.Millisecond, "waiting for %q", text)
+	}
+	waitFor("started")
+	require.NoError(t, child.Process.Signal(syscall.SIGTERM))
+	waitFor("ignoring cancel")
+
+	// The handler is released just after the cancel, so repeat the signal.
+	deadline := time.After(3 * time.Second)
+	for {
+		_ = child.Process.Signal(syscall.SIGTERM)
+		select {
+		case err := <-done:
+			require.Error(t, err)
+			return
+		case <-deadline:
+			t.Fatal("a second SIGTERM did not stop the command")
+		case <-time.After(50 * time.Millisecond):
+		}
+	}
 }
 
 func TestInitContractEndToEnd(t *testing.T) {

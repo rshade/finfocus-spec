@@ -1426,7 +1426,8 @@ type ServeConfig struct {
 	// or announcing PORT=<n>. Non-serving CLI commands (info, manifest,
 	// validate-config, refresh-data, dry-run) skip it so plugins can run them
 	// before local data exists. Returning ErrDataMissing (directly or wrapped)
-	// causes Run to exit with ExitDataMissing.
+	// causes Run to exit with ExitDataMissing. Any other *ax.Error keeps its code,
+	// exit status, and hints.
 	PrepareServe func(ctx context.Context) error
 
 	// Commands holds the optional commands that a host can run on the plugin
@@ -1570,6 +1571,10 @@ func Serve(ctx context.Context, config ServeConfig) error {
 	if config.PrepareServe != nil {
 		if prepErr := config.PrepareServe(ctx); prepErr != nil {
 			return prepErr
+		}
+		// Do not announce a port for a server that is already shutting down.
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
 		}
 	}
 

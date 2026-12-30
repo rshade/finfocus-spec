@@ -229,20 +229,30 @@ func runHandshake(ctx context.Context, config ServeConfig, args []string, stdout
 	defer stop()
 
 	if serveErr := Serve(ctx, config); serveErr != nil {
-		if errors.Is(serveErr, context.Canceled) {
+		// PrepareServe may return context.Canceled from a context of its own, so
+		// only a cancelled ctx means a requested shutdown.
+		if ctx.Err() != nil && errors.Is(serveErr, context.Canceled) {
 			return ax.ExitSuccess
 		}
-		if errors.Is(serveErr, ErrDataMissing) {
-			return writeCLIError(
-				ctx, stderr, config, errCodeDataMissing, serveErr.Error(), ExitDataMissing,
-				ax.WithErrorCause(serveErr),
-			)
-		}
-		return writeCLIError(
-			ctx, stderr, config, errCodeInternal, serveErr.Error(), ax.ExitInternal, ax.WithErrorCause(serveErr),
-		)
+		return writeServeError(ctx, stderr, config, serveErr)
 	}
 	return ax.ExitSuccess
+}
+
+func writeServeError(ctx context.Context, stderr io.Writer, config ServeConfig, err error) int {
+	axErr := pluginError(ctx, err)
+	if errors.Is(err, ErrDataMissing) {
+		axErr.ErrorCode = errCodeDataMissing
+		ax.WithErrorExitCode(ExitDataMissing)(axErr)
+	}
+	if axErr.Tool == "" {
+		axErr.Tool = pluginCLIName(config)
+	}
+	if axErr.Version == "" {
+		axErr.Version = pluginCLIVersion(config)
+	}
+	_ = ax.WriteError(stderr, axErr)
+	return axErr.ExitCode()
 }
 
 func writeCLIError(

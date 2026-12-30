@@ -104,9 +104,11 @@ returns an unknown-command error. Hosts read the `commands` list from `info`.
 Every optional command follows these rules:
 
 - Exit `0` means it succeeded. Any other exit code means it failed.
-- Progress goes to stderr. The command never prints `PORT=`.
+- Progress goes to stderr. The SDK does not print `PORT=` for these commands, and the function must not
+  print it either, because hosts read it as "command not supported".
 - `SIGINT` and `SIGTERM` cancel the function's context. The command then exits non-zero, even if the
-  function returns no error.
+  function returns no error. A second signal ends a function that ignores its context.
+- Extra arguments are an error, and the function does not run.
 - `--dry-run` prints the planned action as an agent envelope and does not call the function.
 - A function that returns an `*ax.Error` keeps its error code, exit code, and hints, such as an
   `actionable_fix` that tells the user to log in. Any other error is `internal_error` with exit code `1`.
@@ -136,7 +138,11 @@ skip it so they work when data is missing.
 If data is missing, `PrepareServe` returns `pluginsdk.ErrDataMissing` (directly or wrapped). `Run`
 writes nothing to stdout, writes the error to stderr, and exits with `pluginsdk.ExitDataMissing` (`10`).
 This code is distinct from `ax-go`'s built-in exit codes (`0`..`4`) and is still a non-zero failure for
-hosts that do not recognize it.
+hosts that do not recognize it. A plugin that returns `ErrDataMissing` should also support
+`refresh-data`, because that is what the host runs next.
+
+Any other error exits `1` as `internal_error`, except that an `*ax.Error` keeps its error code, exit code,
+and hints. If a signal arrives while `PrepareServe` runs, no `PORT=` line is printed.
 
 A host handles init as follows:
 
