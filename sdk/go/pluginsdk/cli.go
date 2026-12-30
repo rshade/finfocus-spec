@@ -230,7 +230,8 @@ func runHandshake(ctx context.Context, config ServeConfig, args []string, stdout
 
 	if serveErr := Serve(ctx, config); serveErr != nil {
 		// PrepareServe may return context.Canceled from a context of its own, so
-		// only a cancelled ctx means a requested shutdown.
+		// only a cancelled ctx means a requested shutdown. A structured error that
+		// the shutdown caused is not a failure; missing data is one either way.
 		if ctx.Err() != nil && errors.Is(serveErr, context.Canceled) && !errors.Is(serveErr, ErrDataMissing) {
 			return ax.ExitSuccess
 		}

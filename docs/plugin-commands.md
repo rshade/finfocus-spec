@@ -142,7 +142,9 @@ hosts that do not recognize it. A plugin that returns `ErrDataMissing` should al
 `refresh-data`, because that is what the host runs next.
 
 Any other error exits `1` as `internal_error`, except that an `*ax.Error` keeps its error code, exit code,
-and hints. If a signal arrives while `PrepareServe` runs, no `PORT=` line is printed.
+and hints. If a signal arrives while `PrepareServe` runs, no `PORT=` line is printed. An error caused
+by that cancellation is a clean shutdown and exits `0`, even when it is an `*ax.Error`. `ErrDataMissing`
+still exits `10`.
 
 A host handles init as follows:
 

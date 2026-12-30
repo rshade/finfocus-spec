@@ -467,6 +467,27 @@ func TestCancelDuringPrepareServeAnnouncesNoPort(t *testing.T) {
 	assert.Empty(t, stdout.String())
 }
 
+func TestStructuredCancelDuringShutdownIsClean(t *testing.T) {
+	t.Parallel()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	cfg := testServeConfig(&mockPlugin{name: "interrupted-prepare"}, "v1.0.0")
+	cfg.PrepareServe = func(hookCtx context.Context) error {
+		cancel()
+		<-hookCtx.Done()
+		return ax.NewError(hookCtx, "network_error", "load prices interrupted",
+			ax.WithErrorExitCode(ax.ExitNetwork), ax.WithErrorCause(hookCtx.Err()))
+	}
+
+	var stdout, stderr bytes.Buffer
+	code := runCLI(ctx, cfg, []string{"serve"}, &stdout, &stderr, bytes.NewReader(nil))
+
+	assert.Equal(t, ax.ExitSuccess, code, "a requested shutdown is not a failure")
+	assert.Empty(t, stdout.String())
+	assert.Empty(t, stderr.String())
+}
+
 func TestDataMissingWinsOverShutdown(t *testing.T) {
 	t.Parallel()
 

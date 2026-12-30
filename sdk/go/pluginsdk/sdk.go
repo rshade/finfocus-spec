@@ -1427,7 +1427,7 @@ type ServeConfig struct {
 	// validate-config, refresh-data, dry-run) skip it so plugins can run them
 	// before local data exists. Returning ErrDataMissing (directly or wrapped)
 	// causes Run to exit with ExitDataMissing. Any other *ax.Error keeps its code,
-	// exit status, and hints.
+	// exit status, and hints, unless a requested shutdown caused it, which exits 0.
 	PrepareServe func(ctx context.Context) error
 
 	// Commands holds the optional commands that a host can run on the plugin
