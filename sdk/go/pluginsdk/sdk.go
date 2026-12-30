@@ -1429,13 +1429,11 @@ type ServeConfig struct {
 	// causes Run to exit with ExitDataMissing.
 	PrepareServe func(ctx context.Context) error
 
-	// RefreshData is an optional function that downloads or refreshes local plugin
-	// data. When non-nil, Run registers the refresh-data subcommand and reports
-	// refresh_data support in info. Returning a non-nil error exits non-zero, and
-	// an *ax.Error keeps its code, exit status, and hints. Implementations should
-	// preserve previous data on failure and write progress to stderr. Run does not
-	// call it under --dry-run.
-	RefreshData func(ctx context.Context) error
+	// Commands holds the optional commands that a host can run on the plugin
+	// binary, such as CommandRefreshData. Run registers a subcommand for each
+	// entry and lists it in info. An unknown key or a nil function makes Run
+	// fail with a validation error on every launch.
+	Commands map[Command]CommandFunc
 
 	// handshakeWriter receives the PORT=<n> announcement line. When nil,
 	// announcePort writes to os.Stdout. Run() sets this to its stdout writer

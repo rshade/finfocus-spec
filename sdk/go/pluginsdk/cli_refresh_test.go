@@ -56,10 +56,10 @@ func TestRefreshDataRegistration(t *testing.T) {
 
 		var called atomic.Bool
 		cfg := testServeConfig(&mockPlugin{name: "with-refresh"}, "v1.0.0")
-		cfg.RefreshData = func(context.Context) error {
+		cfg.Commands = map[Command]CommandFunc{CommandRefreshData: func(context.Context) error {
 			called.Store(true)
 			return nil
-		}
+		}}
 
 		var stdout, stderr bytes.Buffer
 		code := runCLI(context.Background(), cfg, []string{"refresh-data"}, &stdout, &stderr, bytes.NewReader(nil))
@@ -73,9 +73,9 @@ func TestRefreshDataRegistration(t *testing.T) {
 		t.Parallel()
 
 		cfg := testServeConfig(&mockPlugin{name: "fail-refresh"}, "v1.0.0")
-		cfg.RefreshData = func(context.Context) error {
+		cfg.Commands = map[Command]CommandFunc{CommandRefreshData: func(context.Context) error {
 			return errors.New("network unreachable")
-		}
+		}}
 
 		var stdout, stderr bytes.Buffer
 		code := runCLI(context.Background(), cfg, []string{"refresh-data"}, &stdout, &stderr, bytes.NewReader(nil))
@@ -95,11 +95,11 @@ func TestRefreshDataRegistration(t *testing.T) {
 		ctx, cancel := context.WithCancel(context.Background())
 		started := make(chan struct{})
 		cfg := testServeConfig(&mockPlugin{name: "cancel-refresh"}, "v1.0.0")
-		cfg.RefreshData = func(hookCtx context.Context) error {
+		cfg.Commands = map[Command]CommandFunc{CommandRefreshData: func(hookCtx context.Context) error {
 			close(started)
 			<-hookCtx.Done()
 			return hookCtx.Err()
-		}
+		}}
 
 		var stdout, stderr syncBuffer
 		done := make(chan int, 1)
@@ -142,12 +142,12 @@ func TestRefreshDataSignalsCancelHook(t *testing.T) {
 
 			var signalErr, hookErr error
 			cfg := testServeConfig(&mockPlugin{name: "signal-refresh"}, "v1.0.0")
-			cfg.RefreshData = func(hookCtx context.Context) error {
+			cfg.Commands = map[Command]CommandFunc{CommandRefreshData: func(hookCtx context.Context) error {
 				signalErr = self.Signal(sig)
 				<-hookCtx.Done()
 				hookErr = hookCtx.Err()
 				return hookErr
-			}
+			}}
 
 			var stdout, stderr bytes.Buffer
 			code := runCLI(ctx, cfg, []string{"refresh-data"}, &stdout, &stderr, bytes.NewReader(nil))
@@ -172,10 +172,10 @@ func TestRefreshDataDryRunSkipsHook(t *testing.T) {
 
 			var called atomic.Bool
 			cfg := testServeConfig(&mockPlugin{name: "preview-refresh"}, "v1.0.0")
-			cfg.RefreshData = func(context.Context) error {
+			cfg.Commands = map[Command]CommandFunc{CommandRefreshData: func(context.Context) error {
 				called.Store(true)
 				return nil
-			}
+			}}
 
 			var stdout, stderr bytes.Buffer
 			code := runCLI(context.Background(), cfg, args, &stdout, &stderr, bytes.NewReader(nil))
@@ -210,7 +210,9 @@ func TestRefreshDataKeepsStructuredHookError(t *testing.T) {
 			t.Parallel()
 
 			cfg := testServeConfig(&mockPlugin{name: "auth-refresh"}, "v1.0.0")
-			cfg.RefreshData = func(context.Context) error { return tc.err }
+			cfg.Commands = map[Command]CommandFunc{
+				CommandRefreshData: func(context.Context) error { return tc.err },
+			}
 
 			var stdout, stderr bytes.Buffer
 			code := runCLI(context.Background(), cfg, []string{"refresh-data"}, &stdout, &stderr, bytes.NewReader(nil))
@@ -228,40 +230,107 @@ func TestRefreshDataKeepsStructuredHookError(t *testing.T) {
 	}
 }
 
-func TestInfoReportsRefreshDataSupport(t *testing.T) {
+func TestCancelledCommandReturningNilExitsNonZero(t *testing.T) {
 	t.Parallel()
 
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	cfg := testServeConfig(&mockPlugin{name: "clean-cancel"}, "v1.0.0")
+	cfg.Commands = map[Command]CommandFunc{CommandRefreshData: func(hookCtx context.Context) error {
+		cancel()
+		<-hookCtx.Done()
+		return nil
+	}}
+
+	var stdout, stderr bytes.Buffer
+	code := runCLI(ctx, cfg, []string{"refresh-data"}, &stdout, &stderr, bytes.NewReader(nil))
+
+	assert.Equal(t, ax.ExitInternal, code)
+	assert.Contains(t, stderr.String(), context.Canceled.Error())
+}
+
+func TestInvalidCommandsFailEveryLaunch(t *testing.T) {
+	t.Parallel()
+
+	noop := func(context.Context) error { return nil }
 	for _, tc := range []struct {
-		name string
-		hook func(context.Context) error
-		want bool
+		name     string
+		commands map[Command]CommandFunc
+		want     string
 	}{
-		{name: "unsupported", hook: nil, want: false},
-		{name: "supported", hook: func(context.Context) error { return nil }, want: true},
+		{
+			name:     "unknown",
+			commands: map[Command]CommandFunc{CommandRefreshData: noop, "warm-cache": noop},
+			want:     `ServeConfig.Commands has unknown command "warm-cache"`,
+		},
+		{
+			name:     "built-in",
+			commands: map[Command]CommandFunc{CommandRefreshData: noop, "info": noop},
+			want:     `ServeConfig.Commands has unknown command "info"`,
+		},
+		{
+			name:     "nil function",
+			commands: map[Command]CommandFunc{CommandRefreshData: nil},
+			want:     `ServeConfig.Commands["refresh-data"] has a nil function`,
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 
-			cfg := testServeConfig(&mockPlugin{name: "info-refresh"}, "v1.0.0")
-			cfg.RefreshData = tc.hook
+			cfg := testServeConfig(&mockPlugin{name: "bad-commands"}, "v1.0.0")
+			cfg.Commands = tc.commands
 
-			var stdout, stderr bytes.Buffer
-			code := runCLI(
-				context.Background(), cfg, []string{"info", "--format=json"}, &stdout, &stderr, bytes.NewReader(nil),
-			)
-			require.Equal(t, ax.ExitSuccess, code, "stderr=%s", stderr.String())
+			for _, args := range [][]string{{"serve"}, {"info"}} {
+				ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+				var stdout, stderr bytes.Buffer
+				code := runCLI(ctx, cfg, args, &stdout, &stderr, bytes.NewReader(nil))
+				cancel()
 
-			var envelope ax.Envelope[infoView]
-			require.NoError(t, json.Unmarshal(stdout.Bytes(), &envelope))
-			assert.Equal(t, tc.want, envelope.Data.SupportsRefreshData)
+				assert.Equal(t, ax.ExitValidation, code, "args=%v", args)
+				assert.Empty(t, stdout.String(), "args=%v", args)
+				var got ax.Error
+				require.NoError(t, json.Unmarshal(stderr.Bytes(), &got))
+				assert.Equal(t, errCodeValidation, got.ErrorCode)
+				assert.Equal(t, tc.want, got.Message)
+			}
+		})
+	}
+}
 
-			stdout.Reset()
-			stderr.Reset()
-			code = runCLI(
-				context.Background(), cfg, []string{"info", "--format=human"}, &stdout, &stderr, bytes.NewReader(nil),
-			)
-			require.Equal(t, ax.ExitSuccess, code, "stderr=%s", stderr.String())
-			assert.Contains(t, stdout.String(), fmt.Sprintf("refresh_data: %t\n", tc.want))
+func TestInfoListsCommands(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name      string
+		commands  map[Command]CommandFunc
+		wantJSON  string
+		wantHuman string
+	}{
+		{name: "none", wantJSON: `"commands":[]`, wantHuman: "commands: \n"},
+		{
+			name: "refresh-data",
+			commands: map[Command]CommandFunc{
+				CommandRefreshData: func(context.Context) error { return nil },
+			},
+			wantJSON:  `"commands":["refresh-data"]`,
+			wantHuman: "commands: refresh-data\n",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			cfg := testServeConfig(&mockPlugin{name: "info-commands"}, "v1.0.0")
+			cfg.Commands = tc.commands
+
+			for format, want := range map[string]string{"json": tc.wantJSON, "human": tc.wantHuman} {
+				var stdout, stderr bytes.Buffer
+				code := runCLI(
+					context.Background(), cfg, []string{"info", "--format=" + format},
+					&stdout, &stderr, bytes.NewReader(nil),
+				)
+				require.Equal(t, ax.ExitSuccess, code, "stderr=%s", stderr.String())
+				assert.Contains(t, stdout.String(), want)
+			}
 		})
 	}
 }
@@ -283,8 +352,8 @@ func TestNonServingCommandsSkipPrepareServe(t *testing.T) {
 			prepareCalls.Add(1)
 			return ErrDataMissing
 		},
-		RefreshData: func(context.Context) error {
-			return nil
+		Commands: map[Command]CommandFunc{
+			CommandRefreshData: func(context.Context) error { return nil },
 		},
 	}
 
@@ -338,10 +407,10 @@ func TestInitContractEndToEnd(t *testing.T) {
 		}
 		return nil
 	}
-	cfg.RefreshData = func(context.Context) error {
+	cfg.Commands = map[Command]CommandFunc{CommandRefreshData: func(context.Context) error {
 		dataReady.Store(true)
 		return nil
-	}
+	}}
 
 	// 1. First serve launch fails with ExitDataMissing, empty stdout, message on stderr.
 	var stdout, stderr bytes.Buffer

@@ -26,7 +26,6 @@ const (
 	cliCommandManifest       = "manifest"
 	cliCommandInfo           = "info"
 	cliCommandValidateConfig = "validate-config"
-	cliCommandRefreshData    = "refresh-data"
 	formatJSON               = "json"
 	formatHuman              = "human"
 	formatYAML               = "yaml"
@@ -106,6 +105,12 @@ func runCLI(
 	}
 	if stdin == nil {
 		stdin = os.Stdin
+	}
+
+	if err := validateCommands(config.Commands); err != nil {
+		return writeCLIError(
+			ctx, stderr, config, errCodeValidation, err.Error(), ax.ExitValidation, ax.WithErrorCause(err),
+		)
 	}
 
 	args = normalizeManifestFormatArgs(args)
@@ -292,9 +297,7 @@ func newPluginCommand(config ServeConfig) *cobra.Command {
 	root.AddCommand(newManifestCommand(config))
 	root.AddCommand(newInfoCommand(config))
 	root.AddCommand(newValidateConfigCommand(config))
-	if config.RefreshData != nil {
-		root.AddCommand(newRefreshDataCommand(config))
-	}
+	addHostCommands(root, config)
 	return root
 }
 

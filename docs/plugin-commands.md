@@ -1,8 +1,8 @@
 # Plugin commands
 
-`pluginsdk.Run` adds `manifest`, `info`, `validate-config`, and (when configured) `refresh-data`
-subcommands to a plugin binary. A launch with no arguments, with `--port`, or with `serve` and no agent
-flags still prints only `PORT=<n>` on stdout.
+`pluginsdk.Run` adds the `manifest`, `info`, and `validate-config` subcommands to a plugin binary, and any
+[optional commands](#optional-commands) the plugin supports, such as `refresh-data`. A launch with no
+arguments, with `--port`, or with `serve` and no agent flags still prints only `PORT=<n>` on stdout.
 
 `manifest` writes a canonical manifest. `info` prints the same plugin info a host would see.
 `validate-config` checks advertised settings against the process environment. `refresh-data` downloads
@@ -67,8 +67,8 @@ one, and it does not copy settings or secret defaults into the manifest.
 ```
 
 JSON is the default and is an agent envelope. `human` prints the same fields as lines. A secret setting
-omits `default_value`. The command does not read the environment. `refresh_data` is `true` when the
-plugin sets `ServeConfig.RefreshData` and `false` otherwise.
+omits `default_value`. The command does not read the environment. `commands` lists the
+[optional commands](#optional-commands) the plugin supports, and is an empty list when it has none.
 
 ## validate-config
 
@@ -87,26 +87,44 @@ A `PluginInfo` set on the serve config is checked before the command reads plugi
 setting reports the rule without the value. A `PluginInfoProvider` that returns an invalid list gets
 `plugin settings are invalid` instead of that detailed rule. Either way the value is not printed.
 
-## refresh-data
+## Optional commands
+
+A plugin opts in to a command by adding it to `ServeConfig.Commands`:
+
+```go
+Commands: map[pluginsdk.Command]pluginsdk.CommandFunc{
+    pluginsdk.CommandRefreshData: refreshData, // func(ctx context.Context) error
+},
+```
+
+The keys are a fixed set, so a host knows what each command means for every plugin. An unknown key or a
+nil function makes every launch exit `2` with a `validation_error`. A command the plugin does not add
+returns an unknown-command error. Hosts read the `commands` list from `info`.
+
+Every optional command follows these rules:
+
+- Exit `0` means it succeeded. Any other exit code means it failed.
+- Progress goes to stderr. The command never prints `PORT=`.
+- `SIGINT` and `SIGTERM` cancel the function's context. The command then exits non-zero, even if the
+  function returns no error.
+- `--dry-run` prints the planned action as an agent envelope and does not call the function.
+- A function that returns an `*ax.Error` keeps its error code, exit code, and hints, such as an
+  `actionable_fix` that tells the user to log in. Any other error is `internal_error` with exit code `1`.
+
+| Command | Key | Purpose |
+| --- | --- | --- |
+| `refresh-data` | `CommandRefreshData` | Download or refresh local plugin data |
+
+### refresh-data
 
 ```text
 <plugin> refresh-data [--dry-run]
 ```
 
-Registered only when `ServeConfig.RefreshData` is set. Plugins without it return an unknown-command
-error.
+Exit `0` means the data is ready to use. The function should keep the previous data when it fails.
 
-- Exit `0` means the data is ready to use. Any other exit code means the refresh failed.
-- The hook should keep previous data when it fails.
-- Progress goes to stderr. The command never prints `PORT=`.
-- `SIGINT` and `SIGTERM` cancel the context passed to `RefreshData`. Cancelling returns a non-zero exit
-  code.
-- `--dry-run` prints the planned action as an agent envelope and does not call the hook.
-- A hook that returns an `*ax.Error` keeps its error code, exit code, and hints, such as an
-  `actionable_fix` that tells the user to log in. Any other error is `internal_error` with exit code `1`.
-
-The first download (init) is a refresh with nothing on disk yet, so there is one hook for both init and
-later refreshes.
+The first download (init) is a refresh with nothing on disk yet, so one command covers both init
+and later refreshes.
 
 ## Init contract and `ExitDataMissing`
 
