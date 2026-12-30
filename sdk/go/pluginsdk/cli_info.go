@@ -46,6 +46,7 @@ type infoView struct {
 	Providers    []string      `json:"providers"`
 	Capabilities []string      `json:"capabilities"`
 	Settings     []settingView `json:"settings"`
+	Commands     []Command     `json:"commands"`
 }
 
 type settingView struct {
@@ -99,7 +100,7 @@ func runInfo(cmd *cobra.Command, config ServeConfig) error {
 	if err != nil {
 		return err
 	}
-	view, err := infoViewFrom(info)
+	view, err := infoViewFrom(info, supportedCommands(config.Commands))
 	if err != nil {
 		return err
 	}
@@ -214,7 +215,7 @@ func classifyPluginInfoError(err error) error {
 	}
 }
 
-func infoViewFrom(info *pbc.GetPluginInfoResponse) (infoView, error) {
+func infoViewFrom(info *pbc.GetPluginInfoResponse, commands []Command) (infoView, error) {
 	names, err := manifestCapabilityNames(info.GetCapabilities())
 	if err != nil {
 		return infoView{}, err
@@ -226,6 +227,7 @@ func infoViewFrom(info *pbc.GetPluginInfoResponse) (infoView, error) {
 		Providers:    nonNilStrings(info.GetProviders()),
 		Capabilities: nonNilStrings(names),
 		Settings:     settingViews(info.GetSettings()),
+		Commands:     commands,
 	}, nil
 }
 
@@ -276,6 +278,11 @@ func writeHumanInfo(w io.Writer, view infoView) error {
 	fmt.Fprintf(&b, "spec_version: %s\n", view.SpecVersion)
 	fmt.Fprintf(&b, "providers: %s\n", strings.Join(view.Providers, ", "))
 	fmt.Fprintf(&b, "capabilities: %s\n", strings.Join(view.Capabilities, ", "))
+	commands := make([]string, 0, len(view.Commands))
+	for _, command := range view.Commands {
+		commands = append(commands, string(command))
+	}
+	fmt.Fprintf(&b, "commands: %s\n", strings.Join(commands, ", "))
 	b.WriteString("settings:\n")
 	for _, setting := range view.Settings {
 		writeHumanSetting(&b, setting)

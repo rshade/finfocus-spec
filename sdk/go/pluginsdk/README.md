@@ -122,6 +122,7 @@ binaries share the same agent-safety conventions as the `finfocus` host CLI.
 | `myplugin manifest --author "Ada" --description "Estimates cost" --installation-method binary` | Writes a canonical plugin manifest to stdout, or to `--output` |
 | `myplugin info` | Prints reported name, capabilities, and settings. Secret defaults are omitted |
 | `myplugin validate-config` | Checks advertised settings against the environment. Values are not printed |
+| `myplugin refresh-data` | Downloads or refreshes local data. Registered only when `ServeConfig.Commands` has `CommandRefreshData` |
 | `myplugin dry-run --provider aws --resource-type ec2 --format=json` | In-process `DryRunHandler`; prints an `ax.Envelope` on stdout |
 | `myplugin __schema` | ax-go command schema for agents |
 | Unknown commands / invalid flags | `ax.Error` JSON envelope on stderr, never on stdout |
@@ -133,6 +134,15 @@ when the host is parsing `PORT=<n>`.
 `ServeConfig.Logger` remains `*zerolog.Logger`. gRPC trace-ID metadata
 (`x-finfocus-trace-id`) is unchanged; ax-go logging applies only to the CLI
 process, not per-RPC propagation.
+
+### Plugins that need local data
+
+Set `ServeConfig.PrepareServe` to load data that serving needs. It runs before the port is bound, and
+the other commands skip it. Return `pluginsdk.ErrDataMissing` when the data has not been downloaded
+yet: `Run` then exits with `pluginsdk.ExitDataMissing` (`10`) and prints no `PORT=` line, so the host
+knows to run `refresh-data` and start the plugin again. See
+[Plugin commands](../../../docs/plugin-commands.md#init-contract-and-exitdatamissing) for the full
+contract.
 
 ### Binary size
 

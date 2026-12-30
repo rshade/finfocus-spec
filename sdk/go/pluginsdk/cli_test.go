@@ -91,6 +91,7 @@ func TestIsCLIInvocation(t *testing.T) {
 		{name: "manifest subcommand is CLI", args: []string{"manifest"}, want: true},
 		{name: "info subcommand is CLI", args: []string{"info"}, want: true},
 		{name: "validate-config subcommand is CLI", args: []string{"validate-config"}, want: true},
+		{name: "refresh-data subcommand is CLI", args: []string{"refresh-data"}, want: true},
 		{name: "manifest flag before serve is CLI", args: []string{"--author", "Ada", "serve"}, want: true},
 		{name: "schema command is CLI", args: []string{"__schema"}, want: true},
 		{name: "format flag is CLI", args: []string{"--format=json"}, want: true},

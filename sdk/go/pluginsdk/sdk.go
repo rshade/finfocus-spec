@@ -1354,6 +1354,17 @@ func (s *Server) ResolveResourceTypes(
 	return resp, nil
 }
 
+// ExitDataMissing is the exit code returned by Run when a serve launch finds
+// that required local plugin data is missing. It is distinct from ax-go's
+// built-in exit codes (0..4) and signals hosts that refresh-data can initialize
+// the plugin before starting it again.
+const ExitDataMissing = 10
+
+// ErrDataMissing is returned by ServeConfig.PrepareServe when local plugin data
+// required to serve has not been downloaded yet. When returned to Run during a
+// serve launch, the process exits with ExitDataMissing and writes no PORT= line.
+var ErrDataMissing = errors.New("plugin data is missing")
+
 // ServeConfig holds configuration for serving a plugin.
 type ServeConfig struct {
 	// Plugin is the implementation of the cost source service.
@@ -1410,6 +1421,20 @@ type ServeConfig struct {
 	// ResolveResourceTypes RPC. Values <= 0 default to DefaultMaxSourceTypes.
 	// Values > MaxSourceTypes are clamped.
 	MaxSourceTypes int
+
+	// PrepareServe is an optional hook called by Serve before binding a listener
+	// or announcing PORT=<n>. Non-serving CLI commands (info, manifest,
+	// validate-config, refresh-data, dry-run) skip it so plugins can run them
+	// before local data exists. Returning ErrDataMissing (directly or wrapped)
+	// causes Run to exit with ExitDataMissing. Any other *ax.Error keeps its code,
+	// exit status, and hints, unless a requested shutdown caused it, which exits 0.
+	PrepareServe func(ctx context.Context) error
+
+	// Commands holds the optional commands that a host can run on the plugin
+	// binary, such as CommandRefreshData. Run registers a subcommand for each
+	// entry and lists it in info. An unknown key or a nil function makes Run
+	// fail with a validation error on every launch.
+	Commands map[Command]CommandFunc
 
 	// handshakeWriter receives the PORT=<n> announcement line. When nil,
 	// announcePort writes to os.Stdout. Run() sets this to its stdout writer
@@ -1540,6 +1565,17 @@ func Serve(ctx context.Context, config ServeConfig) error {
 	// Validate CORS configuration early (before acquiring resources)
 	if corsErr := validateCORSConfig(config.Web); corsErr != nil {
 		return corsErr
+	}
+
+	// Run optional serve-only preparation hook before binding or announcing PORT=.
+	if config.PrepareServe != nil {
+		if prepErr := config.PrepareServe(ctx); prepErr != nil {
+			return prepErr
+		}
+		// Do not announce a port for a server that is already shutting down.
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return ctxErr
+		}
 	}
 
 	var listener net.Listener

@@ -87,9 +87,11 @@ and SDK. Use this guide to navigate to the appropriate documentation for your ne
   - Write a card: fields, units, dates, regions, and how to fix mistakes
   - Use cards in a plugin: what the plugin must calculate, check, and show
 
-- **[Plugin commands](plugin-commands.md)** - `manifest`, `info`, and `validate-config` on `pluginsdk.Run`
+- **[Plugin commands](plugin-commands.md)** - `manifest`, `info`, `validate-config`, and `refresh-data` on
+  `pluginsdk.Run`
   - Canonical manifest from reported plugin info
   - Capability and setting inspection that omits secret values
+  - First download and refresh of local plugin data
 
 - **[Plugin Migration Guide](PLUGIN_MIGRATION_GUIDE.md)** - Breaking change migrations
   - Version upgrade paths

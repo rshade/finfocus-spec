@@ -44,3 +44,8 @@ paths:
 - `pluginsdk.Run`: Plugin binary entry point (ax-go CLI). Handshake (`--port` / `serve` / no args)
   calls `Serve()` outside `ax.Execute` so stdout stays `PORT=<n>`. `ServeConfig.Logger` remains
   `*zerolog.Logger`; do not switch it to `ax.Logger`. `ParsePortFlag()` is legacy-only.
+- Optional host commands (`refresh-data`, issue 840): `ServeConfig.Commands` is keyed by the closed `Command`
+  type. `hostCommandSpecs` (`cli_host_command.go`) drives validation, registration, and the `info` `commands`
+  list, so a new command is one constant and one entry there. Dry run, signals, and `*ax.Error` passthrough are
+  shared. `PrepareServe` is a serve step, not a command.
+- A test that signals its own process must not call `t.Parallel()`: the signal cancels every running `Serve`.

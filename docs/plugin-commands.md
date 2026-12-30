@@ -1,10 +1,12 @@
 # Plugin commands
 
-`pluginsdk.Run` adds three subcommands to a plugin binary. A launch with no arguments, with `--port`, or
-with `serve` and no agent flags still prints only `PORT=<n>` on stdout.
+`pluginsdk.Run` adds the `manifest`, `info`, and `validate-config` subcommands to a plugin binary, and any
+[optional commands](#optional-commands) the plugin supports, such as `refresh-data`. A launch with no
+arguments, with `--port`, or with `serve` and no agent flags still prints only `PORT=<n>` on stdout.
 
 `manifest` writes a canonical manifest. `info` prints the same plugin info a host would see.
-`validate-config` checks advertised settings against the process environment.
+`validate-config` checks advertised settings against the process environment. `refresh-data` downloads
+or refreshes local plugin data without starting the gRPC server.
 
 Author, description, and installation method are never invented. Supply them with flags, a template, or
 these metadata keys on plugin info:
@@ -65,7 +67,8 @@ one, and it does not copy settings or secret defaults into the manifest.
 ```
 
 JSON is the default and is an agent envelope. `human` prints the same fields as lines. A secret setting
-omits `default_value`. The command does not read the environment.
+omits `default_value`. The command does not read the environment. `commands` lists the
+[optional commands](#optional-commands) the plugin supports, and is an empty list when it has none.
 
 ## validate-config
 
@@ -83,6 +86,81 @@ Success JSON is `{"ok": true, "checked": N}`. A plugin with no settings succeeds
 A `PluginInfo` set on the serve config is checked before the command reads plugin info, so a bad static
 setting reports the rule without the value. A `PluginInfoProvider` that returns an invalid list gets
 `plugin settings are invalid` instead of that detailed rule. Either way the value is not printed.
+
+## Optional commands
+
+A plugin opts in to a command by adding it to `ServeConfig.Commands`:
+
+```go
+Commands: map[pluginsdk.Command]pluginsdk.CommandFunc{
+    pluginsdk.CommandRefreshData: refreshData, // func(ctx context.Context) error
+},
+```
+
+The keys are a fixed set, so a host knows what each command means for every plugin. An unknown key or a
+nil function makes every launch exit `2` with a `validation_error`. A command the plugin does not add
+returns an unknown-command error. Hosts read the `commands` list from `info`.
+
+Every optional command follows these rules:
+
+- Exit `0` means it succeeded. Any other exit code means it failed.
+- Progress goes to stderr. The SDK does not print `PORT=` for these commands, and the function must not
+  print it either, because hosts read it as "command not supported".
+- `SIGINT` and `SIGTERM` cancel the function's context. The command then exits non-zero, even if the
+  function returns no error. A second signal ends a function that ignores its context.
+- Extra arguments are an error, and the function does not run.
+- `--dry-run` prints the planned action as an agent envelope and does not call the function.
+- A function that returns an `*ax.Error` keeps its error code, exit code, and hints, such as an
+  `actionable_fix` that tells the user to log in. Any other error is `internal_error` with exit code `1`.
+
+| Command | Key | Purpose |
+| --- | --- | --- |
+| `refresh-data` | `CommandRefreshData` | Download or refresh local plugin data |
+
+### refresh-data
+
+```text
+<plugin> refresh-data [--dry-run]
+```
+
+Exit `0` means the data is ready to use. The function should keep the previous data when it fails.
+
+The first download (init) is a refresh with nothing on disk yet, so one command covers both init
+and later refreshes.
+
+## Init contract and `ExitDataMissing`
+
+Plugins that need local data before serving should set `ServeConfig.PrepareServe` instead of loading
+data in their constructor. `Serve` calls `PrepareServe` before binding a listener or printing
+`PORT=<n>`. Non-serving commands (`info`, `manifest`, `validate-config`, `refresh-data`, and `dry-run`)
+skip it so they work when data is missing.
+
+If data is missing, `PrepareServe` returns `pluginsdk.ErrDataMissing` (directly or wrapped). `Run`
+writes nothing to stdout, writes the error to stderr, and exits with `pluginsdk.ExitDataMissing` (`10`).
+This code is distinct from `ax-go`'s built-in exit codes (`0`..`4`) and is still a non-zero failure for
+hosts that do not recognize it. A plugin that returns `ErrDataMissing` should also support
+`refresh-data`, because that is what the host runs next.
+
+Any other error exits `1` as `internal_error`, except that an `*ax.Error` keeps its error code, exit code,
+and hints. If a signal arrives while `PrepareServe` runs, no `PORT=` line is printed. An error caused
+by that cancellation is a clean shutdown and exits `0`, even when it is an `*ax.Error`. `ErrDataMissing`
+still exits `10`.
+
+A host handles init as follows:
+
+1. Start the plugin as usual.
+2. If it exits with code `10`, decide whether to initialize (interactive hosts prompt the user;
+   non-interactive hosts report the failure and the `<plugin> refresh-data` command).
+3. Run `<plugin> refresh-data`.
+4. When it exits `0`, start the plugin again.
+
+A plugin whose data is old but usable starts normally. Old data is a reason to refresh, not to init.
+
+## Older plugins
+
+Plugins that call `pluginsdk.Serve` directly instead of `pluginsdk.Run` ignore subcommand arguments and
+start serving, printing `PORT=<n>`. Hosts invoking `info` or `refresh-data` on unknown binaries must
+enforce a time limit and treat `PORT=` output as "command not supported".
 
 ## Limits
 

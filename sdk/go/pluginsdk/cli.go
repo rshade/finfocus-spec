@@ -39,6 +39,7 @@ const (
 	errCodeInternal      = "internal_error"
 	errCodeValidation    = "validation_error"
 	errCodeUnimplemented = "unimplemented"
+	errCodeDataMissing   = "data_missing"
 )
 
 // cliFlagKinds is the single source of truth for CLI flag behavior: whether a
@@ -104,6 +105,12 @@ func runCLI(
 	}
 	if stdin == nil {
 		stdin = os.Stdin
+	}
+
+	if err := validateCommands(config.Commands); err != nil {
+		return writeCLIError(
+			ctx, stderr, config, errCodeValidation, err.Error(), ax.ExitValidation, ax.WithErrorCause(err),
+		)
 	}
 
 	args = normalizeManifestFormatArgs(args)
@@ -222,14 +229,31 @@ func runHandshake(ctx context.Context, config ServeConfig, args []string, stdout
 	defer stop()
 
 	if serveErr := Serve(ctx, config); serveErr != nil {
-		if errors.Is(serveErr, context.Canceled) {
+		// PrepareServe may return context.Canceled from a context of its own, so
+		// only a cancelled ctx means a requested shutdown. A structured error that
+		// the shutdown caused is not a failure; missing data is one either way.
+		if ctx.Err() != nil && errors.Is(serveErr, context.Canceled) && !errors.Is(serveErr, ErrDataMissing) {
 			return ax.ExitSuccess
 		}
-		return writeCLIError(
-			ctx, stderr, config, errCodeInternal, serveErr.Error(), ax.ExitInternal, ax.WithErrorCause(serveErr),
-		)
+		return writeServeError(ctx, stderr, config, serveErr)
 	}
 	return ax.ExitSuccess
+}
+
+func writeServeError(ctx context.Context, stderr io.Writer, config ServeConfig, err error) int {
+	axErr := pluginError(ctx, err)
+	if errors.Is(err, ErrDataMissing) {
+		axErr.ErrorCode = errCodeDataMissing
+		ax.WithErrorExitCode(ExitDataMissing)(axErr)
+	}
+	if axErr.Tool == "" {
+		axErr.Tool = pluginCLIName(config)
+	}
+	if axErr.Version == "" {
+		axErr.Version = pluginCLIVersion(config)
+	}
+	_ = ax.WriteError(stderr, axErr)
+	return axErr.ExitCode()
 }
 
 func writeCLIError(
@@ -284,6 +308,7 @@ func newPluginCommand(config ServeConfig) *cobra.Command {
 	root.AddCommand(newManifestCommand(config))
 	root.AddCommand(newInfoCommand(config))
 	root.AddCommand(newValidateConfigCommand(config))
+	addHostCommands(root, config)
 	return root
 }
 
