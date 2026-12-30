@@ -228,6 +228,10 @@
       {"timestamp": "2026-03-10T00:00:00Z", "cost": 10, "source": "custom", "provenance": "COST_PROVENANCE_BILLED", "splitCharge": {"chargeId": "support-1", "chargeCost": 100, "chargeStart": "2026-03-01T00:00:00Z", "chargeEnd": "2026-03-11T00:00:00Z", "method": "even-by-day"}},
       {"timestamp": "2026-03-01T00:00:00Z", "cost": 41, "source": "custom", "provenance": "COST_PROVENANCE_BILLED", "splitCharge": {"chargeId": "tax-1", "chargeCost": 40, "chargeStart": "2026-03-01T00:00:00Z", "chargeEnd": "2026-03-11T00:00:00Z", "method": "even-by-day"}}
     ]},
+    {"name": "shares overflow to infinity", "check": "split", "wantError": "exceeded", "results": [
+      {"timestamp": "2026-03-01T00:00:00Z", "cost": 1e+308, "source": "custom", "provenance": "COST_PROVENANCE_BILLED", "splitCharge": {"chargeId": "support-1", "chargeCost": 1.7976931348623157e+308, "chargeStart": "2026-03-01T00:00:00Z", "chargeEnd": "2026-03-11T00:00:00Z", "method": "even-by-day"}},
+      {"timestamp": "2026-03-02T00:00:00Z", "cost": 1e+308, "source": "custom", "provenance": "COST_PROVENANCE_BILLED", "splitCharge": {"chargeId": "support-1", "chargeCost": 1.7976931348623157e+308, "chargeStart": "2026-03-01T00:00:00Z", "chargeEnd": "2026-03-11T00:00:00Z", "method": "even-by-day"}}
+    ]},
     {"name": "complete: ten even shares", "check": "complete", "results": [
       {"timestamp": "2026-03-01T00:00:00Z", "cost": 500, "source": "custom", "provenance": "COST_PROVENANCE_BILLED"},
       {"timestamp": "2026-03-01T00:00:00Z", "cost": 10, "source": "custom", "provenance": "COST_PROVENANCE_BILLED", "splitCharge": {"chargeId": "support-1", "chargeCost": 100, "chargeStart": "2026-03-01T00:00:00Z", "chargeEnd": "2026-03-11T00:00:00Z", "method": "even-by-day"}},

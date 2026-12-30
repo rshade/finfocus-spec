@@ -125,7 +125,8 @@ function addShares(charges: Map<string, ChargeShares>, results: readonly ActualC
 
 function requireNotExceeded(charges: Map<string, ChargeShares>): void {
   for (const { charge, total } of charges.values()) {
-    if (total > charge.chargeCost + tolerance(charge)) {
+    // Subtract, because the amount plus the tolerance can overflow and hide an infinite total.
+    if (total - charge.chargeCost > tolerance(charge)) {
       throw invalid(
         "split_charge",
         `charge "${charge.chargeId}" is ${charge.chargeCost} and its shares total ${total}`,

@@ -128,7 +128,8 @@ func (l *splitLedger) add(result *pbc.ActualCostResult) error {
 func (l *splitLedger) checkNotExceeded() error {
 	for _, shares := range l.charges {
 		cost := shares.charge.GetChargeCost()
-		if shares.total > cost+allocationTolerance(cost, DefaultConservationEpsilon) {
+		// Subtract, because cost plus the tolerance can overflow and hide an infinite total.
+		if shares.total-cost > allocationTolerance(cost, DefaultConservationEpsilon) {
 			return fmt.Errorf("%w: charge %q is %v and its shares total %v",
 				ErrSplitChargeExceeded, shares.charge.GetChargeId(), cost, shares.total)
 		}

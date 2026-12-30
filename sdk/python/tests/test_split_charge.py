@@ -59,3 +59,16 @@ def test_answer_validation_accepts_a_bad_split():
     answer = pb.GetActualCostResponse(results=_results(case))
     v.validate_actual_response(answer)
     v.validate_actual_pages([answer])
+
+
+def test_a_reused_message_cannot_hide_a_mismatch():
+    row = _results(next(c for c in CASES if c["name"] == "one share equals the whole charge"))[0]
+
+    def shares():
+        yield row
+        row.split_charge.method = "by-usage"
+        yield row
+
+    with pytest.raises(SplitChargeError) as exc:
+        validate_split_charges(shares())
+    assert exc.value.kind == "mismatch"

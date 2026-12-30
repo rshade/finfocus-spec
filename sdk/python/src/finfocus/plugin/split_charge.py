@@ -57,7 +57,9 @@ class _Shares:
     """The running total of one charge's shares."""
 
     def __init__(self, charge: pb.SplitCharge) -> None:
-        self.charge = charge
+        # A copy, because an iterable may reuse and change one message.
+        self.charge = pb.SplitCharge()
+        self.charge.CopyFrom(charge)
         self.currency = ""
         self.total = 0.0
         self.tolerance = max(charge.charge_cost * _RELATIVE_TOLERANCE, _ABSOLUTE_TOLERANCE)
@@ -97,7 +99,8 @@ def _checked_shares(results: Iterable[pb.ActualCostResult]) -> list[_Shares]:
             _add(charges, row, f"results[{i}].split_charge")
     for shares in charges.values():
         cost = shares.charge.charge_cost
-        if shares.total > cost + shares.tolerance:
+        # Subtract, because cost plus the tolerance can overflow and hide an infinite total.
+        if shares.total - cost > shares.tolerance:
             raise SplitChargeError(
                 "split_charge",
                 f'charge "{shares.charge.charge_id}" is {cost} and its shares total {shares.total}',
