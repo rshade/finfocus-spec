@@ -16,10 +16,13 @@ package pluginsdk
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
 
 	"github.com/rs/zerolog"
 	ax "github.com/rshade/ax-go"
@@ -40,12 +43,13 @@ const (
 )
 
 type infoView struct {
-	Name         string        `json:"name"`
-	Version      string        `json:"version"`
-	SpecVersion  string        `json:"spec_version"`
-	Providers    []string      `json:"providers"`
-	Capabilities []string      `json:"capabilities"`
-	Settings     []settingView `json:"settings"`
+	Name                string        `json:"name"`
+	Version             string        `json:"version"`
+	SpecVersion         string        `json:"spec_version"`
+	Providers           []string      `json:"providers"`
+	Capabilities        []string      `json:"capabilities"`
+	Settings            []settingView `json:"settings"`
+	SupportsRefreshData bool          `json:"refresh_data"`
 }
 
 type settingView struct {
@@ -99,7 +103,7 @@ func runInfo(cmd *cobra.Command, config ServeConfig) error {
 	if err != nil {
 		return err
 	}
-	view, err := infoViewFrom(info)
+	view, err := infoViewFrom(info, config.RefreshData != nil)
 	if err != nil {
 		return err
 	}
@@ -214,18 +218,66 @@ func classifyPluginInfoError(err error) error {
 	}
 }
 
-func infoViewFrom(info *pbc.GetPluginInfoResponse) (infoView, error) {
+type refreshDataPreview struct {
+	Action string `json:"action"`
+	Plugin string `json:"plugin"`
+}
+
+func newRefreshDataCommand(config ServeConfig) *cobra.Command {
+	return &cobra.Command{
+		Use:   cliCommandRefreshData,
+		Short: "Download or refresh local plugin data",
+		Long: "Run the plugin's data refresh hook without starting the gRPC server. " +
+			"Progress is written to stderr. Interrupt and SIGTERM cancel the hook context. " +
+			"With --dry-run, print the planned action without running the hook.",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			return runRefreshData(cmd, config)
+		},
+	}
+}
+
+func runRefreshData(cmd *cobra.Command, config ServeConfig) error {
+	ctx := cmd.Context()
+	if ax.DryRunFromContext(ctx) {
+		return ax.WriteJSON(cmd.OutOrStdout(), ax.NewEnvelope(ctx, refreshDataPreview{
+			Action: cliCommandRefreshData,
+			Plugin: pluginCLIName(config),
+		}))
+	}
+	runCtx, stop := signal.NotifyContext(ctx, os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := config.RefreshData(runCtx); err != nil {
+		return refreshDataError(ctx, err)
+	}
+	return nil
+}
+
+// refreshDataError keeps the code, exit status, and hints of an *ax.Error from
+// the hook. It copies the error, which the plugin owns, so that the message can
+// include any text the plugin wrapped around it.
+func refreshDataError(ctx context.Context, err error) error {
+	var axErr *ax.Error
+	if errors.As(err, &axErr) && axErr != nil {
+		structured := *axErr
+		structured.Message = err.Error()
+		return &structured
+	}
+	return dryRunError(ctx, errCodeInternal, err.Error(), ax.ExitInternal, ax.WithErrorCause(err))
+}
+
+func infoViewFrom(info *pbc.GetPluginInfoResponse, supportsRefreshData bool) (infoView, error) {
 	names, err := manifestCapabilityNames(info.GetCapabilities())
 	if err != nil {
 		return infoView{}, err
 	}
 	return infoView{
-		Name:         info.GetName(),
-		Version:      info.GetVersion(),
-		SpecVersion:  info.GetSpecVersion(),
-		Providers:    nonNilStrings(info.GetProviders()),
-		Capabilities: nonNilStrings(names),
-		Settings:     settingViews(info.GetSettings()),
+		Name:                info.GetName(),
+		Version:             info.GetVersion(),
+		SpecVersion:         info.GetSpecVersion(),
+		Providers:           nonNilStrings(info.GetProviders()),
+		Capabilities:        nonNilStrings(names),
+		Settings:            settingViews(info.GetSettings()),
+		SupportsRefreshData: supportsRefreshData,
 	}, nil
 }
 
@@ -276,6 +328,7 @@ func writeHumanInfo(w io.Writer, view infoView) error {
 	fmt.Fprintf(&b, "spec_version: %s\n", view.SpecVersion)
 	fmt.Fprintf(&b, "providers: %s\n", strings.Join(view.Providers, ", "))
 	fmt.Fprintf(&b, "capabilities: %s\n", strings.Join(view.Capabilities, ", "))
+	fmt.Fprintf(&b, "refresh_data: %t\n", view.SupportsRefreshData)
 	b.WriteString("settings:\n")
 	for _, setting := range view.Settings {
 		writeHumanSetting(&b, setting)

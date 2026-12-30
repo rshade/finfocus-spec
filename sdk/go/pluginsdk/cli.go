@@ -26,6 +26,7 @@ const (
 	cliCommandManifest       = "manifest"
 	cliCommandInfo           = "info"
 	cliCommandValidateConfig = "validate-config"
+	cliCommandRefreshData    = "refresh-data"
 	formatJSON               = "json"
 	formatHuman              = "human"
 	formatYAML               = "yaml"
@@ -39,6 +40,7 @@ const (
 	errCodeInternal      = "internal_error"
 	errCodeValidation    = "validation_error"
 	errCodeUnimplemented = "unimplemented"
+	errCodeDataMissing   = "data_missing"
 )
 
 // cliFlagKinds is the single source of truth for CLI flag behavior: whether a
@@ -225,6 +227,12 @@ func runHandshake(ctx context.Context, config ServeConfig, args []string, stdout
 		if errors.Is(serveErr, context.Canceled) {
 			return ax.ExitSuccess
 		}
+		if errors.Is(serveErr, ErrDataMissing) {
+			return writeCLIError(
+				ctx, stderr, config, errCodeDataMissing, serveErr.Error(), ExitDataMissing,
+				ax.WithErrorCause(serveErr),
+			)
+		}
 		return writeCLIError(
 			ctx, stderr, config, errCodeInternal, serveErr.Error(), ax.ExitInternal, ax.WithErrorCause(serveErr),
 		)
@@ -284,6 +292,9 @@ func newPluginCommand(config ServeConfig) *cobra.Command {
 	root.AddCommand(newManifestCommand(config))
 	root.AddCommand(newInfoCommand(config))
 	root.AddCommand(newValidateConfigCommand(config))
+	if config.RefreshData != nil {
+		root.AddCommand(newRefreshDataCommand(config))
+	}
 	return root
 }
 

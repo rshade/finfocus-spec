@@ -1,10 +1,12 @@
 # Plugin commands
 
-`pluginsdk.Run` adds three subcommands to a plugin binary. A launch with no arguments, with `--port`, or
-with `serve` and no agent flags still prints only `PORT=<n>` on stdout.
+`pluginsdk.Run` adds `manifest`, `info`, `validate-config`, and (when configured) `refresh-data`
+subcommands to a plugin binary. A launch with no arguments, with `--port`, or with `serve` and no agent
+flags still prints only `PORT=<n>` on stdout.
 
 `manifest` writes a canonical manifest. `info` prints the same plugin info a host would see.
-`validate-config` checks advertised settings against the process environment.
+`validate-config` checks advertised settings against the process environment. `refresh-data` downloads
+or refreshes local plugin data without starting the gRPC server.
 
 Author, description, and installation method are never invented. Supply them with flags, a template, or
 these metadata keys on plugin info:
@@ -65,7 +67,8 @@ one, and it does not copy settings or secret defaults into the manifest.
 ```
 
 JSON is the default and is an agent envelope. `human` prints the same fields as lines. A secret setting
-omits `default_value`. The command does not read the environment.
+omits `default_value`. The command does not read the environment. `refresh_data` is `true` when the
+plugin sets `ServeConfig.RefreshData` and `false` otherwise.
 
 ## validate-config
 
@@ -83,6 +86,55 @@ Success JSON is `{"ok": true, "checked": N}`. A plugin with no settings succeeds
 A `PluginInfo` set on the serve config is checked before the command reads plugin info, so a bad static
 setting reports the rule without the value. A `PluginInfoProvider` that returns an invalid list gets
 `plugin settings are invalid` instead of that detailed rule. Either way the value is not printed.
+
+## refresh-data
+
+```text
+<plugin> refresh-data [--dry-run]
+```
+
+Registered only when `ServeConfig.RefreshData` is set. Plugins without it return an unknown-command
+error.
+
+- Exit `0` means the data is ready to use. Any other exit code means the refresh failed.
+- The hook should keep previous data when it fails.
+- Progress goes to stderr. The command never prints `PORT=`.
+- `SIGINT` and `SIGTERM` cancel the context passed to `RefreshData`. Cancelling returns a non-zero exit
+  code.
+- `--dry-run` prints the planned action as an agent envelope and does not call the hook.
+- A hook that returns an `*ax.Error` keeps its error code, exit code, and hints, such as an
+  `actionable_fix` that tells the user to log in. Any other error is `internal_error` with exit code `1`.
+
+The first download (init) is a refresh with nothing on disk yet, so there is one hook for both init and
+later refreshes.
+
+## Init contract and `ExitDataMissing`
+
+Plugins that need local data before serving should set `ServeConfig.PrepareServe` instead of loading
+data in their constructor. `Serve` calls `PrepareServe` before binding a listener or printing
+`PORT=<n>`. Non-serving commands (`info`, `manifest`, `validate-config`, `refresh-data`, and `dry-run`)
+skip it so they work when data is missing.
+
+If data is missing, `PrepareServe` returns `pluginsdk.ErrDataMissing` (directly or wrapped). `Run`
+writes nothing to stdout, writes the error to stderr, and exits with `pluginsdk.ExitDataMissing` (`10`).
+This code is distinct from `ax-go`'s built-in exit codes (`0`..`4`) and is still a non-zero failure for
+hosts that do not recognize it.
+
+A host handles init as follows:
+
+1. Start the plugin as usual.
+2. If it exits with code `10`, decide whether to initialize (interactive hosts prompt the user;
+   non-interactive hosts report the failure and the `<plugin> refresh-data` command).
+3. Run `<plugin> refresh-data`.
+4. When it exits `0`, start the plugin again.
+
+A plugin whose data is old but usable starts normally. Old data is a reason to refresh, not to init.
+
+## Older plugins
+
+Plugins that call `pluginsdk.Serve` directly instead of `pluginsdk.Run` ignore subcommand arguments and
+start serving, printing `PORT=<n>`. Hosts invoking `info` or `refresh-data` on unknown binaries must
+enforce a time limit and treat `PORT=` output as "command not supported".
 
 ## Limits
 
