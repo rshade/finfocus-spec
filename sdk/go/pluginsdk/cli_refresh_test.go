@@ -22,8 +22,12 @@ import (
 	"errors"
 	"fmt"
 	"net"
+	"os"
+	"os/signal"
+	"runtime"
 	"strings"
 	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 
@@ -65,7 +69,7 @@ func TestRefreshDataRegistration(t *testing.T) {
 		assert.NotContains(t, stdout.String(), "PORT=")
 	})
 
-	t.Run("returns non-zero on error", func(t *testing.T) {
+	t.Run("plain error is internal_error with exit 1", func(t *testing.T) {
 		t.Parallel()
 
 		cfg := testServeConfig(&mockPlugin{name: "fail-refresh"}, "v1.0.0")
@@ -76,9 +80,13 @@ func TestRefreshDataRegistration(t *testing.T) {
 		var stdout, stderr bytes.Buffer
 		code := runCLI(context.Background(), cfg, []string{"refresh-data"}, &stdout, &stderr, bytes.NewReader(nil))
 
-		assert.NotEqual(t, ax.ExitSuccess, code)
-		assert.Contains(t, stderr.String(), "network unreachable")
-		assert.NotContains(t, stdout.String(), "PORT=")
+		assert.Equal(t, ax.ExitInternal, code)
+		assert.Empty(t, stdout.String())
+
+		var got ax.Error
+		require.NoError(t, json.Unmarshal(stderr.Bytes(), &got))
+		assert.Equal(t, errCodeInternal, got.ErrorCode)
+		assert.Equal(t, "network unreachable", got.Message)
 	})
 
 	t.Run("cancelling context cancels hook and exits non-zero", func(t *testing.T) {
@@ -110,6 +118,46 @@ func TestRefreshDataRegistration(t *testing.T) {
 			t.Fatal("refresh-data did not exit after context cancel")
 		}
 	})
+}
+
+// Not parallel: the signals reach the whole test process and would cancel any
+// Serve call that another test is running at the same time.
+func TestRefreshDataSignalsCancelHook(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("os.Process.Signal cannot send these signals on Windows")
+	}
+
+	for _, sig := range []os.Signal{os.Interrupt, syscall.SIGTERM} {
+		t.Run(sig.String(), func(t *testing.T) {
+			// Keeps an unhandled signal from killing the test binary.
+			guard := make(chan os.Signal, 1)
+			signal.Notify(guard, sig)
+			defer signal.Stop(guard)
+
+			ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+			defer cancel()
+
+			self, err := os.FindProcess(os.Getpid())
+			require.NoError(t, err)
+
+			var signalErr, hookErr error
+			cfg := testServeConfig(&mockPlugin{name: "signal-refresh"}, "v1.0.0")
+			cfg.RefreshData = func(hookCtx context.Context) error {
+				signalErr = self.Signal(sig)
+				<-hookCtx.Done()
+				hookErr = hookCtx.Err()
+				return hookErr
+			}
+
+			var stdout, stderr bytes.Buffer
+			code := runCLI(ctx, cfg, []string{"refresh-data"}, &stdout, &stderr, bytes.NewReader(nil))
+
+			require.NoError(t, signalErr)
+			require.ErrorIs(t, hookErr, context.Canceled, "the signal, not the deadline, must end the hook")
+			assert.Equal(t, ax.ExitInternal, code)
+			assert.Empty(t, stdout.String())
+		})
+	}
 }
 
 func TestRefreshDataDryRunSkipsHook(t *testing.T) {
@@ -229,7 +277,7 @@ func TestNonServingCommandsSkipPrepareServe(t *testing.T) {
 		WithMetadata("manifest_installation_method", "binary"),
 	)
 	cfg := ServeConfig{
-		Plugin:     &mockPlugin{name: "missing-data-plugin"},
+		Plugin:     &cliDryRunPlugin{mockPlugin: mockPlugin{name: "missing-data-plugin"}},
 		PluginInfo: info,
 		PrepareServe: func(context.Context) error {
 			prepareCalls.Add(1)
@@ -245,6 +293,9 @@ func TestNonServingCommandsSkipPrepareServe(t *testing.T) {
 		{"manifest", "--format=json"},
 		{"validate-config", "--format=json"},
 		{"refresh-data"},
+		{"refresh-data", "--dry-run"},
+		{"dry-run", "--provider", "custom", "--resource-type", "vm", "--format=json"},
+		{"serve", "--dry-run"},
 	}
 
 	for _, args := range commands {
@@ -254,6 +305,26 @@ func TestNonServingCommandsSkipPrepareServe(t *testing.T) {
 		assert.NotContains(t, stdout.String(), "PORT=", "args=%v", args)
 	}
 	assert.Zero(t, prepareCalls.Load(), "non-serving commands must not call PrepareServe")
+}
+
+func TestPrepareServeOtherErrorIsNotDataMissing(t *testing.T) {
+	t.Parallel()
+
+	cfg := testServeConfig(&mockPlugin{name: "broken-prepare"}, "v1.0.0")
+	cfg.PrepareServe = func(context.Context) error { return errors.New("pricing cache is corrupt") }
+
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	var stdout, stderr bytes.Buffer
+	code := runCLI(ctx, cfg, []string{"serve"}, &stdout, &stderr, bytes.NewReader(nil))
+
+	assert.Equal(t, ax.ExitInternal, code)
+	assert.Empty(t, stdout.String())
+
+	var got ax.Error
+	require.NoError(t, json.Unmarshal(stderr.Bytes(), &got))
+	assert.Equal(t, errCodeInternal, got.ErrorCode)
+	assert.Equal(t, "pricing cache is corrupt", got.Message)
 }
 
 func TestInitContractEndToEnd(t *testing.T) {
@@ -274,8 +345,10 @@ func TestInitContractEndToEnd(t *testing.T) {
 
 	// 1. First serve launch fails with ExitDataMissing, empty stdout, message on stderr.
 	var stdout, stderr bytes.Buffer
-	code := runCLI(context.Background(), cfg, []string{"serve"}, &stdout, &stderr, bytes.NewReader(nil))
-	assert.Equal(t, ExitDataMissing, code)
+	launchCtx, cancelLaunch := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancelLaunch()
+	code := runCLI(launchCtx, cfg, []string{"serve"}, &stdout, &stderr, bytes.NewReader(nil))
+	require.Equal(t, ExitDataMissing, code)
 	assert.Empty(t, stdout.String())
 	assert.Contains(t, stderr.String(), "pricing cache not found")
 	assert.Contains(t, stderr.String(), errCodeDataMissing)
