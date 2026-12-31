@@ -31,7 +31,7 @@ const splitCheckShortDays = 7
 
 // testGetActualCostSplitCharges asks for the last 14 whole UTC days and checks the shares
 // of split charges and, on pages with billed_coverage, that every bill is one UTC day. When
-// the last 7 days hold shares, it asks for those days alone and compares. It skips, as a
+// the answer holds shares, it asks for the last 7 days alone and compares those days. It skips, as a
 // passing result, when the plugin returns neither shares nor coverage, or when it repeats a
 // page token or does not answer the 14-day window and the pages it did return break no rule.
 func testGetActualCostSplitCharges(harness *TestHarness) TestResult {
@@ -69,9 +69,7 @@ func checkSplitCharges(ctx context.Context, harness *TestHarness) (string, error
 		return "", fmt.Errorf("page %d: %w", len(long.pages), long.err)
 	}
 
-	from := end.AddDate(0, 0, -splitCheckShortDays)
-	want := sharesByTime(long.pages, from, end)
-	if len(want) == 0 {
+	if len(longShares.charges) == 0 {
 		return fmt.Sprintf("Checked split charges and daily bills on %d pages", len(long.pages)), nil
 	}
 	short := fetchActualCostPages(ctx, harness, splitCheckShortDays, end)
@@ -89,7 +87,8 @@ func checkSplitCharges(ctx context.Context, harness *TestHarness) (string, error
 		return fmt.Sprintf("Checked split charges and daily bills on %d pages; the %d-day window was not answered",
 			len(long.pages), splitCheckShortDays), nil
 	}
-	if err = compareShares(want, sharesByTime(short.pages, from, end)); err != nil {
+	from := end.AddDate(0, 0, -splitCheckShortDays)
+	if err = compareShares(sharesByTime(long.pages, from, end), sharesByTime(short.pages, from, end)); err != nil {
 		return "", err
 	}
 	return fmt.Sprintf("Checked split charges and daily bills on %d pages and compared two windows",

@@ -158,6 +158,23 @@ func addCost(amount float64) func(*pbc.ActualCostResult) {
 	return func(share *pbc.ActualCostResult) { share.Cost += amount }
 }
 
+// keepShareAt unmarks every share except the one dated daysBack days before today. The
+// pages after the first longCalls keep the one shortDaysBack days before today instead.
+func keepShareAt(longCalls, daysBack, shortDaysBack int) func(int, *pbc.GetActualCostResponse) error {
+	today := time.Now().UTC().Truncate(24 * time.Hour)
+	return func(call int, resp *pbc.GetActualCostResponse) error {
+		if call > longCalls {
+			daysBack = shortDaysBack
+		}
+		for _, share := range sharesOf(resp.GetResults()) {
+			if !share.GetTimestamp().AsTime().Equal(today.AddDate(0, 0, -daysBack)) {
+				share.SplitCharge = nil
+			}
+		}
+		return nil
+	}
+}
+
 // splitHourly replaces each share with two, at 05:00 and 06:00, that total the same. The
 // first one costs part of the share before the 7-day window and rest of it from then on.
 func splitHourly(longCalls int, part, rest float64) func(int, *pbc.GetActualCostResponse) error {
@@ -288,6 +305,18 @@ func TestRPCCorrectness_GetActualCostSplitCharges(t *testing.T) {
 				codes.Internal,
 			),
 			wantMsgs: []string{"7-day window", "page 1", "refused"},
+		},
+		{name: "only the first week has a share", plugin: splitMock(true),
+			change: keepShareAt(coveredFirstCalls, 14, 14)},
+		{
+			name:   "a share moves with the start of the window",
+			plugin: splitMock(true),
+			change: keepShareAt(
+				coveredFirstCalls,
+				14,
+				7,
+			),
+			wantMsgs: []string{"mock-support-", "total 0 in a 14-day window"},
 		},
 		{name: "exceeds a charge", plugin: splitMock(false), change: exceed,
 			wantErr: plugintesting.ErrSplitChargeExceeded, wantMsgs: []string{"mock-support-"}},

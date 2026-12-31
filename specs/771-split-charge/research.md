@@ -58,10 +58,10 @@ host decides that a result is a daily amount. Most plugins send no FOCUS record,
 ## R8 Conformance
 
 **Decision**: A new Standard check, `RPCCorrectness_GetActualCostSplitCharges`. It reads the last 14 whole UTC days,
-applies the split rules and, when coverage is set, the daily rule. If there are shares dated in the last 7 days, it asks
-for those 7 days alone and compares each charge's shares by timestamp. It skips when the plugin returns neither shares nor
-coverage, or refuses the window. **Rationale**: `fetchCoveredPages` gives up on plugins without coverage, and shares do
-not need coverage, so the page loop is moved to a shared helper and each check decides when to skip. A plugin that
+applies the split rules and, when coverage is set, the daily rule. If the answer has any share, it asks for the last 7
+days alone and compares each charge's shares by timestamp. It skips when the plugin returns neither shares nor
+coverage, or refuses the window. **Rationale**: `fetchCoveredPages` gives up on plugins without coverage, and shares
+do not need coverage, so the page loop is moved to a shared helper and each check decides when to skip. A plugin that
 refuses only the second window keeps its first result. **Alternatives**: Adding the rules to the coverage check (one
 failure would hide the other).
 
