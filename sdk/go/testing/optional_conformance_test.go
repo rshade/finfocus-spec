@@ -401,14 +401,14 @@ type fakeBlackBoxParseServer struct {
 	onlyFormat     string // the one accepted format; empty means terraform_plan
 	rejectCode     codes.Code
 	onParse        func()
-	onInfo         func()
+	onInfo         func(context.Context)
 }
 
 func (f *fakeBlackBoxParseServer) GetPluginInfo(
-	_ context.Context, _ *pbc.GetPluginInfoRequest,
+	ctx context.Context, _ *pbc.GetPluginInfoRequest,
 ) (*pbc.GetPluginInfoResponse, error) {
 	if f.onInfo != nil {
-		f.onInfo()
+		f.onInfo(ctx)
 	}
 	if !f.withPluginInfo {
 		return nil, status.Error(codes.Unimplemented, "not implemented")
@@ -715,10 +715,13 @@ func TestRunCostParseBlackBox_CanceledDiscoveryIsNotASkip(t *testing.T) {
 	srv := &fakeBlackBoxParseServer{
 		withPluginInfo: true,
 		metadata:       plugintesting.FormatParseLimits([]string{"terraform_plan"}, []string{"content"}, 1024),
-		onInfo: func() {
+		onInfo: func(callCtx context.Context) {
 			calls++
 			if calls == lastDiscoveryCall {
 				cancel()
+				// Hold the reply until the client has dropped the call. A reply that wins
+				// the race makes discovery succeed.
+				<-callCtx.Done()
 			}
 		},
 	}
