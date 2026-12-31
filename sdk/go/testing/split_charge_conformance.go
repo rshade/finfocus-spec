@@ -32,8 +32,8 @@ const splitCheckShortDays = 7
 // testGetActualCostSplitCharges asks for the last 14 whole UTC days and checks the shares
 // of split charges and, on pages with billed_coverage, that every bill is one UTC day. When
 // the last 7 days hold shares, it asks for those days alone and compares. It skips, as a
-// passing result, when the plugin returns neither shares nor coverage, or does not answer
-// the 14-day window and the pages it did return break no rule.
+// passing result, when the plugin returns neither shares nor coverage, or when it repeats a
+// page token or does not answer the 14-day window and the pages it did return break no rule.
 func testGetActualCostSplitCharges(harness *TestHarness) TestResult {
 	start := time.Now()
 	ctx, cancel := context.WithTimeout(context.Background(), DefaultTestTimeoutSeconds*time.Second)
@@ -55,13 +55,12 @@ func checkSplitCharges(ctx context.Context, harness *TestHarness) (string, error
 	if len(long.pages) > 0 && !slices.ContainsFunc(long.pages, hasSharesOrCoverage) {
 		return skippedDetailPrefix + "the plugin returns neither split charges nor billed coverage", nil
 	}
-	if long.repeated {
-		// The pages may hold the same share twice, so their totals prove nothing.
-		return skippedDetailPrefix + "the plugin repeats a page token", nil
-	}
-	longShares, err := validateSharesAndDailyBills(long.pages)
+	longShares, err := long.validateShares()
 	if err != nil {
 		return "", err
+	}
+	if long.repeated {
+		return skippedDetailPrefix + "the plugin repeats a page token", nil
 	}
 	if long.err != nil || long.truncated {
 		if skip := long.skipReason(); skip != "" {
@@ -71,29 +70,40 @@ func checkSplitCharges(ctx context.Context, harness *TestHarness) (string, error
 	}
 
 	from := end.AddDate(0, 0, -splitCheckShortDays)
-	want := sharesByDay(long.pages, from, end)
+	want := sharesByTime(long.pages, from, end)
 	if len(want) == 0 {
 		return fmt.Sprintf("Checked split charges and daily bills on %d pages", len(long.pages)), nil
 	}
 	short := fetchActualCostPages(ctx, harness, splitCheckShortDays, end)
-	if !short.repeated {
-		shortShares, shortErr := validateSharesAndDailyBills(short.pages)
-		if shortErr == nil {
-			shortErr = longShares.checkSameCharges(shortShares)
-		}
-		if shortErr != nil {
-			return "", fmt.Errorf("%d-day window: %w", splitCheckShortDays, shortErr)
-		}
+	shortShares, err := short.validateShares()
+	if err == nil {
+		err = longShares.checkSameCharges(shortShares)
+	}
+	if err != nil {
+		return "", fmt.Errorf("%d-day window: %w", splitCheckShortDays, err)
+	}
+	if short.err != nil && short.skipReason() == "" {
+		return "", fmt.Errorf("%d-day window: page %d: %w", splitCheckShortDays, len(short.pages), short.err)
 	}
 	if !short.whole() {
 		return fmt.Sprintf("Checked split charges and daily bills on %d pages; the %d-day window was not answered",
 			len(long.pages), splitCheckShortDays), nil
 	}
-	if err = compareShares(want, sharesByDay(short.pages, from, end)); err != nil {
+	if err = compareShares(want, sharesByTime(short.pages, from, end)); err != nil {
 		return "", err
 	}
 	return fmt.Sprintf("Checked split charges and daily bills on %d pages and compared two windows",
 		len(long.pages)), nil
+}
+
+// validateShares applies the rules on shares and daily bills to the pages that were read.
+// Pages behind a repeated token may hold the same share twice, so their totals prove
+// nothing and are not checked.
+func (a actualCostAnswer) validateShares() (splitLedger, error) {
+	if a.repeated {
+		return validateEachShareAndDailyBill(a.pages)
+	}
+	return validateSharesAndDailyBills(a.pages)
 }
 
 func hasSharesOrCoverage(page *pbc.GetActualCostResponse) bool {
@@ -102,36 +112,31 @@ func hasSharesOrCoverage(page *pbc.GetActualCostResponse) bool {
 	})
 }
 
-// shareDay identifies the shares of one charge on one UTC day.
-type shareDay struct {
+// shareTime identifies the shares of one charge that carry the same timestamp.
+type shareTime struct {
 	chargeID string
-	day      time.Time
+	at       time.Time
 }
 
-// dayShares is the total of a charge's shares on one day.
-type dayShares struct {
-	total, chargeCost float64
-}
-
-func sharesByDay(pages []*pbc.GetActualCostResponse, from, to time.Time) map[shareDay]dayShares {
-	shares := map[shareDay]dayShares{}
+func sharesByTime(pages []*pbc.GetActualCostResponse, from, to time.Time) map[shareTime]float64 {
+	shares := map[shareTime]float64{}
 	for _, page := range pages {
 		for _, result := range page.GetResults() {
-			charge, day := result.GetSplitCharge(), utcDay(result.GetTimestamp())
-			if charge == nil || day.Before(from) || !day.Before(to) {
+			charge, at := result.GetSplitCharge(), result.GetTimestamp().AsTime()
+			if charge == nil || at.Before(from) || !at.Before(to) {
 				continue
 			}
-			key := shareDay{chargeID: charge.GetChargeId(), day: day}
-			shares[key] = dayShares{total: shares[key].total + result.GetCost(), chargeCost: charge.GetChargeCost()}
+			shares[shareTime{chargeID: charge.GetChargeId(), at: at}] += result.GetCost()
 		}
 	}
 	return shares
 }
 
-// compareShares reports a charge whose shares on a day differ between the two windows. A
-// day without shares counts as zero.
-func compareShares(long, short map[shareDay]dayShares) error {
-	keys := make(map[shareDay]struct{}, len(long))
+// compareShares reports a charge whose shares at one time differ between the two windows.
+// A time without shares counts as zero. The tolerance follows the shares, not the charge,
+// because one part in a million of a large charge can be a whole share.
+func compareShares(long, short map[shareTime]float64) error {
+	keys := make(map[shareTime]struct{}, len(long))
 	for key := range long {
 		keys[key] = struct{}{}
 	}
@@ -140,12 +145,12 @@ func compareShares(long, short map[shareDay]dayShares) error {
 	}
 	var problems []string
 	for key := range keys {
-		tolerance := allocationTolerance(max(long[key].chargeCost, short[key].chargeCost), DefaultConservationEpsilon)
-		if math.Abs(long[key].total-short[key].total) > tolerance {
+		tolerance := allocationTolerance(max(long[key], short[key]), DefaultConservationEpsilon)
+		if math.Abs(long[key]-short[key]) > tolerance {
 			problems = append(problems, fmt.Sprintf(
 				"%s: shares of charge %q total %v in a %d-day window and %v in a %d-day one",
-				key.day.Format(time.DateOnly), key.chargeID,
-				long[key].total, coverageCheckDays, short[key].total, splitCheckShortDays))
+				key.at.Format(time.RFC3339), key.chargeID,
+				long[key], coverageCheckDays, short[key], splitCheckShortDays))
 		}
 	}
 	if len(problems) == 0 {

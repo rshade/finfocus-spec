@@ -36,8 +36,9 @@ knows that a set is complete. Taking results lets a caller join pages or resourc
 
 **Decision**: Reuse `allocationTolerance` with `DefaultConservationEpsilon` (1e-6 relative, with the existing absolute
 floor), against `charge_cost`. **Rationale**: It is the project's rule for costs that must add up. It absorbs floating
-point error, not cents: three shares of $33.33 do not make $100. The plugin puts the remainder on one share. The same
-tolerance compares a day's shares between two windows, because a plugin may divide again on each request. `charge_cost`
+point error, not cents: three shares of $33.33 do not make $100. The plugin puts the remainder on one share. Shares
+compared between two windows get the same tolerance, because a plugin may divide again on each request, but relative to
+those shares: one part in a million of a large charge can be a whole share. `charge_cost`
 is copied, not computed, so shares must match on it exactly. **Alternatives**: One cent of tolerance (wrong for
 currencies with no minor unit, and hides real loss on small charges).
 
@@ -58,7 +59,7 @@ host decides that a result is a daily amount. Most plugins send no FOCUS record,
 
 **Decision**: A new Standard check, `RPCCorrectness_GetActualCostSplitCharges`. It reads the last 14 whole UTC days,
 applies the split rules and, when coverage is set, the daily rule. If there are shares dated in the last 7 days, it asks
-for those 7 days alone and compares each charge's total per day. It skips when the plugin returns neither shares nor
+for those 7 days alone and compares each charge's shares by timestamp. It skips when the plugin returns neither shares nor
 coverage, or refuses the window. **Rationale**: `fetchCoveredPages` gives up on plugins without coverage, and shares do
 not need coverage, so the page loop is moved to a shared helper and each check decides when to skip. A plugin that
 refuses only the second window keeps its first result. **Alternatives**: Adding the rules to the coverage check (one

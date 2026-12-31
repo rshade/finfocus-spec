@@ -32,8 +32,8 @@ Carried by `ActualCostResult.split_charge` (12). Unset means the plugin makes no
 Every split error names the charge, or the result's index when `charge_id` is blank. The daily error names the result
 and the period, and says that the charge can be split.
 
-Totals, and shares compared between windows, use the allocation tolerance (1e-6 of `charge_cost`). FR-013 to FR-016 are
-contract text; conformance also tests FR-013.
+Totals use the allocation tolerance (1e-6 of `charge_cost`). Shares compared between windows use 1e-6 of those shares.
+FR-013 to FR-016 are contract text; conformance also tests FR-013.
 
 ## Which function applies which rule
 

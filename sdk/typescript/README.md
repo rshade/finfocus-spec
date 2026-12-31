@@ -302,7 +302,7 @@ async function billedDays(client: CostSourceClient, request: GetActualCostReques
 
 A result with a `splitCharge` is one share of a larger charge, such as one day of a monthly support fee. The
 [plugin developer guide](../../PLUGIN_DEVELOPER_GUIDE.md) lists the rules. Add `cost` to totals, as for any result, and
-never `chargeCost`. To separate shares from direct charges:
+never `chargeCost`. To separate shares from direct charges, when all results are in one currency:
 
 ```typescript
 import type { GetActualCostResponse } from "@rshade/finfocus-client";

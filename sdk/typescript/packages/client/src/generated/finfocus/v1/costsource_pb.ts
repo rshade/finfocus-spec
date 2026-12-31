@@ -1680,8 +1680,8 @@ export const ActualCostResultSchema: GenMessage<ActualCostResult> = /*@__PURE__*
 export type SplitCharge = Message<"finfocus.v1.SplitCharge"> & {
   /**
    * Identifies the charge. Required, not blank. The same on every share of the charge
-   * and on every request, and different for each charge from the same source: each
-   * month of a recurring fee needs its own.
+   * and on every request, and different for each charge the plugin returns, whatever
+   * the results' source: each month of a recurring fee needs its own.
    *
    * @generated from field: string charge_id = 1;
    */

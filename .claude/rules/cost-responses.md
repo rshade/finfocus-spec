@@ -192,13 +192,15 @@ parallel subtests complete.
 - `KeepableBilledDays` checks before its early return for no settled days, so an unsettled multi-day bill is found too.
 - A share's UTC day must overlap the charge's period. Don't compare the timestamp with `charge_start`: bills are dated
   at UTC midnight, and a charge can start at another hour.
-- `charge_cost` must match exactly across shares (it is copied); totals, and shares compared between windows, use the
-  allocation tolerance (they are computed).
+- `charge_cost` must match exactly across shares (it is copied); totals use the
+  allocation tolerance (they are computed). Shares compared between windows match by exact timestamp, within a
+  tolerance relative to those shares, not to the charge.
 - `sdk/go/testing/testdata/split_charge_cases.json` holds the shared cases. Go, TypeScript, and Python run all of them;
   add a rule's cases there first. Python has no days-to-keep helper. "Blank" is Go's `strings.TrimSpace` set in all
   three: `String.trim` and `str.strip` each differ from it.
-- The conformance check compares a 14-day and a 7-day window that end at the same midnight. It skips an answer that
-  repeats a page token, because the pages may hold a share twice.
+- The conformance check compares a 14-day and a 7-day window that end at the same midnight. For an
+  answer that repeats a page token it checks each share but no totals, because the pages may hold a share twice, and
+  then skips.
 
 ## Resource Attributes Pattern (596-resource-descriptor-attributes)
 

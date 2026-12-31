@@ -2531,7 +2531,7 @@ that they total the full charge, so pass it every share. Failures wrap one of th
 Use these checks in tests. `ValidateActualCostResponse` doesn't run them, so a bad split never costs a host the answer.
 
 A host adds `cost` to its totals, as for any result, and never `charge_cost`. To show how much of an answer was billed
-directly and how much was divided from a larger charge:
+directly and how much was divided from a larger charge, when all its results are in one currency:
 
 ```go
 direct, shared := 0.0, map[string]float64{}

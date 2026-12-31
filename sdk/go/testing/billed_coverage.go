@@ -133,6 +133,16 @@ func KeepableBilledDays(pages []*pbc.GetActualCostResponse) ([]BilledDay, error)
 // because an answer that breaks them still has a correct total. It returns the shares of
 // all pages, added up by charge.
 func validateSharesAndDailyBills(pages []*pbc.GetActualCostResponse) (splitLedger, error) {
+	ledger, err := validateEachShareAndDailyBill(pages)
+	if err != nil {
+		return splitLedger{}, err
+	}
+	return ledger, ledger.checkNotExceeded()
+}
+
+// validateEachShareAndDailyBill applies the rules that hold even when the pages repeat a
+// result. The totals in the ledger it returns are unchecked.
+func validateEachShareAndDailyBill(pages []*pbc.GetActualCostResponse) (splitLedger, error) {
 	var ledger splitLedger
 	for i, page := range pages {
 		if page.GetBilledCoverage() != nil {
@@ -144,7 +154,7 @@ func validateSharesAndDailyBills(pages []*pbc.GetActualCostResponse) (splitLedge
 			return splitLedger{}, fmt.Errorf("page %d %w", i, err)
 		}
 	}
-	return ledger, ledger.checkNotExceeded()
+	return ledger, nil
 }
 
 // requireDailyBills checks every BILLED result that reports a cost, settled or not.

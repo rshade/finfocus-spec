@@ -3249,8 +3249,8 @@ func (x *ActualCostResult) GetSplitCharge() *SplitCharge {
 type SplitCharge struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Identifies the charge. Required, not blank. The same on every share of the charge
-	// and on every request, and different for each charge from the same source: each
-	// month of a recurring fee needs its own.
+	// and on every request, and different for each charge the plugin returns, whatever
+	// the results' source: each month of a recurring fee needs its own.
 	ChargeId string `protobuf:"bytes,1,opt,name=charge_id,json=chargeId,proto3" json:"charge_id,omitempty"`
 	// The full amount of the charge, in the currency of the result. Required, finite,
 	// greater than zero, and exactly the same on every share. For information only.

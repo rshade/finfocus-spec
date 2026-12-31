@@ -179,7 +179,7 @@ against a plugin whose shares depend on the requested window.
   unless the provider corrects the charge.
 - **FR-014**: The contract MUST forbid returning both a charge and its shares.
 - **FR-015**: The charge identity MUST be the same for every share of a charge on every request, and MUST differ between
-  charges from the same source, including successive months of a recurring fee.
+  all charges a plugin returns, including successive months of a recurring fee.
 - **FR-016**: The contract MUST say that shares of a charge that was really billed are billed, that shares of a predicted
   charge are estimated, and that a day is not settled while a charge with a share on it can still change.
 
@@ -202,9 +202,9 @@ against a plugin whose shares depend on the requested window.
 - **FR-022**: The SDK MUST offer a check that a set of results, which the author states is complete, holds shares that
   total the full amount of each charge. It MUST accept results from several resources.
 - **FR-023**: Each kind of failure MUST be distinguishable by callers, and split errors MUST name the charge.
-- **FR-024**: The conformance suite MUST check FR-008 to FR-011 and FR-017, and MUST compare a day's shares between two
-  overlapping windows (FR-013), within the tolerance of FR-011. It MUST report a skip when the plugin returns neither
-  shares nor billed coverage, or does not answer the requested window.
+- **FR-024**: The conformance suite MUST check FR-008 to FR-011 and FR-017, and MUST compare the shares at each time
+  between two overlapping windows (FR-013), within a rounding tolerance relative to those shares. It MUST report a
+  skip when the plugin returns neither shares nor billed coverage, or does not answer the requested window.
 
 #### Parity and documentation
 

@@ -491,14 +491,14 @@ resp := pluginsdk.NewActualCostResponse(
 )
 ```
 
-`pluginsdk.ValidateActualCostResponse` enforces these rules. For a page, which it recognizes by its
-`next_page_token` or by a `total_count` above its number of results, it doesn't report missing days. If you
-page without a `total_count`, the last page looks like a whole answer, so check all pages with
-`pluginsdk.ValidateBilledCoveragePages` instead. When you do set `total_count`, it must count this answer's
-results exactly. Pages that hold a different number or repeat a token are rejected.
-Set it when you can: without it, a host that loses a page can miss some of a day's charges unnoticed.
-No check can detect pages that mix bills from before and after a correction, so the snapshot rule is yours to
-keep.
+`pluginsdk.ValidateActualCostResponse` enforces these rules, except the one on stated charge periods: an answer that
+breaks it stays valid, but `pluginsdk.KeepableBilledDays` returns an error and no days to keep. For a page, which it
+recognizes by its `next_page_token` or by a `total_count` above its number of results, it doesn't report missing days.
+If you page without a `total_count`, the last page looks like a whole answer, so check all pages with
+`pluginsdk.ValidateBilledCoveragePages` instead. When you do set `total_count`, it must count this answer's results
+exactly. Pages that hold a different number or repeat a token are rejected. Set it when you can: without it, a host
+that loses a page can miss some of a day's charges unnoticed. No check can detect pages that mix bills from before and
+after a correction, so the snapshot rule is yours to keep.
 
 The Standard conformance check `RPCCorrectness_GetActualCostBilledCoverage` runs the page rules over your
 last 14 days and is skipped when you don't set the field.
@@ -513,7 +513,8 @@ charge any way you like. Return each part as its own result, and set `split_char
 tell the part from a direct charge.
 
 For example, a database has $12 of usage on each day from December 1 to 10 and one $100 support fee for the same
-days. This function divides the fee evenly by day and puts the rounding remainder on the last day:
+days. This function divides the fee evenly by day and puts the rounding remainder on the last day. It needs a
+`feeStart` and `feeEnd` that are UTC midnights at least one day apart:
 
 ```go
 // supportShares divides a fee evenly over the UTC days from feeStart to feeEnd. It returns

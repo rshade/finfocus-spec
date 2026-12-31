@@ -1260,8 +1260,8 @@ message ActualCostResult {
 //   - MUST NOT drop a cost because its split_charge breaks a rule.
 message SplitCharge {
   // Identifies the charge. Required, not blank. The same on every share of the charge
-  // and on every request, and different for each charge from the same source: each
-  // month of a recurring fee needs its own.
+  // and on every request, and different for each charge the plugin returns, whatever
+  // the results' source: each month of a recurring fee needs its own.
   string charge_id = 1;
   // The full amount of the charge, in the currency of the result. Required, finite,
   // greater than zero, and exactly the same on every share. For information only.

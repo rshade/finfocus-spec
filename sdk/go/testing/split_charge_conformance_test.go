@@ -158,6 +158,36 @@ func addCost(amount float64) func(*pbc.ActualCostResult) {
 	return func(share *pbc.ActualCostResult) { share.Cost += amount }
 }
 
+// splitHourly replaces each share with two, at 05:00 and 06:00, that total the same. The
+// first one costs part of the share before the 7-day window and rest of it from then on.
+func splitHourly(longCalls int, part, rest float64) func(int, *pbc.GetActualCostResponse) error {
+	return func(call int, resp *pbc.GetActualCostResponse) error {
+		if call > longCalls {
+			part = rest
+		}
+		for _, share := range sharesOf(resp.GetResults()) {
+			midnight, cost := share.GetTimestamp().AsTime(), share.GetCost()
+			second := proto.CloneOf(share)
+			share.Timestamp, share.Cost = timestamppb.New(midnight.Add(5*time.Hour)), cost*part
+			second.Timestamp, second.Cost = timestamppb.New(midnight.Add(6*time.Hour)), cost*(1-part)
+			resp.Results = append(resp.Results, second)
+		}
+		return nil
+	}
+}
+
+// blankMethodAndRepeat breaks a rule on every share after the first skipCalls and repeats
+// the page token.
+func blankMethodAndRepeat(skipCalls int) func(int, *pbc.GetActualCostResponse) error {
+	blank := changeShares(skipCalls, func(share *pbc.ActualCostResult) { share.SplitCharge.Method = "" })
+	return func(call int, resp *pbc.GetActualCostResponse) error {
+		if call > skipCalls {
+			resp.NextPageToken = repeatedToken
+		}
+		return blank(call, resp)
+	}
+}
+
 func refuseCall(want int, code codes.Code) func(int, *pbc.GetActualCostResponse) error {
 	return func(call int, _ *pbc.GetActualCostResponse) error {
 		if call == want {
@@ -171,7 +201,8 @@ func TestRPCCorrectness_GetActualCostSplitCharges(t *testing.T) {
 	check := splitChargeCheck(t)
 	assert.Equal(t, plugintesting.ConformanceLevelStandard, check.MinLevel)
 
-	const coveredFirstCalls = 3 // 14 usage results and 14 shares, ten to a page
+	const coveredFirstCalls = 3      // 14 usage results and 14 shares, ten to a page
+	const mostlySharesFirstCalls = 2 // one usage result and 14 shares
 	unsplitBill := onPage(1, func(resp *pbc.GetActualCostResponse) {
 		first := resp.GetResults()[0]
 		first.FocusRecord = &pbc.FocusCostRecord{
@@ -224,8 +255,40 @@ func TestRPCCorrectness_GetActualCostSplitCharges(t *testing.T) {
 				resp.NextPageToken = repeatedToken
 				return nil
 			}, wantSkip: true},
+		{name: "repeats a page token and shares total too much", plugin: mostlyShares,
+			change: func(call int, resp *pbc.GetActualCostResponse) error {
+				resp.NextPageToken = repeatedToken
+				return changeShares(0, addCost(10))(call, resp)
+			}, wantSkip: true},
+		{name: "breaks a rule and repeats a page token", plugin: mostlyShares,
+			change: blankMethodAndRepeat(0), wantErr: plugintesting.ErrInvalidSplitCharge},
+		{name: "breaks a rule and repeats a page token in the short window", plugin: mostlyShares,
+			change:  blankMethodAndRepeat(mostlySharesFirstCalls),
+			wantErr: plugintesting.ErrInvalidSplitCharge, wantMsgs: []string{"7-day window"}},
+		{name: "hourly shares stay the same", plugin: mostlyShares,
+			change: splitHourly(mostlySharesFirstCalls, 0.25, 0.25)},
+		{name: "hourly shares change and the day's total does not", plugin: mostlyShares,
+			change: splitHourly(mostlySharesFirstCalls, 0.25, 0.5), wantMsgs: []string{"mock-support-", "T05:00:00Z"}},
+		{name: "a small share of a large charge depends on the window", plugin: splitMock(true),
+			change: func(call int, resp *pbc.GetActualCostResponse) error {
+				for _, share := range sharesOf(resp.GetResults()) {
+					share.SplitCharge.ChargeCost = 1e6
+				}
+				return changeShares(coveredFirstCalls, addCost(0.5))(call, resp)
+			}, wantMsgs: []string{"mock-support-"}},
 		{name: "refuses only the short window", plugin: splitMock(true),
 			change: refuseCall(coveredFirstCalls+1, codes.InvalidArgument)},
+		{name: "goes away between pages of the short window", plugin: splitMock(true),
+			change: refuseCall(coveredFirstCalls+2, codes.Unavailable)},
+		{
+			name:   "fails between pages of the short window",
+			plugin: splitMock(true),
+			change: refuseCall(
+				coveredFirstCalls+2,
+				codes.Internal,
+			),
+			wantMsgs: []string{"7-day window", "page 1", "refused"},
+		},
 		{name: "exceeds a charge", plugin: splitMock(false), change: exceed,
 			wantErr: plugintesting.ErrSplitChargeExceeded, wantMsgs: []string{"mock-support-"}},
 		{name: "returns a long bill with coverage", plugin: coveredMock(), change: unsplitBill,
