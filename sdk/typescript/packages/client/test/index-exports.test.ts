@@ -103,6 +103,13 @@ describe('billed coverage public exports', () => {
   });
 });
 
+describe('split charge public exports', () => {
+  it('exports both checks', () => {
+    expect(typeof publicSDK.validateSplitCharges).toBe('function');
+    expect(typeof publicSDK.validateCompleteSplitCharges).toBe('function');
+  });
+});
+
 describe('supported resources public exports', () => {
   it('exports the matcher and the decision helper', () => {
     expect(typeof publicSDK.matchResourceTypePattern).toBe('function');

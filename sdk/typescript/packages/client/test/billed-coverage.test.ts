@@ -21,10 +21,12 @@ import {
   CostProvenance,
   GetActualCostResponseSchema,
   ImpactMetricSchema,
+  SplitChargeSchema,
   type ActualCostResult,
   type BilledCoverage,
   type GetActualCostResponse,
 } from '../src/generated/finfocus/v1/costsource_pb.js';
+import { FocusCostRecordSchema } from '../src/generated/finfocus/v1/focus_pb.js';
 import { ValidationError } from '../src/errors/validation-error.js';
 import {
   keepableBilledDays,
@@ -59,7 +61,7 @@ const answer = (
   create(GetActualCostResponseSchema, { billedCoverage, results, nextPageToken, totalCount });
 
 /** Returns the field of the ValidationError that fn throws, or undefined when it passes. */
-function failure(fn: () => void): { field?: string; message: string } | undefined {
+function failure(fn: () => void): ValidationError | undefined {
   try {
     fn();
     return undefined;
@@ -181,6 +183,104 @@ describe('keepableBilledDays', () => {
     expect(keepableBilledDays([answer(undefined, [row(at(1), BILLED)])])).toEqual([]);
     expect(keepableBilledDays([answer(coverage(1, 3, 1), [row(at(1), BILLED)])])).toEqual([]);
     expect(() => keepableBilledDays(pages().slice(0, 1))).toThrow(ValidationError);
+  });
+});
+
+/** Ten settled days of $12 usage and one $100 fee for all of them. */
+const unsplitExample = (billedCoverage: BilledCoverage | undefined): GetActualCostResponse => {
+  const usage = Array.from({ length: 10 }, (_, i) => ({ ...row(at(i + 1), BILLED), cost: 12 }));
+  const fee = { ...row(at(1), BILLED), cost: 100 };
+  fee.focusRecord = create(FocusCostRecordSchema, { chargePeriodStart: at(1), chargePeriodEnd: at(11) });
+  return answer(billedCoverage, [...usage, fee]);
+};
+
+describe('an unsplit charge', () => {
+  it.each([['no coverage', undefined], ['coverage', coverage(1, 11, 11)]])('stays valid with %s', (_name, c) => {
+    const response = unsplitExample(c);
+    expect(failure(() => validateBilledCoverage(response))).toBeUndefined();
+    expect(failure(() => validateBilledCoveragePages([response]))).toBeUndefined();
+    expect(response.results.reduce((total, r) => total + r.cost, 0)).toBe(220);
+  });
+
+  it('is never kept as one day', () => {
+    const err = failure(() => keepableBilledDays([unsplitExample(coverage(1, 11, 11))]));
+    expect(err).toMatchObject({ field: 'pages[0].results[10]', code: 'billed_result_not_daily' });
+    for (const text of ['2026-03-01', '2026-03-11', 'split_charge']) {
+      expect(err?.message).toContain(text);
+    }
+  });
+});
+
+describe('keepableBilledDays needs daily bills', () => {
+  const bill = (start?: Timestamp, end?: Timestamp): ActualCostResult => {
+    const result = row(at(2), BILLED);
+    result.focusRecord = create(FocusCostRecordSchema, { chargePeriodStart: start, chargePeriodEnd: end });
+    return result;
+  };
+  const withBill = (result: ActualCostResult, settledBefore: number) => [
+    answer(coverage(1, 5, settledBefore), [row(at(1), BILLED)], 'a'),
+    answer(coverage(1, 5, settledBefore), [result]),
+  ];
+
+  describe.each([['settled', 3], ['not settled', 1]])('%s', (_state, settledBefore) => {
+    it.each<[string, Timestamp | undefined, Timestamp | undefined]>([
+      ['nothing stated', undefined, undefined],
+      ['exactly the day', at(2), at(3)],
+      ['part of the day', at(2, 5), at(2, 6)],
+      ['no length', at(2), at(2)],
+      ['only a start on the day', at(2, 23), undefined],
+      ['only an end at the next midnight', undefined, at(3)],
+    ])('accepts %s', (_name, start, end) => {
+      expect(keepableBilledDays(withBill(bill(start, end), settledBefore))).toHaveLength(settledBefore - 1);
+    });
+
+    it.each<[string, Timestamp | undefined, Timestamp | undefined]>([
+      ['several days', at(2), at(5)],
+      ['across midnight', at(2, 12), at(3, 12)],
+      ['another day', at(1), at(2)],
+      ['only a start on another day', at(3), undefined],
+      ['only an end after the next midnight', undefined, at(3, 1)],
+      ['only an end at the start of the day', undefined, at(2)],
+      ['start after end', at(2, 6), at(2, 5)],
+      ['invalid start', create(TimestampSchema, { nanos: -1 }), undefined],
+    ])('refuses %s', (_name, start, end) => {
+      const p = withBill(bill(start, end), settledBefore);
+      expect(failure(() => validateBilledCoveragePages(p))).toBeUndefined();
+      expect(failure(() => keepableBilledDays(p))).toMatchObject({
+        field: 'pages[1].results[0]', code: 'billed_result_not_daily',
+      });
+    });
+  });
+
+  it('ignores estimates and results without a cost', () => {
+    const long = create(FocusCostRecordSchema, { chargePeriodStart: at(1), chargePeriodEnd: at(9) });
+    const estimate = { ...row(at(3), ESTIMATED), focusRecord: long };
+    const impact = { ...impactOnly(1, BILLED), focusRecord: long };
+    expect(keepableBilledDays([answer(coverage(1, 5, 2), [row(at(1), BILLED), estimate, impact])])).toHaveLength(1);
+  });
+});
+
+describe('keepableBilledDays refuses a bad split', () => {
+  const share = (day: number): ActualCostResult => ({
+    ...row(at(day), BILLED),
+    cost: 55,
+    splitCharge: create(SplitChargeSchema, {
+      chargeId: 'support-1', chargeCost: 100, method: 'even-by-day', chargeStart: at(1), chargeEnd: at(11),
+    }),
+  });
+
+  it.each([['settled', 3], ['nothing settled', 1]])('with %s', (_name, settledBefore) => {
+    const p = [
+      answer(coverage(1, 3, settledBefore), [share(1)], 'a', 2),
+      answer(coverage(1, 3, settledBefore), [share(2)], '', 2),
+    ];
+    expect(failure(() => validateBilledCoveragePages(p))).toBeUndefined();
+    p.forEach((page) => expect(failure(() => validateBilledCoverage(page))).toBeUndefined());
+    expect(failure(() => keepableBilledDays(p))?.code).toBe('split_charge_exceeded');
+  });
+
+  it('gives no days and no error without coverage', () => {
+    expect(keepableBilledDays([answer(undefined, [share(1), share(2)])])).toEqual([]);
   });
 });
 

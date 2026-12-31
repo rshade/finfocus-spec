@@ -132,6 +132,35 @@ directly. `Builder(MessageType, **fields).set(**updates).build()` validates the 
 `validate_actual_response` also checks `billed_coverage` when it is set. For a paginated answer, pass
 every page, in order, to `validate_actual_pages`, which also checks each page's rows; the
 [plugin developer guide](../../PLUGIN_DEVELOPER_GUIDE.md) lists the rules.
+For a charge split into shares, use the checks in `finfocus.plugin.split_charge` in your tests:
+
+```python
+from finfocus.plugin.split_charge import SplitChargeError, validate_complete_split_charges
+from finfocus.v1 import costsource_pb2 as pb
+
+fee = {
+    "charge_id": "support-1",
+    "charge_cost": 100,
+    "charge_start": {"seconds": 0},
+    "charge_end": {"seconds": 2 * 86400},
+    "method": "even-by-day",
+}
+shares = [
+    pb.ActualCostResult(source="custom", cost=50, timestamp={"seconds": day * 86400}, split_charge=fee)
+    for day in range(2)
+]
+validate_complete_split_charges(shares)
+try:
+    validate_complete_split_charges(shares[:1])
+except SplitChargeError as error:
+    assert error.kind == "incomplete"
+```
+
+`validate_split_charges` accepts shares that total less than the charge, because one answer may hold
+only some of them. `SplitChargeError` is a `ValidationError` whose `kind` is `invalid`, `mismatch`,
+`exceeded`, or `incomplete`. `validate_actual_response` doesn't run these checks: don't discard an
+answer that fails them, because its costs still count.
+
 Use `validation.validate(response, request=req)` for rules that compare responses to their
 requests. The [validator registrations](bridge/main.go) define supported standalone checks.
 Unregistered types raise an explicit error. Use `build(checked=False)` to construct records

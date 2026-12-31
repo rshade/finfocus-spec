@@ -457,7 +457,8 @@ working unchanged.
 
 Some billing sources drop per-resource data within days. `GetActualCostResponse.billed_coverage` tells a
 host which days your answer covers, so it can keep a bill after the provider drops it. The field is
-optional. Leave it unset unless every `BILLED` result you return is one UTC day.
+optional. Leave it unset unless every `BILLED` result you return is one UTC day. For a charge that covers more
+than one day, see **Splitting a Charge** below.
 
 | Field | Meaning |
 | --- | --- |
@@ -468,6 +469,7 @@ optional. Leave it unset unless every `BILLED` result you return is one UTC day.
 A settled day is a day from `start` up to, but not including, `settled_before`. When you set the field:
 
 - `start`, `end`, and `settled_before` are UTC midnights, and every `BILLED` result starts at one
+- A charge period that a `BILLED` result states in `focus_record` is inside its UTC day
 - Every settled day has at least one `BILLED` result. Return cost 0 for a day with no charge
 - No settled day has an `ESTIMATED` result. Estimates on other days are fine
 - Every page carries the same value, and the rules apply to all pages together
@@ -489,20 +491,103 @@ resp := pluginsdk.NewActualCostResponse(
 )
 ```
 
-`pluginsdk.ValidateActualCostResponse` enforces these rules. For a page, which it recognizes by its
-`next_page_token` or by a `total_count` above its number of results, it doesn't report missing days. If you
-page without a `total_count`, the last page looks like a whole answer, so check all pages with
-`pluginsdk.ValidateBilledCoveragePages` instead. When you do set `total_count`, it must count this answer's
-results exactly. Pages that hold a different number or repeat a token are rejected.
-Set it when you can: without it, a host that loses a page can miss some of a day's charges unnoticed.
-No check can detect pages that mix bills from before and after a correction, so the snapshot rule is yours to
-keep.
+`pluginsdk.ValidateActualCostResponse` enforces these rules, except the one on stated charge periods: an answer that
+breaks it stays valid, but `pluginsdk.KeepableBilledDays` returns an error and no days to keep. For a page, which it
+recognizes by its `next_page_token` or by a `total_count` above its number of results, it doesn't report missing days.
+If you page without a `total_count`, the last page looks like a whole answer, so check all pages with
+`pluginsdk.ValidateBilledCoveragePages` instead. When you do set `total_count`, it must count this answer's results
+exactly. Pages that hold a different number or repeat a token are rejected. Set it when you can: without it, a host
+that loses a page can miss some of a day's charges unnoticed. No check can detect pages that mix bills from before and
+after a correction, so the snapshot rule is yours to keep.
 
 The Standard conformance check `RPCCorrectness_GetActualCostBilledCoverage` runs the page rules over your
 last 14 days and is skipped when you don't set the field.
 
 A host that keeps history keeps a settled billed day as billed, even after the result's `expires_at`. A later
 bill replaces it; an estimate never does.
+
+**Splitting a Charge**:
+
+Support fees, licenses, taxes, and shared networking can cover many days or many resources. You can divide such a
+charge any way you like. Return each part as its own result, and set `split_charge` on it so that a reader can
+tell the part from a direct charge.
+
+For example, a database has $12 of usage on each day from December 1 to 10 and one $100 support fee for the same
+days. This function divides the fee evenly by day and puts the rounding remainder on the last day. It needs a
+`feeStart` and `feeEnd` that are UTC midnights at least one day apart:
+
+```go
+// supportShares divides a fee evenly over the UTC days from feeStart to feeEnd. It returns
+// the shares dated inside the requested window.
+func supportShares(id string, fee float64, feeStart, feeEnd, from, to time.Time) []*pbc.ActualCostResult {
+    days := int(feeEnd.Sub(feeStart).Hours() / 24)
+    share := math.Floor(fee*100/float64(days)) / 100
+
+    var results []*pbc.ActualCostResult
+    for i := range days {
+        date, cost := feeStart.AddDate(0, 0, i), share
+        if i == days-1 {
+            cost = fee - share*float64(days-1)
+        }
+        if date.Before(from) || !date.Before(to) {
+            continue
+        }
+        result := &pbc.ActualCostResult{Timestamp: timestamppb.New(date), Cost: cost, Source: "custom"}
+        pluginsdk.ApplyActualCostResultOptions(result,
+            pluginsdk.WithActualCostResultProvenance(pbc.CostProvenance_COST_PROVENANCE_BILLED),
+            pluginsdk.WithActualCostResultSplitCharge(&pbc.SplitCharge{
+                ChargeId:    id, // "support-2026-12": a new id for each period of a recurring fee
+                ChargeCost:  fee,
+                ChargeStart: timestamppb.New(feeStart),
+                ChargeEnd:   timestamppb.New(feeEnd),
+                Method:      "even-by-day",
+            }))
+        results = append(results, result)
+    }
+    return results
+}
+```
+
+Each day then has a $12 usage result and a $10 share. The ten days total $220, as the bill does.
+
+| Field | Meaning |
+| --- | --- |
+| `charge_id` | Identifies the charge. The same on every share and every request, and different for each charge |
+| `charge_cost` | The full amount. For information only: hosts never add it to a total |
+| `charge_start`, `charge_end` | The period the charge covers. `charge_end` is exclusive. They need not be midnights |
+| `method` | Your own label for how you divided the charge |
+
+When you split a charge:
+
+- All its shares, across every day and resource, total `charge_cost`. Three shares of $33.33 don't make $100
+- A share has the same amount whatever window, page size, or batch is requested. Divide the whole charge first,
+  and then pick the days in the window, as the example does
+- Date a share on a UTC day that overlaps the charge's period. A fee that starts at 08:00 UTC can have a share dated
+  at midnight of that day
+- Never return both the charge and its shares, because that counts the money twice. The split check finds this only
+  when the whole charge carries the same `charge_id`. It can't find an unmarked one
+- Shares of a predicted charge are `ESTIMATED`
+- With `billed_coverage`, a day is not settled while a charge with a share on it can still change. A support fee that
+  is a percentage of the month's spend keeps those days open until the fee is final, and `settled_before` holds back
+  the resource's other charges on those days too
+
+**When to return a charge whole**: when you can't divide it in a way you can repeat, or when no host needs daily
+amounts. The answer stays valid and its total is right. If you also set `billed_coverage`, a host can't store any day
+of that answer, because the charge isn't one day's bill.
+
+Check your splits in tests:
+
+- `pluginsdk.ValidateSplitCharges(results)` checks the shares of one answer, or of all its pages joined. Shares that
+  total less than the charge pass, because the request may cover only part of it
+- `pluginsdk.ValidateCompleteSplitCharges(results)` also fails when they total less. Pass every share of the charge,
+  from all days and resources
+
+Don't discard an answer that fails these checks. `ValidateActualCostResponse` doesn't run them, because a host that
+loses the answer loses every cost in it.
+
+The Standard conformance check `RPCCorrectness_GetActualCostSplitCharges` checks the shares and daily bills of your
+last 14 days, and then asks for the last 7 days alone to see that no share changes. It is skipped when you return
+neither shares nor billed coverage.
 
 #### GetProjectedCost RPC
 

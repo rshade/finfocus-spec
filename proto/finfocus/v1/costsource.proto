@@ -430,6 +430,10 @@ message GetActualCostResponse {
 //     settled_before is from start to end inclusive.
 //   - Every BILLED result has a timestamp at UTC midnight, the start of its day,
 //     and a finite cost that is not negative.
+//   - A charge period that a BILLED result states in focus_record is inside that
+//     UTC day. Return a charge for several days as shares, one for each day: see
+//     SplitCharge. Hosts cannot keep an answer that has a longer bill, but its
+//     costs still count.
 //   - Every settled day MUST have at least one BILLED result. A day with no charge
 //     gets a BILLED result with cost 0.
 //   - A settled day MUST NOT have an ESTIMATED result.
@@ -1224,6 +1228,52 @@ message ActualCostResult {
   // money totals. When true, cost MUST be zero and impact_metrics nonempty.
   // When false, zero is a reported cost.
   bool cost_not_reported = 11;
+  // split_charge marks this result as one share of a larger charge, such as one day
+  // of a monthly support fee. OPTIONAL; unset means the plugin makes no statement
+  // about splitting. cost is still the amount to add to totals: see SplitCharge.
+  SplitCharge split_charge = 12;
+}
+
+// SplitCharge describes the charge that a result is a share of. Use it when a charge
+// covers more than one day or more than one resource: support fees, licenses, taxes,
+// shared networking. The plugin decides how to divide the charge.
+//
+// Rules for plugins:
+//   - The shares of a charge, across every day and resource, MUST total charge_cost.
+//     Put any rounding remainder on a share. One answer can show that the total is too
+//     high, never that it is complete.
+//   - A share MUST report a cost that is finite and not negative. Its timestamp MUST be
+//     on a UTC day that overlaps the charge's period, so a charge that starts at 08:00
+//     UTC can have a share dated at midnight of that day. A charge period stated in
+//     focus_record MUST be inside the charge's period.
+//   - A share MUST stay the same whatever window, page size, or batch is requested,
+//     unless the provider corrects the charge.
+//   - A plugin MUST NOT return both a charge and its shares.
+//   - Shares of a charge that was billed are BILLED. Shares of a predicted charge are
+//     ESTIMATED.
+//   - With billed_coverage, a day is not settled while a charge with a share on it can
+//     still change.
+//
+// Rules for hosts:
+//   - MUST add the result's cost to totals, and MUST NOT add charge_cost.
+//   - MUST NOT interpret method.
+//   - MUST NOT drop a cost because its split_charge breaks a rule.
+message SplitCharge {
+  // Identifies the charge. Required, not blank. The same on every share of the charge
+  // and on every request, and different for each charge the plugin returns, whatever
+  // the results' source: each month of a recurring fee needs its own.
+  string charge_id = 1;
+  // The full amount of the charge, in the currency of the result. Required, finite,
+  // greater than zero, and exactly the same on every share. For information only.
+  double charge_cost = 2;
+  // Start of the period the charge covers. Required, before charge_end. It need not be
+  // a UTC midnight.
+  google.protobuf.Timestamp charge_start = 3;
+  // End of the period the charge covers, exclusive. Required.
+  google.protobuf.Timestamp charge_end = 4;
+  // The plugin's own label for how it divided the charge, such as "even-by-day" or
+  // "by-usage". Required, not blank, and the same on every share.
+  string method = 5;
 }
 
 // UsageMetricHint provides guidance on usage metrics for cost calculation.

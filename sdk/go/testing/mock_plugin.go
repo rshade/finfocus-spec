@@ -104,6 +104,9 @@ const (
 	// mockUnsettledDays and mockSourceRetentionDays shape the mock's billed coverage.
 	mockUnsettledDays       = 2
 	mockSourceRetentionDays = 14
+
+	mockSplitChargeMethod      = "even-by-day"
+	mockSplitChargeDescription = "Mock support fee"
 )
 
 // MockPlugin provides a configurable mock implementation of CostSourceServiceServer.
@@ -116,7 +119,7 @@ const (
 //
 // Fields that must be set before Start() include: ShouldError* flags, *Delay durations,
 // FallbackHint, ExpiresAtDuration, ActualCostProvenance, ActualCostBilledCoverage,
-// ProjectedCostExpiresAtDuration, ProjectedCostBreakdown,
+// ActualCostSplitCharge, ProjectedCostExpiresAtDuration, ProjectedCostBreakdown,
 // ProjectedCostPriceOptions, RegionPrices, OnDemandEquivalentMonthlyCost, EstimateCostExpiresAtDuration,
 // EstimateCostPriceOptions, EstimateCostBreakdown, MockBudgets,
 // DryRun* fields, PricingCategory/SpotRiskScore fields, and RecommendationsConfig.
@@ -223,6 +226,12 @@ type MockPlugin struct {
 	// and the data point count are ignored. A window without a whole UTC day, and
 	// ImpactOnly, give the usual results without coverage.
 	ActualCostBilledCoverage bool
+
+	// ActualCostSplitCharge adds, on the paged GetActualCost path and the batch path, one
+	// share of a monthly fee for each whole UTC day in the requested window, after the
+	// usual results. Each resource has its own fee of 1.00 for each day of the month, so
+	// every share is 1.00 and no share depends on the window. ImpactOnly gives no shares.
+	ActualCostSplitCharge bool
 
 	// ImpactOnly emits estimated carbon observations without monetary cost.
 	ImpactOnly bool
@@ -1253,6 +1262,7 @@ func (m *MockPlugin) GetActualCost(
 
 		results = append(results, result)
 	}
+	results = append(results, m.mockSplitChargeShares(req, series.provenance)...)
 
 	// Apply pagination if requested
 	page, nextToken, totalCount, err := paginateMockActualCosts(results, req.GetPageSize(), req.GetPageToken())
@@ -1308,13 +1318,8 @@ func (m *MockPlugin) mockBilledCoverage(start, end time.Time) *pbc.BilledCoverag
 	if !m.ActualCostBilledCoverage || m.ImpactOnly {
 		return nil
 	}
-	firstDay := start.UTC().Truncate(day)
-	if firstDay.Before(start) {
-		firstDay = firstDay.Add(day)
-	}
-	lastDay := end.UTC().Truncate(day)
-	// Sub saturates at about 292 years, which would generate fewer days than are covered.
-	if !firstDay.Before(lastDay) || lastDay.Sub(firstDay) == math.MaxInt64 {
+	firstDay, lastDay, ok := wholeUTCDays(start, end)
+	if !ok {
 		return nil
 	}
 	settledBefore := lastDay.Add(-mockUnsettledDays * day)
@@ -1327,6 +1332,59 @@ func (m *MockPlugin) mockBilledCoverage(start, end time.Time) *pbc.BilledCoverag
 		SettledBefore:   timestamppb.New(settledBefore),
 		SourceRetention: durationpb.New(mockSourceRetentionDays * day),
 	}
+}
+
+// wholeUTCDays returns the midnights that bound the whole UTC days from start to end, or
+// false when there are none.
+func wholeUTCDays(start, end time.Time) (time.Time, time.Time, bool) {
+	const day = HoursPerDay * time.Hour
+	first := start.UTC().Truncate(day)
+	if first.Before(start) {
+		first = first.Add(day)
+	}
+	last := end.UTC().Truncate(day)
+	// Sub saturates at about 292 years, which would give fewer days than the bounds hold.
+	return first, last, first.Before(last) && last.Sub(first) != math.MaxInt64
+}
+
+// mockSplitChargeShares returns one share of a monthly fee for each whole UTC day of the
+// request when ActualCostSplitCharge is set.
+func (m *MockPlugin) mockSplitChargeShares(
+	req *pbc.GetActualCostRequest,
+	provenance pbc.CostProvenance,
+) []*pbc.ActualCostResult {
+	const day = HoursPerDay * time.Hour
+	first, last, ok := wholeUTCDays(req.GetStart().AsTime(), req.GetEnd().AsTime())
+	if !m.ActualCostSplitCharge || m.ImpactOnly || !ok {
+		return nil
+	}
+	var shares []*pbc.ActualCostResult
+	for date := first; date.Before(last); date = date.Add(day) {
+		monthStart := time.Date(date.Year(), date.Month(), 1, 0, 0, 0, 0, time.UTC)
+		monthEnd := monthStart.AddDate(0, 1, 0)
+		share := &pbc.ActualCostResult{
+			Timestamp:  timestamppb.New(date),
+			Cost:       1,
+			Source:     m.PluginName,
+			Provenance: provenance,
+			SplitCharge: &pbc.SplitCharge{
+				ChargeId:    fmt.Sprintf("mock-support-%s-%s", req.GetResourceId(), monthStart.Format("2006-01")),
+				ChargeCost:  monthEnd.Sub(monthStart).Hours() / HoursPerDay,
+				ChargeStart: timestamppb.New(monthStart),
+				ChargeEnd:   timestamppb.New(monthEnd),
+				Method:      mockSplitChargeMethod,
+			},
+		}
+		if m.ExpiresAtDuration != 0 {
+			share.ExpiresAt = timestamppb.New(time.Now().Add(m.ExpiresAtDuration))
+		}
+		if req.GetBillingAccountId() != "" {
+			share.FocusRecord = m.mockActualCostFocusRecord(req, share, date, day)
+			share.FocusRecord.ChargeDescription = mockSplitChargeDescription
+		}
+		shares = append(shares, share)
+	}
+	return shares
 }
 
 // mockActualCostFocusRecord builds the FOCUS record for one mock result that covers period, using the

@@ -43,6 +43,10 @@ var (
 	// ErrBilledCoveragePages reports pages that carry different coverage or that are
 	// not exactly one whole answer.
 	ErrBilledCoveragePages = errors.New("billed coverage pages do not form one answer")
+
+	// ErrBilledResultNotDaily reports a BILLED result whose stated charge period is not
+	// inside the UTC day it is dated.
+	ErrBilledResultNotDaily = errors.New("billed result is not one UTC day")
 )
 
 // BilledDay is one settled UTC day of an answer and its BILLED results, in the
@@ -101,9 +105,19 @@ func ValidateBilledCoveragePages(pages []*pbc.GetActualCostResponse) error {
 // without coverage give no days, because the plugin makes no promise. Pages that
 // break a rule of ValidateBilledCoveragePages give its error and no days. Results on a
 // settled day that are not marked BILLED are left out.
+//
+// Pages with coverage also give an error and no days when a BILLED result states a charge
+// period outside its UTC day, or when shares break a rule of ValidateSplitCharges. The
+// answer itself stays valid: keep counting its costs, but don't store them as daily bills.
 func KeepableBilledDays(pages []*pbc.GetActualCostResponse) ([]BilledDay, error) {
 	bills, err := settledBills(pages)
-	if err != nil || len(bills) == 0 {
+	if err != nil {
+		return nil, err
+	}
+	if len(pages) == 0 || pages[0].GetBilledCoverage() == nil {
+		return nil, nil
+	}
+	if _, err = validateSharesAndDailyBills(pages); err != nil || len(bills) == 0 {
 		return nil, err
 	}
 	coverage := pages[0].GetBilledCoverage()
@@ -112,6 +126,54 @@ func KeepableBilledDays(pages []*pbc.GetActualCostResponse) ([]BilledDay, error)
 		days = append(days, BilledDay{Day: time.Unix(day, 0).UTC(), Results: bills[day]})
 	}
 	return days, nil
+}
+
+// validateSharesAndDailyBills applies the rules on shares to all pages together, and the
+// daily rule to each page with coverage. They stay out of ValidateBilledCoveragePages
+// because an answer that breaks them still has a correct total. It returns the shares of
+// all pages, added up by charge.
+func validateSharesAndDailyBills(pages []*pbc.GetActualCostResponse) (splitLedger, error) {
+	ledger, err := validateEachShareAndDailyBill(pages)
+	if err != nil {
+		return splitLedger{}, err
+	}
+	return ledger, ledger.checkNotExceeded()
+}
+
+// validateEachShareAndDailyBill applies the rules that hold even when the pages repeat a
+// result. The totals in the ledger it returns are unchecked.
+func validateEachShareAndDailyBill(pages []*pbc.GetActualCostResponse) (splitLedger, error) {
+	var ledger splitLedger
+	for i, page := range pages {
+		if page.GetBilledCoverage() != nil {
+			if err := requireDailyBills(page.GetResults()); err != nil {
+				return splitLedger{}, fmt.Errorf("page %d %w", i, err)
+			}
+		}
+		if err := ledger.addAll(page.GetResults()); err != nil {
+			return splitLedger{}, fmt.Errorf("page %d %w", i, err)
+		}
+	}
+	return ledger, nil
+}
+
+// requireDailyBills checks every BILLED result that reports a cost, settled or not.
+func requireDailyBills(results []*pbc.ActualCostResult) error {
+	for i, result := range results {
+		focus := result.GetFocusRecord()
+		if focus == nil || result.GetCostNotReported() ||
+			result.GetProvenance() != pbc.CostProvenance_COST_PROVENANCE_BILLED {
+			continue
+		}
+		start, end := focus.GetChargePeriodStart(), focus.GetChargePeriodEnd()
+		day := utcDay(result.GetTimestamp())
+		if !periodInside(start, end, day, day.AddDate(0, 0, 1)) {
+			return fmt.Errorf("results[%d]: %w: dated %s but its charge period is %s to %s; "+
+				"return a longer charge as daily shares with split_charge",
+				i, ErrBilledResultNotDaily, day.Format(time.DateOnly), formatInstant(start), formatInstant(end))
+		}
+	}
+	return nil
 }
 
 // settledBills validates the pages of one answer and returns its BILLED results by
@@ -298,4 +360,14 @@ func requireEverySettledDay(coverage *pbc.BilledCoverage, bills map[int64][]*pbc
 
 func formatDay(seconds int64) string {
 	return time.Unix(seconds, 0).UTC().Format(time.DateOnly)
+}
+
+func formatInstant(ts *timestamppb.Timestamp) string {
+	switch {
+	case ts == nil:
+		return "unset"
+	case !ts.IsValid():
+		return "invalid"
+	}
+	return ts.AsTime().Format(time.RFC3339)
 }

@@ -142,6 +142,20 @@ def test_actual_pages_reject_a_broken_answer(pages, field, reason):
     assert reason in exc.value.reason
 
 
+@pytest.mark.parametrize("covered", [True, False])
+def test_an_unsplit_charge_keeps_its_place_in_the_total(covered):
+    answer = _covered_page([1, 2, 3], cost=12)
+    if not covered:
+        answer.ClearField("billed_coverage")
+    fee = answer.results.add(source="custom", cost=100, provenance=pb.COST_PROVENANCE_BILLED)
+    fee.timestamp.CopyFrom(answer.results[0].timestamp)
+    fee.focus_record.charge_period_start.CopyFrom(answer.results[0].timestamp)
+    fee.focus_record.charge_period_end.seconds = fee.timestamp.seconds + 3 * 86400
+    v.validate_actual_response(answer)
+    v.validate_actual_pages([answer])
+    assert sum(row.cost for row in answer.results) == 136
+
+
 def test_builders():
     r = resource("custom", "vm", utilization_percentage=0)
     assert r.HasField("utilization_percentage")

@@ -102,6 +102,10 @@ tools to create a robust ecosystem of cost-estimation plugins.
 
 ## Recent Changes
 
+- 771-split-charge adds SplitCharge to ActualCostResult (12), the checks ValidateSplitCharges and
+  ValidateCompleteSplitCharges, a daily rule in KeepableBilledDays, and the Standard check
+  RPCCorrectness_GetActualCostSplitCharges. Answer validation does not run the new rules.
+
 - 770-billed-coverage adds BilledCoverage to GetActualCostResponse (6) and ActualCostData (5), the page rule
   ValidateBilledCoveragePages, the host helpers KeepableBilledDays and ShouldReplaceActualCost, and the Standard
   check RPCCorrectness_GetActualCostBilledCoverage (issue 834).
