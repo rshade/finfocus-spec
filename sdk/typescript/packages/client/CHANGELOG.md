@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.19](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.18...finfocus-client-v0.7.19) (2026-12-31)
+
+
+### Features
+
+* **proto:** let plugins split a charge into marked shares ([#847](https://github.com/rshade/finfocus-spec/issues/847)) ([12decb2](https://github.com/rshade/finfocus-spec/commit/12decb27e1013324df7b4e382cdf996239335e10))
+
 ## [0.7.18](https://github.com/rshade/finfocus-spec/compare/finfocus-client-v0.7.17...finfocus-client-v0.7.18) (2026-12-27)
 
 
